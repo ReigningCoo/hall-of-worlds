@@ -9,7 +9,7 @@ Every creature that realistic animals (`animal-models.md`) and realistic peoples
 | 1 | **Birds' bodies** (built): one smooth skin, folded wings that open in flight, tail, legs and feet, for every `Plan::Bird` but the bat | |
 | 2 | **The void skin** (built, for `endgame.md`): any creature drawn jet black with stars, below | 1 |
 | 3 | **Birds, kind by kind, and the bat** (built): beaks, eyes, combs, wattles, markings, each kind's build | 1 |
-| 4 | **Reptiles and snakes**: crocodile, giant lizard, tortoise, viper, python | |
+| 4 | **Reptiles and snakes** (built): crocodile, giant lizard, tortoise, viper, python | |
 | 5 | **Fish, eel and shark, then ooze and floating eye** | |
 | 6 | **Insects, spiders and scorpions**, with the drider's and scorpion man's lower halves | |
 
@@ -50,6 +50,30 @@ A creature of its own, asked for by the owner on 2026-12-23. `birds/kinds/swan.r
 ### Cost
 
 A bird is 3,000 to 3,900 triangles (a Muscovy drake 5,900, a turkey 6,400) and a bat 3,100, against 1,500 to 2,600 plain and 4,400 to 8,000 marked or crested before.
+
+## Reptiles
+
+`body/reptiles.rs`: the crocodile, the giant lizard and the tortoise (`skin/reptile.rs`'s `is_reptile`: a level sprawling beast with a measured head). Lizardfolk are people (`body/hide.rs`) and share none of it but the hide's shades.
+
+- **`reptiles/kinds.rs`**: a `Kind` each: the head's own outline (in shares of its measured length), raised eyes and nostrils (`Bump`), how stout the neck and tail are. `head_shape` is the measured head in that outline: everything on the head goes by it, not by `layout.head.shape`.
+- **Skin** (`skin/reptile.rs`): trunk, the tail's thick root out of the hips, neck, head, and each leg from the side to below its elbow or knee.
+- **Laid on it:** `tail.rs` (the rest of the tail along its bones), `leg.rs` (clawed feet, a tortoise's stumps with nails), `face.rs` (nostrils, mouth, a crocodile's teeth), `eye.rs` (`Eye`, snakes' too), `scutes.rs` (a crocodile's rows of ridges and the crest on its tail).
+- **`shell.rs`**: the tortoise's dome of plates with grooves between, its rim and flat underside. There is no trunk under it, so a shelled beast's tack lies on the shell (`tack/fit.rs`), and its markings are the middles of its plates.
+
+## Snakes
+
+`body/snakes.rs`: one tube of ovals from the tail's tip to the nose, built straight. `snakes/kinds.rs` has the viper's broad, wedge-shaped head on a thin neck and the python's long one.
+
+- **Its curves are the animation's** (`gait/slither.rs`), not the model's. Twelve bones along the trunk, and weights by place along it alone (`model/weights/line.rs`), bend it without pinching. Sheets show it lying in them.
+- **`ovals.rs`**: `Oval` and `through`, a smooth loft that may start on a skin. Meant for reuse: tails and long necks.
+
+## Markings by place
+
+`reptiles/marks.rs` and `snakes/marks.rs` say what is marked by where a point is along and round the body, not by noise: bands, rows of spots, a zigzag, blotches, a stripe through the eye. `marks/smooth.rs` cuts triangles along their edges by testing their corners, so a marking, or a gap between two, narrower than a triangle's side comes out as stray slivers: keep them wider, or make the body's rows finer (`TRUNK`, `CORNERS`, `OVALS`).
+
+### Cost
+
+Adults: crocodile 6,700 triangles, giant lizard 7,700, tortoise 4,500, viper 5,700, python 5,500, against 7,800, 7,800, 2,200 (8,700 with pale plates), 2,200 and 2,400 before. A model is built once, in 8 to 22 ms.
 
 ## The void skin
 

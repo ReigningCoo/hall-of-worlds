@@ -23,6 +23,7 @@ pub(super) fn lying_of(points: impl Iterator<Item = [f32; 3]>) -> Option<Lying> 
         lift: -low,
         shift: tall / 2.0,
         thick: high - low,
+        flat: false,
         fell: None,
     })
 }
@@ -58,6 +59,16 @@ pub(super) fn lay_down(corpses: Standing, meshes: Res<Assets<Mesh>>, mut command
         };
         if let Some(lying) = lying_of(points.iter().copied()) {
             let fell = (fallen.map(|fallen| fallen.since)).or(out.and_then(|out| out.fell));
+            let lying = match model.0.rig.lies_flat() {
+                true => Lying {
+                    lift: 0.0,
+                    shift: 0.0,
+                    thick: lying.shift * 2.0,
+                    flat: true,
+                    ..lying
+                },
+                false => lying,
+            };
             commands.entity(entity).insert(Lying { fell, ..lying });
         }
     }

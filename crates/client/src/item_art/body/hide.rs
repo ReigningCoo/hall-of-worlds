@@ -1,11 +1,11 @@
-//! A beast people's scales, coat or feathers, suggested by how light each triangle of its
-//! skin is: darkest along the back, palest down the front and under the tail and jaw, and
+//! A beast people's or a reptile's scales, coat or feathers, suggested by how light
+//! each triangle of its skin is: darkest along the back, palest down the front and under the tail and jaw, and
 //! no two scales quite alike. Shares of the skin's own colour, so one piece as before.
 
 use bevy::prelude::*;
 use shared::body::{Layout, People};
 
-use super::Shaped;
+use super::{Shaped, is_snake, skin};
 
 /// How dark the back is, and how much one triangle differs from the next.
 struct Hide {
@@ -27,8 +27,17 @@ fn of(layout: &Layout) -> Option<Hide> {
             back: 0.88,
             mottled: 0.045,
         }),
+        _ if is_level(layout) => Some(Hide {
+            back: 0.87,
+            mottled: 0.06,
+        }),
         _ => None,
     }
+}
+
+/// Whether it lies level, its back above rather than behind.
+fn is_level(layout: &Layout) -> bool {
+    skin::is_reptile(layout) || is_snake(layout)
 }
 
 /// Shades a skin that has no colours of its own.
@@ -36,11 +45,15 @@ pub(in crate::item_art) fn shaded(layout: &Layout, mut skin: Shaped) -> Shaped {
     let Some(hide) = of(layout).filter(|_| skin.colours.is_empty()) else {
         return skin;
     };
+    let level = is_level(layout);
     skin.colours = (skin.triangles.iter())
         .map(|face @ [a, b, c]| {
             let out = (*b - *a).cross(*c - *a).normalize_or(Vec3::Z);
-            // Behind and above, against in front and below.
-            let behind = (0.45 - out.z * 0.55 + out.y * 0.35).clamp(0.0, 1.0);
+            // Behind and above, against in front and below; above on what lies level.
+            let behind = match level {
+                true => 0.5 + out.y * 0.5,
+                false => (0.45 - out.z * 0.55 + out.y * 0.35).clamp(0.0, 1.0),
+            };
             let light = 1.0 - (1.0 - hide.back) * behind - hide.mottled * unlike(face);
             [(light.clamp(0.0, 1.0) * 255.0) as u8; 3]
         })

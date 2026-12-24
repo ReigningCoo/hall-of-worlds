@@ -36,15 +36,17 @@ mod morph;
 mod mouth;
 mod neck_and_head;
 mod neck_curve;
+mod ovals;
 mod person;
 mod plumage;
+mod reptiles;
 mod ruff;
 mod shank;
 mod shaped;
 mod shapes;
-mod shell;
 mod skin;
 mod smooth;
+mod snakes;
 mod tack;
 mod tail;
 mod trunk;
@@ -74,6 +76,7 @@ pub(super) use shapes::{blob, limb, loft, tube};
 pub(super) use skin::by_the_tail;
 pub(super) use skin::{Skin, is_person};
 pub(super) use smooth::smooth_all;
+pub(super) use snakes::is_snake;
 pub(super) use tack::{Hold, tack_on};
 pub(super) use tail::tail_path;
 #[cfg(test)]
@@ -127,6 +130,12 @@ pub(super) fn build(layout: &Layout) -> Shaped {
     if skin::is_bat(layout) {
         return birds::bat::build(layout);
     }
+    if skin::is_reptile(layout) {
+        return reptiles::build(layout);
+    }
+    if snakes::is_snake(layout) {
+        return snakes::build(layout);
+    }
     let mut triangles = Vec::new();
     trunk_and_coat(&mut triangles, layout);
     neck_and_head(&mut triangles, layout);
@@ -155,11 +164,10 @@ fn is_arm(role: Role) -> bool {
     matches!(role, Role::Arm | Role::WingArm)
 }
 
-/// The trunk, with any fleece or shell round it and humps on its back.
+/// The trunk, with any fleece round it and humps on its back.
 fn trunk_and_coat(triangles: &mut Vec<Triangle>, layout: &Layout) {
     trunk::build(triangles, layout);
     coat_shape::fleece(triangles, layout);
-    shell::shell(triangles, layout);
     humps::build(triangles, layout);
 }
 

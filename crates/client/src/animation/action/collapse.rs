@@ -23,6 +23,10 @@ fn buckled(fallen: f32) -> f32 {
 pub(in crate::animation) fn collapse_pose(body: &Body, joints: usize, fallen: f32) -> Action {
     let b = buckled(fallen);
     let mut action = Action::new(joints, trunk_of(body));
+    if body.wave.is_some() {
+        // A snake turns over where it lies (`fall`).
+        return action;
+    }
     for leg in &body.legs {
         let forelimb = leg.role == Role::Foreleg;
         // Hanging legs fold under: the thigh forwards, the knee back (a

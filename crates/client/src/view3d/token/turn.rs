@@ -70,6 +70,9 @@ pub fn turn_models(
 /// translation was set this frame (`place_camera_and_tokens`), so this adds
 /// to it once.
 fn lay_down(transform: &mut Transform, lying: &Lying, fallen: f32) {
+    if lying.flat {
+        return;
+    }
     let along = transform.rotation;
     let tip = tipped(fallen);
     let flat = Vec3::new(lying.shift, lying.lift, 0.0);

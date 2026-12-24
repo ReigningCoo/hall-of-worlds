@@ -5,9 +5,9 @@ use bevy::prelude::*;
 use shared::body::{Layout, RINGS, Ring};
 
 use super::super::coat_hair::mane_on;
-use super::super::skin::Skin;
+use super::super::skin::{Skin, is_shelled};
 use super::super::trunk::{Axes, middle_of, ring_at};
-use super::super::{Triangle, features, neck_and_head, trunk_and_coat};
+use super::super::{Triangle, features, neck_and_head, reptiles, trunk_and_coat};
 
 /// How far off a smooth skin tack keeps, as a share of the trunk's length: the skin's
 /// flat triangles reach out of its true shape in a hollow (`skin/grid.rs`).
@@ -36,8 +36,13 @@ impl Fit {
     pub(super) fn of(layout: &Layout) -> Self {
         let rings = layout.spine.rings;
         let long = (rings[RINGS - 1].along - rings[0].along) as f32;
-        let (surface, flat) = Skin::of(layout).map_or_else(
+        // Over a shell, not the little of the skin that is under it.
+        let skin = Skin::of(layout).filter(|_| !is_shelled(layout));
+        let (surface, flat) = skin.map_or_else(
             || {
+                if is_shelled(layout) {
+                    return (Surface::Faces(reptiles::shell_and_neck(layout)), FACETED);
+                }
                 let mut faces = Vec::new();
                 trunk_and_coat(&mut faces, layout);
                 neck_and_head(&mut faces, layout);

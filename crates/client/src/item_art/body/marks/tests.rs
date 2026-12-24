@@ -79,6 +79,10 @@ fn every_marking_marks_something_and_leaves_some_coat() {
             else {
                 continue;
             };
+            // A tortoise's are on its shell (`reptiles/shell.rs`).
+            if kind == CreatureKind::Tortoise {
+                continue;
+            }
             let layout = Layout::at_size(kind).unwrap();
             let (kept, marked) = split(&layout, build(&layout), Some(marks));
             assert!(!marked.is_empty(), "{kind:?} {choice}");
