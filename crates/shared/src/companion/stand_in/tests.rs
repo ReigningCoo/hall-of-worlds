@@ -92,7 +92,7 @@ fn work_piece(becomes: ItemKind, material: Material, id: u128, grams: u32) -> It
         grams,
         materials: Quality::Rare,
         history: crate::craft::WorkHistory {
-            roots: vec![(ItemKind::Blowpipe, grams.into())],
+            roots: vec![(ItemKind::Blowpipe, grams)],
             ..Default::default()
         },
         stage: 1,
