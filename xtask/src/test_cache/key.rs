@@ -2,6 +2,7 @@
 //! while running. The same key means the same results.
 
 use super::binaries::TestBinary;
+use super::link_fields;
 use std::fs;
 use std::path::Path;
 use web_delta::{hex, sha256};
@@ -59,11 +60,11 @@ pub(crate) fn of(root: &Path, binary: &TestBinary) -> Option<String> {
     let package = binary.package_dir.strip_prefix(root).ok()?;
     let package = package.to_string_lossy().replace('\\', "/");
     let (_, data) = RUN_TIME_DATA.iter().find(|(name, _)| *name == package)?;
-    let program = fs::read(&binary.path).ok()?;
+    let program = link_fields::left_out(fs::read(&binary.path).ok()?);
     Some(key(&program, root, data))
 }
 
-/// Hashes the program, then every data file by its path and contents.
+/// Hashes the program (without its link fields), then every data file by its path and contents.
 pub(crate) fn key(program: &[u8], root: &Path, data: &[&str]) -> String {
     let mut summary = format!("program {}\n", hex(&sha256(program)));
     for path in data {
