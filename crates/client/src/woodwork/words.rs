@@ -5,7 +5,7 @@
 
 use bevy::prelude::*;
 use shared::craft::CERTAIN;
-use shared::id::{Id, stand_ins};
+use shared::id::stand_ins;
 use shared::item::{Inventory, Item, ItemKind};
 use shared::woodwork::{
     Fit, MakeRefused, ProcessRefused, Product, WoodChecked, WoodRefused, process, wood_of,
@@ -41,7 +41,7 @@ pub(super) fn product_item(
                 (None, wood),
                 &checked.draft,
                 (true, quality),
-                (carried.creature, Id::stand_in(0)),
+                (carried.creature, checked.rolls),
             )?;
             Some((item, checked.product.batch))
         }

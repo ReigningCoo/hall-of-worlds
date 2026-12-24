@@ -65,6 +65,8 @@ pub fn output_item(
             construction: draft.request.construction,
             pattern: None,
             jewel: None,
+            rolls: None,
+            pot: None,
         },
     };
     if blank.becomes != draft.kind {

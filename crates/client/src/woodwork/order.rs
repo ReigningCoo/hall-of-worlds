@@ -85,8 +85,8 @@ impl Bench {
         match checked {
             Some(WoodChecked::Process(checked)) => runs.push(count(checked.input.id)),
             Some(WoodChecked::Make(checked)) => {
-                let uses = checked
-                    .with_making(|making| part_uses(making, checked.product, Id::stand_in(0)));
+                let uses =
+                    checked.with_making(|making| part_uses(making, checked.product, checked.rolls));
                 let have = |at: usize| {
                     checked
                         .parts

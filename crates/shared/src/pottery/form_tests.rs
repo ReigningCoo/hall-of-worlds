@@ -232,11 +232,19 @@ fn forming_takes_clay_and_temper_and_gives_greenware() {
     assert!(used.clay.taken() > fired);
     assert_eq!(used.temper, used.clay.taken().div_ceil(CLAY_PER_TEMPER));
     let planned = plan_forming(&making, &skilled(100));
-    let made = form(&making, used, planned.history, planned.quality, piece, None).unwrap();
+    let made = form(
+        &making,
+        used,
+        planned.history,
+        planned.quality,
+        (piece, piece),
+        None,
+    )
+    .unwrap();
     let work = made.work().expect("a work piece");
     assert!(work.is_greenware());
     assert_eq!(work.becomes, ItemKind::Vessel);
-    assert_eq!(made.name(), "Greenware Stoneware Vessel");
+    assert_eq!(made.name(), "Greenware Stoneware Cup");
     let little = clay(Material::Stoneware, 10);
     assert_eq!(
         clay_use(&forming(&jug, &row, &little, 9), piece),

@@ -8,7 +8,7 @@ use super::{
     AlloyRefused, Blank, HiltRefused, HiltTaken, SmithRefused, SmithStep, SmithWork, SmithingOrder,
     Smithy, Step,
 };
-use crate::craft::{Draft, Planned, Quench};
+use crate::craft::{Draft, MaterialUse, Planned, Quench};
 use crate::energy::ACTION_TICKS_PER_SECOND;
 use crate::id::Id;
 use crate::item::{Inventory, Item};
@@ -62,6 +62,10 @@ pub enum SmithInputs {
         draft: Draft,
         blank: Blank,
         metal: Material,
+        /// What the blank is weighed and later finished by
+        /// (`craft::roll_id`), and what it takes from the ingot.
+        rolls: Id,
+        used: MaterialUse,
     },
     /// A blank finished into `draft`'s item, with the quench liquid and its
     /// bottle.

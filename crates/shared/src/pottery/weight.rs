@@ -19,9 +19,10 @@ pub fn finishing_draft(draft: &Draft, body: Material) -> Draft {
     }
 }
 
-/// What the fired pot would weigh, its Greenware's id `work_piece`; `None`
+/// What the fired pot would weigh, rolled from `rolls` (the Greenware's
+/// `Item::rolls_from`); `None`
 /// when it can't be made so.
-pub fn fired_grams(draft: &Draft, body: Material, work_piece: Id) -> Option<u32> {
+pub fn fired_grams(draft: &Draft, body: Material, rolls: Id) -> Option<u32> {
     let draft = finishing_draft(draft, body);
     let order = ItemOrder {
         size: draft.size,
@@ -33,7 +34,7 @@ pub fn fired_grams(draft: &Draft, body: Material, work_piece: Id) -> Option<u32>
         &order,
         CreatureKind::Human,
         Id::stand_in(0),
-        finish_seed(work_piece),
+        finish_seed(rolls),
         None,
         &mut ids,
     );

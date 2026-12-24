@@ -28,9 +28,15 @@ pub(super) fn product_item(checked: &GlassChecked, wearer: CreatureKind) -> Opti
             planned,
         } => parts.with_blowing(|blowing| {
             let history = planned.history.clone();
-            let work_piece = Id::stand_in(SHOWN);
             blow(
-                blowing, *used, history, quality, wearer, work_piece, None, &mut ids,
+                blowing,
+                *used,
+                history,
+                quality,
+                wearer,
+                parts.rolls,
+                None,
+                &mut ids,
             )
             .ok()
             .map(|blown| blown.item)

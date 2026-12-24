@@ -29,8 +29,6 @@ pub(super) fn products(checked: &JewelChecked, wearer: CreatureKind) -> Vec<Item
             finishing: true, ..
         } => {
             let mut ids = stand_ins();
-            // The work piece `check_jewellery` worked out its uses for.
-            let work_piece = Id::stand_in(0);
             let done = (&planned.history, quality);
             made_item(
                 work,
@@ -38,7 +36,7 @@ pub(super) fn products(checked: &JewelChecked, wearer: CreatureKind) -> Vec<Item
                 &checked.uses,
                 done,
                 wearer,
-                work_piece,
+                checked.rolls,
                 None,
                 &mut ids,
             )

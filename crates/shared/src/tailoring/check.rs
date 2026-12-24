@@ -5,7 +5,7 @@ use super::{
     MakeRefused, Making, Process, ProcessRefused, Processed, Product, TailorJob, TailorStep,
     TailorUses, TailoringOrder, Tailorshop, plan_making, plan_process, uses,
 };
-use crate::craft::{Draft, Planned, Quench};
+use crate::craft::{Draft, Planned, Quench, roll_id};
 use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::skill::Skills;
@@ -66,8 +66,10 @@ pub struct MakeChecked {
     pub potion: Option<(Quench, Id)>,
     pub heat: bool,
     pub bench: bool,
-    /// What it takes, for a stand-in work piece (the weight is the same
-    /// for the server's: `uses` again with the real id when it lands).
+    /// What it is rolled from (`craft::roll_id`): the same item weighed here,
+    /// shown on the panel and made.
+    pub rolls: Id,
+    /// What it takes.
     pub uses: TailorUses,
     pub planned: Planned,
 }
@@ -232,12 +234,14 @@ impl Inventory {
                     None => Ok(None),
                 };
                 let (thread, fur, gold) = (one(thread)?, one(fur)?, one(gold)?);
+                let cloth = self.tailor_pieces(cloth)?;
                 let mut checked = MakeChecked {
                     product: Product::of(draft.kind, draft.request.construction)
                         .ok_or(TailorRefused::Make(MakeRefused::NotMade))?,
                     draft: *draft,
                     steps,
-                    cloth: self.tailor_pieces(cloth)?,
+                    rolls: roll_id(&cloth),
+                    cloth,
                     thread,
                     fur,
                     gold,
@@ -260,7 +264,7 @@ impl Inventory {
                 let (product, used, planned) = checked
                     .with_making(|making| {
                         let product = making.check()?;
-                        let used = uses(making, &product, Id::stand_in(0), skills)?;
+                        let used = uses(making, &product, checked.rolls, skills)?;
                         Ok((product, used, plan_making(making, skills)))
                     })
                     .map_err(TailorRefused::Make)?;

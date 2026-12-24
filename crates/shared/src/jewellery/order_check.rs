@@ -6,7 +6,7 @@ use super::{
     JewelJob, JewelRefused, JewelStep, JewelUses, JewelWork, JewelleryOrder, Jewelshop,
     plan_jewellery, uses,
 };
-use crate::craft::{Draft, Planned, Quench};
+use crate::craft::{Draft, Planned, Quench, roll_id};
 use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::skill::Skills;
@@ -29,6 +29,9 @@ pub enum JewelOrderRefused {
 #[derive(Clone, Debug)]
 pub struct JewelChecked {
     pub draft: Option<Draft>,
+    /// What it is rolled from (`craft::roll_id`): the same item weighed here,
+    /// shown on the panel and made.
+    pub rolls: Id,
     pub steps: Vec<JewelStep>,
     /// The pieces in each row, the gems and the abrasive, as they are now:
     /// each one alone, off the top of a stack (`Inventory::take_named`).
@@ -45,8 +48,7 @@ pub struct JewelChecked {
     pub bench: bool,
     pub lapidary: bool,
     pub job: JewelJob,
-    /// What it takes, for a stand-in work piece (the weight is the same
-    /// for the server's: `uses` again with the real id when it lands).
+    /// What it takes.
     pub uses: JewelUses,
     pub planned: Planned,
 }
@@ -138,11 +140,16 @@ impl Inventory {
             .map(|&id| self.carried_piece(id).map(Item::one_off))
             .collect::<Option<Vec<Item>>>()
             .ok_or(JewelOrderRefused::NotCarried)?;
+        let (top, bottom) = (
+            self.jewel_piece(order.top)?,
+            self.jewel_piece(order.bottom)?,
+        );
         let mut checked = JewelChecked {
             draft: order.draft,
+            rolls: roll_id(top.iter().chain(&bottom)),
             steps,
-            top: self.jewel_piece(order.top)?,
-            bottom: self.jewel_piece(order.bottom)?,
+            top,
+            bottom,
             gems,
             abrasive,
             abrasive_stored,
@@ -162,7 +169,7 @@ impl Inventory {
         let (job, used, planned) = checked
             .with_work(|work| {
                 let job = work.check()?;
-                let used = uses(work, &job, Id::stand_in(0))?;
+                let used = uses(work, &job, checked.rolls)?;
                 let planned = plan_jewellery(work, &job, skills);
                 Ok((job, used, planned))
             })

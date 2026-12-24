@@ -35,6 +35,8 @@ pub fn blank_piece(
         construction: None,
         pattern: None,
         jewel: Some(blank),
+        rolls: None,
+        pot: None,
     };
     new_work_piece(form, quality, id, made_at)
 }
@@ -118,6 +120,8 @@ pub fn made_item(
         construction: None,
         pattern: None,
         jewel: None,
+        rolls: None,
+        pot: None,
     };
     let piece = new_work_piece(form, quality, work_piece, made_at);
     let mut item = finish(&piece, &draft, quality, wearer, new_id(), made_at, new_id)?;

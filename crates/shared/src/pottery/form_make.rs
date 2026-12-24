@@ -3,7 +3,7 @@
 //! for every `CLAY_PER_TEMPER` grams of it, and the Greenware work piece
 //! (`craft::WorkForm` of the clay's body, at its first stage).
 
-use super::{FormRefused, Forming, form_materials, weight::fired_grams};
+use super::{FormRefused, Forming, PotShape, form_materials, weight::fired_grams};
 use crate::craft::{MaterialUse, WorkForm, WorkHistory, new_work_piece};
 use crate::id::Id;
 use crate::item::{Item, MadeAt, Quality};
@@ -23,11 +23,11 @@ pub struct ClayUse {
 }
 
 /// The clay and temper a forming takes, checked against what it was given.
-/// The weight is that of the usual make (`craft::finish_seed` of
-/// `work_piece`, the id the Greenware will have).
-pub fn clay_use(forming: &Forming, work_piece: Id) -> Result<ClayUse, FormRefused> {
+/// The weight is that of the usual make, rolled from `rolls`
+/// (`craft::finish_seed`).
+pub fn clay_use(forming: &Forming, rolls: Id) -> Result<ClayUse, FormRefused> {
     let body = forming.body().ok_or(FormRefused::WrongClay)?;
-    let grams = fired_grams(forming.draft, body, work_piece).ok_or(FormRefused::NotMade)?;
+    let grams = fired_grams(forming.draft, body, rolls).ok_or(FormRefused::NotMade)?;
     let clay = MaterialUse {
         grams,
         waste_percent: CLAY_WASTE_PERCENT,
@@ -47,14 +47,14 @@ pub fn clay_use(forming: &Forming, work_piece: Id) -> Result<ClayUse, FormRefuse
 }
 
 /// The Greenware `forming` makes at `quality` (rolled: `form_plan::rolled`),
-/// with id `work_piece` (as given to `clay_use`) and history `history`,
-/// from clay that gave `used`.
+/// weighed by `rolls` (as given to `clay_use`), with id `id` and history
+/// `history`, from clay that gave `used`.
 pub fn form(
     forming: &Forming,
     used: ClayUse,
     history: WorkHistory,
     quality: Quality,
-    work_piece: Id,
+    (rolls, id): (Id, Id),
     made_at: Option<MadeAt>,
 ) -> Result<Item, FormRefused> {
     let body = forming.body().ok_or(FormRefused::WrongClay)?;
@@ -68,8 +68,10 @@ pub fn form(
         construction: None,
         pattern: None,
         jewel: None,
+        rolls: Some(rolls),
+        pot: Some(PotShape::of(forming.draft)),
     };
-    Ok(new_work_piece(form, quality, work_piece, made_at))
+    Ok(new_work_piece(form, quality, id, made_at))
 }
 
 impl WorkForm {

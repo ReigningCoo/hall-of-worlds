@@ -126,6 +126,8 @@ pub fn make(
         construction: None,
         pattern: None,
         jewel: None,
+        rolls: None,
+        pot: None,
     };
     let piece = new_work_piece(form, quality, work_piece, made_at);
     let mut item = finish(&piece, &draft, quality, wearer, new_id(), made_at, new_id)?;

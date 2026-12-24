@@ -42,7 +42,7 @@ fn give(test: &mut TestClient, item: Item) {
 
 /// A client in an empty Dev Area, facing north from `(7, 11)`, with a
 /// Spinning Wheel at `(7, 10)` holding these tools if any.
-fn in_a_workshop(wheel: Option<Vec<(ItemKind, Quality)>>) -> TestClient {
+pub(super) fn in_a_workshop(wheel: Option<Vec<(ItemKind, Quality)>>) -> TestClient {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevGenerateArea(DevArea {
         size: 32,
@@ -92,11 +92,11 @@ fn landed(test: &mut TestClient) -> Vec<(Tailored, u32)> {
         .collect()
 }
 
-fn stock(form: StockForm, id: u128) -> Item {
+pub(super) fn stock(form: StockForm, id: u128) -> Item {
     new_item(form, Quality::Common, Id::for_test(id), None)
 }
 
-fn plain(stock: Stock, material: Cloth, grams: u32) -> StockForm {
+pub(super) fn plain(stock: Stock, material: Cloth, grams: u32) -> StockForm {
     StockForm {
         stock,
         material,

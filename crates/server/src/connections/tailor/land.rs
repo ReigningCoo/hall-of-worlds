@@ -14,7 +14,7 @@ use shared::id::Id;
 use shared::item::{Item, Quality};
 use shared::protocol::Tailored;
 use shared::stock::new_item;
-use shared::tailoring::{MakeChecked, ProcessChecked, make, offcuts, rolled, uses};
+use shared::tailoring::{MakeChecked, ProcessChecked, make, offcuts, rolled};
 
 use crate::ServerWorld;
 use crate::connections::hands::Hands;
@@ -88,10 +88,7 @@ pub(super) fn land_make(
     checked: &MakeChecked,
     (chance_roll, luck_roll): (u32, u32),
 ) -> Option<Tailored> {
-    let work_piece = new_id();
-    let skills = hands.skills();
-    let used = checked.with_making(|making| uses(making, &checked.product, work_piece, skills));
-    let used = (used.inspect_err(|why| debug!("Not at tailoring: {why:?}"))).ok()?;
+    let used = &checked.uses;
     for (part, share) in checked.cloth.iter().zip(&used.cloth) {
         take_from(hands, part, *share);
     }
@@ -126,9 +123,17 @@ pub(super) fn land_make(
         let ids = &mut new_id;
         let product = &checked.product;
         let made = make(
-            making, product, &used, history, quality, wearer, work_piece, made_at, ids,
+            making,
+            product,
+            used,
+            history,
+            quality,
+            wearer,
+            checked.rolls,
+            made_at,
+            ids,
         );
-        made.map(|made| (made, offcuts(making, &used, new_id())))
+        made.map(|made| (made, offcuts(making, used, new_id())))
     });
     let (made, offcut) = match made {
         Ok(made) => made,

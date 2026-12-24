@@ -21,7 +21,7 @@ use super::tests::{received, run};
 use crate::connections::tests::TestClient;
 
 /// A one-handed axe with id `n`.
-fn axe(n: u128) -> Item {
+pub(super) fn axe(n: u128) -> Item {
     let order = ItemOrder::plain(ItemKind::Axe, Quality::Common);
     let mut new_id = || Id::for_test(1000 + n);
     let kind = CreatureKind::Human;

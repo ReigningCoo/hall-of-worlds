@@ -17,7 +17,7 @@ use shared::craft::{MaterialUse, Taken, take_material};
 use shared::crafting_bench::Craft;
 use shared::item::{Item, Quality};
 use shared::jewellery::{
-    JewelChecked, JewelJob, Lane, cut_stone, made_blanks, made_item, reset, rolled, uses,
+    JewelChecked, JewelJob, Lane, cut_stone, made_blanks, made_item, reset, rolled,
 };
 use shared::protocol::Jewelled;
 
@@ -158,9 +158,7 @@ fn land_make(
     else {
         return None;
     };
-    let work_piece = new_id();
-    let used = checked.with_work(|work| uses(work, job, work_piece));
-    let used = (used.inspect_err(|why| debug!("Not at jewellery: {why:?}"))).ok()?;
+    let used = &checked.uses;
     let rows = [
         (top, &checked.top, used.top),
         (bottom, &checked.bottom, used.bottom),
@@ -194,10 +192,10 @@ fn land_make(
             let item = made_item(
                 work,
                 job,
-                &used,
+                used,
                 done,
                 wearer,
-                work_piece,
+                checked.rolls,
                 made_at,
                 &mut new_id,
             );
@@ -205,7 +203,7 @@ fn land_make(
                 .map(|item| vec![item])
                 .unwrap_or_default()
         }
-        false => made_blanks(work, job, &used, (history, quality), made_at, &mut new_id),
+        false => made_blanks(work, job, used, (history, quality), made_at, &mut new_id),
     });
     if *finishing && !made.is_empty() {
         take_gems(hands, checked);

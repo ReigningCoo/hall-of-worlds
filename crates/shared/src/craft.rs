@@ -19,6 +19,7 @@ mod order_size;
 mod plan;
 mod quality;
 mod quench;
+mod roll;
 mod sums;
 mod tool;
 mod work;
@@ -33,12 +34,13 @@ pub use order_size::{MOST_ORDER_ITEMS, MOST_ORDER_STEPS, named_twice, order_fits
 pub use plan::{Planned, StepUse, outcome, plan};
 pub use quality::{least_quality, tool_tenths};
 pub use quench::{QUENCH_PERCENT, Quench, Quenched};
+pub use roll::roll_id;
 pub use sums::{
     CERTAIN, LUCKY_ONCE, LUCKY_TWICE, chance, luck_steps, moved, skill_steps, square_root_up,
     steps_allowed, succeeds,
 };
 pub use tool::{ToolSkill, sub_root};
-pub use work::{WORK_LABOUR_PERCENT, WorkForm, dev_work_piece, new_work_piece};
+pub use work::{WORK_LABOUR_PERCENT, WorkForm, dev_work_piece, new_work_piece, rolled_from};
 
 #[cfg(test)]
 mod quench_tests;

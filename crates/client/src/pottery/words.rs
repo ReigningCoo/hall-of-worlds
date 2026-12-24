@@ -9,7 +9,7 @@ use shared::creature::CreatureKind;
 use shared::id::{Id, stand_ins};
 use shared::item::Item;
 use shared::lang::{Args, Lang};
-use shared::pottery::{PotChecked, Product, clay_use, fire, form};
+use shared::pottery::{PotChecked, Product, fire, form};
 
 use crate::common::written;
 
@@ -22,11 +22,10 @@ pub(super) fn product_item(checked: &PotChecked, wearer: CreatureKind) -> Option
     let quality = planned.quality;
     let parts = checked.parts();
     match checked {
-        PotChecked::Form { .. } => parts.with_forming(|forming| {
-            let work_piece = Id::stand_in(SHOWN);
-            let used = clay_use(forming, work_piece).ok()?;
+        PotChecked::Form { used, .. } => parts.with_forming(|forming| {
+            let ids = (parts.rolls, Id::stand_in(SHOWN));
             let history = planned.history.clone();
-            form(forming, used, history, quality, work_piece, None).ok()
+            form(forming, *used, history, quality, ids, None).ok()
         }),
         PotChecked::Fire { .. } => {
             let mut ids = stand_ins();
