@@ -20,7 +20,7 @@ pub(in crate::item_art) mod heads;
 pub(in crate::item_art) mod sets;
 
 /// Whether this body wears things: a people's, or a taur's upper one.
-pub(super) fn is_people(kind: CreatureKind) -> bool {
+pub(in crate::item_art) fn is_people(kind: CreatureKind) -> bool {
     Layout::of(kind).is_some_and(|layout| layout.worn_frame().is_some())
 }
 
@@ -29,7 +29,7 @@ pub(super) fn look_of(kind: CreatureKind, worn: &[WornLook]) -> Look {
     look_as(kind, Gender::Male, worn)
 }
 
-pub(super) fn look_as(kind: CreatureKind, gender: Gender, worn: &[WornLook]) -> Look {
+pub(in crate::item_art) fn look_as(kind: CreatureKind, gender: Gender, worn: &[WornLook]) -> Look {
     let looks = Appearance::default();
     // Gloves made for its own hands.
     let fingers = kind.def().fingers();
@@ -91,7 +91,8 @@ pub(super) fn with_hair(mut look: Look, styled: Option<Hair>) -> Look {
 /// things, with `HOW_DEBUG_SHEETS_HANDS=true` or `_FEET=true`, only bare with
 /// `HOW_DEBUG_SHEETS_BARE=true`, of heads only covered ones with
 /// `HOW_DEBUG_SHEETS_WORN=true`, of dressed ones women with
-/// `HOW_DEBUG_SHEETS_WOMEN=true`; `numbers.txt` as theirs; and `others.txt`, a number for
+/// `HOW_DEBUG_SHEETS_WOMEN=true`, their arms raised this many radians with
+/// `HOW_DEBUG_SHEETS_REACHING`; `numbers.txt` as theirs; and `others.txt`, a number for
 /// every other body's meshes.
 #[test]
 #[ignore = "draws pictures for people to look at"]

@@ -10,7 +10,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 use super::model::{Face, built, foot_of, hand_of, head_of, trunk_of};
-use crate::animation::Moment::{self, Flying, Rest, Sitting, Standing, Walking};
+use crate::animation::Moment::{self, Flying, Reaching, Rest, Sitting, Standing, Walking};
 use crate::item_art::Look;
 
 /// A drawing's side in pixels, unless `HOW_DEBUG_SHEETS_SIDE` says otherwise, and how
@@ -103,6 +103,8 @@ pub(in crate::item_art::tests) struct Sheet {
 pub(in crate::item_art::tests) fn sheet(rows: &[(String, Look)], shown: Shown) -> Sheet {
     let one = (std::env::var("HOW_DEBUG_SHEETS_SIDE").ok())
         .map_or(SIDE, |side| side.parse().expect("pixels"));
+    let reaching = (std::env::var("HOW_DEBUG_SHEETS_REACHING").ok())
+        .map(|raised| raised.parse().expect("radians"));
     let columns = match shown {
         Shown::Creature => CREATURE_VIEWS.len(),
         _ => VIEWS.len(),
@@ -123,8 +125,9 @@ pub(in crate::item_art::tests) fn sheet(rows: &[(String, Look)], shown: Shown) -
                 .collect(),
         };
         for (column, (turn, tilt, moment, close)) in views.into_iter().enumerate() {
-            // Sat down where it would stand, if asked.
+            // Sat down or its arms raised where it would stand, if asked.
             let moment = match moment {
+                Standing if let Some(raised) = reaching => Reaching(raised),
                 Standing if super::on("HOW_DEBUG_SHEETS_SITTING") => Sitting,
                 moment => moment,
             };

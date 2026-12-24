@@ -24,12 +24,14 @@ mod hands;
 mod hips;
 mod line;
 pub(super) mod shell;
+mod shoulders;
 
 use flesh::Flesh;
 use hands::Hands;
 use hips::Hips;
 use line::Line;
 use shell::Shell;
+use shoulders::Shoulders;
 
 /// The most joints a point moves with (Bevy's four).
 const MOST: usize = 4;
@@ -54,6 +56,8 @@ pub(super) struct Weigher<'a> {
     shell: Option<Shell>,
     /// A people's, which bend there more smoothly.
     hips: Option<Hips>,
+    /// A people's on two legs, which its body goes with but not the arms below them.
+    shoulders: Option<Shoulders>,
     /// A people's, each moving as one piece from its wrist.
     hands: Option<Hands>,
     /// What was worked out already: a model's pieces, outline and skin share most of
@@ -78,7 +82,7 @@ impl Among {
         if matches!(joint.role, JointRole::Feathered(_)) {
             return false;
         }
-        let forearm = matches!(joint.role, JointRole::Limb(role) if is_arm(role)) && joint.bone > 0;
+        let forearm = is_arm_joint(joint) && joint.bone > 0;
         match self {
             Among::Body => true,
             Among::NoForearms => !forearm,
@@ -89,6 +93,10 @@ impl Among {
 
 fn is_arm(role: Role) -> bool {
     matches!(role, Role::Arm | Role::WingArm)
+}
+
+fn is_arm_joint(joint: &RigJoint) -> bool {
+    matches!(joint.role, JointRole::Limb(role) if is_arm(role))
 }
 
 impl<'a> Weigher<'a> {
@@ -106,6 +114,7 @@ impl<'a> Weigher<'a> {
             line: None,
             shell: None,
             hips: None,
+            shoulders: None,
             hands: None,
             known: RefCell::default(),
         }
@@ -115,11 +124,13 @@ impl<'a> Weigher<'a> {
     /// with a people's hips
     /// and its hands, held in these grips.
     pub(super) fn of(rig: &'a Rig, layout: &Layout, grips: Grips) -> Self {
+        let hips = Hips::of(rig, layout);
         Self {
             flesh: Flesh::of(layout),
             line: Line::of(rig, layout),
             shell: Shell::of(rig, layout),
-            hips: Hips::of(rig, layout),
+            shoulders: hips.as_ref().and_then(|_| Shoulders::of(rig)),
+            hips,
             hands: Hands::of(rig, layout, grips),
             ..Self::new(rig)
         }
@@ -133,7 +144,8 @@ impl<'a> Weigher<'a> {
     /// The same for a point of a dressed body's trunk, legs or head, or of what is
     /// worn on them: never the forearms or hands (an arm's bones past the upper
     /// arm), which hang beside the hips, so a hem there stays put when they move.
-    /// The upper arms still share the shoulders, so the seam there stays closed.
+    /// The upper arms still share the shoulders, so the seam there stays closed; a
+    /// people's only by their shoulder end, as the elbow hangs beside the waist.
     pub(super) fn body_at(&self, at: Vec3) -> Weights {
         self.among(at, Among::NoForearms)
     }
@@ -182,7 +194,11 @@ impl<'a> Weigher<'a> {
                 return weights;
             }
         }
+        let shoulders = (self.shoulders.as_ref()).filter(|_| among == Among::NoForearms);
         let bare = |joint: &RigJoint| match among.may(joint) {
+            true if shoulders.is_some() && is_arm_joint(joint) => {
+                distance_to(at, joint.from, Shoulders::end(joint))
+            }
             true => distance_to(at, joint.from, joint.to),
             false => f32::MAX,
         };
@@ -226,7 +242,10 @@ impl<'a> Weigher<'a> {
         }
         let weights = match &self.hands {
             Some(hands) if among == Among::Arms => hands.bent(at, weights),
-            _ => weights,
+            _ => match shoulders {
+                Some(shoulders) => shoulders.lowered(at, self.rig, weights),
+                None => weights,
+            },
         };
         match &self.hips {
             Some(hips) => hips.bent(at, weights),
