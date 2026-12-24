@@ -5,6 +5,7 @@ Vessels (drinks plan PR 2, `docs/context/drinks.md`): one item kind, `ItemKind::
 ## Files
 
 - `crates/shared/src/vessel.rs`: the module list and re-exports. Tests in `vessel/tests.rs`.
+- `vessel/any.rs`: `any_vessel`: which of a craft's own vessels a run makes when its draft asks for none, among those it can.
 - `vessel/kind.rs`: `VesselKind`.
 - `vessel/form.rs`: `VesselForm`, `Item::vessel`.
 - `vessel/drink.rs`: `SERVING_ML`, `VesselForm::drinkable`, `drunk`, `Item::is_drinkable_vessel`.

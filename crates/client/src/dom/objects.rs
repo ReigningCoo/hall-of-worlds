@@ -1,6 +1,7 @@
 //! `object`: one thing shown, named by its `for`. `type="item"`: the item with
 //! that id, drawn as in a grid (its picture or cells, its quality's edge,
-//! glow, set edge and count) and named when the pointer is on it. What the
+//! glow, set edge and count; made smaller to fit a `width` and `height`
+//! given) and named when the pointer is on it. What the
 //! client doesn't know yet is asked of the server, and shows as an empty cell
 //! until it answers. `type="ability"`: the ability of that name
 //! (`KnownAbilities`), as on the Abilities page.
@@ -9,6 +10,7 @@ use bevy::prelude::*;
 use shared::id::Id;
 use shared::item::Item;
 
+use super::attrs::Length;
 use super::object_ability::{AbilityCell, AbilityThing, KnownAbilities};
 use super::parts::Element;
 use super::tag::Tag;
@@ -16,6 +18,10 @@ use crate::common::{KnownItem, KnownItems};
 use crate::widgets::{
     CELL, GRID_COLOUR, GRID_LINE, ItemLook, ItemName, spawn_ability, spawn_item_cells,
 };
+
+mod fitted;
+
+use fitted::{fitted, room, shrunk};
 
 /// On an `object`'s element: what it last drew.
 #[derive(Component, Default)]
@@ -105,17 +111,22 @@ pub(super) fn show_objects(
             }
             Drawn::Item(item) => {
                 let shape = item.shape();
-                let room = Node {
-                    width: px(shape.width as f32 * CELL),
-                    height: px(shape.height as f32 * CELL),
-                    flex_shrink: 0.0,
-                    ..default()
+                let cells = Vec2::new(shape.width as f32, shape.height as f32) * CELL;
+                let given = match (element.attrs.width, element.attrs.height) {
+                    (Some(Length::Pixels(width)), Some(Length::Pixels(height))) => {
+                        Some((width, height))
+                    }
+                    _ => None,
                 };
+                let scale = fitted(cells, given);
                 let name = ItemName((**item).clone());
                 let look = ItemLook::of(item);
                 object.with_children(|object| {
-                    object.spawn(room).with_children(|room| {
-                        spawn_item_cells(room, look, shape, (0.0, 0.0), false, |_, _| name.clone());
+                    object.spawn(room(cells * scale)).with_children(|outer| {
+                        outer.spawn(shrunk(cells, scale)).with_children(|inner| {
+                            let named = |_, _| name.clone();
+                            spawn_item_cells(inner, look, shape, (0.0, 0.0), false, named);
+                        });
                     });
                 });
             }

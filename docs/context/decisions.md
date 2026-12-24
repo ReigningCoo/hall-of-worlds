@@ -2570,3 +2570,7 @@ Owner's decisions (shadows plan PR 5, `shadows.md`). The coloured discs told fee
 ## 2026-12-23: What is worn is soft or hard by its make, not by its place
 
 People models plan PR 6 (`people-models.md`). Each form says which of its parts are soft (`Made::soft`): cloth, leather, padding and mail are shaded smooth and plate, scales and fittings keep hard edges, so a mail coif and a wool hood read as cloth and a helmet does not. Clothes still have one cut for both sexes (owner), and what gaped was closed by the garments themselves (sleeves over the shoulder, yokes round the neck) rather than by changing any body.
+
+## 2026-12-24: A craft's run is rolled from what goes into it
+
+A making's open options (length, cut, vessel) decide its weight, and so whether there is enough material. They are rolled from an id hashed from the pieces used and how much of each there is (`shared::craft::roll_id`), and that one roll serves the panel, the server's check and the making, for every craft: what may begin is what is made. Checking for the heaviest it could be was the other way, but refuses pieces that are enough for most, and the panel could still show another item than the one made.

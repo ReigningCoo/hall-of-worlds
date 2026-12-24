@@ -3,8 +3,11 @@
 
 use super::{BOTTLE_ML, TailorChecked, TailorJob, TailorRefused, TailoringOrder, Tailorshop};
 use crate::id::Id;
-use crate::item::Inventory;
+use crate::item::{Inventory, Item};
 use crate::skill::Skills;
+
+/// Bottles of Dye, one item each, and how many come from each stack.
+type DyeTaken = (Vec<Item>, Vec<(Id, u32)>);
 
 /// Only as many bottles as `ml` of dye needs, from the first stacks first.
 pub fn bottles_for(dyes: &[(Id, u32)], ml: u32) -> Vec<(Id, u32)> {
@@ -44,5 +47,23 @@ impl Inventory {
             TailorJob::Process { dyes, .. } | TailorJob::Make { dyes, .. } => *dyes = needed,
         }
         self.check_tailoring_row(&order, shop, skills)
+    }
+
+    /// So many bottles from each carried stack named, or all it has left,
+    /// one item each, and how many from each.
+    pub(super) fn tailor_bottles(&self, stacks: &[(Id, u32)]) -> Result<DyeTaken, TailorRefused> {
+        let (mut bottles, mut taken) = (Vec::new(), Vec::new());
+        for &(id, count) in stacks {
+            let stack = self.carried_piece(id).ok_or(TailorRefused::NotCarried)?;
+            let count = count.min(stack.count());
+            if count == 0 {
+                return Err(TailorRefused::NotCarried);
+            }
+            taken.push((id, count));
+            let mut one = stack.top().clone();
+            one.above.clear();
+            bottles.extend(std::iter::repeat_n(one, count as usize));
+        }
+        Ok((bottles, taken))
     }
 }

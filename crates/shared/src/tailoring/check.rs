@@ -94,9 +94,6 @@ impl MakeChecked {
     }
 }
 
-/// Bottles of Dye, one item each, and how many come from each stack.
-type DyeTaken = (Vec<Item>, Vec<(Id, u32)>);
-
 /// What one run of an order does.
 #[derive(Clone, Debug)]
 pub enum TailorChecked {
@@ -131,24 +128,6 @@ impl Inventory {
             .map(|&id| self.carried_piece(id).cloned())
             .collect::<Option<Vec<Item>>>()
             .ok_or(TailorRefused::NotCarried)
-    }
-
-    /// So many bottles from each carried stack named, or all it has left,
-    /// one item each, and how many from each.
-    fn tailor_bottles(&self, stacks: &[(Id, u32)]) -> Result<DyeTaken, TailorRefused> {
-        let (mut bottles, mut taken) = (Vec::new(), Vec::new());
-        for &(id, count) in stacks {
-            let stack = self.carried_piece(id).ok_or(TailorRefused::NotCarried)?;
-            let count = count.min(stack.count());
-            if count == 0 {
-                return Err(TailorRefused::NotCarried);
-            }
-            taken.push((id, count));
-            let mut one = stack.top().clone();
-            one.above.clear();
-            bottles.extend(std::iter::repeat_n(one, count as usize));
-        }
-        Ok((bottles, taken))
     }
 
     /// A carried bottle named, as a quench (water or a potion); `wrong` if
