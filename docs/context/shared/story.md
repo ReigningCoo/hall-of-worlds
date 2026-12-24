@@ -1,6 +1,6 @@
 # shared: story
 
-Quests' stories: who is in them (households, pets, named bosses), where they went (unnamed places, direction and distance from a town), and the stories themselves: a reason and beats chosen from the text seed for a quest's facts, in up to three paragraphs, sent as a `Story` the client words in its language. Names are sounds and never translated; everything else is a value (`lang::Selector`). Plan: `story-text.md`; catalogue: `research-story-plots.md`.
+Quests' stories: who is in them (households, pets, named bosses), where they went (unnamed places, direction and distance from a town), and the stories themselves: a reason and beats chosen from the text seed for a quest's facts, in up to three paragraphs, sent as a `Story` the client words in its language. Names are sounds and never translated; everything else is a value (`lang::Selector`). Plan: `docs/context/design/quests.md`; catalogue: `research-story-plots.md`.
 
 ## Files
 
@@ -28,7 +28,7 @@ Quests' stories: who is in them (households, pets, named bosses), where they wen
 
 ## Used by
 
-- `shared::quest` (`telling.rs`: builds each quest's `Request` and tells it); later the server sends `Story`s and the client renders them.
+- `shared::quest` (`telling.rs`: builds each quest's `Request` and tells it); the server sends `Story`s and the client renders them.
 
 ## Notes
 

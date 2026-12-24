@@ -1,4 +1,4 @@
-//! Moving on levels in units (free positions, `docs/context/free-positions.md`).
+//! Moving on levels in units (free positions, `docs/context/design/movement-senses.md`).
 //!
 //! **The map's measure.** Positions in `Position`, `Teleported`, `DevTeleport`,
 //! `EntityLook` and `Stretch` are counted as the map the player is on counts

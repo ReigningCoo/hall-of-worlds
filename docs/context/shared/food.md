@@ -1,6 +1,6 @@
 # shared: food
 
-Food items (cooking plan PR 6, `docs/context/cooking.md`): what cooking makes. The long processes (PR 12: koji, moromi pressed into soy sauce, miso, aged cheese) are kinds of intermediate too. A Dish (`ItemKind::Dish`) is real food in servings, eaten anywhere for Well Fed; an intermediate (`ItemKind::Intermediate`) is a row stopped early (dough, noodles, roux, stock, butter, fresh cheese, warm milk, yoghurt) that starts a later row from a source space, resting on a clock run by warmth. Cultures are strains on the Yeast item (`yeast::Strain`). The rules of cooking themselves are `shared::cooking`; nothing cooks yet (the server's Cook ability is plan PR 9), so these come from Give Item.
+Food items (cooking plan PR 6, `docs/context/design/food-gathering.md`): what cooking makes. The long processes (PR 12: koji, moromi pressed into soy sauce, miso, aged cheese) are kinds of intermediate too. A Dish (`ItemKind::Dish`) is real food in servings, eaten anywhere for Well Fed; an intermediate (`ItemKind::Intermediate`) is a row stopped early (dough, noodles, roux, stock, butter, fresh cheese, warm milk, yoghurt) that starts a later row from a source space, resting on a clock run by warmth. Cultures are strains on the Yeast item (`yeast::Strain`). The rules of cooking themselves are `shared::cooking`; nothing cooks yet (the server's Cook ability is plan PR 9), so these come from Give Item.
 
 ## Files
 
@@ -43,5 +43,5 @@ Food items (cooking plan PR 6, `docs/context/cooking.md`): what cooking makes. T
 ## Notes
 
 - Claude's choices for the owner to tune: the curves' hours, 300 g servings, the warmth line, cultures' paces and qualities, intermediates not eaten by themselves, the tint's colours, carried food resting at 20 °C and ground food at the land's yearly temperature (`Habitat::celsius` where the player stands; indoors and underground the same for now), a yoghurt culture not fed (a new one is taken from each batch).
-- No trade exists yet: Dishes are bought and sold once shops trade (taverns later).
+- Taverns don't stock Dishes yet.
 - Claude's choices in the long processes (PR 12, for the owner to tune): only soybeans make koji (no rice koji yet); moromi, miso and cheese age wherever they rest (carried, on the ground, in a Range's storage) rather than only in a cask, on game days as casks do; 3 steps at most; salt is the Salt item (`Source::Pantry`), Salt Water counting as water; the mash left after pressing is not kept.

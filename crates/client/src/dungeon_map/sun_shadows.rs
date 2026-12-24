@@ -1,5 +1,5 @@
 //! Shadows from the sun or the brightest moon in sites and the wilderness
-//! (shadows plan PR 2, `docs/context/shadows.md`): purely visual, and only as
+//! (shadows plan PR 2, `docs/context/design/looks-sound.md`): purely visual, and only as
 //! Graphics › Shadows allows.
 //!
 //! Sites' surfaces are lit by radiance, not by Bevy's lights, so the one

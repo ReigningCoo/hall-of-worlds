@@ -1,6 +1,6 @@
 # shared: spell
 
-Designed spells' rules (magic plan PR 2, `docs/context/magic-system.md`): a spell's steps as data, checking a design against the caster's skills, its Mana cost, Void's reversal, the combination table, when it is cast automatically, and its automatic name, and what each where step hits (PR 3). Pure rules both sides use, the spellbook (PR 4) on the sheet, casting's timing, Heal's amount, spells' keys for the action bar and the rule that spells never kill the caster or friends (PR 5), missiles' flight (PR 6), and how wheres look for drawing (PR 7); the casting itself is the server's (`connections/cast.rs`). The Heal ability is gone: the Heal spell took its place.
+Designed spells' rules (magic plan PR 2, `docs/context/design/magic.md`): a spell's steps as data, checking a design against the caster's skills, its Mana cost, Void's reversal, the combination table, when it is cast automatically, and its automatic name, and what each where step hits (PR 3). Pure rules both sides use, the spellbook (PR 4) on the sheet, casting's timing, Heal's amount, spells' keys for the action bar and the rule that spells never kill the caster or friends (PR 5), missiles' flight (PR 6), and how wheres look for drawing (PR 7); the casting itself is the server's (`connections/cast.rs`). The Heal ability is gone: the Heal spell took its place.
 
 ## Files
 

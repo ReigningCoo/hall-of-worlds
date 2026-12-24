@@ -1,5 +1,5 @@
 //! What a full bottle holds: a `Liquid`, a water, an oil or a potion (brewing
-//! plan, owner, 2026-11-17: `docs/context/brewing.md`), and `LiquidKind`, the
+//! plan, owner, 2026-11-17: `docs/context/design/crafting.md`), and `LiquidKind`, the
 //! same without a potion's contents, for asking for one.
 
 use serde::{Deserialize, Serialize};

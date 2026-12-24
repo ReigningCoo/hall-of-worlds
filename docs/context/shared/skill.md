@@ -1,6 +1,6 @@
 # shared: skill
 
-The skill tree as data: every node (Combat › Melee › Longsword › Longsword), what it leans on, and how much one creature has practised each. Practice comes from blows (`combat`), at most once per skill every 5 seconds (`Windows`). Rust takes set-aside skills back towards a floor, by playtime (`rust.rs`). Not yet: checks or specialising (plan: `docs/context/abilities-skills.md`).
+The skill tree as data: every node (Combat › Melee › Longsword › Longsword), what it leans on, and how much one creature has practised each. Practice comes from blows (`combat`), at most once per skill every 5 seconds (`Windows`). Rust takes set-aside skills back towards a floor, by playtime (`rust.rs`). Checks are `combat`'s (`power.rs`). Not yet: specialising (`docs/context/design/characters.md`).
 
 ## Files
 

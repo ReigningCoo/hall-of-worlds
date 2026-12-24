@@ -1,5 +1,5 @@
-//! Rust: skills wearing back towards a floor, by playtime (`docs/context/abilities-skills.md`,
-//! "Rust and opposition"). Each node keeps a clock, the playtime before which it can't
+//! Rust: skills wearing back towards a floor, by playtime
+//! (`docs/context/design/characters.md`, "Rust"). Each node keeps a clock, the playtime before which it can't
 //! rust again; disuse, opposition (`opposition.rs`) and dying each take steps, and
 //! using a node pushes its own clock on. Integers only: client and server agree.
 

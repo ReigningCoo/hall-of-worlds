@@ -1,6 +1,6 @@
 # shared: tack
 
-Pets' tack (companions' home plan PR 9, `docs/context/companions-home.md`): collars, panniers and saddles a beast wears, each a container whose pack is all a pet carries. Not the companion (`shared::companion`), nor riding or Carry (left for later).
+Pets' tack (companions' home plan PR 9, `docs/context/design/social.md`): collars, panniers and saddles a beast wears, each a container whose pack is all a pet carries. Not the companion (`shared::companion`), nor riding or Carry (left for later).
 
 ## Files
 

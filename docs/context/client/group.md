@@ -1,6 +1,6 @@
 # client: group
 
-Groups (the owner's name for parties; groups plan PRs 2 and 3 of 6, `docs/context/groups.md`): the player's group as the server tells it, kept in `common::OwnGroup`, with the companions down the left (companions plan PR 3, `CompanionNews::Shown`); the invite requester (Allow / Deny); the Group panel (G, the Group button, or chat's `/group`); the other members down the left (picture, Health and Mana bars, effects). Not the rules (`shared::group`, the server's `connections/group`), nor the `/group` commands and the Group chat tab (`client: chat`).
+Groups (the owner's name for parties; groups plan PRs 2 and 3 of 6, `docs/context/design/social.md`): the player's group as the server tells it, kept in `common::OwnGroup`, with the companions down the left (companions plan PR 3, `CompanionNews::Shown`); the invite requester (Allow / Deny); the Group panel (G, the Group button, or chat's `/group`); the other members down the left (picture, Health and Mana bars, effects). Not the rules (`shared::group`, the server's `connections/group`), nor the `/group` commands and the Group chat tab (`client: chat`).
 
 ## Files
 

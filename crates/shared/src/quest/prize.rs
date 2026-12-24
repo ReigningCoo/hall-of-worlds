@@ -1,5 +1,5 @@
 //! What the artifact line's end pays: an artifact, or the planet's own set
-//! item (decisions.md: one per planet, from the planet's seed, so players may
+//! item (docs/context/design/quests.md: one per planet, from the planet's seed, so players may
 //! later learn what each planet has), a piece of one of the pool's sets
 //! (any kind a set may have: `shared::item_set`). Artifacts are only
 //! weapons, armour pieces and jewellery: things with quality worth carrying

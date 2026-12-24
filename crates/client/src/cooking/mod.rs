@@ -1,4 +1,4 @@
-//! The Cooking panel (cooking plan PR 10, `docs/context/cooking.md`): opened
+//! The Cooking panel (cooking plan PR 10, `docs/context/design/food-gathering.md`): opened
 //! by the Cook ability, it builds a process from the kitchen tools, dragged
 //! down into a grid of two rows (a step clicked joins both rows), each step
 //! with drop spaces for foods, water, milk and honey, each row with a space

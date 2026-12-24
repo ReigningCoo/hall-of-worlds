@@ -1,5 +1,5 @@
 //! Logging in and choosing a character: what happens between `Hello` and
-//! `Welcome`. See "Accounts" in `docs/context/architecture.md`.
+//! `Welcome`. See "Accounts" in `docs/context/design/server.md`.
 
 use std::fmt;
 

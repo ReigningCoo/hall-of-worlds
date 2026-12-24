@@ -1,6 +1,6 @@
 # shared: pet
 
-Pets sold by towns (companions plan PR 7, `docs/context/companions.md`): which animals a town's Inn sells as pets, what each costs, and the stock item standing for one (`ItemKind::Pet`) until it is bought. Not the companion itself (`shared::companion`), nor making one on the server (`companions/bought.rs`).
+Pets sold by towns (companions plan PR 7, `docs/context/design/social.md`): which animals a town's Inn sells as pets, what each costs, and the stock item standing for one (`ItemKind::Pet`) until it is bought. Not the companion itself (`shared::companion`), nor making one on the server (`companions/bought.rs`).
 
 ## Files
 

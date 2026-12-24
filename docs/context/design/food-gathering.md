@@ -49,7 +49,7 @@ Letting go of food on the clothes panel eats it. Food can also go on the action 
 - **Effects** on attributes, Health or Mana last as long as the full healing would and nothing ends them early, so harm from raw food is felt.
 - **Herbs** give a weak dose of their first effect for 30 seconds, stronger with quality as far as Herbalism reaches. Herbs that bear fruit give the fruit's healing and effects as well (owner).
 - Healing from food replaces earlier food. A herb's dose, food's healing and a poison run side by side.
-- **Kind-only foods:** Bread (anyone), Dwarven Bread (dwarves only; others are refused) and Raw Meat (heals orcs and goblins, poisons others) are the owner's placeholders for food that depends on who eats it. They come only from the debug menu. Butchered meat can't be eaten raw by anyone; it is for cooking.
+- **Kind-only foods:** Bread (anyone), Dwarven Bread (dwarves only; others are refused) and Raw Meat (heals orcs and goblins, poisons others) are the owner's placeholders for food that depends on who eats it. They come only from the debug menu. Butchered meat can't be eaten raw by anyone yet. It is to take Raw Meat's rule, and the placeholder Raw Meat and Bread are to go (owner).
 
 ## Poisons
 
@@ -164,7 +164,7 @@ Each yeast keeps its own clock, even in a stack (owner). It is fed with a sack o
 - **Quality** is the yeasts' average, a step less for cordial or whole fruit, and another for a pine cask.
 - **Ageing sealed** in oak raises it: 1 step for ale, cider and perry, 2 for fruit wine, 3 for wine. Pine spoils it, and other woods do little or nothing. A cask toasted in Woodwork ages faster.
 - **In glass**, a sealed bottle ages at half oak's pace, to one step less than oak. Bottles age anywhere (owner). Nothing in an open tankard ages or turns: it keeps no clock.
-- **Vinegar:** an opened cask's drink turns in 6 game days plus a quarter of its strength squared: 12 at 5%, 42 at 12%, never from 20%.
+- **Vinegar:** an opened cask's drink turns in 6 game days plus a quarter of its strength squared: 12 at 5%, 42 at 12%, never from 20%. Only a cask's drink turns: one poured into a jug keeps, which is accepted for now (owner).
 - Opened juice doesn't spoil: after 2 game days it ferments wild into a Poor drink (owner).
 
 The owner set the division by 68, the vinegar rule's shape and roughly these times. The other numbers are first guesses.
@@ -196,7 +196,7 @@ Castles (80%), stone towers (50%) and wooden towers (40%) may have one room of 3
 - **Warmth for yeast and casks' clocks**, as cooking's have.
 - **Taking a culture** from yoghurt or koji: the rule exists but no action uses it. Also rice koji.
 - **Dishes** on the action bar, food on the ground drawn as itself, and a hearth's storage in the Cooking panel.
-- **Recipes needing far less than a bottle** (Boiled Egg wants 10 ml) can't be cooked from bottles. How to fix this isn't settled.
+- **Recipes needing far less than a bottle** (Boiled Egg wants 10 ml) can't be cooked from bottles. Part of a bottle is to be used (owner).
 - **Writing and copying recipe scrolls**, and Alchemy scrolls.
 - **Herbs:** drying, seeds and planting (which will practise the Herbs skill, as nothing does now), harm from handling, buying one teaching its name, and Herbalism practice, books and teachers teaching effects.
 - **Dye plants** such as indigo and safflower growing instead of only being bought. Marshes for marsh plants.

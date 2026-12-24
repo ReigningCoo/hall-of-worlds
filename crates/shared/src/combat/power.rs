@@ -1,6 +1,6 @@
 //! Power: how good a creature is at something, for setting one side against the
 //! other. The plan's rule: attribute factor × skill value, so doubling either
-//! doubles power (`docs/context/abilities-skills.md`, Checks).
+//! doubles power (`docs/context/design/combat.md`).
 
 use crate::sheet::{Attribute, Attributes};
 

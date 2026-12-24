@@ -1,6 +1,6 @@
 # Research: armour for the arms
 
-Done 2026-11-03 by the Arms chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/Sy79oKap5F6v5YdHU3rY6i) and accepted all six recommendations; the answers are recorded below and in `decisions.md`. Code: `crates/shared/src/armour/arms/`, `crates/client/src/item_art/armour/arms/`.
+Done 2026-11-03 by the Arms chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/Sy79oKap5F6v5YdHU3rY6i) and accepted all six recommendations; the answers are recorded below and in `design/items.md`. Code: `crates/shared/src/armour/arms/`, `crates/client/src/item_art/armour/arms/`.
 
 Evidence: **S** sourced (Wikipedia quote), **W** worked out, **E** estimate or general knowledge.
 

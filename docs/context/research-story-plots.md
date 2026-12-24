@@ -1,6 +1,6 @@
 # Research: story plots for quest text
 
-Research for the Flavour text plan (`docs/context/story-text.md`), done 2026-11-12 in chat `local_c00633de` for parent `local_78a84702`. It is the catalogue `shared::story` (Flavour text PR 3) is built from: why givers ask, the backstory beats and complications, what each beat needs, which quest goals and pois it fits, and how beats make up to three paragraphs. Summaries only: no source text is reproduced. **Owner** marks the owner's decisions, reviewed 2026-11-12.
+Research for the Flavour text plan (`design/quests.md`), done 2026-11-12 in chat `local_c00633de` for parent `local_78a84702`. It is the catalogue `shared::story` (Flavour text PR 3) is built from: why givers ask, the backstory beats and complications, what each beat needs, which quest goals and pois it fits, and how beats make up to three paragraphs. Summaries only: no source text is reproduced. **Owner** marks the owner's decisions, reviewed 2026-11-12.
 
 ## Owner's decisions (2026-11-12)
 

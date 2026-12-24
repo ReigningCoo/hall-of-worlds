@@ -1,5 +1,5 @@
 //! Sheets of every four-legged animal's model, for comparing before and after a
-//! change (`docs/context/animal-models.md` says how to take them): an animal a
+//! change (`docs/context/client/models-howto.md` says how to take them): an animal a
 //! picture, a row for each sex and stage of its life that looks different, seen from
 //! the same places every time and at two moments of its walk. Drawn from the meshes
 //! the game is given, by a small drawing of its own (`raster`), so no window or

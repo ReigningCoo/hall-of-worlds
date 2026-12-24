@@ -1,5 +1,5 @@
 //! The Cooking panel's Recipes tab (recipes plan PR 5, on `craft_panel`'s
-//! book rows since crafting panels plan PR 3, `docs/context/recipes.md`):
+//! book rows since crafting panels plan PR 3, `docs/context/design/food-gathering.md`):
 //! the tab bar (Cook, Recipes), the recipe book listed favourites first,
 //! then latest first, each row the dish's picture with its popup, its name
 //! (own recipes in ink) and where it is from, the beyond-skill note, the

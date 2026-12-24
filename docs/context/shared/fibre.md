@@ -1,6 +1,6 @@
 # shared: fibre
 
-Raw fibre's data (tailoring plan PR 1): every fibre, what thread it spins into, the kept animal it comes from, and its traits for Tailoring's rules (PR 3). Raw fibre items themselves are stock (`shared::stock`'s `Stock::Fibre`); shearing and growing wait for the gathering plan. Plan: `docs/context/tailoring.md`; research: `research-tailoring.md`.
+Raw fibre's data (tailoring plan PR 1): every fibre (14), what thread it spins into, the kept animal it comes from, and its traits for Tailoring's rules (PR 3). Raw fibre items themselves are stock (`shared::stock`'s `Stock::Fibre`); shearing and growing wait for the gathering plan. Plan: `docs/context/design/crafting.md`; research: `research-tailoring.md`.
 
 ## Files
 

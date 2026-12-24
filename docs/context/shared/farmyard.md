@@ -1,6 +1,6 @@
 # shared: farmyard
 
-Milk, eggs and honey as items (cooking plan PR 3, `docs/context/cooking.md`): one of each for every kept animal giving it in `shared::livestock`'s produce (11 milks, 7 eggs, honey from honeybees). Milk and honey are liquids (`potion::Liquid::Milk`, `Liquid::Honey`, by animal key), held by the millilitre in bottles, vessels and casks as water is, poured by `shared::pour`; eggs are counted items stacking by animal. Not given by animals yet: livestock production hooks in later (owner, 2026-11-21). Not eaten or cooked yet either: cooking (plan PRs 4 on) finds them through `cooking::Ingredients::of_form`.
+Milk, eggs and honey as items (cooking plan PR 3, `docs/context/design/food-gathering.md`): one of each for every kept animal giving it in `shared::livestock`'s produce (11 milks, 7 eggs, honey from honeybees). Milk and honey are liquids (`potion::Liquid::Milk`, `Liquid::Honey`, by animal key), held by the millilitre in bottles, vessels and casks as water is, poured by `shared::pour`; eggs are counted items stacking by animal. Not given by animals yet: livestock production hooks in later (owner, 2026-11-21). Not eaten or cooked yet either: cooking (plan PRs 4 on) finds them through `cooking::Ingredients::of_form`.
 
 ## Files
 

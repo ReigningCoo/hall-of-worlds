@@ -1,4 +1,4 @@
-//! Casks (drinks plan PR 1, `docs/context/drinks.md`): wooden casks in eight
+//! Casks (drinks plan PR 1, `docs/context/design/food-gathering.md`): wooden casks in eight
 //! sizes from the English brewers' (Pin to Tun) and five woods, holding one
 //! liquid (`shared::potion`'s) by the litre. One item kind, `ItemKind::Cask`,
 //! not counted; its form says its size, wood and what is in it. Collect Water

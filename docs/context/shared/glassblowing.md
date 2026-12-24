@@ -1,6 +1,6 @@
 # shared: glassblowing
 
-Glassblowing (glass and pottery plan PR 2, owner 2026-12-01; the plan and its decisions are `docs/context/glass-pottery.md`): two processes on `shared::craft`, each a row of steps with one of five tools, each tool with its own sub-skill under `crafting/glassblowing`. Melting gives Glass stock by grams and colour; blowing makes a draft's bottle, vessel or apparatus from it. Both only at a lit Glass Furnace (`crafting_bench::Craft::GlassFurnace`, its lehr its own) or a town's by its Glassworks. Glass's goods (colours, colourants, Sand, Soda, Lime) are `shared::glass`; the order the server runs is PR 4 (`GlassblowingOrder`, `check_glassblowing`; the server's `connections/glass_pottery/`), the panel PR 5.
+Glassblowing (glass and pottery plan PR 2, owner 2026-12-01; the plan and its decisions are `docs/context/design/crafting.md`): two processes on `shared::craft`, each a row of steps with one of five tools, each tool with its own sub-skill under `crafting/glassblowing`. Melting gives Glass stock by grams and colour; blowing makes a draft's bottle, vessel or apparatus from it. Both only at a lit Glass Furnace (`crafting_bench::Craft::GlassFurnace`, its lehr its own) or a town's by its Glassworks. Glass's goods (colours, colourants, Sand, Soda, Lime) are `shared::glass`; the order the server runs is PR 4 (`GlassblowingOrder`, `check_glassblowing`; the server's `connections/glass_pottery/`), the panel PR 5.
 
 ## Files
 

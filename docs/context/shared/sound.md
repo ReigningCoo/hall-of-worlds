@@ -1,6 +1,6 @@
 # shared: sound
 
-Sounds the server tells players of (sound effects plan PR 3, owner's decisions 2026-12-21): what a player hears but can't see made, by class, and who listens for a player. What is in sight the client plays itself (`client: sfx`); the server keeps no state of sound and checks nothing about it (`decisions.md`). Not the hearing rule itself (`noise::heard_share`).
+Sounds the server tells players of (sound effects plan PR 3, owner's decisions 2026-12-21): what a player hears but can't see made, by class, and who listens for a player. What is in sight the client plays itself (`client: sfx`); the server keeps no state of sound and checks nothing about it (`docs/context/design/looks-sound.md`). Not the hearing rule itself (`noise::heard_share`).
 
 ## Files
 

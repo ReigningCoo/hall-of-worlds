@@ -1,6 +1,6 @@
 # Research: mushrooms, fungi and lichens
 
-Research for fungi (2026-11-19), approved by the owner; the plan built from it is `fungi.md`, and its code follows the vegetables' (`shared::vegetable`). The review page with every finding and quote, and the owner's answers: https://claude.ai/artifact/1gGUDdPgtpYfDZ4QcM5BuA. Scripts and data (outside the repo): `~/.claude/research-tools/fungi/` (`items.py` the candidates with their Latin names, articles, groups and biomes; `final_data.py` the game values per kind; `data/collated.json` the findings with checked quotes).
+Research for fungi (2026-11-19), approved by the owner; the plan built from it is `design/food-gathering.md`, and its code follows the vegetables' (`shared::vegetable`). The review page with every finding and quote, and the owner's answers: https://claude.ai/artifact/1gGUDdPgtpYfDZ4QcM5BuA. Scripts and data (outside the repo): `~/.claude/research-tools/fungi/` (`items.py` the candidates with their Latin names, articles, groups and biomes; `final_data.py` the game values per kind; `data/collated.json` the findings with checked quotes).
 
 ## Method and sources
 
@@ -11,7 +11,7 @@ Research for fungi (2026-11-19), approved by the owner; the plan built from it i
 
 ## Owner's decisions
 
-The full list is in `fungi.md`. In short:
+The full list is in `design/food-gathering.md`. In short:
 
 - Keep all 111, the 12 invented ones as named.
 - Wood, dung and compost feeders grow underground; truffles and buried lumps are dug; fungi on living roots or bark, and every lichen, grow above ground only; a few grow underground only near daylight.

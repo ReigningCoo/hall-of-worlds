@@ -1,6 +1,6 @@
 # Research: smithing (metalwork)
 
-How smiths turn metal into weapons, armour, tools and hardware, for the Smithing craft: its bench, tools, steps, sub-skills, blanks and rules, built on the Crafting foundations (agreed 2026-12-01: `shared::stock` ingots by weight, `shared::craft` blanks, drafts, options by tool step, quench, quality; the drafts tab in `craft_panel`) and the Cooking and Alchemy step panels. Researched 2026-12-01 for the owner's review. The owner's answers and the agreed plan are `smithing.md`; where they differ from the proposal here, they win, and the code wins over both.
+How smiths turn metal into weapons, armour, tools and hardware, for the Smithing craft: its bench, tools, steps, sub-skills, blanks and rules, built on the Crafting foundations (agreed 2026-12-01: `shared::stock` ingots by weight, `shared::craft` blanks, drafts, options by tool step, quench, quality; the drafts tab in `craft_panel`) and the Cooking and Alchemy step panels. Researched 2026-12-01 for the owner's review. The owner's answers and the agreed plan are `design/crafting.md`; where they differ from the proposal here, they win, and the code wins over both.
 
 ## Method
 

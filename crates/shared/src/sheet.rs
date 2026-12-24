@@ -1,5 +1,5 @@
 //! What a creature is like: attributes, skills, abilities and how it looks. See
-//! `docs/context/shared/creature.md` and `docs/context/abilities-skills.md`.
+//! `docs/context/shared/creature.md` and `docs/context/design/characters.md`.
 //!
 //! Attributes and skills are for gameplay that doesn't exist yet, apart from what
 //! strength says about carrying. Appearance never affects the rules.

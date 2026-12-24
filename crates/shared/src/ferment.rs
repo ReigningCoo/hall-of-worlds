@@ -1,4 +1,4 @@
-//! Ferment and vinegar (drinks plan PR 6, `docs/context/drinks.md`): the
+//! Ferment and vinegar (drinks plan PR 6, `docs/context/design/food-gathering.md`): the
 //! Ferment ability's order and what it starts in a cask (`order.rs`), the
 //! yeast it uses (`yeasts.rs`), what the client's panel offers
 //! (`choices.rs`), and time passing on casks (`clock.rs`): fermenting,

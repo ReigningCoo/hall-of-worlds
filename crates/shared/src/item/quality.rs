@@ -6,7 +6,7 @@ use crate::item::{ItemKind, ODDS_OUT_OF};
 use crate::rng::Rng;
 
 /// How good an item is, worst first. The better, the rarer. Being part of a set is
-/// apart from this: see `Item::set` and `decisions.md`.
+/// apart from this: see `Item::set` and `docs/context/design/items.md`.
 #[derive(
     Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
 )]

@@ -1,4 +1,4 @@
-//! Recipes (recipes plan, `docs/context/recipes.md`): recipe scrolls, one
+//! Recipes (recipes plan, `docs/context/design/food-gathering.md`): recipe scrolls, one
 //! for every real dish, and each character's recipe book holding the
 //! recipes read from scrolls (learnt) and every process they cooked well
 //! (their own), and the alchemy formulas they wrote (`Own::Alchemy`).

@@ -5,7 +5,7 @@
 //! location over it; and which of them an attacker can reach by height, range
 //! and facing, and which only by stretching out of its natural zone. Pure
 //! rules: the server's hits choose among them from PR 4. See
-//! `docs/context/shared/hit_location.md` and `docs/context/combat-armour.md`.
+//! `docs/context/shared/hit_location.md` and `docs/context/design/combat.md`.
 
 mod along;
 mod body_parts;

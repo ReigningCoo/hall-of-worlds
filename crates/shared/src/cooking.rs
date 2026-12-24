@@ -1,5 +1,5 @@
 //! Cooking: tools placed in rows of steps, a step able to join two rows, into
-//! dishes (plan: `docs/context/cooking.md`). The culinary data of every raw
+//! dishes (plan: `docs/context/design/food-gathering.md`). The culinary data of every raw
 //! food (`Ingredients`, built in from `ingredients.ron`): its roles in a
 //! dish, how it is cooked, its texture, what it does to a dish, how it
 //! tastes, the most of a dish it should be and its diet flags. And the rules

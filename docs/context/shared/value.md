@@ -1,6 +1,6 @@
 # shared: value
 
-What every item is worth (trading plan PR 1, `docs/context/trading.md`): one deterministic rule both sides work out from the item alone, in whole numbers. Not prices: what shops pay and ask (50% and 150%, standing, the Trading skill) comes later, on top of this.
+What every item is worth (trading plan PR 1, `docs/context/design/items.md`): one deterministic rule both sides work out from the item alone, in whole numbers. Not prices: what shops pay and ask (50% and 150%, standing, the Trading skill) is `shared::trade`, on top of this.
 
 ## Files
 

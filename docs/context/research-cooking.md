@@ -1,6 +1,6 @@
 # Research: cooking
 
-Research for cooking (2026-11-21), reviewed by the owner; the plan built on it is `cooking.md`. The game's data is `crates/shared/src/cooking/ingredients.ron` (`shared::cooking`, `docs/context/shared/cooking.md`); this page is the summary. The full review page (every ingredient and dish, filterable) was a private artifact; the scripts and data stayed outside the repo.
+Research for cooking (2026-11-21), reviewed by the owner; the plan built on it is `design/food-gathering.md`. The game's data is `crates/shared/src/cooking/ingredients.ron` (`shared::cooking`, `docs/context/shared/cooking.md`); this page is the summary. The full review page (every ingredient and dish, filterable) was a private artifact; the scripts and data stayed outside the repo.
 
 ## Method and sources
 
@@ -31,7 +31,7 @@ Research for cooking (2026-11-21), reviewed by the owner; the plan built on it i
 
 ## Owner's decisions on the research (2026-11-21)
 
-Add the missing kitchen ingredients; medicinal herbs as bitter seasoning; poisonous fungi keep their poison in dishes; Rest is clock time; intermediates as proposed plus a roux; milk, egg and honey items now; real names when close, generic otherwise; oats gluten free, coconut no nut, chestnut and acorn tree nuts; ash in nixtamal. The rest is in `cooking.md`.
+Add the missing kitchen ingredients; medicinal herbs as bitter seasoning; poisonous fungi keep their poison in dishes; Rest is clock time; intermediates as proposed plus a roux; milk, egg and honey items now; real names when close, generic otherwise; oats gluten free, coconut no nut, chestnut and acorn tree nuts; ash in nixtamal. The rest is in `design/food-gathering.md`.
 
 ## The dish catalogue in short
 

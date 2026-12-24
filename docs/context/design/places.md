@@ -81,7 +81,7 @@ See also: [worlds](worlds.md), [the Way Inn](way-inn.md), [mobs](mobs.md), [move
 - **Furniture with places** is one idea used throughout: a piece that holds certain things in set places. Crafting benches hold tools, racks hold casks or bottles, bars hold drinking vessels, fireplaces hold kindling, chests hold anything. All are kept, shown and shared by the same rules.
 - **Cask racks** are made for one size of cask and stand against a wall, stacked in a pyramid. The larger casks lie in cradles, the largest on a stand of its own. **Wine racks** hold 20, 44 or 68 bottles, **spirit racks** 9, 18 or 27 on a table or counter. Sealed drink ages 10% faster on a rack.
 - **Bars** join into runs, with a flap to get behind. At a bar a vessel can be filled from any drink stored in the same room, but never from a cask on the ground, and a cask needs a tap.
-- **Chests** hold 6 by 4 or 8 by 5 cells of anything. **Wardrobes** hold 4 by 8 or 8 by 8, only of clothes and armour. **Beds** can't be slept in yet; at The Way Inn they keep hirelings ([way-inn](way-inn.md)).
+- **Chests** hold 6 by 4 or 8 by 5 cells of anything. **Wardrobes** hold 4 by 8 or 8 by 8, only of clothes and armour. **Beds** can't be slept in, and whether they ever should be is not settled; at The Way Inn they keep hirelings ([way-inn](way-inn.md)).
 - **Games tables** are set out for chess or Hnefatafl. The games are kept apart from the furniture so they can be made playable.
 - **Decor** hangs on walls: trophies, shields, tapestries, herbs, signs, sconces. Only chandeliers hang from a ceiling, because anything else there confuses the player and the camera (owner). Sconces, chandeliers and candles are always lit, and light the place, never a player.
 - Castles and towers are furnished with bedrooms, a great hall with a fireplace, and decor by room. Those that people live in are lit. Ruins have lost some of it, more the worse the ruin.
@@ -129,7 +129,7 @@ Unless marked (owner), every number here is a first guess, for the owner to chec
 - **Lock picking**, and doors of other qualities, materials and styles.
 - **Magical traps**, a different sort from built ones (owner's idea, not planned in detail).
 - **Clues to trap puzzles:** each part already keeps what it should be, and a seed for its clue.
-- **More from traps:** mobs falling through trapdoors, mobs with trap skills of their own, creatures outside minding traps at a site's edge, burning shots lighting oil in the wilderness, gas that lingers, finds shared with group members who are offline, an alarm shown on screen, and traps wearing with use (not settled).
+- **More from traps:** mobs falling through trapdoors, mobs with trap skills of their own, creatures outside minding traps at a site's edge, burning shots lighting oil in the wilderness, gas that lingers, finds shared with group members who are offline, an alarm shown on screen, and traps wearing with use, to be looked at once traps have been played with (owner).
 - **Marshes and murky pools:** Mud (slow to wade) and Murky Water (deep, its bed hidden) work in every rule, but no generator places them.
 - **Magical fuel** that burns without being used up.
 - **Playable chess and Hnefatafl**, if the owner wants games within the game.

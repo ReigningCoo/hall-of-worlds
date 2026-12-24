@@ -1,6 +1,6 @@
 # shared: magic
 
-Heal's numbers, kept for the Heal effect of designed spells (`shared::spell`, magic plan PR 5: the Heal ability is gone): how much Health one Heal gives by the Healing skill, and when an automatic heal is due. `HEAL_MANA`, `HEAL_RANGE` and `heal_reaches` are left from the ability, unused by casting (a spell's Mana is `spell_cost`, its reach its wheres'). Plan: `docs/context/magic-system.md`.
+Heal's numbers, kept for the Heal effect of designed spells (`shared::spell`, magic plan PR 5: the Heal ability is gone): how much Health one Heal gives by the Healing skill, and when an automatic heal is due. `HEAL_MANA`, `HEAL_RANGE` and `heal_reaches` are left from the ability, unused by casting (a spell's Mana is `spell_cost`, its reach its wheres'). Plan: `docs/context/design/magic.md`.
 
 ## Files
 

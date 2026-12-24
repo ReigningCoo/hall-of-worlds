@@ -61,8 +61,8 @@ pub struct GraphicsPrefs {
     pub lighting: Lighting,
     /// Grass blades on sites' open ground.
     pub grass: Grass,
-    /// Still water, and tokens and the camera jumping to their places rather
-    /// than gliding. The player's own: presets leave it alone.
+    /// Still water and no idle motion. Tokens and the camera glide either way.
+    /// The player's own: presets leave it alone.
     pub reduce_motion: bool,
 }
 

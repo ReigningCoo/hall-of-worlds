@@ -1,4 +1,4 @@
-//! The recipe reading panel (recipes plan PR 4, `docs/context/recipes.md`):
+//! The recipe reading panel (recipes plan PR 4, `docs/context/design/food-gathering.md`):
 //! a moving panel drawn as an unrolled scroll, opened by `ReadRecipe` or on
 //! reading a scroll into the book, showing one recipe: the dish's name and
 //! where it is from (or a quill and "Your recipe" for the reader's own), its

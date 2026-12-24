@@ -1,4 +1,4 @@
-//! Trading (trading plan PR 3, `docs/context/trading.md`): the rules every
+//! Trading (trading plan PR 3, `docs/context/design/items.md`): the rules every
 //! trade goes by, so the client can say beforehand what the server will do.
 //!
 //! - Nothing moves until a trade is completed: what is offered stays where it

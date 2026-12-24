@@ -1,5 +1,5 @@
-//! Drinking alcohol (drinks plan PR 7, `docs/context/drinks.md` decisions 21
-//! to 25): units of alcohol on the sheet, worn off over real time by body
+//! Drinking alcohol (drinks plan PR 7,
+//! `docs/context/design/food-gathering.md`): units of alcohol on the sheet, worn off over real time by body
 //! mass; the stages they bring (tipsy, drunk, very drunk with a collapse,
 //! poisoning, and a hangover after), each kept as one effect so it shows on
 //! the effect bar and its penalties count like any bonus; how much slower

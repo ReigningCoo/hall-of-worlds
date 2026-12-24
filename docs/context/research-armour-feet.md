@@ -1,6 +1,6 @@
 # Research: armour for the feet
 
-Done 2026-11-03 by the Feet chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/39ryiZaL5JFzyF1qCuBvhS) and accepted all six suggestions; the answers are below and in `decisions.md`. Code: `crates/shared/src/armour/feet/`, `crates/client/src/item_art/armour/feet/`.
+Done 2026-11-03 by the Feet chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/39ryiZaL5JFzyF1qCuBvhS) and accepted all six suggestions; the answers are below and in `design/items.md`. Code: `crates/shared/src/armour/feet/`, `crates/client/src/item_art/armour/feet/`.
 
 Evidence: **S** sourced (Wikipedia quote or a museum label), **W** worked out, **E** estimate or general knowledge.
 

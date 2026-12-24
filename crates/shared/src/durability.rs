@@ -1,4 +1,4 @@
-//! Durability (durability plan, owner 2026-12-03; `docs/context/durability.md`):
+//! Durability (durability plan, owner 2026-12-03; `docs/context/design/items.md`):
 //! how good an item is now compared with perfect, as a `Condition` with a
 //! ceiling. Wear (direct damage) lowers the condition and can be repaired up
 //! to the ceiling; decay (time) lowers both and is never undone.

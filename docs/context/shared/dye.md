@@ -1,6 +1,6 @@
 # shared: dye
 
-Dye (tailoring plan PR 2, `docs/context/tailoring.md`): the liquid dyestuffs are made into in the Alchemy panel (`shared::alchemy`'s Grind), kept in bottles, vessels and casks as `potion::Liquid::Dye`, a colour as whole numbers and whether it is fixed; dyes poured together blend by the millilitre (the Pour rule); colours named by the nearest of a list of dyers' names, as garments' blended colours are (`armour::Dye::Blend`). Dyeing cloth with it is PR 3.
+Dye (tailoring plan PR 2, `docs/context/design/crafting.md`): the liquid dyestuffs are made into in the Alchemy panel (`shared::alchemy`'s Grind), kept in bottles, vessels and casks as `potion::Liquid::Dye`, a colour as whole numbers and whether it is fixed; dyes poured together blend by the millilitre (the Pour rule); colours named by the nearest of a list of dyers' names, as garments' blended colours are (`armour::Dye::Blend`). Dyeing cloth with it is PR 3.
 
 ## Files
 

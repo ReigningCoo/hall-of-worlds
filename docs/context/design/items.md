@@ -182,11 +182,10 @@ An item in text is written `${item:<uuid>}`, only its id (owner), and shows the 
 - **Improving items:** resources and time raise quality a step at a time, each harder. Legendary to Artifact is a questline on one item: many hours, other planets, exact actions at exact times, and a mistake restarts it.
 - **Commissions:** a shop makes a chosen kind of item at a higher price.
 - **Gem sockets in armour:** up to 3 on any piece or suit, shown on the item's frame, not its model.
-- **Suits slightly better** than the same pieces worn apart.
 - **Claws and knuckle spikes** on gauntlets adding unarmed damage, an archery bonus for bracers.
 - **Offering more or less than is due** in the trade window. The server already takes it: up to 5% short at full Trading skill, a fixed rule without dice; a tip up to 5% practises Trading, a bigger one unpractises it, and each 1,000 copper tipped is a point of standing (first guess).
 - **A coin pouch and moneylenders.**
-- **A real starting amount** in place of the 1 gold new characters get for testing. The amount is not settled.
+- **A real starting amount** in place of the 1 gold new characters get for testing. The amount is to be settled when prices are balanced (owner).
 - **Containers scaled by size.** Only a bag's outside changes now, so a tiny pouch holds nothing. Minimum sizes, and how grids and limits scale, are not settled.
 - **Bandoliers** for kinds that can't wear a belt: in the belt's place, with bag slots the same way.
 - **An index of every item**, so text can find items the server hasn't loaded.

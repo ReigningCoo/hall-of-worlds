@@ -1,6 +1,6 @@
 # shared: ranged
 
-Ranged weapons shot or thrown by muscle alone (ranged weapons plan PR 1, `docs/context/ranged-weapons.md`): bows, crossbows, slings and staff slings, darts, throwing sticks, boomerangs, bolas, throwing nets, lassos, blowguns and spear-throwers, as items. What one is like, rolling one, what it is called, weighs, takes up in a grid and asks of its user; their ammunition, what each shoots, where a shot comes from and how long reloading takes (PR 2); the shooting rules (PR 4): what is held to shoot or throw, timing, the energy and harm of what leaves, accuracy, flight and breaking; boomerangs coming back, lines and entangling (PR 7). Putting them in play is the server's (PR 5, built: the server's `connections/combat/shoot`) and the client's (PR 6).
+Ranged weapons shot or thrown by muscle alone (ranged weapons plan PR 1, `docs/context/design/combat.md`): bows, crossbows, slings and staff slings, darts, throwing sticks, boomerangs, bolas, throwing nets, lassos, blowguns and spear-throwers, as items. What one is like, rolling one, what it is called, weighs, takes up in a grid and asks of its user; their ammunition, what each shoots, where a shot comes from and how long reloading takes (PR 2); the shooting rules (PR 4): what is held to shoot or throw, timing, the energy and harm of what leaves, accuracy, flight and breaking; boomerangs coming back, lines and entangling (PR 7). Putting them in play is the server's (PR 5, built: the server's `connections/combat/shoot`) and the client's (PR 6).
 
 ## Files
 

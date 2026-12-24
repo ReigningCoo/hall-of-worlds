@@ -1,6 +1,6 @@
 # shared: durability
 
-How good an item is now compared with perfect (durability plan, `docs/context/durability.md`): a `Condition` with a ceiling on every item, the rules for how each kind wears and decays, the effectiveness curve, hardness and toughness. PR 1 of 7 is the core; PR 2 is decay (its clock, preserving, spoiling, salting, and what it does to food and materials); PR 3 combat wear; PR 4 other wear (tools by use, footwear by the ground, clothes and bags by playtime, worn bags slowing moves); PR 5 repair (tools by what an item is made of, how much comes back by sub-skill, crafting tools cleaned).
+How good an item is now compared with perfect (durability plan, `docs/context/design/items.md`): a `Condition` with a ceiling on every item, the rules for how each kind wears and decays, the effectiveness curve, hardness and toughness. PR 1 of 7 is the core; PR 2 is decay (its clock, preserving, spoiling, salting, and what it does to food and materials); PR 3 combat wear; PR 4 other wear (tools by use, footwear by the ground, clothes and bags by playtime, worn bags slowing moves); PR 5 repair (tools by what an item is made of, how much comes back by sub-skill, crafting tools cleaned).
 
 ## Files
 

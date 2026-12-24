@@ -1,5 +1,5 @@
-//! The brewing rules (brewing plan, owner, 2026-11-17: `docs/context/brewing.md`,
-//! decisions 6 to 16 and 18): herbs and an oil ground into an ointment, an
+//! The brewing rules (brewing plan, owner, 2026-11-17: `docs/context/design/crafting.md`):
+//! herbs and an oil ground into an ointment, an
 //! ointment and a water brewed into a potion, a potion's quality and how long
 //! it lasts. Pure functions on whole numbers, so client and server agree. Also
 //! the ointment item, the carried stacks Alchemy offers, ointment on the skin

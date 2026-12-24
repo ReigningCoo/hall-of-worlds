@@ -1,4 +1,4 @@
-//! The Magic panel (magic plan PR 9, `docs/context/magic-system.md`, on
+//! The Magic panel (magic plan PR 9, `docs/context/design/magic.md`, on
 //! `craft_panel` since 2026-11-28): opened by the Magic ability on its
 //! Design tab, or by P on Grimoire (the spellbook, filled by `abilities`).
 //! Design builds a spell from the wheres and the effects along the top

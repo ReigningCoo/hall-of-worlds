@@ -9,7 +9,7 @@
 //! (`poisoning`); what a character knows of each (`FungusKnowledge`: names
 //! by a Mycology check on picking, shown as "Unknown mushroom" or "Looks like
 //! X" until then, `Shown`); harm from handling one with bare hands or an
-//! uncovered mouth (`handling`, `Guard`). The plan: `docs/context/fungi.md`.
+//! uncovered mouth (`handling`, `Guard`). Design: `docs/context/design/food-gathering.md`.
 //! Research and the owner's decisions: `docs/context/research-fungi.md`.
 
 mod cut;

@@ -1,4 +1,4 @@
-//! Trees that can be felled (woodcutting plan, `docs/context/woodcutting.md`):
+//! Trees that can be felled (woodcutting plan, `docs/context/design/food-gathering.md`):
 //! the wild kinds and where each grows (`TreeKind::roll`), every tree's wood
 //! and logs, fruit trees' too, a felled tree growing back, and where a wild
 //! trunk stands in its cell (`trunk_spot`). See

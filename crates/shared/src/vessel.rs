@@ -1,4 +1,4 @@
-//! Vessels (drinks plan PR 2, `docs/context/drinks.md`): tankards, cups,
+//! Vessels (drinks plan PR 2, `docs/context/design/food-gathering.md`): tankards, cups,
 //! goblets, drinking horns, wine bottles, jugs, flasks and waterskins, each
 //! holding one liquid by the millilitre. One item kind, `ItemKind::Vessel`,
 //! not counted; its form says which vessel it is and what is in it. Filled and

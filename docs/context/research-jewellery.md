@@ -2,7 +2,7 @@
 
 Research for a Jewellery crafting panel in which every tool is a step with its own sub-skill (as Alchemy's Mortar, Retort, Alembic and Cooking's Knife, Pan, Cauldron). Covers pre-modern hand work (ancient to about 1700), with modern facts kept only where they also hold for hand work.
 
-**Method.** 64 English Wikipedia articles were fetched (48 on trades and techniques, then 16 more on ring forming, cords, the eleven game gems and the fantasy metals). Claude Opus read each one through `research-tools/llm.py` and returned facts as `{field, value, quote}`. A script checked every quote against its article: **1,094 of 1,096 quotes were found word for word**. The other 2 were empty "nothing relevant" answers, for *Annealing* and *Leather crafting*, which are both modern or off topic. The scripts and data are in `C:\Users\rycoc\.claude\research-tools\jewellery\`: the title list is `chosen.txt`, the checked facts grouped by field are in `data/facts.txt`, and every fact with its quote and status is in `data/collated.json`.
+**Method.** 64 English Wikipedia articles were fetched (48 on trades and techniques, then 16 more on ring forming, cords, the eleven game gems and the fantasy metals). Claude Opus read each one through `research-tools/llm.py` and returned facts as `{field, value, quote}`. A script checked every quote against its article: **1,094 of 1,096 quotes were found word for word**. The other 2 were empty "nothing relevant" answers, for *Annealing* and *Leather crafting*, which are both modern or off topic. The scripts and data are kept outside the repository.
 
 **Marks:**
 - **s**: sourced. A checked quote supports it; the article is named in brackets.

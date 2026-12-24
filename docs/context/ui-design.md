@@ -35,7 +35,7 @@ Status: **have**, **later** (build when a screen needs it), **no** (no use in th
 | Dropdown | have | `select` of `option`s. One widget for Select and Autocomplete, with search as an option, and an arrow. As tall as a button. Clear button and multiple choice later. |
 | Key box | have | `key-box`. A text box's look, showing a key binding ("Shift + G") or nothing, centred. A click or tap makes it wait ("Press key", or the modifiers held so far, "Shift + …") for the next key, with any modifiers held, or a modifier pressed and let go alone; Esc or a click elsewhere cancels, Backspace empties it. Disabled grey; an error edge when its binding was taken by another. Settings, Controls. A gamepad's box would wait for a button ("Press button"). |
 | Switch | have | `input type="checkbox" switch`. A pill about a phone's size (52 × 32), with a tick in the left half of its track and a cross in the right; the round thumb covers one, so off shows the cross. Green track when on, grey when off. Disabled, it is plainly so: a flat grey track whichever way it is set, a dim thumb with no shadow, faint tick and cross, a faint label, and no change on hovering. A press anywhere flips it and the thumb slides across (jumps with Reduce Motion). For settings that apply at once: every on/off setting in Settings. |
-| Fab (menu of choices) | have | `fab_menu`, drawn in code: a right click, a right press held still (slide and let go) or a finger held still on the play area opens a ring of round 48 px icon buttons 30° apart from 12 o'clock round the point, each with its whole wedge as its hit area and a hover edge; the centre names the target, then the item pointed at; a tooltip after a short rest outside the ring, taking no pointer; a group opens a ring outside at the same spacing, clockwise from its angle, the first ring faded; greyed items say why; pushed in from the window's edges with a line back to the point; Esc, 1–0; grows in, not with Reduce Motion. |
+| Fab (menu of choices) | have | `fab_menu`, drawn in code: a right click, a right press held still (slide and let go) or a finger held still on the play area or on an item opens a ring of round 48 px icon buttons 30° apart from 12 o'clock round the point, each with its whole wedge as its hit area and a hover edge; the centre names the target, then the item pointed at; a tooltip after a short rest outside the ring, taking no pointer; a group opens a ring outside at the same spacing, clockwise from its angle, the first ring faded; greyed items say why; pushed in from the window's edges with a line back to the point; Esc, 1–0; grows in, not with Reduce Motion. |
 | ButtonGroup, Rating, SpeedDial | no | |
 
 ## Showing things
@@ -73,7 +73,7 @@ Pick by how much it should interrupt: Snackbar least, Dialog most.
 | Panel | have | `panel`, `panel moveable`, `panel grip`. One style of edge, shadow and parchment. **Moveable panels are told from static ones by the lighter stripes either side of the title**, which static panels don't have. A new panel opens in front of those already open. A **grip panel** has no title or close button, only a narrow grip of thinner stripes along its top (the movement pad). |
 | Full-screen layer | have | `dialog modal`: 90% of the window, 75% for one above it (`depth`). |
 | Tabs | have | `tab-bar` of `option`s. Folder-style, for switching between views of one thing (Settings, the Character panel). The line under the row runs straight under every unchosen tab, at the same height as its own bottom edge; the chosen tab is open below. |
-| Menu | later | Right-click item menu: use, split, drop. |
+| Menu | have | An item's choices are the menu of choices (Fab above), opened on the item. |
 | Accordion | have | `details` with its `summary`, as HTML's. A row raised like a button, reaching the right edge, with what it holds under it while open; a chevron at its far right (none when there is nothing to open), down when open. Each level's raised row starts 16 further in from the left; a `gutter` column at the far left, before the indent, for something every row has (a value box). A press anywhere on the row opens or closes it at once; `name` lets only one of its siblings be open. In a scroll area, open rows stick at the top under their parents while what they hold scrolls, and a press keeps the row under the pointer. Show Widgets has one; the Skills tab is one. |
 | Card, AppBar, Drawer, Breadcrumbs, Pagination, Stepper, BottomNavigation, Link, ImageList | no | |
 
@@ -91,7 +91,7 @@ Rules:
 
 - A drop succeeds only if the whole footprint lands on empty cells inside the grid. The preview shows green or red. Anything refused snaps back.
 - Items turn in 90-degree steps while held; they never flip.
-- Right-click turns only while holding, so the menu of choices uses it otherwise (on the play area).
+- Right-click turns only while holding, so the menu of choices uses it otherwise (on the play area and on items).
 
 | Action | Mouse | Touch | Gamepad (later) |
 | --- | --- | --- | --- |
