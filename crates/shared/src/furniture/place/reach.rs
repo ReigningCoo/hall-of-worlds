@@ -1,7 +1,12 @@
 //! The check that furniture never cuts anything off: while placing, every
 //! piece counts as wall, and a piece is kept only if a 4-way fill (no jumps,
 //! every door open) from each way in still reaches everything it reached
-//! without that piece.
+//! without that piece. Most pieces need no fill: the cells round them still
+//! join each other close by (`joined`).
+
+mod joined;
+#[cfg(test)]
+mod tests;
 
 use crate::dungeon::Level;
 
@@ -74,30 +79,31 @@ impl Reach {
         for &i in &indices {
             self.open[i] = false;
         }
-        let mut refilled = Vec::with_capacity(self.starts.len());
-        for which in 0..self.starts.len() {
-            let before = &self.reached[which];
-            if !indices.iter().any(|&i| before[i]) {
-                refilled.push(None);
-                continue;
-            }
-            let after = self.fill(which);
-            let kept = (before.iter().zip(&after))
-                .enumerate()
-                .all(|(i, (&was, &is))| !was || is || indices.contains(&i));
-            if !kept {
-                for &i in &indices {
-                    self.open[i] = true;
-                }
-                return false;
-            }
-            refilled.push(Some(after));
-        }
-        for (which, after) in refilled.into_iter().enumerate() {
-            if let Some(after) = after {
-                self.reached[which] = after;
+        let kept = (0..self.starts.len()).all(|which| self.still_reaches(which, &indices));
+        for &i in &indices {
+            self.open[i] = !kept;
+            if kept {
+                // All that changes, as nothing was cut off
+                self.reached.iter_mut().for_each(|cells| cells[i] = false);
             }
         }
-        true
+        kept
+    }
+
+    /// Whether start `which` still reaches all it did but the `taken` cells,
+    /// which count as wall already.
+    fn still_reaches(&self, which: usize, taken: &[usize]) -> bool {
+        let before = &self.reached[which];
+        if !taken.iter().any(|&i| before[i]) {
+            return true;
+        }
+        let on_start = (self.index(self.starts[which])).is_some_and(|start| taken.contains(&start));
+        if !on_start && self.joined_round(before, taken) {
+            return true;
+        }
+        let after = self.fill(which);
+        (before.iter().zip(&after))
+            .enumerate()
+            .all(|(i, (&was, &is))| !was || is || taken.contains(&i))
     }
 }
