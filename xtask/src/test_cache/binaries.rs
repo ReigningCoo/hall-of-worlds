@@ -1,9 +1,14 @@
 //! Building the test binaries, and finding out from cargo where they are.
 
+use super::built::{self, Artifact, ScriptRun};
 use crate::DEBUG_API;
 use std::env;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::time::SystemTime;
+
+/// The features the tests are built with.
+pub(crate) const FEATURES: &str = DEBUG_API;
 
 /// What builds every test binary, with the debug API so its tests run too.
 /// `--no-run` builds without running; the JSON on stdout says what was
@@ -12,7 +17,7 @@ pub(crate) const BUILD: &[&str] = &[
     "test",
     "--workspace",
     "--features",
-    DEBUG_API,
+    FEATURES,
     "--no-run",
     "--message-format=json-render-diagnostics",
 ];
@@ -36,8 +41,17 @@ impl TestBinary {
     }
 }
 
+/// Everything a build made, by what cargo said of it.
+pub(crate) struct Built {
+    pub(crate) binaries: Vec<TestBinary>,
+    pub(crate) artifacts: Vec<Artifact>,
+    pub(crate) scripts: Vec<ScriptRun>,
+    /// When cargo finished.
+    pub(crate) by: SystemTime,
+}
+
 /// Builds the test binaries and lists them, or `None` if the build failed.
-pub(crate) fn build(root: &Path) -> Option<Vec<TestBinary>> {
+pub(crate) fn build(root: &Path) -> Option<Built> {
     let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let output = Command::new(cargo)
         .args(BUILD)
@@ -45,10 +59,17 @@ pub(crate) fn build(root: &Path) -> Option<Vec<TestBinary>> {
         .stderr(Stdio::inherit())
         .output()
         .ok()?;
-    output
-        .status
-        .success()
-        .then(|| parse(&String::from_utf8_lossy(&output.stdout)))
+    let by = SystemTime::now();
+    output.status.success().then(|| {
+        let messages = String::from_utf8_lossy(&output.stdout);
+        let (artifacts, scripts) = built::parse(&messages, root);
+        Built {
+            binaries: parse(&messages),
+            artifacts,
+            scripts,
+            by,
+        }
+    })
 }
 
 /// The test binaries in cargo's JSON messages, one message a line: each
