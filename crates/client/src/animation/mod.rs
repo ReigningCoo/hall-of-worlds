@@ -80,6 +80,9 @@ pub(crate) enum Moment {
     Walking(f32),
     /// On a chair, for those who can; others stand.
     Sitting,
+    /// Its arms held out before it, raised this far from hanging in radians (half of pi
+    /// straight ahead), as in a punch or a spell.
+    Reaching(f32),
     /// Up in the air, this far through a beat of its wings, 0 to 1; those without stand.
     Flying(f32),
 }
@@ -107,6 +110,11 @@ pub(crate) fn joints_for_tests(rig: &crate::common::Rig, moment: Moment) -> Vec<
         Moment::Sitting => {
             if let Some(seated) = action::seated(&body, rig, count) {
                 seated.over(&mut pose, rig, 1.0);
+            }
+        }
+        Moment::Reaching(raised) => {
+            for arm in &body.arms {
+                pose.turn(arm.joints[0], action::limb::aim(arm.side, raised, 0.2));
             }
         }
         Moment::Flying(phase) => {

@@ -159,6 +159,8 @@ fn check(names: &[&str]) {
                 (Gender::Male, Moment::Standing),
                 (Gender::Male, Moment::Walking(0.2)),
                 (Gender::Male, Moment::Sitting),
+                (Gender::Male, Moment::Reaching(1.55)),
+                (Gender::Female, Moment::Reaching(1.55)),
                 (Gender::Female, Moment::Standing),
             ];
             for (sex, moment) in looks {

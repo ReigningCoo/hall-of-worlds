@@ -139,3 +139,5 @@ mod hem_tests;
 mod skinning_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod waist_tests;
