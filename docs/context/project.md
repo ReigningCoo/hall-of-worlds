@@ -59,8 +59,10 @@ How the repository is laid out, built, tested, packaged and published, and why. 
 `cargo xtask test` is the real test before merging, as GitHub only type-checks. In order:
 
 1. Formatting, then clippy with warnings as errors: native, native with the debug API, the server without `listen`, and the client for wasm. The Android client too when `ANDROID_NDK_HOME` is set, otherwise it says it skipped it.
-2. The tests, with the debug API. A crate's test program is skipped when it and the files its tests read are unchanged since it last passed. **When a test starts reading a new file or folder, add it to `RUN_TIME_DATA`** in `xtask/src/test_cache/key.rs`, or the test may be skipped wrongly. `--all`, or `CI` being set, runs everything.
+2. The tests, with the debug API. A crate's test program is skipped when it and the files its tests read are unchanged since it last passed. **When a test starts reading a new file or folder, add it to `RUN_TIME_DATA`** in `xtask/src/test_cache/key.rs`, or the test may be skipped wrongly. `--all`, or `CI` being set, runs everything. What every Windows link changes (link times, checksum and debug file id: `link_fields.rs`) doesn't count as a change, or relinking the same code would rerun every test; a program not laid out exactly as expected is compared whole, so a surprise only runs tests needlessly.
+   The client's, server's and arena's programs (`test = false`) and every library's doc tests (`doctest = false`) aren't built, as they have none.
 3. File size: 300 lines at most, tests not counted. `xtask/large-files.txt` has no exceptions in it now.
+   Then `xtask/src/untested.rs`: no test, `mod name;` or `include!` in a program with `test = false` (its code belongs in the library), and no doc test in a library with `doctest = false`, as neither would ever run.
 4. The browser rules below, the two Dockerfiles being in step, every listed icon and texture being present with nothing extra, and measured creature shapes still matching their sources.
 5. No `tmp.` debug API methods left.
 
