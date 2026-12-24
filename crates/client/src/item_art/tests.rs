@@ -6,6 +6,7 @@ mod creature_sheets;
 mod people_dressed_tests;
 pub(super) mod people_sheets;
 mod sheets;
+pub(super) mod side_by_side;
 
 #[test]
 fn pictures_get_more_detail_on_a_large_interface() {

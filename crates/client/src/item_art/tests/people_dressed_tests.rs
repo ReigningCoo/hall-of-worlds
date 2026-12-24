@@ -14,6 +14,7 @@ use crate::animation::Moment;
 use super::people_sheets::{heads, is_people, look_as, look_of, sets, with_hair};
 use super::sheets::drawn;
 use super::sheets::model::{Face, built};
+use super::side_by_side::side_by_side;
 use crate::item_art::Look;
 use crate::item_art::body::{by_the_tail, underwear};
 use crate::item_art::colours::Colours;
@@ -151,28 +152,32 @@ fn check(names: &[&str]) {
     let mut sets = sets::all();
     sets.retain(|(name, _)| names.contains(&name.as_str()));
     assert_eq!(sets.len(), names.len());
-    let mut wrong = Vec::new();
-    for kind in drawn().filter(|kind| is_people(*kind)) {
-        for (set, worn) in &sets {
-            // The same clothes on both, a woman's body no further out in any.
-            let looks = [
-                (Gender::Male, Moment::Standing),
-                (Gender::Male, Moment::Walking(0.2)),
-                (Gender::Male, Moment::Sitting),
-                (Gender::Male, Moment::Reaching(1.55)),
-                (Gender::Female, Moment::Reaching(1.55)),
-                (Gender::Female, Moment::Standing),
-            ];
-            for (sex, moment) in looks {
-                let (share, place) = out(kind, sex, worn, moment);
-                if share > MOST {
-                    wrong.push(format!(
-                        "{kind:?} {sex:?} {set} {moment:?}: {share:.3} {place:?}"
-                    ));
-                }
+    let peoples = drawn().filter(|kind| is_people(*kind));
+    let cases: Vec<_> = peoples
+        .flat_map(|kind| sets.iter().map(move |set| (kind, set)))
+        .collect();
+    let wrong = side_by_side(&cases, |&(kind, (set, worn))| {
+        let mut wrong = Vec::new();
+        // The same clothes on both, a woman's body no further out in any.
+        let looks = [
+            (Gender::Male, Moment::Standing),
+            (Gender::Male, Moment::Walking(0.2)),
+            (Gender::Male, Moment::Sitting),
+            (Gender::Male, Moment::Reaching(1.55)),
+            (Gender::Female, Moment::Reaching(1.55)),
+            (Gender::Female, Moment::Standing),
+        ];
+        for (sex, moment) in looks {
+            let (share, place) = out(kind, sex, worn, moment);
+            if share > MOST {
+                wrong.push(format!(
+                    "{kind:?} {sex:?} {set} {moment:?}: {share:.3} {place:?}"
+                ));
             }
         }
-    }
+        wrong
+    })
+    .concat();
     assert!(wrong.is_empty(), "skin shows:\n{}", wrong.join("\n"));
 }
 
