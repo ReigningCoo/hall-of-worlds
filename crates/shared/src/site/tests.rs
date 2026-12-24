@@ -149,13 +149,14 @@ fn stairs_are_the_same_style_at_both_ends() {
     for seed in 0..30 {
         for kind in PoiKind::ALL {
             let site = Site::new(kind, Seed::new(seed));
-            for index in 0..site.levels() {
-                for stairs in site.level(index).stairs {
+            let levels: Vec<_> = (0..site.levels()).map(|n| site.level(n)).collect();
+            for (index, level) in (0..).zip(&levels) {
+                for &stairs in &level.stairs {
                     let style = site.stairs_style(index, stairs);
                     assert!(StairsStyle::choices(kind).contains(&style));
                     seen.insert(style);
                     if let Exit::Level(to) = stairs.to {
-                        let back = site.level(to).stairs;
+                        let back = &levels[to as usize].stairs;
                         let back = back.iter().find(|s| s.to == Exit::Level(index));
                         assert_eq!(site.stairs_style(to, *back.unwrap()), style);
                     }

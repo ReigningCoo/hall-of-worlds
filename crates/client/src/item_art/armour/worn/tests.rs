@@ -1,6 +1,7 @@
 use super::*;
 use crate::item_art::body::{Girth, trunk_half};
 use crate::item_art::samples;
+use crate::item_art::tests::side_by_side::side_by_side;
 use bevy::prelude::Vec3;
 use shared::armour::Construction;
 use shared::creature::CreatureKind;
@@ -63,9 +64,10 @@ fn everything_worn_stays_outside_the_trunk_on_every_people() {
         .filter_map(|kind| Frame::of(kind).map(|frame| (kind, frame, Trunk::of(&frame))))
         .collect();
     assert!(frames.len() > 5);
-    let mut worn_looks = 0;
-    let mut wrong = Vec::new();
-    for look in &looks {
+    // For each look, how many peoples it is worn on, and where it goes too deep.
+    let checked = side_by_side(&looks, |look| {
+        let mut worn_looks = 0;
+        let mut wrong = Vec::new();
         for (kind, frame, trunk) in &frames {
             let parts = worn(
                 look,
@@ -92,7 +94,10 @@ fn everything_worn_stays_outside_the_trunk_on_every_people() {
                 ));
             }
         }
-    }
+        (worn_looks, wrong)
+    });
+    let worn_looks: usize = checked.iter().map(|(count, _)| count).sum();
+    let mut wrong: Vec<_> = checked.into_iter().flat_map(|(_, wrong)| wrong).collect();
     assert!(worn_looks > 500, "{worn_looks}");
     let count = wrong.len();
     wrong.truncate(60);
