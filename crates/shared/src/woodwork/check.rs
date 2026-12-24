@@ -158,29 +158,40 @@ impl Inventory {
                 };
                 // Rolled from the pieces named, however many are used with them.
                 let rolls = roll_id(&held);
+                let metal_refs: Vec<&Item> = fitted.iter().collect();
+                let from = |gathered: Vec<Gathered>| {
+                    let parts: Vec<Item> = gathered.iter().map(Gathered::whole).collect();
+                    let refs: Vec<&Item> = parts.iter().collect();
+                    let making = Making {
+                        draft,
+                        steps: &steps,
+                        parts: &refs,
+                        metal: &metal_refs,
+                        finish: finish.as_ref().map(|(quench, _)| quench.clone()),
+                        toast: *toast,
+                        place: shop.place(),
+                        today: shop.today,
+                    };
+                    let product = making.check()?;
+                    let (rolls, _) = first_roll(rolls, |rolls| part_uses(&making, product, rolls))?;
+                    let planned = plan_making(&making, product, skills);
+                    Ok((product, rolls, planned, parts, gathered))
+                };
                 let built = Product::for_making(draft.kind, !metal.is_empty())
                     .is_some_and(Product::built_of_pieces);
-                let gathered = match built {
-                    true => self.gather_wood(&held, shop),
-                    false => held.into_iter().map(Gathered::one).collect(),
+                let alone = match built {
+                    true => None,
+                    false => Some(from(held.iter().cloned().map(Gathered::one).collect())),
                 };
-                let held: Vec<Item> = gathered.iter().map(Gathered::whole).collect();
-                let refs: Vec<&Item> = held.iter().collect();
-                let metal_refs: Vec<&Item> = fitted.iter().collect();
-                let making = Making {
-                    draft,
-                    steps: &steps,
-                    parts: &refs,
-                    metal: &metal_refs,
-                    finish: finish.as_ref().map(|(quench, _)| quench.clone()),
-                    toast: *toast,
-                    place: shop.place(),
-                    today: shop.today,
-                };
-                let product = making.check().map_err(WoodRefused::Make)?;
-                let (rolls, _) = first_roll(rolls, |rolls| part_uses(&making, product, rolls))
-                    .map_err(WoodRefused::Make)?;
-                let planned = plan_making(&making, product, skills);
+                // Other things take more only when the pieces named are too
+                // small by themselves.
+                let (product, rolls, planned, held, gathered) = match alone {
+                    None | Some(Err(MakeRefused::TooLittle(_))) => {
+                        from(self.gather_wood(&held, shop))
+                    }
+                    Some(alone) => alone,
+                }
+                .map_err(WoodRefused::Make)?;
                 let checked = MakeChecked {
                     product,
                     draft: *draft,

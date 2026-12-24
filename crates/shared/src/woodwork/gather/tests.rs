@@ -113,6 +113,40 @@ fn everything_built_of_pieces_can_be_made_from_usual_ones() {
 }
 
 #[test]
+fn every_product_can_be_made_from_wood_as_it_is_cut() {
+    // One piece a box, from many logs, with nothing more like it to hand
+    // for what is made from one piece.
+    let mut never = Vec::new();
+    for product in &PRODUCTS {
+        for size in crate::creature::Size::ALL {
+            let (mut worked, mut last) = (0, None);
+            for turn in 0..20 {
+                let mut lying = Vec::new();
+                let mut named = Vec::new();
+                for (at, &blank) in product.parts.iter().enumerate() {
+                    named.push(lying.len());
+                    let first = 10_000 * (turn + 1) + 1000 * (at as u128 + 1);
+                    lying.extend(pieces(blank, 150, first));
+                }
+                let parts: Vec<&Item> = named.iter().map(|&at| &lying[at]).collect();
+                let mut order = make(product.kind, RollRequest::NONE, &parts);
+                if let Work::Make { draft, .. } = &mut order.work {
+                    draft.size = Some(size);
+                }
+                match check(&order, &lying) {
+                    Ok(_) => worked += 1,
+                    Err(why) => last = Some(why),
+                }
+            }
+            if worked < 20 {
+                never.push(format!("{:?} {size:?} {worked} {last:?}", product.kind));
+            }
+        }
+    }
+    assert!(never.is_empty(), "{never:#?}");
+}
+
+#[test]
 fn only_wood_like_the_piece_named_is_used_with_it_and_the_named_last() {
     let mut staves = pieces(Blank::Stave, 4, 1);
     staves[1].quality = Some(Quality::Poor);
