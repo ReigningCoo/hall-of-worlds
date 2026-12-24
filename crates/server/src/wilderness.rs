@@ -77,7 +77,7 @@ pub(crate) struct WildernessMaps {
     pub(crate) wild: Wilderness,
     chunks: BTreeMap<ChunkPos, WildChunk>,
     blocks: HashMap<BlockPos, Level>,
-    /// Every road worked out so far (`shared::road`), as they come.
+    /// Every road worked out so far (`shared::road`), each once, as they come.
     roads: Vec<Arc<Road>>,
     /// Who of the wilderness's mobs are about, and where.
     pub(crate) areas: crate::entities::WildAreas,
@@ -95,8 +95,12 @@ impl WildernessMaps {
     }
 
     /// A road has been worked out: the chunks it passes near are made again
-    /// when next needed, with it.
+    /// when next needed, with it. One kept already changes nothing: the road
+    /// thread finds a road again for each player who comes near it.
     pub(crate) fn add_road(&mut self, road: Arc<Road>) {
+        if self.roads.iter().any(|kept| kept.link == road.link) {
+            return;
+        }
         let near: Vec<ChunkPos> = self
             .chunks
             .keys()
