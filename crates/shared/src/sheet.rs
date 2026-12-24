@@ -30,6 +30,7 @@ mod plains_coats;
 mod predator_coats;
 mod reptile_coats;
 mod shapeshift;
+mod traits;
 mod vermin_coats;
 mod waiting;
 mod wild_coats;
@@ -46,39 +47,8 @@ pub use load::Load;
 pub use looks::{Choice, Pattern};
 pub use markings::{Face, Marks};
 pub use shapeshift::TrueForm;
+pub use traits::Trait;
 pub use wild_coats::young_coat;
-
-/// Something that differs between creatures of a kind, only to look at.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-pub enum Trait {
-    CoatColour,
-    FeatherColour,
-    HairColour,
-    Height,
-    SkinShade,
-    // New traits go at the end: messages carry a trait by its place in this list.
-    HairStyle,
-    Beard,
-    Markings,
-    /// A hive member's caste (`behaviour::Caste`), for its body's shape.
-    Caste,
-}
-
-impl Trait {
-    pub const fn name(self) -> &'static str {
-        match self {
-            Self::CoatColour => "Coat",
-            Self::FeatherColour => "Feathers",
-            Self::HairColour => "Hair",
-            Self::Height => "Height",
-            Self::SkinShade => "Skin",
-            Self::HairStyle => "Hair style",
-            Self::Beard => "Beard",
-            Self::Markings => "Markings",
-            Self::Caste => "Caste",
-        }
-    }
-}
 
 /// How one creature looks: a choice for each trait, the first if not given.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

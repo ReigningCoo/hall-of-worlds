@@ -14,7 +14,7 @@ use shared::sheet::Feeling;
 
 use super::super::made::ESCORT_NUMBER;
 use super::super::think::Wake;
-use super::super::{Doing, gear::forget_spawn};
+use super::super::{Doing, forget_spawn::forget_spawn};
 use super::Tie;
 use super::made::owners_band;
 use crate::ServerWorld;

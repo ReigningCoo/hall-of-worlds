@@ -46,6 +46,7 @@ mod feeling_shown;
 mod fight;
 mod flight;
 mod foes;
+mod forget_spawn;
 mod gaze;
 mod gear;
 mod harmed;
@@ -85,6 +86,7 @@ mod split;
 mod stagger;
 #[cfg(test)]
 mod stagger_tests;
+mod stairs_taken;
 mod steps;
 mod suited;
 #[cfg(test)]
@@ -152,6 +154,7 @@ pub(crate) use shove::{knock_mob, shove, shoved_to};
 use spells::MobSpells;
 pub(crate) use spells::{dispel_mob_spells, end_mob_spells, lay_on_mob, poison_mobs};
 pub(crate) use stagger::stagger_mob;
+pub(crate) use stairs_taken::StairsTaken;
 pub(super) use sync::{in_hall, sync};
 pub(crate) use tell::Redrawn;
 pub(crate) use watching::watched_warily;
@@ -278,16 +281,6 @@ pub(crate) struct Mob {
     own_size: Option<shared::creature::Size>,
     /// A flyer's height (`flight.rs`). Not saved.
     wings: Option<flight::Wings>,
-}
-
-/// Someone has taken stairs: mobs after them that saw will follow.
-pub(crate) struct StairsTaken {
-    pub who: Id,
-    pub site: SiteId,
-    pub from_level: u32,
-    pub stairs: (i64, i64),
-    pub to_level: u32,
-    pub arrives: (i64, i64),
 }
 
 /// The mobs of one level, and how long nobody has been there.
