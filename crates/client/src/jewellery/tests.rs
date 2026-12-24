@@ -198,3 +198,38 @@ fn the_order_takes_each_rows_piece() {
     assert_eq!(order.cut, None);
     assert_eq!(order.steps, bench.tools());
 }
+
+#[test]
+fn a_cord_goes_in_the_join_with_no_steps_of_its_own() {
+    let input = |n, kind| {
+        Some(Input {
+            id: shared::id::Id::stand_in(n),
+            amount: 1,
+            kind,
+        })
+    };
+    let mut bench = bench_of(&[
+        (Tool::Crucible, Row::Bottom),
+        (Tool::Pliers, Row::Top),
+        (Tool::Burnisher, Row::Top),
+    ]);
+    let pliers = (bench.steps.iter())
+        .position(|s| s.tool == Tool::Pliers)
+        .unwrap();
+    assert!(bench.toggle_join(pliers));
+    let at = |bench: &Bench, row| bench.steps.iter().position(|s| s.row == row).unwrap();
+    let (ornament, join) = (at(&bench, Row::Bottom), at(&bench, Row::Join));
+    bench.steps[ornament].inputs.set(0, input(1, Kind::Metal));
+    bench.steps[join].inputs.set(0, input(2, Kind::Cord));
+    assert_eq!(bench_ok(&bench.steps), Ok(()));
+    let order = bench.order(1, &Default::default()).unwrap();
+    assert_eq!(order.top, Some(shared::id::Id::stand_in(2)));
+    assert_eq!(order.bottom, Some(shared::id::Id::stand_in(1)));
+    // One strand only, and never in a row's own step.
+    let mut two = bench.steps.clone();
+    two[join].inputs.set(1, input(3, Kind::Cord));
+    assert!(bench_ok(&two).is_err());
+    let mut alone = bench.steps.clone();
+    alone[ornament].inputs.set(1, input(3, Kind::Cord));
+    assert!(bench_ok(&alone).is_err());
+}

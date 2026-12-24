@@ -96,7 +96,8 @@ pub struct BlowParts {
 }
 
 impl BlowParts {
-    /// Any vessel asked for: one of glass's own that this row can blow.
+    /// Any vessel asked for: one of glass's own that this row can blow from
+    /// the glass there is.
     fn settle_vessel(&mut self) {
         let request = &self.draft.request;
         if self.draft.kind != ItemKind::Vessel || request.vessel.is_some() {
@@ -105,7 +106,9 @@ impl BlowParts {
         self.draft.request.vessel = any_vessel(&GLASS_VESSELS, self.rolls, |vessel| {
             let mut trial = self.clone();
             trial.draft.request.vessel = Some(vessel);
-            trial.with_blowing(|blowing| blowing.check().is_ok())
+            trial.with_blowing(|blowing| {
+                blowing.check().is_ok() && glass_use(blowing, self.rolls).is_ok()
+            })
         });
     }
 

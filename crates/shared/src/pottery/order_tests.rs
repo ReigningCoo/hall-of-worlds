@@ -88,12 +88,6 @@ fn throwing_needs_a_wheel_whose_tools_come_first() {
     );
     assert_eq!(parts.steps[1].quality, None, "the wheel is its own");
     assert_eq!(used.temper, 1);
-    let refused = carried.check_pottery(&throw_cup(2), &wheel, &skills);
-    assert_eq!(
-        refused.unwrap_err(),
-        PotOrderRefused::NotCarried,
-        "one Sand"
-    );
 }
 
 #[test]
@@ -163,4 +157,43 @@ fn greenware_fires_as_the_vessel_it_was_thrown_as() {
         work.pot = None;
     }
     assert!(fired(&pot, Some(VesselKind::Jug)).is_ok());
+}
+
+#[test]
+fn more_temper_named_than_is_carried_is_as_much_as_there_is() {
+    let town = Potshop {
+        town: true,
+        wheel: true,
+        ..Potshop::default()
+    };
+    let check = |named, held| {
+        let mut items = vec![clay(Material::Earthenware, 2000)];
+        items.extend((held > 0).then(|| sand(held)));
+        carrying(items).check_pottery(&throw_cup(named), &town, &Skills::default())
+    };
+    let Ok(PotChecked::Form { used, .. }) = check(20, 5) else {
+        panic!("a cup needs less than 5 Sand");
+    };
+    assert!((1..=5).contains(&used.temper));
+    assert_eq!(check(20, 0).unwrap_err(), PotOrderRefused::NotCarried);
+}
+
+#[test]
+fn any_vessel_is_one_the_clay_is_enough_for() {
+    let town = Potshop {
+        town: true,
+        wheel: true,
+        ..Potshop::default()
+    };
+    let mut order = throw_cup(0);
+    order.draft.request.vessel = None;
+    for id in 100..160 {
+        let mut lump = clay(Material::Earthenware, 300);
+        lump.id = Id::for_test(id);
+        if let PotJob::Form { clay, .. } = &mut order.job {
+            *clay = lump.id;
+        }
+        let checked = carrying(vec![lump]).check_pottery(&order, &town, &Skills::default());
+        assert!(checked.is_ok(), "{id}: {:?}", checked.err());
+    }
 }

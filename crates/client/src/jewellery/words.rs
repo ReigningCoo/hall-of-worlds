@@ -84,9 +84,9 @@ pub(super) fn needs_words(draft: &Draft) -> &'static str {
         }
         ItemKind::Necklace => {
             "A necklace: its strand in the top row (a chain from the Crucible, Draw Plate \
-            and Pliers, a torc from the Crucible and Hammer, or a leather cord), an \
-            ornament cast in the bottom row, joined by the Blowpipe or Pliers over both \
-            rows; a Burnisher last sets the stones and finishes it."
+            and Pliers, or a torc from the Crucible and Hammer), an ornament cast in the \
+            bottom row, joined by the Blowpipe or Pliers over both rows (a leather cord goes \
+            in that joining step); a Burnisher last sets the stones and finishes it."
         }
         _ => "Jewellery makes only rings and necklaces.",
     }

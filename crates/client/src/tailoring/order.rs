@@ -36,6 +36,28 @@ fn every_bottle(bench: &Bench, carried: &Inventory) -> Vec<(Id, u32)> {
         .collect()
 }
 
+/// The stacks a run needs (`needed`), and every bottle of any more on the row
+/// of the same Dye, for the runs after it: each takes what its own bath needs.
+/// None are added to a bath blended of different ones.
+fn with_more_alike(
+    needed: &[(Id, u32)],
+    every: &[(Id, u32)],
+    carried: &Inventory,
+) -> Vec<(Id, u32)> {
+    let Some(first) = needed.first().and_then(|&(id, _)| to_hand(carried, id)) else {
+        return needed.to_vec();
+    };
+    let alike = |id: Id| {
+        to_hand(carried, id).is_some_and(|dye| dye.id == first.id || dye.looks_like(first))
+    };
+    match needed.iter().all(|&(id, _)| alike(id)) {
+        true => (every.iter().copied())
+            .filter(|&(id, _)| alike(id))
+            .collect(),
+        false => needed.to_vec(),
+    }
+}
+
 impl Bench {
     /// What the row does, with these bottles of Dye.
     fn job(&self, dyes: Vec<(Id, u32)>) -> Result<TailorJob, Unready> {
@@ -83,18 +105,21 @@ impl Bench {
         })
     }
 
-    /// The order shown to a hireling: every bottle of Dye, its own pack
-    /// checked by the server.
+    /// The order shown to a hireling: as many bottles of each Dye as each run
+    /// needs, however many the player has, its own pack checked by the
+    /// server.
     pub(super) fn hireling_order(
         &self,
         count: u32,
         (carried, shop): (&Inventory, &ShopNow),
     ) -> Result<TailoringOrder, Unready> {
-        self.order_with(count, shop, every_bottle(self, carried))
+        let dyes = every_bottle(self, carried).into_iter();
+        self.order_with(count, shop, dyes.map(|(id, _)| (id, u32::MAX)).collect())
     }
 
     /// The order and its check, naming only as many bottles of Dye as the
-    /// bath needs (the check trims them).
+    /// bath needs (the check trims them), for one run; for more, every bottle
+    /// of that Dye (`with_more_alike`).
     pub(super) fn checked_order(
         &self,
         count: u32,
@@ -106,7 +131,10 @@ impl Bench {
             (carried.check_tailoring(order, &shop.tailorshop(), skills)).map_err(Unready::Refused)
         };
         let checked = check(&order)?;
-        let needed = checked.dye_stacks().to_vec();
+        let needed = match count {
+            0 | 1 => checked.dye_stacks().to_vec(),
+            _ => with_more_alike(checked.dye_stacks(), &every, carried),
+        };
         let order = match needed == every {
             true => order,
             false => self.order_with(count, shop, needed)?,
@@ -133,9 +161,15 @@ impl Bench {
         let runs = match checked {
             None | Some(TailorChecked::Process(_)) => 1,
             Some(TailorChecked::Make(made)) => {
-                let dye_runs = (made.dye_stacks.iter())
-                    .map(|&(id, n)| count(id) / n.max(1))
-                    .min();
+                let needed = &made.dye_stacks;
+                let every = every_bottle(self, carried);
+                let named = with_more_alike(needed, &every, carried);
+                let bottles = |stacks: &[(Id, u32)]| stacks.iter().map(|&(_, n)| n).sum::<u32>();
+                let dye_runs = match named.len() >= needed.len() && named != *needed {
+                    // All of one Dye: as often as its bottles last.
+                    true => Some(bottles(&named) / bottles(needed).max(1)),
+                    false => (needed.iter()).map(|&(id, n)| count(id) / n.max(1)).min(),
+                };
                 let single = (self.all(&[Kind::Water, Kind::Potion]).into_iter()).map(count);
                 dye_runs
                     .into_iter()

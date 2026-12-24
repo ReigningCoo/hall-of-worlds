@@ -191,3 +191,28 @@ fn what_is_named_must_be_carried_once() {
     let refused = carried.check_glassblowing(&twice, &town, &skills);
     assert_eq!(refused.unwrap_err(), GlassOrderRefused::NotCarried);
 }
+
+#[test]
+fn any_vessel_is_one_the_glass_is_enough_for() {
+    let town = Glassworks {
+        town: true,
+        ..Glassworks::default()
+    };
+    let mut order = cup(vec![Tool::BlowingIron, Tool::Jacks]);
+    let GlassJob::Blow { draft, .. } = &mut order.job else {
+        panic!("a blowing");
+    };
+    draft.request.vessel = None;
+    for id in 100..160 {
+        let mut glass = clear_glass();
+        glass.id = Id::for_test(id);
+        if let Some(crate::item_form::ItemForm::Stock(form)) = &mut glass.form {
+            form.grams = 400;
+        }
+        if let GlassJob::Blow { glass: named, .. } = &mut order.job {
+            *named = glass.id;
+        }
+        let checked = carrying(vec![glass]).check_glassblowing(&order, &town, &Skills::default());
+        assert!(checked.is_ok(), "{id}: {:?}", checked.err());
+    }
+}

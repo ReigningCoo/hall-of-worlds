@@ -61,6 +61,18 @@ fn a_stack_of_dye_counts_each_bottle_once() {
 }
 
 #[test]
+fn a_stack_emptied_by_an_earlier_run_is_passed_over() {
+    let carried = carrying(vec![dye_bottle(11, Rgb(200, 0, 0), true)]);
+    let (gone, left) = (Id::for_test(10), Id::for_test(11));
+    let (bottles, taken) = carried.tailor_bottles(&[(gone, 6), (left, 2)]).unwrap();
+    assert_eq!((bottles.len(), taken), (1, vec![(left, 1)]));
+    // Never undyed because all of it is gone.
+    let none = carried.tailor_bottles(&[(gone, 6)]);
+    assert_eq!(none.err(), Some(TailorRefused::NotCarried));
+    assert!(carried.tailor_bottles(&[]).is_ok());
+}
+
+#[test]
 fn what_a_design_leaves_open_is_never_rolled_beyond_what_was_put_in() {
     let shop = Tailorshop {
         town: true,

@@ -1,15 +1,21 @@
 use crate::cask::{CaskSize, Toast};
 use crate::craft::Draft;
 use crate::crafting_bench::new_tool;
+use crate::creature::Size;
 use crate::id::{Id, stand_ins};
 use crate::item::{Inventory, Item, ItemKind, Quality, StackLimits};
 use crate::item_form::RollRequest;
-use crate::material::Material;
+use crate::material::{Material, WOODS};
 use crate::skill::Skills;
 use crate::woodwork::*;
 
 /// Pieces as riven or sawn from a seasoned log, ids from `first`.
 fn pieces(blank: Blank, count: u128, first: u128) -> Vec<Item> {
+    pieces_of(Material::Oak, blank, count, first)
+}
+
+/// The same of any wood.
+fn pieces_of(wood: Material, blank: Blank, count: u128, first: u128) -> Vec<Item> {
     let cut = WoodCut {
         blank,
         green_day: None,
@@ -17,7 +23,7 @@ fn pieces(blank: Blank, count: u128, first: u128) -> Vec<Item> {
     let piece = |n| {
         let id = Id::for_test(first + n);
         let grams = blank.usual_grams();
-        new_wood_piece(Material::Oak, cut, grams, Quality::Common, id, None)
+        new_wood_piece(wood, cut, grams, Quality::Common, id, None)
     };
     (0..count).map(piece).collect()
 }
@@ -113,20 +119,16 @@ fn everything_built_of_pieces_can_be_made_from_usual_ones() {
 }
 
 #[test]
-fn every_product_can_be_made_from_wood_as_it_is_cut() {
-    // One piece a box, from many logs, with nothing more like it to hand
-    // for what is made from one piece.
-    let mut never = Vec::new();
+fn no_wood_as_it_is_cut_is_too_small_for_anything() {
     for product in &PRODUCTS {
-        for size in crate::creature::Size::ALL {
-            let (mut worked, mut last) = (0, None);
-            for turn in 0..20 {
+        for size in Size::ALL {
+            let mut made = 0;
+            for wood in WOODS.iter().map(|wood| wood.material) {
                 let mut lying = Vec::new();
                 let mut named = Vec::new();
                 for (at, &blank) in product.parts.iter().enumerate() {
                     named.push(lying.len());
-                    let first = 10_000 * (turn + 1) + 1000 * (at as u128 + 1);
-                    lying.extend(pieces(blank, 150, first));
+                    lying.extend(pieces_of(wood, blank, 150, 1000 * (at as u128 + 1)));
                 }
                 let parts: Vec<&Item> = named.iter().map(|&at| &lying[at]).collect();
                 let mut order = make(product.kind, RollRequest::NONE, &parts);
@@ -134,16 +136,16 @@ fn every_product_can_be_made_from_wood_as_it_is_cut() {
                     draft.size = Some(size);
                 }
                 match check(&order, &lying) {
-                    Ok(_) => worked += 1,
-                    Err(why) => last = Some(why),
+                    Ok(_) => made += 1,
+                    // Not every wood suits everything.
+                    Err(WoodRefused::Make(MakeRefused::NotMade)) => {}
+                    Err(why) => panic!("{:?} {size:?} {wood:?}: {why:?}", product.kind),
                 }
             }
-            if worked < 20 {
-                never.push(format!("{:?} {size:?} {worked} {last:?}", product.kind));
-            }
+            // Some come wooden only for the usual size (flails).
+            assert!(made > 0 || size != Size::Medium, "{:?}", product.kind);
         }
     }
-    assert!(never.is_empty(), "{never:#?}");
 }
 
 #[test]
@@ -174,14 +176,19 @@ fn only_wood_like_the_piece_named_is_used_with_it_and_the_named_last() {
 }
 
 #[test]
-fn a_bow_is_still_one_stave() {
-    let stave = pieces(Blank::Stave, 1, 1);
-    let mut small = stave.clone();
-    if let Some(crate::item_form::ItemForm::Stock(form)) = &mut small[0].form {
+fn a_bow_takes_more_staves_only_when_one_is_too_small() {
+    let staves = pieces(Blank::Stave, 5, 10);
+    let used = |named: &Item| {
+        let mut lying = staves.clone();
+        lying.insert(0, named.clone());
+        let order = make(ItemKind::Bow, RollRequest::NONE, &[named]);
+        check(&order, &lying).unwrap().gathered[0].clone()
+    };
+    let whole = pieces(Blank::Stave, 1, 1).remove(0);
+    assert_eq!(used(&whole).taking(u32::MAX), [(&whole, 2000)]);
+    let mut small = whole;
+    if let Some(crate::item_form::ItemForm::Stock(form)) = &mut small.form {
         form.grams = 100;
     }
-    small.extend(pieces(Blank::Stave, 5, 10));
-    let order = make(ItemKind::Bow, RollRequest::NONE, &[&small[0]]);
-    let why = check(&order, &small).map(|_| ());
-    assert_eq!(why, Err(WoodRefused::Make(MakeRefused::TooLittle(0))));
+    assert!(used(&small).taking(u32::MAX).len() > 1);
 }

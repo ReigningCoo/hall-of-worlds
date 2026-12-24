@@ -83,3 +83,45 @@ fn own_and_lying_kept_and_none_without_a_stand_in() {
         None
     );
 }
+
+/// A blank for a longsword or a cup's Greenware, by who made it and how.
+fn work_piece(becomes: ItemKind, material: Material, id: u128, grams: u32) -> Item {
+    let form = crate::craft::WorkForm {
+        becomes,
+        material,
+        grams,
+        materials: Quality::Rare,
+        history: crate::craft::WorkHistory {
+            roots: vec![(ItemKind::Blowpipe, grams.into())],
+            ..Default::default()
+        },
+        stage: 1,
+        construction: None,
+        pattern: None,
+        jewel: None,
+        rolls: Some(Id::for_test(id)),
+        pot: None,
+    };
+    crate::craft::new_work_piece(form, Quality::Common, Id::for_test(id), None)
+}
+
+#[test]
+fn a_blank_stands_in_for_another_of_the_same_kind() {
+    for (kind, material) in [
+        (ItemKind::Longsword, Material::Iron),
+        (ItemKind::Vessel, Material::Earthenware),
+    ] {
+        let owners = work_piece(kind, material, 1, 900);
+        assert!(stands_in(&owners, &work_piece(kind, material, 2, 850)));
+        let other = work_piece(kind, Material::Steel, 3, 900);
+        assert!(!stands_in(&owners, &other));
+        let mut further = work_piece(kind, material, 4, 900);
+        if let Some(ItemForm::Work(work)) = &mut further.form {
+            work.stage = 2;
+        }
+        assert!(!stands_in(&owners, &further), "worked further");
+    }
+    let sword = work_piece(ItemKind::Longsword, Material::Iron, 1, 900);
+    let dagger = work_piece(ItemKind::Dagger, Material::Iron, 2, 900);
+    assert!(!stands_in(&sword, &dagger));
+}
