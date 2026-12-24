@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 use std::time::Instant;
 
 use super::tell::{Seen, tell};
-use super::{KEPT_FOR, Someone, everyone_playing};
+use super::{KEPT_FOR, Someone, everyone_playing, one_map};
 use crate::ServerWorld;
 use crate::combat::Harm;
 use crate::connections::{Client, Phase};
@@ -71,7 +71,10 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
         let mut seen: Vec<Seen> = Vec::new();
         for someone in everyone.iter().chain(in_hall) {
             let in_sight = someone.id != client.entity_id()
-                && someone.level == here
+                && match (someone.level, here) {
+                    (Some(theirs), Some(mine)) => one_map(theirs, mine),
+                    (theirs, mine) => theirs == mine,
+                }
                 // Everyone in the inn's own rooms is in their own copy.
                 && !crate::sites::hidden_in_own_room(someone.level, someone.position)
                 && someone.in_hall == my_hall.is_some()

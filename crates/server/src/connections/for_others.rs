@@ -58,7 +58,7 @@ fn in_sight(asker: &mut Client, other: &Client) -> bool {
         .visit
         .as_ref()
         .zip(asker.visit.as_ref())
-        .filter(|(theirs, mine)| theirs.population() == mine.population())
+        .filter(|(theirs, mine)| crate::entities::one_map(theirs.population(), mine.population()))
         .map(|(theirs, _)| theirs.position());
     let visit = asker.visit.as_mut();
     at.zip(visit)
