@@ -37,8 +37,10 @@ pub(super) fn answer_role(
             role,
             minutes,
             reason,
-        } => give(client, character, role, minutes, reason, accounts, discord),
-        RoleAsk::FollowDiscord { character, reason } if discord => {
+        } if gives_roles(client) => {
+            give(client, character, role, minutes, reason, accounts, discord)
+        }
+        RoleAsk::FollowDiscord { character, reason } if discord && gives_roles(client) => {
             follow_discord(client, character, &reason, accounts)
         }
         RoleAsk::Audit { skip } if client.may(Permission::ReadAudit) => accounts
@@ -61,6 +63,12 @@ pub(super) fn answer_role(
     };
     let answer = answer.unwrap_or_else(RoleAnswer::Refused);
     client.link.send(&ServerMessage::Role(answer))
+}
+
+/// Whether the client's role may give any other: asked before an account is
+/// looked for.
+fn gives_roles(client: &Client) -> bool {
+    !client.powers().grants.is_empty()
 }
 
 fn look_up(

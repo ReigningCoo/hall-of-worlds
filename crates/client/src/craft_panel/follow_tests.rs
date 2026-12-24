@@ -64,3 +64,11 @@ fn a_run_ends_called_off_or_come_to_nothing() {
         Step::Over
     );
 }
+
+#[test]
+fn a_run_ends_with_the_players_life() {
+    let mut run = Running::asked(1.0, ());
+    after(&mut run, &started(Ability::Pottery), None);
+    let killed = ServerMessage::Killed { permanent: false };
+    assert_eq!(after(&mut run, &killed, None), Step::Over);
+}

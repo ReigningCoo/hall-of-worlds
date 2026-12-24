@@ -121,7 +121,7 @@ Kept per character. A server allows some of the four; a character on one it stop
 - Only harm from creatures to players is scaled, so mobs fighting each other are the same for everyone.
 - Hard and Ironman also see only ahead of them: see [movement and senses](movement-senses.md).
 - **Dying is meant to be mild** (owner). The rust falls on every skill, whatever its clock says, but 8 hours of it takes a 50% skill only to 49.3%, and 24 hours to 48.1%.
-- A character who dies is put out onto the world map with full Health, keeping what they carry except as above. What Hard and Ironman drop lies where they fell. Dying ends every poison, wound and harmful spell on them, and a cast under way. What helps them runs on.
+- A character who dies is put out onto the world map with full Health, keeping what they carry except as above. What Hard and Ironman drop lies where they fell. Dying ends every poison, wound and harmful spell on them, and whatever was under way: a cast, work at a craft, and the time owed for either or for being held. What helps them runs on.
 
 ## Alignment
 

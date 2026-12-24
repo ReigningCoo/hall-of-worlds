@@ -145,10 +145,11 @@ fn lines_too_long_too_fast_or_from_the_moderated_are_refused() {
     room.say(0, &"x".repeat(MAX_CHAT + 1));
     assert_eq!(room.heard(0), system(SystemLine::TooLong));
     assert!(room.heard(1).is_empty());
-    for _ in 0..shared::chat::RATE_LINES {
+    // The refused line counted too.
+    for _ in 1..shared::chat::RATE_LINES {
         room.say(0, "hi");
     }
-    assert_eq!(room.heard(1).len(), shared::chat::RATE_LINES as usize);
+    assert_eq!(room.heard(1).len(), shared::chat::RATE_LINES as usize - 1);
     room.say(0, "hi");
     assert!(room.heard(1).is_empty());
     assert_eq!(
