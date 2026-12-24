@@ -1,4 +1,4 @@
-//! Pouring (drinks plan PR 2, `docs/context/drinks.md`): one rule for every
+//! Pouring (drinks plan PR 2, `docs/context/design/food-gathering.md`): one rule for every
 //! container of a liquid, casks (`shared::cask`), vessels (`shared::vessel`)
 //! and bottles (`shared::potion`), carried or lying in reach. As much as there
 //! is goes, up to what the other takes; never two liquids together, never a

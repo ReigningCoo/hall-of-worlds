@@ -1,6 +1,6 @@
 # Research: trees and their woods
 
-Research for the woodcutting plan (Fell Tree, logs of 30 × 30 × 100 cm, Cut Kindling, tree models, log pictures). It covers which wild trees to roll by climate, the wood of every fruit and nut tree with a trunk, each wood's seasoned weight, colours and bark, and tree sizes and shapes. It was done on 2026-11-18 as a non-code task, for the plan in `docs/context/woodcutting.md`, which records what was decided from it. The bark photos (for PR 4) are kept outside the repo, in `C:\Projects\research\woodcutting\bark\` (credits in `bark/credits.md`).
+Research for the woodcutting plan (Fell Tree, logs of 30 × 30 × 100 cm, Cut Kindling, tree models, log pictures). It covers which wild trees to roll by climate, the wood of every fruit and nut tree with a trunk, each wood's seasoned weight, colours and bark, and tree sizes and shapes. It was done on 2026-11-18 as a non-code task, for the plan in `design/food-gathering.md`, which records what was decided from it. The bark photos (for PR 4) are kept outside the repo (credits in `bark/credits.md`).
 
 ## Sources and how figures were reached
 

@@ -1,6 +1,6 @@
 //! Skills: what a creature has learned, as a strict tree (Combat › Melee › Longsword ›
 //! Longsword), and how much each node has been practised. See
-//! `docs/context/shared/skill.md` and the plan in `docs/context/abilities-skills.md`.
+//! `docs/context/shared/skill.md` and the design in `docs/context/design/characters.md`.
 //!
 //! The tree is a draft written in `branches/`, with some levels filled in from other
 //! tables (each weapon of a family, each kind of creature for unarmed fighting). It is

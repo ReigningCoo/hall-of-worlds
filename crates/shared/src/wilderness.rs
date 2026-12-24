@@ -49,7 +49,7 @@ use crate::vegetation::Vegetation;
 use crate::world::WorldParams;
 
 /// The wilderness generator's version (see "Generator versions" in
-/// `architecture.md`): bump it when what a block holds changes in a way that
+/// `docs/context/design/foundations.md`): bump it when what a block holds changes in a way that
 /// matters (not for looks). 2: roads bent to the ways into towns.
 pub const WILDERNESS_VERSION: u32 = 2 + crate::site::FORGET_BEFORE;
 

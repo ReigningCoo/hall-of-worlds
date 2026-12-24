@@ -1,8 +1,8 @@
 //! Generator versions: saves of sites made by older ones are forgotten.
 
 /// Development tool: bump this to start clean. Every server forgets all it has
-/// saved from before (characters and what they know, sites and players' changes
-/// to them), so anyone connecting starts again, as nothing is kept on a client.
+/// saved of its worlds from before (sites and players' changes to them, and what
+/// characters know of them). What characters carry and their sheets are kept.
 /// Every generator version goes up with it, so sites are made as new whatever
 /// else has changed. The world itself stays: it comes from its seed.
 pub const FORGET_BEFORE: u32 = 7;

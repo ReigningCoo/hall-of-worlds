@@ -1,4 +1,4 @@
-//! The Alchemy rules (Alchemy plan, owner, 2026-11-19: `docs/context/alchemy.md`):
+//! The Alchemy rules (Alchemy plan, owner, 2026-11-19: `docs/context/design/crafting.md`):
 //! a process of apparatus steps, each with its own sub-skill; its chance, the
 //! product (dilution only at the end, doses kept in hundredths until then), its
 //! quality, what the preview shows and what a success teaches. Pure functions

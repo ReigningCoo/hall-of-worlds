@@ -7,7 +7,7 @@
 //! applied to the base mesh, and the skin is cut by planes along the body:
 //! every cut gives a ring (half width, belly, back). The game never reads a
 //! mesh: the figures are copied by hand into the shared body's code. Why and
-//! what for: `docs/context/creature-shapes.md`.
+//! what for: `docs/context/client/models-howto.md`.
 //!
 //! The readers are our own (MakeHuman's code is AGPL, and none of it is
 //! used); both file formats are plain text.

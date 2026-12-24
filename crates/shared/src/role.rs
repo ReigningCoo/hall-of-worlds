@@ -2,7 +2,7 @@
 //! others are shown of it. The server keeps which account has which role (in
 //! its data folder's `roles.ron`) and checks every permission; a client is only
 //! told its own, to show the right menus. See "Roles" in
-//! `docs/context/architecture.md`.
+//! `docs/context/design/server.md`.
 
 use std::collections::BTreeSet;
 

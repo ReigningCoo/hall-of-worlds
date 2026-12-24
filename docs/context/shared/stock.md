@@ -1,6 +1,6 @@
 # shared: stock
 
-Stock: the in-between materials crafts work from (crafting foundations PR 1, owner 2026-12-01): ingots of a metal, abrasives (jewellery plan PR 1: emery and diamond dust), leather of an animal by its tannage, cloth of a fibre and weave, thread of a fibre, planks of a wood, and raw fibre (tailoring plan PR 1, its traits in `shared::fibre`). Not processing (smelting, tanning (`shared::tanning`), weaving, sawing), which belongs to each craft, and not the crafting rules (`shared::craft`, foundations PR 2). Plan: `foundations-plan.md` in the Crafting chats' notes.
+Stock: the in-between materials crafts work from (crafting foundations PR 1, owner 2026-12-01): ingots of a metal, abrasives (jewellery plan PR 1: emery and diamond dust), leather of an animal by its tannage, cloth of a fibre and weave, thread of a fibre, planks of a wood, and raw fibre (tailoring plan PR 1, its traits in `shared::fibre`). Not processing (smelting, tanning (`shared::tanning`), weaving, sawing), which belongs to each craft, and not the crafting rules (`shared::craft`, foundations PR 2).
 
 ## Files
 

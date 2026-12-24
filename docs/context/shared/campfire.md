@@ -1,6 +1,6 @@
 # shared: campfire
 
-Campfires (cooking plan PR 7, `docs/context/cooking.md`): a real fire anyone lights on a level with Make Campfire, its fuel and burning time, where one can go, which one someone faces to feed, and the Ash it leaves. A `cooking::Heat::Fire` source for cooking later (PR 9). The server keeps fires (`sites/campfires`) and decides; levels carry only how many pieces each has left (`dungeon`'s `campfires.rs`), which the client draws (`dungeon_map`'s `campfires.rs`).
+Campfires (cooking plan PR 7, `docs/context/design/food-gathering.md`): a real fire anyone lights on a level with Make Campfire, its fuel and burning time, where one can go, which one someone faces to feed, and the Ash it leaves. A `cooking::Heat::Fire` source for cooking later (PR 9). The server keeps fires (`sites/campfires`) and decides; levels carry only how many pieces each has left (`dungeon`'s `campfires.rs`), which the client draws (`dungeon_map`'s `campfires.rs`).
 
 ## Files
 

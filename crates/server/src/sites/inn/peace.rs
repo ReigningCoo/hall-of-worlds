@@ -1,6 +1,7 @@
 //! No fighting anywhere in The Way Inn: the magic that has always kept it
 //! stops every blow (attacks, kicks, kicking doors, trampling:
-//! `Ability::harms`), on both sides; Heal and the rest work as anywhere.
+//! `Ability::harms`), on both sides. Spells that reach out are refused
+//! too (`connections::cast`).
 
 use shared::ability::Ability;
 

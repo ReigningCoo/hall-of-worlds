@@ -4,7 +4,7 @@
 //! and later a story's relation, direction and so on). Each language also has a
 //! few rules in Rust for what its files can't say (English: "a" or "an",
 //! "Mara's" or "Charles'", lists, capitals). See `docs/context/shared/lang.md`
-//! and `docs/context/story-text.md`.
+//! and `docs/context/design/quests.md`.
 //!
 //! The client renders; the server only sends values, so text never has to
 //! match between them, but the same values always give the same words.

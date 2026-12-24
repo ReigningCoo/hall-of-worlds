@@ -1,4 +1,4 @@
-//! The Alchemy panel (Alchemy plan PR 4, `docs/context/alchemy.md`): opened
+//! The Alchemy panel (Alchemy plan PR 4, `docs/context/design/crafting.md`): opened
 //! by the Alchemy ability, it builds a process from the apparatus whose
 //! sub-skills the character knows, dragged down into a row of steps, each
 //! with the drop spaces its apparatus takes; it shows what the process makes

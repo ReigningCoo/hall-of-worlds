@@ -1,6 +1,6 @@
 # shared: part
 
-Smithing's part items (smithing plan PR 5, owner 2026-12-01; plan in `docs/context/smithing.md`): metal pieces a smith makes for other crafts to join, each keeping its metal, quality and any quench bonus (`Item::quality`, `Item::quenched`) for what it is joined to. Buckles and rivets for Leatherwork's goods; weapon heads, arrowheads, bolt heads, cask hoops, steel crossbow prods and fittings for Woodwork's Joinery (woodwork plan PR 10). A weapon head and a prod carry the whole weapon they become, shaped at the anvil, so hafting only adds the wood. Not how they are made (that is `smithing`: parts are worked from its head and bar blanks), nor the joining (each joining craft's own PR).
+Smithing's part items (smithing plan PR 5, owner 2026-12-01; plan in `docs/context/design/crafting.md`): metal pieces a smith makes for other crafts to join, each keeping its metal, quality and any quench bonus (`Item::quality`, `Item::quenched`) for what it is joined to. Buckles and rivets for Leatherwork's goods; weapon heads, arrowheads, bolt heads, cask hoops, steel crossbow prods and fittings for Woodwork's Joinery (woodwork plan PR 10). A weapon head and a prod carry the whole weapon they become, shaped at the anvil, so hafting only adds the wood. Not how they are made (that is `smithing`: parts are worked from its head and bar blanks), nor the joining (each joining craft's own PR).
 
 ## Files
 

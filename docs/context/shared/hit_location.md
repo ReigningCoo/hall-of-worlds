@@ -1,6 +1,6 @@
 # shared: hit_location
 
-Where on a body a blow can land (weapon damage and armour plan PR 3, `docs/context/combat-armour.md`): every body's places from its `shared::body` layout, and which of them an attacker can reach by height, range and facing. Pure rules; not choosing among them or applying harm (the server's hits, PR 4), nor what armour does there (`shared::protection`).
+Where on a body a blow can land (weapon damage and armour plan PR 3, `docs/context/design/combat.md`): every body's places from its `shared::body` layout, and which of them an attacker can reach by height, range and facing. Pure rules; not choosing among them or applying harm (the server's hits, PR 4), nor what armour does there (`shared::protection`).
 
 ## Files
 

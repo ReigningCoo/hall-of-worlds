@@ -1,6 +1,6 @@
 # shared: clay
 
-Pottery's goods (glass and pottery plan PR 1, owner 2026-12-01): clay bodies, Grog and glazes. Not the Pottery rules (wedging, throwing, glazing, firing), which are PR 3's. Clay itself is stock (`shared::stock`'s `Stock::Clay`), its body the material it fires into. Plan: `C:/Users/rycoc/.claude/plans/glass-pottery-code.md`.
+Pottery's goods (glass and pottery plan PR 1, owner 2026-12-01): clay bodies, Grog and glazes. Not the Pottery rules (wedging, throwing, glazing, firing), which are PR 3's. Clay itself is stock (`shared::stock`'s `Stock::Clay`), its body the material it fires into. Design: `docs/context/design/crafting.md`.
 
 ## Files
 

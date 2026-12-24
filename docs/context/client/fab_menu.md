@@ -1,6 +1,6 @@
 # client: fab_menu
 
-The menu of choices (a radial "FAB" menu, FAB menu plan PRs 1 to 5, all built): a right click, a right press held still, or a finger held still on the play area, or on an item drawn anywhere in the interface (FAB menu on items PR 1), opens a ring of round buttons round the point, each an action for what is there, grouped ones in a submenu ring, ones that can't be done now greyed with the reason. It opens the menu, lets the player point and pick, and draws it; it doesn't know any action but its own (Examine, "Also here"): feature modules offer theirs for the target's categories and act on what is picked (`common::fab`). Plan and owner's choices: `~/.claude/plans/i-want-to-create-stateless-seal-of-95898d8f-…md`, `decisions.md` (2026-12-15).
+The menu of choices (a radial "FAB" menu, FAB menu plan PRs 1 to 5, all built): a right click, a right press held still, or a finger held still on the play area, or on an item drawn anywhere in the interface (FAB menu on items PR 1), opens a ring of round buttons round the point, each an action for what is there, grouped ones in a submenu ring, ones that can't be done now greyed with the reason. It opens the menu, lets the player point and pick, and draws it; it doesn't know any action but its own (Examine, "Also here"): feature modules offer theirs for the target's categories and act on what is picked (`common::fab`). Design: `docs/context/design/interface.md`, The menu of choices.
 
 ## Files
 

@@ -1,4 +1,4 @@
-//! Juice and cordial (drinks plan PR 3, `docs/context/drinks.md`): fruit
+//! Juice and cordial (drinks plan PR 3, `docs/context/design/food-gathering.md`): fruit
 //! pressed into juice with the oil press (**Press Juice**), how much juice a
 //! fruit gives by its weight and kcal, cordial poured from juice and water,
 //! and what drinking either does. The liquids themselves are

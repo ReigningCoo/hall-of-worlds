@@ -1,5 +1,5 @@
 //! Accounts: who has logged in, and which characters they have. See "Accounts"
-//! in `docs/context/architecture.md`.
+//! in `docs/context/design/server.md`.
 //!
 //! Saved through `saves` (see `FileBackend` for where):
 //!

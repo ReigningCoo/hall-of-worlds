@@ -6,7 +6,7 @@
 //! a variant of its race with its own allies, rivals and enemies; and hives,
 //! families of castes round a queen, by breed (`Breed`, `Caste`).
 //! Only the server uses the data beyond `Temper`, and it is never sent to
-//! clients. See `docs/context/shared/behaviour.md` and `docs/context/mob-behaviour.md`.
+//! clients. See `docs/context/shared/behaviour.md` and `docs/context/design/mobs.md`.
 
 mod active;
 mod band;

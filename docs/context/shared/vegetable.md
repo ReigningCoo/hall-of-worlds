@@ -1,6 +1,6 @@
 # shared: vegetable
 
-Vegetables, pulses and grains (owner, 2026-11-17): what each is, the table of them (built in), vegetables as counted items (a whole big one or a piece cut into servings when eaten), and what eating one raw does. Cooking and milling come later; their figures are kept. Each has a look for its pictures (PR 2). Where they grow, how they grow and what picking gives (PR 3): wild (`wilderness::vegetables`) and in farms' fields. Each has a plant look for the client's models (PR 4); a wiki page each (PR 5, `cargo xtask wiki`). Modelled on `shared::fruit`, with its own kind and table (see `decisions.md`, 2026-11-18). Research and the owner's decisions: `docs/context/research-vegetables.md`.
+Vegetables, pulses and grains (owner, 2026-11-17): what each is, the table of them (built in), vegetables as counted items (a whole big one or a piece cut into servings when eaten), and what eating one raw does. Cooking and milling come later; their figures are kept. Each has a look for its pictures (PR 2). Where they grow, how they grow and what picking gives (PR 3): wild (`wilderness::vegetables`) and in farms' fields. Each has a plant look for the client's models (PR 4); a wiki page each (PR 5, `cargo xtask wiki`). Modelled on `shared::fruit`, with its own kind and table (see `docs/context/design/food-gathering.md`). Research and the owner's decisions: `docs/context/research-vegetables.md`.
 
 ## Files
 

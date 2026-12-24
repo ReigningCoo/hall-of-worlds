@@ -1,6 +1,6 @@
 # shared: alcohol
 
-Drinking alcohol (drinks plan PR 7, `docs/context/drinks.md` decisions 21 to 25): units of alcohol on the sheet, worn off over real time by body mass; the stages they bring, kept as one effect; how much each slows; the odd stumble, from a hash both sides work out; the Tolerance skill. Not the drinks themselves (`shared::fermentation`) nor drinking's Mana (`shared::juice::drink_effect`).
+Drinking alcohol (drinks plan PR 7, `docs/context/design/food-gathering.md`): units of alcohol on the sheet, worn off over real time by body mass; the stages they bring, kept as one effect; how much each slows; the odd stumble, from a hash both sides work out; the Tolerance skill. Not the drinks themselves (`shared::fermentation`) nor drinking's Mana (`shared::juice::drink_effect`).
 
 ## Files
 

@@ -1,6 +1,6 @@
 # Research: armour for the waist
 
-Done 2026-11-03 by the Waist chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/LKs2gxs4ApgK8s7qgML3UD) and answered yes to all six questions; the answers are below and in `decisions.md`. Code: `crates/shared/src/armour/waist/`, `crates/client/src/item_art/armour/waist/`.
+Done 2026-11-03 by the Waist chat of the armour job, following `item-research-method`. The owner reviewed it on a private artifact (https://claude.ai/artifact/LKs2gxs4ApgK8s7qgML3UD) and answered yes to all six questions; the answers are below and in `design/items.md`. Code: `crates/shared/src/armour/waist/`, `crates/client/src/item_art/armour/waist/`.
 
 Evidence: **S** sourced (Wikipedia quote), **W** worked out, **E** estimate or general knowledge.
 

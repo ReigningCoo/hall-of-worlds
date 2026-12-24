@@ -62,7 +62,7 @@ A blow outside the attacker's natural zone (at the legs, or at full stretch) low
   - **Unaware:** any blow or shot on a creature that hasn't noticed the attacker. It is certain, which is what sneaking is for. Players are never caught this way, as they have no alertness.
   - **A hidden part** of a weapon, the first time it strikes someone in a fight.
   - **Skill:** from 10% in the weapon, up to one in ten for a master on a novice and one in twenty between equal masters.
-- **A critical cut or stab at 25% skill or more bleeds,** for 5 seconds a point of its harm, losing 0.2 Health a second at that skill and 0.8 at 100%. A new wound joins an old one, keeping the worse rate and the later end. Healing stops it.
+- **A critical cut or stab at 25% skill or more bleeds,** for 5 seconds a point of its harm, losing 0.2 Health a second at that skill and 0.8 at 100%. A new wound joins an old one, keeping the worse rate and the later end. Healing stops it. It is this slow on purpose, as a trail of blood makes tracking more interesting (owner).
 
 ## Armour
 
@@ -138,8 +138,6 @@ Every blow that lands practises its weapon's skill, and Dual Wielding with two; 
 
 ## Decided, not built
 
-- **Heavier weapons piercing armour,** their mass lowering the armour they are checked against (owner). Armour has gained its kinds of harm since, so the owner may want to look at this again.
-- **Parry** as an ability opening a short window. Defend now does much of this, so whether both are wanted is open.
 - **Being hit interrupting a wind-up,** through an opposed check and never automatically. Only a bash sets anyone back so far.
 - **Injuries** by place, like RimWorld's but lighter.
 - **Shields:** a neighbour's shield covering your weapon side in a shield wall; hooking and trapping with those made for it; arrows stuck in one adding weight; walking over a standing one costing as furniture does; mounted shields, once there are mounts.

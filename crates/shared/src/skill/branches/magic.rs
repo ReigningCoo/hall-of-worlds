@@ -1,6 +1,6 @@
 //! Magic: a level shallower than weapons, as casting happens less often than attacks.
 //! Each effect a spell can hold has its own leaf, and each where (how a spell reaches
-//! what it acts on) one under Form (magic plan, `docs/context/magic-system.md`; owner,
+//! what it acts on) one under Form (magic plan, `docs/context/design/magic.md`; owner,
 //! 2026-11-23). Arcane leans on Intellect, divine on Empathy.
 
 use crate::sheet::Attribute::{Aura, Empathy, Intellect, Perception, Will};

@@ -1,4 +1,4 @@
-//! Designed spells' rules (magic plan, `docs/context/magic-system.md`): a
+//! Designed spells' rules (magic plan, `docs/context/design/magic.md`): a
 //! spell's steps (wheres with filters, effects in order), checking a design
 //! against the caster's skills, its Mana cost, Void's reversal, the
 //! combination table, automatic casting, automatic names, what each where

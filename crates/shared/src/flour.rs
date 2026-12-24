@@ -2,7 +2,7 @@
 //! per grain, weighing the sheaf's grams times the grain's `flour_yield`. The
 //! sack is only its picture and name: the whole item is used up together.
 //! Counted, no quality, and it never goes stale (owner, 2026-11-18). Milling is
-//! trade with a town's miller: `docs/context/milling.md`.
+//! trade with a town's miller: `docs/context/design/food-gathering.md`.
 
 mod dev;
 mod form;

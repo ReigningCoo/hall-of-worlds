@@ -192,6 +192,7 @@ Loading a string is one request that the server checks like any other, needing i
 - **Grids and slots set up wholly in markup.** Some attributes are still set from code.
 - **Menu of choices:** key numbers on the buttons (not settled), and turning one's own furniture.
 - **Touch in a browser and on real phones** has hardly been tried, the menu of choices above all.
+- **"Pause When Not in Focus" hidden on phones** (owner), where it can never apply.
 
 ## Where to look
 

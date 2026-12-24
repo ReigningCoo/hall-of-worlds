@@ -1,5 +1,5 @@
-//! The fermentation rules (drinks plan PR 5, `docs/context/drinks.md`,
-//! owner's decisions 16 to 18): pure functions, whole numbers, no clocks or
+//! The fermentation rules (drinks plan PR 5, `docs/context/design/food-gathering.md`):
+//! pure functions, whole numbers, no clocks or
 //! items of their own. What ferments (`Mash`: juice, cordial, fruit and water,
 //! or grain and water) and what it becomes (`Base`, `DrinkKind`: ale, cider,
 //! perry, wine, "<fruit> wine"); how strong and sweet it ends up for the yeast

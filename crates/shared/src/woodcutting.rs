@@ -1,4 +1,4 @@
-//! Woodcutting's rules (plan: `docs/context/woodcutting.md`): the axe held,
+//! Woodcutting's rules (plan: `docs/context/design/food-gathering.md`): the axe held,
 //! the tree faced, how long felling takes and the damage it leaves, logs and
 //! kindling as items, and Cut Kindling's log. The trees themselves are
 //! `shared::tree`. The server decides; the client predicts with the same rules.

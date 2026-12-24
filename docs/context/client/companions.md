@@ -1,6 +1,6 @@
 # client: companions
 
-The player's orders to their own companions (companions plan PR 4, `docs/context/companions.md`): the news of every companion they own kept in `common::companions::OwnCompanions`, Stance ▸ and Companions in the menu of choices on one, and the Companions panel listing them with their stances. Orders go to the server as `CompanionAsk`, which it checks. Not showing companions down the left or on the maps (`group`, `entities`, `minimap`), nor the Group panel's own section of them (`group`'s `companions.rs`, reading the same resource).
+The player's orders to their own companions (companions plan PR 4, `docs/context/design/social.md`): the news of every companion they own kept in `common::companions::OwnCompanions`, Stance ▸ and Companions in the menu of choices on one, and the Companions panel listing them with their stances. Orders go to the server as `CompanionAsk`, which it checks. Not showing companions down the left or on the maps (`group`, `entities`, `minimap`), nor the Group panel's own section of them (`group`'s `companions.rs`, reading the same resource).
 
 ## Files
 

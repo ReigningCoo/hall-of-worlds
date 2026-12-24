@@ -1,6 +1,6 @@
 # Drinks: research notes
 
-A short pass (2026-11-18) for the drinks and fermentation plan (`drinks.md`): casks, woods, drinks and how long they take, and vessels. From general reference knowledge (Wikipedia's articles on English brewery cask units, barrels, cooperage, fermentation, ale, cider, perry, wine and drinking vessels), checked for consistency, not a sourced extraction like the item research (`item-research-method` memory). Figures marked **est.** are Claude's estimates; the game rounds everything anyway.
+A short pass (2026-11-18) for the drinks and fermentation plan (`design/food-gathering.md`): casks, woods, drinks and how long they take, and vessels. From general reference knowledge (Wikipedia's articles on English brewery cask units, barrels, cooperage, fermentation, ale, cider, perry, wine and drinking vessels), checked for consistency, not a sourced extraction like the item research (`item-research-method` memory). Figures marked **est.** are Claude's estimates; the game rounds everything anyway.
 
 ## Casks
 

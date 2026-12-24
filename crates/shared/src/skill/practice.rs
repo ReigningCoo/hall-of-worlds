@@ -1,7 +1,7 @@
 //! `Skills`: how much one creature has practised each node, and the values that
 //! gives. Practice flows up the tree, halving at each level; a node's value is the
 //! cube root of its practice, and a check adds the values along the path, so
-//! every level counts (`docs/context/abilities-skills.md`).
+//! every level counts (`docs/context/design/characters.md`).
 
 use std::collections::BTreeMap;
 
