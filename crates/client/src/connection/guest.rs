@@ -8,8 +8,10 @@
 //! - Web: in the browser's local storage (`web`): the page's own server's under
 //!   the key it has always had, and others' by `host:port` (`web_key`).
 
+#[cfg(not(target_arch = "wasm32"))]
 use shared::protocol::GuestToken;
 
+#[cfg(not(target_arch = "wasm32"))]
 use super::socket::Target;
 
 // Split into files (`cargo xtask lint` keeps files small).
