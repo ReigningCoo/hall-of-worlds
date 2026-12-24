@@ -16,8 +16,8 @@ use super::own_bar::OwnBar;
 use super::spells::{Standing, ask_cast, auto_aim, can_cast, spell_of};
 use crate::character::{CharacterSheet, WithBonuses};
 use crate::common::{
-    CurrentDungeon, DrawnGround, Facing, Flies, GameView, Other, OwnAbility, OwnVitals, PlayerSize,
-    PlayerSpeed, ServerTick, SpentEnergy, SpotPosition, Target,
+    CancelledEnergy, CurrentDungeon, DrawnGround, Facing, Flies, GameView, Other, OwnAbility,
+    OwnVitals, PlayerSize, PlayerSpeed, ServerTick, SpentEnergy, SpotPosition, Target,
 };
 use crate::connection::{FromServer, ToServer};
 use crate::inventory::Carried;
@@ -45,6 +45,7 @@ pub(super) fn take_timing(
     mut own: ResMut<OwnAbility>,
     mut manual: ResMut<Manual>,
     mut spent: MessageWriter<SpentEnergy>,
+    mut cancelled: MessageWriter<CancelledEnergy>,
 ) {
     let now = time.elapsed_secs_f64();
     let seconds = |ticks: u32| f64::from(ticks) / ACTION_TICKS_PER_SECOND;
@@ -83,10 +84,14 @@ pub(super) fn take_timing(
                 manual.lands = now;
             }
             // Over, or gone with the one who cast it.
-            ServerMessage::CastEnded
-            | ServerMessage::Killed { .. }
-            | ServerMessage::Welcome { .. } => {
+            ServerMessage::CastEnded | ServerMessage::Welcome { .. } => {
                 own.casting = false;
+            }
+            // Nothing is under way or owed any more, as on the server.
+            ServerMessage::Killed { .. } => {
+                own.casting = false;
+                (own.lands, own.ready, manual.lands) = (now, now, now);
+                cancelled.write(CancelledEnergy(0));
             }
             _ => {}
         }

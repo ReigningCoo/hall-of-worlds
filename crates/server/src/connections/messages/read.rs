@@ -45,7 +45,8 @@ fn effort(message: &ClientMessage) -> u32 {
         | ClientMessage::Companion(_)
         | ClientMessage::Recipe(_)
         | ClientMessage::Spellbook(_)
-        | ClientMessage::LookUpItems(_) => 8,
+        | ClientMessage::LookUpItems(_)
+        | ClientMessage::Role(_) => 8,
         _ => 1,
     }
 }

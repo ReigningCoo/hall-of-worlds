@@ -39,11 +39,12 @@ pub(in crate::connections) fn ask_chat(
     if role.is(MODERATED) || role.is(BANNED) {
         return tell(client, SystemLine::NotAllowed);
     }
-    if !chat::fits(&text) {
-        return tell(client, SystemLine::TooLong);
-    }
+    // Counted before anything is read in it, so a refused line counts too.
     if !client.chat.rate.allow(world.action_clock.ticks()) {
         return tell(client, SystemLine::TooFast);
+    }
+    if !chat::fits(&text) {
+        return tell(client, SystemLine::TooLong);
     }
     let Some((text, items)) = super::items::snapshot(client, &text) else {
         return tell(client, SystemLine::NotCarried);

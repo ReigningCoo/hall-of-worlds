@@ -2,7 +2,7 @@
 //! it goes on while runs land with more left, and ends when the last one
 //! lands, when it is called off (moving, harm, Stop or Esc), when it comes
 //! to nothing (`Landed::Fizzled`: what it works on changed meanwhile), when
-//! the server never starts it, or with the session. Ending without the
+//! the server never starts it, or with the session or the player's life. Ending without the
 //! player asking is said in a notice.
 
 use bevy::ecs::system::SystemParam;
@@ -81,7 +81,7 @@ pub(super) fn step<P>(
     landed: &mut impl FnMut(&Landed, Option<&P>) -> Option<u32>,
 ) -> Step {
     match message {
-        ServerMessage::Welcome { .. } => Step::Over,
+        ServerMessage::Welcome { .. } | ServerMessage::Killed { .. } => Step::Over,
         ServerMessage::AbilityStarted {
             who: None,
             ability: started,

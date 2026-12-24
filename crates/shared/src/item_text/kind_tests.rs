@@ -135,3 +135,14 @@ fn every_recipe_food_can_be_written() {
         }
     }
 }
+
+#[test]
+fn a_kinds_end_is_looked_for_no_further_than_one_may_go() {
+    let longest = "a".repeat(80 - "herb:".len());
+    let fits = format!("${{kind:herb:{longest}}}");
+    assert_eq!(kind_at(&fits).unwrap().1, fits.len());
+    assert!(kind_at(&format!("${{kind:herb:{longest}a}}")).is_none());
+    // One letter of several bytes across the furthest place is no trouble.
+    assert!(kind_at(&format!("${{kind:{}é}}", "a".repeat(80))).is_none());
+    assert!(kind_at("${kind:herb").is_none());
+}
