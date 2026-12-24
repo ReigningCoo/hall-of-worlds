@@ -17,6 +17,7 @@ mod swim;
 use super::pose::Pose;
 use super::stride::Walker;
 pub(super) use body::Body;
+pub(super) use slither::lie;
 pub(super) use sneak::sneak;
 
 /// The walking pose for a body at its walker's place in its stride (or settling).

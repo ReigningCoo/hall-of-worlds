@@ -92,8 +92,8 @@ fn eyes_are_in_front_of_the_ears_and_above_the_mouth() {
 }
 
 #[test]
-fn no_other_body_has_any() {
-    let layout = Layout::of(CreatureKind::Crocodile).expect("drawn");
+fn a_fish_has_none() {
+    let layout = Layout::of(CreatureKind::Eel).expect("drawn");
     let details = details(&layout, &COLOURS, &[], &Ends::default());
     assert!(details.is_empty());
 }

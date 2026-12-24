@@ -8,7 +8,7 @@ use super::super::layout::{
 };
 use super::super::measured_heads::MeasuredHead;
 use super::super::rings::{RINGS, Ring, from_stations};
-use super::super::{Feet, Parts, Side};
+use super::super::{Coat, Feet, Parts, Side};
 use super::sprawl::sprawled;
 use super::{Bird, Fourfoot};
 
@@ -100,8 +100,11 @@ pub(super) fn fourfoot(four: &Fourfoot, parts: Parts) -> Layout {
         let hind = (Role::Hindleg, Girdle::Hips, side);
         let fore = (Role::Foreleg, Girdle::Shoulders, side);
         let apart = share(across, 85);
-        limbs.push(sprawled(hind, apart, height, four.hind, -250, foot));
-        limbs.push(sprawled(fore, apart, height, four.fore, 250, foot));
+        let shelled = parts.coat_shape == Coat::Shell;
+        limbs.push(sprawled(
+            hind, apart, height, four.hind, -250, foot, shelled,
+        ));
+        limbs.push(sprawled(fore, apart, height, four.fore, 250, foot, shelled));
     }
     for side in Side::BOTH.into_iter().filter(|_| !parts.sprawl) {
         let hind_bones = bones(hind, four.hind);

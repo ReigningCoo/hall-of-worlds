@@ -13,7 +13,7 @@ use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 use shared::body::{Layout, Limb, Role};
 
-use super::{Shaped, Skin, Triangle, arms, coat_shape, features, humps, limb_of, shell, skin};
+use super::{Shaped, Skin, Triangle, arms, coat_shape, features, humps, limb_of, skin};
 use crate::item_art::face_shape::FaceCover;
 use crate::item_art::hand::Ends;
 
@@ -43,7 +43,6 @@ pub(super) fn build_apart(layout: &Layout, top: bool, ends: Ends) -> [Shaped; 3]
     let (mut rest, underwear) = underwear::split(layout, rest, top);
     let mut smooth = Vec::new();
     coat_shape::fleece(&mut smooth, layout);
-    shell::shell(&mut smooth, layout);
     humps::build(&mut smooth, layout);
     if let Some(shape) = skin::beast_shape(layout).filter(|_| !ends.ears_hidden) {
         smooth.extend(super::details::ears(layout, &shape));

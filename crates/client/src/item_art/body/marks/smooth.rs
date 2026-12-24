@@ -23,11 +23,19 @@ struct Corner {
 
 /// The skin's triangles in the coat's colour and in the markings', the same surface.
 pub(super) fn split(body: &Body, marks: &Marks, skin: Shaped) -> (Shaped, Shaped) {
-    let dots = Dots::of(body, marks, &skin);
-    let marks = &Marks {
-        spots: false,
-        rosettes: false,
-        ..*marks
+    // A reptile's or a snake's markings are laid out along it, wide enough for its
+    // triangles.
+    let by_place = body.reptile.is_some() || body.snake.is_some();
+    let (dots, marks) = match by_place {
+        true => (Dots::default(), marks),
+        false => {
+            let plain = Marks {
+                spots: false,
+                rosettes: false,
+                ..*marks
+            };
+            (Dots::of(body, marks, &skin), &plain.clone())
+        }
     };
     let none = Marks {
         stripes: false,
@@ -60,7 +68,10 @@ pub(super) fn split(body: &Body, marks: &Marks, skin: Shaped) -> (Shaped, Shaped
             add([a, ab, ac], marked[odd]);
             add([ab, b, c], !marked[odd]);
             add([ab, c, ac], !marked[odd]);
-        } else if is_fine(marks) && body.marked(marks, middle_of(&triangle)) != marked[0] {
+        } else if !by_place
+            && is_fine(marks)
+            && body.marked(marks, middle_of(&triangle)) != marked[0]
+        {
             // Something smaller than the triangle is in it.
             for (part, normals) in halved(triangle).into_iter().zip(halved(normals)) {
                 let corners = std::array::from_fn(|at| Corner {

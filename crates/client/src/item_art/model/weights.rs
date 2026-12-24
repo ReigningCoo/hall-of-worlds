@@ -22,10 +22,12 @@ use crate::item_art::hand::Grips;
 mod flesh;
 mod hands;
 mod hips;
+mod line;
 
 use flesh::Flesh;
 use hands::Hands;
 use hips::Hips;
+use line::Line;
 
 /// The most joints a point moves with (Bevy's four).
 const MOST: usize = 4;
@@ -44,6 +46,8 @@ pub(super) struct Weigher<'a> {
     band: f32,
     /// A four-legged animal's, whose points go by how far they are outside it.
     flesh: Option<Flesh>,
+    /// A snake's bones in a row, whose points go by how far along it they are.
+    line: Option<Line>,
     /// A people's, which bend there more smoothly.
     hips: Option<Hips>,
     /// A people's, each moving as one piece from its wrist.
@@ -95,6 +99,7 @@ impl<'a> Weigher<'a> {
             rig,
             band: (span * BAND_SHARE).max(1.0),
             flesh: None,
+            line: None,
             hips: None,
             hands: None,
             known: RefCell::default(),
@@ -107,6 +112,7 @@ impl<'a> Weigher<'a> {
     pub(super) fn of(rig: &'a Rig, layout: &Layout, grips: Grips) -> Self {
         Self {
             flesh: Flesh::of(layout),
+            line: Line::of(rig, layout),
             hips: Hips::of(rig, layout),
             hands: Hands::of(rig, layout, grips),
             ..Self::new(rig)
@@ -160,6 +166,9 @@ impl<'a> Weigher<'a> {
     }
 
     fn weigh(&self, at: Vec3, among: Among) -> Weights {
+        if let Some(line) = &self.line {
+            return line.at(at);
+        }
         let bare = |joint: &RigJoint| match among.may(joint) {
             true => distance_to(at, joint.from, joint.to),
             false => f32::MAX,

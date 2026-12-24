@@ -6,13 +6,13 @@ parent: Gameplay
 
 # Snakes
 
-Vipers and pythons have no legs: they lie along the ground and slither, a wave running back down their bodies as they go. A viper's bite carries venom; a python has none, but wraps whatever it can in its coils and holds it there. Crocodiles, giant lizards and tortoises are on [Wild animals](wild-animals), and how creatures fight is on [Creatures](creatures). Back to [Gameplay](gameplay).
+Vipers and pythons have no legs: they lie in curves along the ground and slither, their bodies sliding along through the curves. A viper's bite carries venom; a python has none, but wraps whatever it can in its coils and holds it there. Crocodiles, giant lizards and tortoises are on [Wild animals](wild-animals), and how creatures fight is on [Creatures](creatures). Back to [Gameplay](gameplay).
 
 ## Kinds
 
 | Kind | Looks | Where it lives | How it behaves |
 | ---- | ----- | -------------- | -------------- |
-| Viper | A little over a metre long and slender, with a broad, flat head; sandy, grey-brown or rust, with a chain of dark blotches or dark bands along its back | Alone in hot desert and savanna, rarely on cooler grassland and in woods; below the first level of caves, ruins and crypts | Lies still and strikes only at what comes too near, hissing first |
+| Viper | A little over a metre long and slender, with a broad, flat head; sandy, grey-brown or rust, with a dark zigzag or dark bands along its back | Alone in hot desert and savanna, rarely on cooler grassland and in woods; below the first level of caves, ruins and crypts | Lies still and strikes only at what comes too near, hissing first |
 | Python | Four metres long and thick as a thigh, its head longer and narrower; tan, olive or dark brown, blotched all over or plain with a pale belly | Alone in tropical rainforests, rarely by water on hot savanna and grassland; below the first level of large ruins and crypts | Waits in ambush, then attacks; hunts animals up to the size of a goat or a deer |
 
 Not every world has them. Vipers are often found where giant scorpions and lizardfolk live, and pythons where crocodiles do. Both see in the dark and smell well, but see little else; both fear fire. Their young hatch on their own, so you never meet a snake with its young.

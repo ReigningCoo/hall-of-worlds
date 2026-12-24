@@ -12,8 +12,9 @@ use super::bones::BodyPart;
 use crate::common::Rig;
 use crate::common::rig::{JointRole, RigJoint};
 
-/// How many bones a snake's trunk bends at.
-pub(super) const SEGMENTS: usize = 6;
+/// How many bones a fish's trunk bends at, and a snake's.
+const FISH: usize = 6;
+const SNAKE: usize = 12;
 
 /// A snake's trunk bones, from `neck` (where the neck starts) back along its
 /// spine: the first's and the last's joints.
@@ -25,17 +26,18 @@ pub(super) fn coils(
 ) -> (usize, usize) {
     let spine = &layout.spine;
     let length = spine.neck_base;
+    let segments = if layout.parts.fins { FISH } else { SNAKE };
     let at = |k: usize| match k {
         0 => neck,
         k => {
-            let along = length * (SEGMENTS - k) as i32 / SEGMENTS as i32;
+            let along = length * (segments - k) as i32 / segments as i32;
             let [x, y, z] = spine.at(along);
             Vec3::new(x as f32, y as f32, z as f32)
         }
     };
     let mut parent = on;
     let mut first = None;
-    for bone in 0..SEGMENTS {
+    for bone in 0..segments {
         // The root turns about its rear end (as a beast's trunk does), the
         // rest about where they meet the bone in front.
         let (from, to) = match bone {
