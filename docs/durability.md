@@ -55,7 +55,7 @@ Food, herbs, fungi, meat, hides and other animal parts, ointments, pastes and po
 - **Its clock** runs while you carry it, by your time playing, and while it lies on the ground, by real time. Food, herbs and animal parts go off faster where it is warm; ointments, pastes and potions don't mind.
 - **Food that is less fresh** does less when eaten: less healing, a shorter Well Fed and shorter effects. Poisons keep all their strength.
 - **Materials that are less fresh** make poorer work: a quality step worse as they go stale, in every craft.
-- **At 0%** a stack spoils whole: food turns into **Rotten Food**; hides and other animal parts, herbs, ointments and pastes into **Waste**; and potions into a **Spoiled Potion**.
+- **At 0%** a stack that is counted, such as herbs or fruit, spoils whole. Pieces of meat, hides and organs each have their own clock, so they come off a stack one at a time as they rot. Food turns into **Rotten Food**; hides and other animal parts, herbs, ointments and pastes into **Waste**; and potions into a **Spoiled Potion**.
 
 **Salting:** drop Salt onto raw meat or a raw hide in your inventory to salt it. Salted meat lasts much longer, and a salted hide stops rotting until it is tanned. Dried noodles, finished cheese and other preserved food last longer too.
 
