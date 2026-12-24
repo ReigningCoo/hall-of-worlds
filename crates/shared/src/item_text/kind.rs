@@ -123,7 +123,9 @@ impl KindToken {
 /// The kind of item written at the start of `text`, and how many bytes it takes.
 pub fn kind_at(text: &str) -> Option<(KindToken, usize)> {
     let rest = text.strip_prefix(KIND_START)?;
-    let end = rest.find('}').filter(|&end| end <= MOST_LENGTH)?;
+    // Only as far as a kind may go, however long the text.
+    let mut near = rest.bytes().take(MOST_LENGTH + 1);
+    let end = near.position(|byte| byte == b'}')?;
     let parts: Vec<&str> = rest[..end].split(':').collect();
     let kind = KindToken::read(&parts)?;
     Some((kind, KIND_START.len() + end + 1))

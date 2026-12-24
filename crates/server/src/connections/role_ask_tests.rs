@@ -217,3 +217,28 @@ fn an_admin_hands_a_role_given_by_hand_back_to_discord() {
     assert!(followed.role.id.is(PLAYER));
     assert!(accounts.roles.follows_discord(player));
 }
+
+#[test]
+fn a_player_is_refused_before_any_account_is_looked_for() {
+    let (mut accounts, _, mut client, end) = staff(PLAYER);
+    let nobody = shared::id::Id(uuid::Uuid::from_u128(77));
+    let asks = [
+        RoleAsk::Give {
+            character: nobody,
+            role: RoleId::new(MODERATOR),
+            minutes: None,
+            reason: String::new(),
+        },
+        RoleAsk::FollowDiscord {
+            character: nobody,
+            reason: String::new(),
+        },
+    ];
+    // Not told that the character has gone, as those who may ask are.
+    for one in asks {
+        let RoleAnswer::Refused(why) = ask(&mut client, &mut accounts, &end, one) else {
+            panic!("refused");
+        };
+        assert_eq!(why, "your role doesn't allow that");
+    }
+}

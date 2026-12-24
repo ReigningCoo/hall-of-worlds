@@ -152,3 +152,66 @@ fn dying_ends_what_was_laid_on_them() {
     assert_eq!(left, vec![Source::Spell(HASTED)]);
     assert!(test.client.sheet.later.is_empty());
 }
+
+/// Killed now, as by a deadly poison: with nothing else ended first.
+fn dies(test: &mut TestClient) -> Vec<ServerMessage> {
+    while test.end.receive().unwrap().is_some() {}
+    let tick = test.world.action_clock.ticks();
+    super::struck::killed(&mut test.client, &mut test.world, tick);
+    std::iter::from_fn(|| test.end.receive().unwrap()).collect()
+}
+
+#[test]
+fn nothing_slows_or_holds_them_once_dead() {
+    use shared::bonus::{Effect, EndsOn, Source};
+    use shared::spell::SLOWED;
+
+    let (mut test, _) = beside(CreatureKind::Kobold);
+    let tick = test.world.action_clock.ticks();
+    test.client.update_speed(tick);
+    let usual = test.client.speed;
+    let effect = Effect {
+        source: Source::Spell(SLOWED),
+        bonuses: Vec::new(),
+        start: 0,
+        end: Some(tick + 1_000_000),
+        ends_on: EndsOn::NOTHING,
+    };
+    test.client.sheet.effects.0.push(effect);
+    test.client.update_speed(tick);
+    let slow = test.client.speed;
+    assert!(slow < usual, "{slow} of {usual}");
+    test.client.energy.spend(tick, slow, slow * 200);
+    dies(&mut test);
+    assert_eq!(test.client.speed, usual);
+    assert_eq!(test.client.energy.ready_at(tick, usual), tick);
+}
+
+#[test]
+fn work_under_way_is_called_off_and_the_pack_sent_again() {
+    use crate::combat::{Act, Pending};
+    use shared::protocol::Landed;
+
+    let (mut test, _) = beside(CreatureKind::Kobold);
+    let me = test.client.entity_id();
+    let tick = test.world.action_clock.ticks();
+    test.client.fight.pending = Some(Pending {
+        target: me,
+        act: Act::Cook,
+        lands_at: tick + 100,
+    });
+    let told = dies(&mut test);
+    let cancelled = |message: &ServerMessage| {
+        matches!(
+            message,
+            ServerMessage::AbilityLanded {
+                who: None,
+                landed: Landed::Cancelled,
+                ..
+            }
+        )
+    };
+    assert!(told.iter().any(cancelled));
+    assert!((told.iter()).any(|message| matches!(message, ServerMessage::Inventory(_))));
+    assert!(test.client.fight.pending.is_none());
+}

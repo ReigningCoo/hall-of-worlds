@@ -78,7 +78,11 @@ pub(crate) fn die_of_poison(client: &mut Client, world: &mut ServerWorld, tick: 
 /// again, and told (owner, 2026-11-07, for now). On Ironman they are deleted
 /// after this tick's blows (`died_for_good`).
 pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorld, tick: u64) {
+    // Work under way is called off, and the client told, as when hurt; the
+    // time owed for anything is forgotten with it.
+    client.stop_collecting(tick);
     client.fight.pending = None;
+    client.energy.cancel(tick, client.speed, 0);
     // A spell begun ends with them, so they can cast again.
     crate::connections::cast::stop(client);
     // Dying stanches a bleeding wound.
@@ -105,9 +109,11 @@ pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorl
         );
         // Under their body where they fell (combat feedback plan PR 6).
         crate::corpses::leave_player(client, world, dropped);
-        client.speed = client.sheet.speed(&client.inventory);
-        client.send_inventory();
     }
+    // Without what slowed them, and what they dropped.
+    client.update_speed(tick);
+    // Always: what they asked for and never had their turn at is still there.
+    client.send_inventory();
     let permanent = difficulty.permanent_death();
     client.died_for_good = permanent;
     crate::sites::killed(client, world);
