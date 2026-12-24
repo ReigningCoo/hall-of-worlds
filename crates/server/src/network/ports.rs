@@ -10,7 +10,9 @@ use std::thread::{self, JoinHandle};
 
 use super::routes::{Stop, serve};
 use super::web_files::WebClient;
-use super::{Heartbeat, PING_EVERY, SILENT_AFTER, SecurePort, Sockets, Stats};
+use super::{
+    ConnectionLimits, Heartbeat, PING_EVERY, Places, SILENT_AFTER, SecurePort, Sockets, Stats,
+};
 use crate::clock::ServerClock;
 use crate::oidc::Logins;
 use crate::tls::{Certificates, Security};
@@ -25,11 +27,14 @@ pub(crate) struct OpenPorts {
 }
 
 /// The routes some servers serve beside the game: the page players come back
-/// to from providers (`logins`) and `/_stats` (`stats`).
+/// to from providers (`logins`) and `/_stats` (`stats`), and how many
+/// connections they take.
 #[derive(Default)]
 pub(crate) struct Extras {
     pub(crate) logins: Option<Logins>,
     pub(super) stats: Option<Stats>,
+    /// How many connections to take.
+    pub(super) limits: ConnectionLimits,
 }
 
 /// Binds the ports and serves them on a thread of their own until `stop`: the
@@ -45,7 +50,11 @@ pub(crate) fn open_ports(
     stop: Stop,
     extras: Extras,
 ) -> Result<OpenPorts, String> {
-    let Extras { logins, stats } = extras;
+    let Extras {
+        logins,
+        stats,
+        limits,
+    } = extras;
     let bind = |address: SocketAddr| {
         TcpListener::bind(address).map_err(|error| format!("Can't listen on {address}: {error}"))
     };
@@ -97,6 +106,7 @@ pub(crate) fn open_ports(
         heartbeat,
         ping_every: PING_EVERY,
         silent_after: SILENT_AFTER,
+        places: Places::new(limits),
         logins,
         stats,
     };

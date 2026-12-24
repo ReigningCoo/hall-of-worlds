@@ -73,11 +73,29 @@ impl Default for HomeServer {
 
 impl Preferences {
     /// After joining `server`: it goes to the top of Connect's list, with its
-    /// key.
+    /// key, or the one already kept for it (`forget_keys` lets go of one).
     pub fn joined(&mut self, server: &SavedServer) {
-        self.servers.retain(|saved| saved.address != server.address);
-        self.servers.insert(0, server.clone());
+        let same = |saved: &SavedServer| {
+            saved.address == server.address
+                || saved.parsed().is_some_and(|at| Some(at) == server.parsed())
+        };
+        let mut server = server.clone();
+        if server.key.is_none() {
+            let mut kept = self.servers.iter().filter(|saved| same(saved));
+            server.key = kept.find_map(|saved| saved.key.clone());
+        }
+        self.servers.retain(|saved| !same(saved));
+        self.servers.insert(0, server);
         self.servers.truncate(MOST_SAVED);
+    }
+
+    /// Any certificate is accepted again from the servers `which` picks.
+    pub fn forget_keys(&mut self, which: impl Fn(&ServerAddress) -> bool) {
+        for saved in &mut self.servers {
+            if saved.parsed().is_some_and(|address| which(&address)) {
+                saved.key = None;
+            }
+        }
     }
 
     /// Forgets a server, as the bin beside it in Connect asks.

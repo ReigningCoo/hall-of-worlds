@@ -133,7 +133,7 @@ pub(super) fn ask_cast(client: &mut Client, spell: Asked, target: Option<Id>) ->
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {
         client.casting.asked = Some(spell);
         client.casting.item = None;
-        client.waiting.push_back(Action::UseAbility {
+        client.queue(Action::UseAbility {
             ability: Ability::Magic,
             target,
         });

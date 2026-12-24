@@ -63,7 +63,8 @@ pub use environment::{
 };
 #[cfg(feature = "listen")]
 pub use network::{
-    NetworkPlugin, OnlinePlugin, StatsKey, UpnpChoice, UpnpPlugin, WebClient, check_health,
+    ConnectionLimits, NetworkPlugin, OnlinePlugin, StatsKey, UpnpChoice, UpnpPlugin, WebClient,
+    check_health,
 };
 #[cfg(feature = "listen")]
 pub use oidc::Logins;

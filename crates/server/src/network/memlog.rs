@@ -12,14 +12,11 @@ use std::time::{Duration, Instant};
 
 use axum::Router;
 use axum::body::{Body, to_bytes};
-use axum::extract::connect_info::Connected;
 use axum::extract::{ConnectInfo, Request, State};
 use axum::http::StatusCode;
 use axum::routing::post;
-use axum::serve::IncomingStream;
 use bevy::prelude::*;
 
-use super::TlsListener;
 use crate::environment::option_on;
 
 /// Where the page sends its lines.
@@ -52,12 +49,8 @@ pub(super) fn routes(on: bool) -> Router {
 async fn take_line(State(limit): State<Arc<Limit>>, request: Request<Body>) -> StatusCode {
     let address = request
         .extensions()
-        .get::<ConnectInfo<Peer>>()
-        .map(|info| info.0.0.ip())
-        .or_else(|| {
-            let plain = request.extensions().get::<ConnectInfo<SocketAddr>>();
-            plain.map(|info| info.0.ip())
-        });
+        .get::<ConnectInfo<SocketAddr>>()
+        .map(|info| info.0.ip());
     if !limit.allows(address, Instant::now()) {
         return StatusCode::TOO_MANY_REQUESTS;
     }
@@ -78,18 +71,6 @@ pub(super) fn line(body: &[u8]) -> Option<String> {
     match serde_json::from_slice::<serde_json::Value>(body) {
         Ok(value) if value.is_object() => Some(value.to_string()),
         _ => None,
-    }
-}
-
-/// Who asked on the secure port, for the limit by address (the plain port
-/// gives a `SocketAddr` itself, which `TlsListener` can't be given by this
-/// crate: `routes::with_addresses`).
-#[derive(Clone, Copy, Debug)]
-pub(super) struct Peer(SocketAddr);
-
-impl Connected<IncomingStream<'_, TlsListener>> for Peer {
-    fn connect_info(stream: IncomingStream<'_, TlsListener>) -> Self {
-        Self(*stream.remote_addr())
     }
 }
 

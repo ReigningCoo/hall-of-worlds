@@ -6,6 +6,7 @@
 //! also in single player, where the link is an in-process channel.
 
 mod address;
+mod backlog;
 mod characters;
 mod level;
 mod link;
@@ -14,12 +15,15 @@ mod online;
 mod version;
 
 pub use address::{DEFAULT_PORT, FALLBACK_PORT, ServerAddress};
+pub use backlog::Backlog;
 pub use characters::{CharacterSummary, ListedCharacter};
 pub use level::{
     ENTER_REACH, LEVEL_CHUNK_SIZE, LevelChunk, LevelInfo, LevelKind, RememberedLevel, SeenCampfire,
     SeenFelled, SeenFruit, SeenFungus, SeenHerb, SeenStairs, SeenTree, SeenVegetable, level_chunk,
 };
-pub use link::{ClientLink, Link, LinkError, ServerLink, Wire, local_pair, wired};
+pub use link::{
+    ClientLink, Counted, Link, LinkError, ServerLink, Wire, counted, local_pair, wired,
+};
 pub use login::{
     APP_SCHEME, CharacterId, ComeBack, Credentials, DISCORD, DiscordLink, EmailAddress, GuestToken,
     LoginMethod, LoginReceipt, NewCharacter, SessionToken, receipt_key,

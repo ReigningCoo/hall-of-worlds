@@ -171,3 +171,13 @@ fn group_reads_its_subcommands() {
         Command::Unknown("group dance".into())
     );
 }
+
+#[test]
+fn a_line_stays_one_line_in_its_own_direction() {
+    let typed = " one\u{2028}two\u{2029}three\nfour\u{202E}five\u{2066}six\u{2069} ";
+    assert_eq!(clean(typed), "one two three fourfivesix");
+    assert_eq!(
+        clean("caf\u{e9} \u{5e9}\u{5dc}\u{5d5}\u{5dd}"),
+        "caf\u{e9} \u{5e9}\u{5dc}\u{5d5}\u{5dd}"
+    );
+}

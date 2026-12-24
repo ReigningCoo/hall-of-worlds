@@ -37,7 +37,7 @@ pub(super) fn ask_woodwork(client: &mut Client, mut order: WoodworkOrder) -> boo
     order.count = order.count.max(1);
     client.woodwork = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {
-        client.waiting.push_back(Action::UseAbility {
+        client.queue(Action::UseAbility {
             ability: Ability::Woodwork,
             target: None,
         });

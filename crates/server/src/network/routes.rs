@@ -4,18 +4,18 @@ use axum::Router;
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Redirect};
 use axum::routing::get;
-use axum::serve::ListenerExt;
 use bevy::prelude::*;
 use shared::protocol::SOCKET_PATH;
-use std::net::{SocketAddr, TcpListener};
+use std::net::TcpListener;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use super::health::health_routes;
-use super::memlog::{Peer, memlog_routes};
+use super::memlog::memlog_routes;
+use super::serve_port::{keep_certificates, serve_port};
 use super::stats::stats_routes;
 use super::web_files::{WebClient, WebFiles, web_files};
-use super::{CERTIFICATE_PATH, NewConnections, SecurePort, Sockets, TlsListener, WEB_PATH};
+use super::{CERTIFICATE_PATH, NewConnections, SecurePort, Sockets, WEB_PATH};
 use super::{stop_signal, upgrade};
 use crate::connections::Connections;
 use crate::oidc::Logins;
@@ -151,59 +151,25 @@ async fn run(
     web: Option<Arc<WebFiles>>,
     sockets: Sockets,
 ) {
-    let plain = plain.map(|listener| {
-        listener.set_nonblocking(true).expect("can be non-blocking");
-        // Small messages go at once, rather than waiting to join a bigger one.
-        tokio::net::TcpListener::from_std(listener)
-            .expect("a tokio listener")
-            .tap_io(|stream| {
-                let _ = stream.set_nodelay(true);
-            })
-    });
-    let result = match (plain, secure) {
-        (Some(plain), None) => {
-            axum::serve(
-                plain,
-                with_addresses::<SocketAddr>(game_routes(web, sockets, None)),
-            )
-            .await
+    let places = sockets.places.clone();
+    let mut ports = tokio::task::JoinSet::new();
+    let plain_routes = match &secure {
+        None => game_routes(web.clone(), sockets.clone(), None),
+        Some(secure) if secure.plain_too => game_routes(web.clone(), sockets.clone(), None),
+        Some(secure) => {
+            let at = secure.listener.local_addr();
+            let port = at.expect("a bound port has an address").port();
+            status_routes(&sockets).fallback(move || use_the_secure_port(port))
         }
-        (plain, Some(secure)) => {
-            let port = secure
-                .listener
-                .local_addr()
-                .expect("a bound port has an address")
-                .port();
-            let plain_routes = if secure.plain_too {
-                game_routes(web.clone(), sockets.clone(), None)
-            } else {
-                status_routes(&sockets).fallback(move || use_the_secure_port(port))
-            };
-            let routes = game_routes(web, sockets, Some(secure.certificates.clone()));
-            let secured = axum::serve(TlsListener::start(secure), with_addresses::<Peer>(routes))
-                .into_future();
-            match plain {
-                Some(plain) => {
-                    let plain = axum::serve(plain, with_addresses::<SocketAddr>(plain_routes))
-                        .into_future();
-                    let (plain, secured) = tokio::join!(plain, secured);
-                    plain.and(secured)
-                }
-                None => secured.await,
-            }
-        }
-        (None, None) => Ok(()),
     };
-    if let Err(error) = result {
-        error!("The web server stopped: {error}");
+    if let Some(plain) = plain {
+        ports.spawn(serve_port(plain, None, plain_routes, places.clone()));
     }
-}
-
-/// The routes as a service that tells each answer who asked
-/// (`ConnectInfo`: a `SocketAddr` on the plain port, a `Peer` on the secure
-/// one), for the memory log's limit by address.
-fn with_addresses<C>(
-    routes: Router,
-) -> axum::extract::connect_info::IntoMakeServiceWithConnectInfo<Router, C> {
-    routes.into_make_service_with_connect_info::<C>()
+    if let Some(secure) = secure {
+        let acceptor = keep_certificates(&secure.certificates, secure.ask_lets_encrypt);
+        let routes = game_routes(web, sockets, Some(secure.certificates));
+        ports.spawn(serve_port(secure.listener, Some(acceptor), routes, places));
+    }
+    // Until the runtime ends.
+    while ports.join_next().await.is_some() {}
 }

@@ -98,10 +98,18 @@ pub(super) enum Action {
 }
 
 impl super::Client {
-    /// Queues an action behind the steps before it. Always stays.
+    /// Queues an action behind the steps before it, unless far too much waits
+    /// already: then it isn't done, and the client is put right on what it may
+    /// have shown done. `false` if the client has gone.
     pub(super) fn queue(&mut self, action: Action) -> bool {
-        self.waiting.push_back(action);
-        true
+        if self.waiting.len() < super::waiting::MOST_WAITING_IN_ALL {
+            self.waiting.push_back(action);
+            return true;
+        }
+        match action {
+            Action::Ground(_) | Action::PutPart { .. } => self.send_inventory(),
+            _ => true,
+        }
     }
 
     /// Queues a Teleport's move (`messages/teleport.rs`), unless it is meant
