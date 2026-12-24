@@ -28,6 +28,7 @@ The user's data folder is `%APPDATA%` on Windows, `~/Library/Application Support
 - `roles.ron`: which accounts have which [role](hosting/#roles), and what each role may do. Edit it only while the server is stopped. `roles-backups/` keeps its last 10 versions, and `audit.log` lists every role given, taken or run out.
 - `owner-claim.txt`: the code that claims the server, while it has no Owner. It goes once the server is claimed.
 - `login-secret.txt`: what email addresses are made into keys with, if players log in through a provider. Losing it loses every account that logs in that way, and anyone with it and your saves can check whether an address has an account here, so back it up and keep it to yourself.
+- `stats-key.txt`: the key `/_stats` asks for, unless `HOW_STATS_SECRET` sets one (see [Hosting](hosting/#stats-for-a-dashboard)). Keep it to yourself.
 - `tls/`: its certificates (single player's too, once Online has been on). **`tls/key.pem` is its private key**, so keep it to yourself.
 - `mods/`: this server's mods, if any (or wherever `HOW_MODS` says): `herbs/` holds herbs added or changed, read at start. See [Environment variables](environment-variables).
 - `save_format.ron`: which format the saves here are in.

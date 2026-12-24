@@ -72,7 +72,15 @@ Every attack that lands does some harm; there are no misses. How much depends on
 
 Two even beginners fighting with fists last about 20 seconds; with weapons, a little less. Light weapons give steady fights; heavy ones are swingier, as each blow counts for more.
 
-Armour doesn't protect you yet. A shield blocks blows and stops shots: see [Shields](shields).
+[Armour](armour/) takes off part of each cut, stab and blunt blow, but only where it covers you: a blow that misses it meets whatever you wear underneath. A shield blocks blows and stops shots: see [Shields](shields).
+
+## Where blows land
+
+Each blow lands on a part of the body, one your weapon can reach from where you stand. A blow to the head or neck does half as much harm again, and one to a limb or a tail does less.
+
+Striking low at the legs, or at full stretch, leaves you open: you defend a quarter less well for 3 seconds. Kicks don't.
+
+A **critical** hit does double. A blow or shot at a creature that hasn't noticed you always is one, so it pays to sneak up. Skilled blows are critical now and then too, and can leave a bleeding wound: see Damage numbers in [The client](client).
 
 ## Health
 

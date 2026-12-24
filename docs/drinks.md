@@ -43,7 +43,9 @@ A cask on the ground goes by the world's time, whether or not anyone is near. On
 
 ## Ageing
 
-A sealed cask keeps for ever. A drink left sealed in oak gets better with time, up to a point: a step for ale, cider and perry, two for fruit wines, three for wine. Cherry wood helps a little, slowly; pine makes it worse. Chestnut and acacia change nothing.
+A sealed cask keeps for ever. A drink left sealed in oak gets better with time, up to a point: a step for ale, cider and perry, two for fruit wines, three for wine. Cherry wood helps a little, slowly; pine makes it worse. Chestnut and acacia change nothing. A cask toasted inside when it was made ([Woodwork](woodwork)) ages its drink faster.
+
+Wine and fruit wine in sealed bottles get better too, wherever they are, at half the pace of oak and to one step less. Casks and bottles kept on a rack made for them age a tenth faster.
 
 ## Vinegar
 

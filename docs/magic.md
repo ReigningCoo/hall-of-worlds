@@ -47,7 +47,7 @@ Nothing reaches through walls.
 
 - **Self** aims the first where at you, whoever you have targeted: Self and Surround is a ring round you.
 - **Friend** and **Enemy** aim it at your target if it is one, else at the nearest one in reach; with nobody of that side about, the spell fizzles. They also limit what the first step can hit: an Enemy missile flies past a friend in the way.
-- A friend is another player in your group, and an enemy anything hostile to you. Timid animals and players outside your group are neither.
+- A friend is another player in your group or a [companion](companions) on your side, and an enemy anything hostile to you. Timid animals and players outside your group are neither.
 
 A spell whose first step hits nothing fizzles: you lose the moment spent casting it, but not the Mana.
 

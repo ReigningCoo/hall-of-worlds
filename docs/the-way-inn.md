@@ -26,7 +26,7 @@ Every way in leads to the same inn, whichever world you came from. Leaving throu
 
 - **The main room**: tables, booths along one side and private rooms along the other, fireplaces, and the staircase up in the middle.
 - **The bar**: at the counter, a drinking vessel you carry is filled from the wine, spirits and casks stored behind it. Drinks poured into your own vessel are free, and the racks fill up again by themselves. The barkeeps also sell a tankard of ale, a cup of cider or a cup of wine, vessel and all: talk to one and press Trade. They buy nothing.
-- **The kitchen, brewing and ageing rooms**: through the doors at either end of the back wall, with hearths, an alchemy bench and casks to cook, brew and ferment with.
+- **The kitchen, brewing and ageing rooms**: the kitchen is through the open arch behind the bar. The brewing room has a door of its own, and the ageing room is reached through it. They have hearths, an alchemy bench and casks to cook, brew and ferment with.
 - **Your own room**: upstairs, a bedroom that is yours alone, with two beds and a chest (larger rooms more beds, chests and a wardrobe). What you leave in it is kept, and it is the same room whichever world you came from. Nobody else sees you in it. You can furnish it with furniture you make ([woodwork](woodwork#furniture-in-your-room)), and your [companions](companions#keeping-companions-at-the-way-inn) wait there when you don't take them along, a hireling by each bed and a pet in each pet basket. Those with you wait there too while you are in the Hall of Worlds or the inn, and hirelings there mend their own things.
 - **Larger rooms**: you have one room at a time, and can buy a larger one from Garrick or a barkeep: talk to them and choose one (never a smaller one than you have). You give up your old room, and everything in it moves into the new one: bags on the floor keep their places from the door, and what was in its chests and wardrobe, and furniture you had put down, goes into the new room's chests and wardrobe. Buy it from outside your room, and call any companions kept there first if the new room has no bed or basket for them. A larger room has a bigger bed and more chests. Its door always stands open to you and nobody else, and it is the same room on every world, as your first one is.
 
@@ -36,7 +36,7 @@ The inn is shared with up to 30 other travellers at a time; when it is full, a n
 
 The inn is never empty:
 
-- **Patrons** of every people sit (for now, stand) at the tables and talk, move between tables, come and go through the entrance, and now and then head upstairs.
+- **Patrons** of every people sit at the tables and talk, move between tables, come and go through the entrance, and now and then head upstairs.
 - **Staff** in uniform, each with a name: cooks at the kitchen's hearths, bar staff behind the counter, waiters carrying orders between the tables, the kitchen and the bar, and cleaners clearing up crumbs, spills and anything left lying.
 - **Garrick Tailor**, the innkeeper: a bearded man in plain but finely made clothes, who walks the main room, stops his staff for a word and sometimes chats with the patrons.
 
