@@ -41,6 +41,7 @@ mod known;
 mod known_parts;
 mod known_tell;
 mod looked;
+mod mobs_on;
 mod now;
 mod opened;
 mod own;
@@ -188,3 +189,5 @@ mod play_tests;
 mod puzzle_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod wild_tests;

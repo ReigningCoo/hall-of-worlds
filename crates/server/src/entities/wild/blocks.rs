@@ -11,7 +11,7 @@ use super::super::{Doing, Mob, Population, dressed};
 use super::core::Core;
 use super::{AREA_BLOCKS, Area, WILD_BLOCK_KEPT, place, resets, site_mobs, trails};
 use crate::ServerWorld;
-use crate::sites::Sides;
+use crate::sites::{AreaGround, Sides};
 use crate::storage::SiteId;
 
 /// Centres `area` on `core` (a player in it at `at`): its level is made round
@@ -25,10 +25,14 @@ pub(super) fn centre(world: &mut ServerWorld, area: u32, core: Core, at: (i64, i
         east: core.max.x - block.x + AREA_BLOCKS,
         south: core.max.y - block.y + AREA_BLOCKS,
     };
-    let (level, relief) = crate::sites::area_level(world, at, sides);
+    let AreaGround {
+        level,
+        relief,
+        mirrors,
+    } = crate::sites::area_level(world, at, sides);
     let columns = world.wilderness.wild.block_columns();
     let areas = &mut world.wilderness.areas;
-    areas.areas.insert(area, Area { core, at });
+    areas.areas.insert(area, Area { core, at, mirrors });
     let mut wanted = core.blocks(columns);
     let held = held_by(world, area);
     for &block in held.difference(&wanted) {
@@ -171,6 +175,7 @@ pub(super) fn forget_old(world: &mut ServerWorld, now: Instant) {
         };
         for mob in mobs.iter().filter(|mob| mob.is_kept()) {
             maps.gone(mob.home);
+            maps.areas.take_gear(mob.id);
         }
     }
 }
@@ -224,6 +229,10 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
                         &land,
                     )
                 });
+            if record.is_none_or(|record| record.gear.is_none()) {
+                let areas = &mut world.wilderness.areas;
+                areas.keep_gear(id, spawn.kind, &carrying);
+            }
             let position = (spawn.position.0 + turns * width, spawn.position.1);
             let spawn = shared::mob::Spawn { position, ..spawn };
             Mob {

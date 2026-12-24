@@ -46,6 +46,23 @@ impl Population {
     }
 }
 
+impl Population {
+    /// Whether a noise was made at the middle of `cell` since its mobs last
+    /// ran, for tests.
+    pub(crate) fn heard_for_test(&self, cell: (i64, i64)) -> bool {
+        let at = shared::spot::Spot::middle_of(cell);
+        self.noises.iter().any(|made| made.noise.at == at)
+    }
+}
+
+impl Mob {
+    /// Its Health and what it is under, as text to compare, for tests.
+    pub(crate) fn state_for_test(&self) -> [String; 2] {
+        let health = format!("{:?}", self.vitals.health);
+        [health, format!("{:?}", self.spells)]
+    }
+}
+
 /// The id `remake_for_test` gives mob `index`: the same in every run.
 fn remade_id(index: usize) -> Id {
     Id::for_test(0x7e57_0000 + index as u128)

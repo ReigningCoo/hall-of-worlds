@@ -83,11 +83,12 @@ pub(super) use leave::{forget_site, killed, leave, leave_dungeon, put_out, use_e
 use levels::{NewVisit, arrive_again, enter_level, fall_through};
 pub(super) use moves::{moved, refused, set_cell, teleport};
 use other_floors::{OtherFloor, floors_of, see_other_floors};
-use place::{Arrival, Mirror, Place, SetIn};
+pub(crate) use place::Mirror;
+use place::{Arrival, Place, SetIn};
 pub(crate) use place_name::place_name_of;
 pub(crate) use plants::{
-    PlantChange, keep_harvest, picked_of, plant_key, put_plants, set_picked, share_plants,
-    site_plants,
+    PlantChange, PlantKey, keep_harvest, picked_of, plant_key, put_plants, set_picked,
+    share_plants, site_plants,
 };
 pub(crate) use quest_ground::QuestGround;
 pub(crate) use quest_place::{QuestPlace, beside_giver, in_town, town_buildings};
@@ -97,11 +98,12 @@ pub(crate) use spell_fires::{douse, light_by_spell};
 pub(crate) use spell_marks::{SpellMarks, sync_spell_marks};
 pub(super) use trade::open_trade;
 pub(crate) use trees::{
-    TreeChange, TreeNews, grow_trees, keep_tree, saved_tree, share_trees, tree_here, tree_stage,
+    TreeChange, TreeNews, cell_of, grow_trees, keep_tree, saved_tree, share_trees, tree_here,
+    tree_stage,
 };
 pub(super) use up_down::{go_down, go_up};
 pub(crate) use weather::{LevelWeathers, dev_fog, tell_weather};
-pub(super) use wild::{Sides, area_level, explore, follow, leave_by_key};
+pub(super) use wild::{AreaGround, Sides, area_level, explore, follow, leave_by_key};
 pub(crate) use wild::{found_on_map, wild_chunk};
 
 /// How far in a town others can be made out, in cells.

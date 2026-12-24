@@ -41,7 +41,8 @@ pub(crate) struct Due {
 pub(crate) struct Hold {
     pub(crate) victim: Victim,
     /// Where the trap is, and the cell the creature was caught in (a net's
-    /// reaches round its own): one who leaves it is out of it.
+    /// reaches round its own; a mob's by its own population's level): one who
+    /// leaves it is out of it.
     pub(crate) place: TrapPlace,
     pub(crate) cell: (i32, i32),
     pub(crate) trap: Id,

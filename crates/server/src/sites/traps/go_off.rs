@@ -77,7 +77,10 @@ pub(crate) fn spring(
     if sprung.noise {
         let (x, y) = before.at.cell();
         let noise = alarm_noise(Spot::middle_of((i64::from(x), i64::from(y))));
-        make_noise(world, (place.site, place.index), noise.source, noise.at);
+        let from = (i64::from(x), i64::from(y));
+        for (population, at) in world.on_levels((place.site, place.index, from)) {
+            make_noise(world, population, noise.source, Spot::middle_of(at));
+        }
     }
     catches::catch(world, clients, (place, &before), victim, now);
 }

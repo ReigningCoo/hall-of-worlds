@@ -58,7 +58,7 @@ fn its_heights_are_the_lands_as_the_wilderness_draws_them() {
     stairs.insert(at);
     let area = captured(&mut test, 128);
     let saved = area.levels[0].relief(0).unwrap().expect("heights kept");
-    let (_, live) = area_level(&mut test.world, at, 2);
+    let live = area_level(&mut test.world, at, 2).relief;
     let (min_x, min_y, width, height) = saved.bounds();
     let mut checked = 0;
     for y in min_y..=min_y + height {
