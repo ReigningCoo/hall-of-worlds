@@ -6,7 +6,7 @@ use crate::connections::tests::TestClient;
 
 /// A client in the wilderness at a farm near the start, with the areas
 /// worked out, and the farm.
-fn at_a_farm() -> (TestClient, Poi) {
+pub(crate) fn at_a_farm() -> (TestClient, Poi) {
     let world = crate::ServerWorld::new(shared::world::WorldSeed::new(12345));
     let mut test = TestClient::of(world);
     let (x, y) = test.client.world_position();

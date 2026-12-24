@@ -38,7 +38,7 @@ mod shop_tests;
 #[cfg(test)]
 mod tests;
 
-pub(crate) use area::{Sides, area_level};
+pub(crate) use area::{AreaGround, Sides, area_level};
 pub(super) use arrival::poi_arrival;
 pub(crate) use chunks::wild_chunk;
 pub(super) use chunks::{ensure_chunk, site_as_saved};

@@ -12,8 +12,10 @@
 
 mod blocks;
 mod core;
+mod gear;
 mod living;
 mod parties;
+mod places;
 mod resets;
 mod site_mobs;
 mod trails;
@@ -24,7 +26,13 @@ mod site_mobs_tests;
 mod tests;
 #[cfg(test)]
 mod together_tests;
+#[cfg(test)]
+pub(crate) use site_mobs_tests::at_a_farm;
+#[cfg(test)]
+mod places_tests;
 
+use shared::id::Id;
+use shared::item::Inventory;
 use shared::wilderness::BlockPos;
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
@@ -34,7 +42,7 @@ use self::parties::{Party, Walker, parties};
 use super::Mob;
 use crate::ServerWorld;
 use crate::connections::{Client, Phase};
-use crate::sites::Visit;
+use crate::sites::{Mirror, Visit};
 use crate::storage::SiteId;
 
 pub(crate) use resets::touched;
@@ -65,6 +73,9 @@ pub(crate) struct WildAreas {
     /// How many of each home block's mobs are about (in an area or kept), so
     /// a block's mobs are made only when none of them is.
     living: BTreeMap<BlockPos, u32>,
+    /// What those of the wilderness's own about were made with, by their ids,
+    /// until something of theirs is saved (`gear.rs`).
+    gear: BTreeMap<Id, Inventory>,
 }
 
 /// A live area.
@@ -74,6 +85,8 @@ struct Area {
     /// The cell of a player in it when it was last centred, whose frame round
     /// the planet its mobs are in.
     at: (i64, i64),
+    /// The sites set into its level, whose cells are kept with them.
+    mirrors: Vec<Mirror>,
 }
 
 /// Puts each player in the wilderness in a live area, moves areas with those

@@ -164,17 +164,23 @@ pub(crate) fn give_within(
 
 /// What is kept of a mob (`id`, `home_level`, `home`) on `site`: saved with the
 /// level it belongs on, wherever it has got to. In the wilderness its block is
-/// marked, to be kept until it resets.
+/// marked, to be kept until it resets, and what it was made with goes into it.
 pub(super) fn record_of(
     world: &mut ServerWorld,
     site: SiteId,
     (id, home_level, home): (Id, u32, (i64, i64)),
 ) -> &mut MobRecord {
+    let mut made_with = None;
     if site == SiteId::Wilderness {
         super::wild::touched(world, home);
+        made_with = world.wilderness.areas.take_gear(id);
     }
     let saved = world.site_mut(site).levels.entry(home_level).or_default();
-    saved.records.entry(id).or_default()
+    let record = saved.records.entry(id).or_default();
+    if record.gear.is_none() {
+        record.gear = made_with;
+    }
+    record
 }
 
 /// A mob in the player's sight dies (dev tools). All it had falls where it stood, and

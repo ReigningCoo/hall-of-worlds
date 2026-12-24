@@ -12,7 +12,7 @@ mod keep;
 mod kind;
 mod share;
 
-pub(in crate::sites) use cell_of::cell_of;
+pub(crate) use cell_of::cell_of;
 pub(crate) use grow::grow_trees;
 pub(in crate::sites) use keep::put_felled;
 pub(crate) use keep::{TreeChange, TreeNews, keep_tree, saved_tree, tidied};

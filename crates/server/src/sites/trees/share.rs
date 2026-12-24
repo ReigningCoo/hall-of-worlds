@@ -11,7 +11,6 @@ use crate::ServerWorld;
 use crate::connections::Client;
 use crate::sites::doors::changed_at;
 use crate::sites::update_sight;
-use crate::storage::SiteId;
 
 /// Shares `world.tree_changes` with everyone they concern.
 pub(crate) fn share_trees(clients: &mut [Client], world: &mut ServerWorld) {
@@ -20,11 +19,13 @@ pub(crate) fn share_trees(clients: &mut [Client], world: &mut ServerWorld) {
         return;
     }
     for change in &changes {
-        let (site, index, at) = change.key;
-        if let (TreeNews::Stage(stage), false) = (change.news, site == SiteId::Wilderness)
-            && let Some(population) = world.populations.0.get_mut(&(site, index))
-        {
-            population.set_felled(at, stage);
+        let TreeNews::Stage(stage) = change.news else {
+            continue;
+        };
+        for (place, at) in world.on_levels(change.key) {
+            if let Some(population) = world.populations.0.get_mut(&place) {
+                population.set_felled(at, stage);
+            }
         }
     }
     for client in clients.iter_mut() {

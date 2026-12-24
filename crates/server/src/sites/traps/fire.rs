@@ -10,6 +10,7 @@ use shared::trap::{BURN_HARM, BURN_SECONDS, Cause, SPREAD_MS, SetTrap, area_cell
 use shared::vitals::Points;
 
 use super::catches::harmer_id;
+use super::mobs_on::mobs_on;
 use super::{Burning, Kindled, TrapHit, TrapNow, TrapPlace, Victim, is_ready, set_off, traps_on};
 use crate::ServerWorld;
 use crate::connections::{Client, trapped};
@@ -102,24 +103,20 @@ fn scorch(world: &mut ServerWorld, clients: &mut [Client], fire: &Burning, now: 
             trapped::trap_player(client, world, (&hit, fire.trap.id), now.tick);
         }
     }
-    let population = (place.site, place.index);
-    for mob in mobs::mobs_for_traps(world, population) {
-        let at = (i32::try_from(mob.cell.0), i32::try_from(mob.cell.1));
-        let (Ok(x), Ok(y)) = at else {
-            continue;
-        };
-        if !fire.cells.contains(&(x, y)) {
+    for one in mobs_on(world, place) {
+        if !fire.cells.contains(&one.at) {
             continue;
         }
         let by = Harmer {
             id: harmer_id(&fire.trap),
-            position: mob.cell,
-            kind: mob.kind,
+            position: one.mob.cell,
+            kind: one.mob.kind,
             member: None,
             struck: None,
             critical: false,
             how: HarmKind::Blow,
         };
-        mobs::trap_mob(world, (population, place.index), mob.id, &hit, by, now.tick);
+        let on = (one.population, one.index);
+        mobs::trap_mob(world, on, one.mob.id, &hit, by, now.tick);
     }
 }
