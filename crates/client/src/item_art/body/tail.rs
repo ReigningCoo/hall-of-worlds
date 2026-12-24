@@ -27,9 +27,6 @@ pub(super) fn tail(triangles: &mut Vec<Triangle>, layout: &Layout, length: f32) 
         let (end, _) = path[3];
         blob(triangles, end, Vec3::new(1.0, TUFT, 1.0) * length * 0.06);
     }
-    if layout.parts.sting {
-        sting(triangles, &path);
-    }
 }
 
 /// A path through the same points in a curve.
@@ -65,15 +62,6 @@ fn curl(path: &[(Vec3, f32); 4], length: f32) -> Vec<(Vec3, f32)> {
         (out + on, slim * (1.0 - 0.6 * t))
     }));
     curl
-}
-
-/// A scorpion's sting at the tip of its tail: a bulb, and a barb curving on from it.
-fn sting(triangles: &mut Vec<Triangle>, path: &[(Vec3, f32); 4]) {
-    let (end, radius) = path[3];
-    let on = (end - path[2].0).normalize_or(Vec3::Z);
-    blob(triangles, end, Vec3::splat(radius * 1.4));
-    let barb = end + on * radius * 2.6 - Vec3::Y * radius * 1.2;
-    limb(triangles, &[(end, radius * 0.6), (barb, 2.0)]);
 }
 
 /// Where a tail this long runs, from its root to its tip, and how thick it is there.

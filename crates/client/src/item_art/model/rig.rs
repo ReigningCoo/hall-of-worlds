@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 use shared::body::{Feet, Layout, Role};
 
-use super::super::body::{HeadAxes, Kind, neck_root, tail_path, wing_joints};
+use super::super::body::{HeadAxes, Kind, arthropods, neck_root, tail_path, wing_joints};
 use super::bones::BodyPart;
 use crate::common::Rig;
 use crate::common::rig::{JointRole, RigJoint};
@@ -29,6 +29,7 @@ pub(in crate::item_art) fn rig_of(layout: &Layout) -> Rig {
     if layout.parts.wings.folding() {
         rig.swept = Kind::of(layout).swept();
     }
+    rig.on_its_back = arthropods::back_height(layout);
     rig.posture = super::posture::posture_of(layout);
     rig.amble = !rig.sprawl
         && layout.parts.feet == Feet::Plantigrade

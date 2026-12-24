@@ -92,3 +92,51 @@ fn a_taurs_person_is_numbered_past_upper() {
     let hind = area_of(&layout, PartKind::HindFoot, Some(Side::Right));
     assert!((0..BodyPart::UPPER).any(|id| has(&hind, id)));
 }
+
+#[test]
+fn a_blow_on_an_insects_or_a_spiders_head_shows_on_it() {
+    for kind in [
+        CreatureKind::GiantAnt,
+        CreatureKind::GiantBeetle,
+        CreatureKind::GiantCentipede,
+        CreatureKind::GiantScorpion,
+        CreatureKind::GiantSpider,
+    ] {
+        let layout = Layout::at_size(kind).unwrap();
+        let bones = super::super::Bones::of(&layout);
+        for place in [PartKind::Head, PartKind::Face] {
+            let area = area_of(&layout, place, None);
+            let shown = crate::item_art::body::arthropods::body_and_painted(&layout)
+                .into_iter()
+                .map(|[a, b, c]| (a + b + c) / 3.0)
+                .filter(|at| {
+                    let inside = (0..3).all(|axis| {
+                        (area.low[axis]..=area.high[axis]).contains(&(at[axis] as i32))
+                    });
+                    inside && has(&area, bones.part_at(*at))
+                });
+            let shown = shown.count();
+            assert!(shown >= 10, "{kind:?} {place:?}: {shown}");
+        }
+    }
+}
+
+#[test]
+fn a_blow_on_a_driders_leg_does_not_show_on_its_abdomen() {
+    for kind in [CreatureKind::Drider, CreatureKind::ScorpionMan] {
+        let layout = Layout::at_size(kind).unwrap();
+        let bones = super::super::Bones::of(&layout);
+        let trunk = crate::item_art::body::arthropods::trunk_of_shell(&layout);
+        let on_legs = (trunk.iter())
+            .filter(|[a, b, c]| {
+                let part = bones.part_at((*a + *b + *c) / 3.0);
+                (BodyPart::limb(0, 0)..BodyPart::TAIL).contains(&part)
+            })
+            .count();
+        assert!(
+            on_legs * 10 < trunk.len(),
+            "{kind:?}: {on_legs} of {}",
+            trunk.len()
+        );
+    }
+}

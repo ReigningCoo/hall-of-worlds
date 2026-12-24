@@ -11,11 +11,12 @@ use super::{CAMERA_AT, CAMERA_UP, OUTLINE_PIXELS, Part, VIEW_WIDTH};
 
 mod animal;
 mod antlers;
-mod arachnid;
 mod arms;
+pub(super) mod arthropods;
 mod birds;
 mod coat_hair;
 mod coat_shape;
+mod curve;
 mod details;
 mod extras;
 mod features;
@@ -28,7 +29,6 @@ mod head;
 mod hide;
 mod horns;
 mod humps;
-mod insect;
 mod jelly;
 mod laid;
 mod legs;
@@ -52,7 +52,6 @@ mod snakes;
 mod tack;
 mod tail;
 mod trunk;
-mod wing_cases;
 
 pub(super) use birds::{Kind, wing_joints};
 pub(super) use coat_hair::coat_hair;
@@ -147,6 +146,9 @@ pub(super) fn build(layout: &Layout) -> Shaped {
     if orb::is_orb(layout) {
         return orb::build(layout);
     }
+    if arthropods::is_arthropod(layout) {
+        return arthropods::build(layout);
+    }
     let mut triangles = Vec::new();
     trunk_and_coat(&mut triangles, layout);
     neck_and_head(&mut triangles, layout);
@@ -227,8 +229,8 @@ pub(super) fn build_coated_apart(layout: &Layout, top: bool, ends: Ends) -> [Sha
 fn lower_coat(layout: &Layout) -> Shaped {
     let mut whole = Shaped::default();
     whole.add_shaped(skin::taur_join(layout));
-    if skin::is_animal(layout) {
-        whole.add_shaped(animal::build(layout));
+    if skin::is_animal(layout) || arthropods::is_arthropod(layout) {
+        whole.add_shaped(build(layout));
         return whole;
     }
     let mut coat = Vec::new();

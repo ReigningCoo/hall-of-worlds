@@ -7,6 +7,7 @@
 
 use std::path::PathBuf;
 
+use shared::behaviour::Caste;
 use shared::body::{Layout, Role};
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
@@ -36,6 +37,15 @@ pub(super) fn rows(kind: CreatureKind, others: bool) -> Vec<(String, Look)> {
             if rows.iter().all(|(_, row)| *row != look) {
                 rows.push((format!("{stage:?} {gender:?}"), look));
             }
+        }
+    }
+    // A hive's members, each its own shape.
+    for caste in Caste::ALL.into_iter().skip(1) {
+        let mut looks = Appearance::default();
+        caste.show_on(&mut looks);
+        let look = character_look_at(kind, Gender::Female, Stage::Adult, &looks, &[]);
+        if let Some(look) = look.filter(|look| rows.iter().all(|(_, row)| row != look)) {
+            rows.push((format!("{caste:?}"), look));
         }
     }
     // One with a pale belly and patches, for seams at markings' edges.

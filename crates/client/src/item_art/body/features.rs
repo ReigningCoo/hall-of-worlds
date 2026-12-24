@@ -4,15 +4,10 @@
 use bevy::prelude::*;
 use shared::body::{Horns, Layout, Parts, Side, Snout, Tail, Wings};
 
-use super::trunk::Axes;
-use super::{Triangle, blob, limb, point};
+use super::{Triangle, limb, point};
 
-/// An abdomen and a tail, if it has them.
+/// A tail, if it has one.
 pub(super) fn rear(triangles: &mut Vec<Triangle>, layout: &Layout) {
-    if layout.parts.abdomen > 0 {
-        abdomen(triangles, layout);
-        super::wing_cases::cases(triangles, layout);
-    }
     // A fan of feathers or sickles is a bird's (`birds`).
     // Nor is that of a body whose arms are wings (`plumage.rs`).
     let feathered = matches!(layout.parts.tail_shape, Tail::Fan | Tail::Sickle)
@@ -22,26 +17,8 @@ pub(super) fn rear(triangles: &mut Vec<Triangle>, layout: &Layout) {
     }
 }
 
-/// A spider's round abdomen, or a scorpion's long one, behind the hips: wider and
-/// deeper than the front body, as long as it says.
-fn abdomen(triangles: &mut Vec<Triangle>, layout: &Layout) {
-    let f = |value: i32| value as f32;
-    let (across, deep) = layout.spine.chest.half;
-    let length = f(layout.parts.abdomen);
-    let axes = Axes::of(layout);
-    blob(
-        triangles,
-        axes.at(-length / 2.0) - axes.front * f(deep) * 0.2,
-        Vec3::new(f(across) * 1.3, f(deep) * 1.3, length / 2.0),
-    );
-}
-
-/// The middle of the head, on top of the neck (an insect's in front of its
-/// body, `insect::skull`).
+/// The middle of the head, on top of the neck.
 pub(super) fn skull(layout: &Layout) -> Vec3 {
-    if super::insect::is_insect(layout) {
-        return super::insect::skull(layout);
-    }
     point(layout.chin()) + Vec3::Y * (layout.head.length / 2) as f32
 }
 
@@ -113,7 +90,7 @@ pub(super) fn head(triangles: &mut Vec<Triangle>, layout: &Layout, parts: &Parts
         let horn = f(parts.horn_length);
         let thick = (horn * 0.12).max(8.0);
         match parts.horns {
-            // A beetle's single horn is drawn on its insect's head (`insect.rs`).
+            // A beetle's single horn is `arthropods`'.
             Horns::None | Horns::Beetle => {}
             Horns::Back | Horns::Spiral => {
                 let base = at(out * across * 0.5, up * 0.75, deep * 0.1);
