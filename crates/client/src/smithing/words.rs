@@ -4,13 +4,13 @@
 //! alloy's; its name, its chance, and what a pattern takes.
 
 use bevy::prelude::*;
-use shared::craft::{CERTAIN, Draft, finish_seed};
+use shared::craft::{CERTAIN, Draft, rolled_from};
 use shared::creature::CreatureKind;
 use shared::id::{Id, stand_ins};
 use shared::item::{Item, Quality};
 use shared::smithing::{
-    Blank, SmithChecked, SmithInputs, Step, alloy_ingot, backed, blank_grams, completed, filed_to,
-    hilted, ingot_of, patterned, product_grams, shaped, steps_of, weld_ingot,
+    Blank, SmithChecked, SmithInputs, Step, alloy_ingot, backed, completed, filed_to, hilted,
+    ingot_of, patterned, shaped, steps_of, weld_ingot,
 };
 
 /// The stand-in id what a run makes is shown under.
@@ -25,15 +25,16 @@ pub(super) fn product_item(checked: &SmithChecked, wearer: CreatureKind) -> Opti
         SmithInputs::Shape {
             ingot,
             draft,
-            blank,
             metal,
+            rolls,
+            used,
+            ..
         } => {
-            let seed = finish_seed(Id::stand_in(0));
-            let grams = blank_grams(*blank, product_grams(draft, *metal, seed)?);
             let materials = ingot.quality.unwrap_or(Quality::Common);
             let history = checked.planned.history.clone();
             let made = (history, materials, quality);
-            let mut piece = shaped(draft, *metal, grams, made, id, None);
+            let mut piece = shaped(draft, *metal, used.grams, made, id, None);
+            rolled_from(&mut piece, *rolls);
             patterned(&mut piece, ingot);
             Some(piece)
         }

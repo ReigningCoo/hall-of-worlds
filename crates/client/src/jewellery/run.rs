@@ -9,61 +9,31 @@ use bevy::prelude::*;
 use shared::ability::Ability;
 use shared::item::Item;
 use shared::jewellery::{JewelChecked, run_seconds};
-use shared::protocol::{Jewelled, Landed, ServerMessage};
+use shared::protocol::{Jewelled, Landed};
 use shared::skill::Skills;
 
 use super::bench::Bench;
 use super::tools::FORM;
 use super::words::GLOW;
 use crate::common::OwnAbility;
-use crate::connection::FromServer;
-use crate::craft_panel::{Fill, Octagon, Wash, paint_fill, run_done};
+use crate::craft_panel::{Fill, Octagon, RunNews, Wash, paint_fill, run_done};
 
-/// Following the server's answers to the order.
-pub(super) fn follow_run(
-    mut from_server: MessageReader<FromServer>,
-    mut bench: ResMut<Bench>,
-    time: Res<Time>,
-) {
-    let now = time.elapsed_secs_f64();
-    for FromServer(message) in from_server.read() {
-        let Some(mut running) = bench.running.clone() else {
-            continue;
+/// Following the server's answers to the order (`craft_panel::RunNews`).
+pub(super) fn follow_run(mut news: RunNews, mut bench: ResMut<Bench>) {
+    let mut made_now = None;
+    let running = bench.running.as_ref();
+    let now = news.follow(running, Ability::Jewellery, |landed, planned| {
+        let Landed::Jewellery { made, left } = landed else {
+            return None;
         };
-        match message {
-            ServerMessage::AbilityStarted {
-                who: None,
-                ability: Ability::Jewellery,
-                ..
-            } => running.started = true,
-            ServerMessage::AbilityLanded {
-                who: None,
-                landed: Landed::Jewellery { made, left },
-                ..
-            } => {
-                bench.made = made_shown(made, running.planned.as_ref());
-                if *left == 0 {
-                    bench.running = None;
-                    continue;
-                }
-                // The next run is asked for by the server itself.
-                (running.started, running.asked) = (false, now);
-            }
-            ServerMessage::AbilityLanded {
-                who: None,
-                landed: Landed::Cancelled,
-                ..
-            } => {
-                bench.running = None;
-                continue;
-            }
-            _ => continue,
-        }
-        bench.running = Some(running);
+        made_now = Some(made_shown(made, planned));
+        Some(*left)
+    });
+    if let Some(made) = made_now {
+        bench.made = made;
     }
-    let gave_up = (bench.running.as_ref()).is_some_and(|r| r.given_up(now));
-    if gave_up {
-        bench.running = None;
+    if let Some(running) = now {
+        bench.running = running;
     }
 }
 

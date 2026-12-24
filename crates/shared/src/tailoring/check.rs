@@ -5,7 +5,7 @@ use super::{
     MakeRefused, Making, Process, ProcessRefused, Processed, Product, TailorJob, TailorStep,
     TailorUses, TailoringOrder, Tailorshop, plan_making, plan_process, uses,
 };
-use crate::craft::{Draft, Planned, Quench};
+use crate::craft::{Draft, Planned, Quench, roll_id};
 use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::skill::Skills;
@@ -66,8 +66,10 @@ pub struct MakeChecked {
     pub potion: Option<(Quench, Id)>,
     pub heat: bool,
     pub bench: bool,
-    /// What it takes, for a stand-in work piece (the weight is the same
-    /// for the server's: `uses` again with the real id when it lands).
+    /// What it is rolled from (`craft::roll_id`): the same item weighed here,
+    /// shown on the panel and made.
+    pub rolls: Id,
+    /// What it takes.
     pub uses: TailorUses,
     pub planned: Planned,
 }
@@ -109,6 +111,16 @@ impl TailorChecked {
     }
 }
 
+impl TailorChecked {
+    /// The bottles of Dye it takes, and how many from each stack.
+    pub fn dye_stacks(&self) -> &[(Id, u32)] {
+        match self {
+            Self::Process(checked) => &checked.dye_stacks,
+            Self::Make(checked) => &checked.dye_stacks,
+        }
+    }
+}
+
 impl Inventory {
     /// Each of `ids` carried, none twice.
     fn tailor_pieces(&self, ids: &[Id]) -> Result<Vec<Item>, TailorRefused> {
@@ -116,21 +128,6 @@ impl Inventory {
             .map(|&id| self.carried_piece(id).cloned())
             .collect::<Option<Vec<Item>>>()
             .ok_or(TailorRefused::NotCarried)
-    }
-
-    /// So many bottles from each carried stack named, one item each.
-    fn tailor_bottles(&self, stacks: &[(Id, u32)]) -> Result<Vec<Item>, TailorRefused> {
-        let mut bottles = Vec::new();
-        for &(id, count) in stacks {
-            let stack = self.carried_piece(id).ok_or(TailorRefused::NotCarried)?;
-            if count == 0 || count > stack.count() {
-                return Err(TailorRefused::NotCarried);
-            }
-            let mut one = stack.top().clone();
-            one.above.clear();
-            bottles.extend(std::iter::repeat_n(one, count as usize));
-        }
-        Ok(bottles)
     }
 
     /// A carried bottle named, as a quench (water or a potion); `wrong` if
@@ -147,8 +144,9 @@ impl Inventory {
         Ok(Some((Quench::of(bottle).ok_or(wrong)?, id)))
     }
 
-    /// Checks one run of `order` at `shop` for a tailor with `skills`.
-    pub fn check_tailoring(
+    /// Checks one run of `order` at `shop` for a tailor with `skills`, with
+    /// every bottle of Dye it names (`check_tailoring` trims them).
+    pub(super) fn check_tailoring_row(
         &self,
         order: &TailoringOrder,
         shop: &Tailorshop,
@@ -179,7 +177,7 @@ impl Inventory {
                     Some(_) => return Err(TailorRefused::Water),
                 };
                 let input_items = self.tailor_pieces(inputs)?;
-                let dye_items = self.tailor_bottles(dyes)?;
+                let (dye_items, dye_stacks) = self.tailor_bottles(dyes)?;
                 let input_refs: Vec<&Item> = input_items.iter().collect();
                 let dye_refs: Vec<&Item> = dye_items.iter().collect();
                 let process = Process {
@@ -199,7 +197,7 @@ impl Inventory {
                 let checked = ProcessChecked {
                     inputs: input_items.clone(),
                     dyes: dye_items.clone(),
-                    dye_stacks: dyes.clone(),
+                    dye_stacks,
                     water,
                     combed: *combed,
                     cloth: *cloth,
@@ -232,17 +230,20 @@ impl Inventory {
                     None => Ok(None),
                 };
                 let (thread, fur, gold) = (one(thread)?, one(fur)?, one(gold)?);
+                let cloth = self.tailor_pieces(cloth)?;
+                let (dyes, dye_stacks) = self.tailor_bottles(dyes)?;
                 let mut checked = MakeChecked {
                     product: Product::of(draft.kind, draft.request.construction)
                         .ok_or(TailorRefused::Make(MakeRefused::NotMade))?,
                     draft: *draft,
                     steps,
-                    cloth: self.tailor_pieces(cloth)?,
+                    rolls: roll_id(&cloth),
+                    cloth,
                     thread,
                     fur,
                     gold,
-                    dyes: self.tailor_bottles(dyes)?,
-                    dye_stacks: dyes.clone(),
+                    dyes,
+                    dye_stacks,
                     potion,
                     heat: shop.heat,
                     bench: shop.at_bench(),
@@ -260,7 +261,7 @@ impl Inventory {
                 let (product, used, planned) = checked
                     .with_making(|making| {
                         let product = making.check()?;
-                        let used = uses(making, &product, Id::stand_in(0), skills)?;
+                        let used = uses(making, &product, checked.rolls, skills)?;
                         Ok((product, used, plan_making(making, skills)))
                     })
                     .map_err(TailorRefused::Make)?;

@@ -39,6 +39,8 @@ mod theme;
 use bevy::prelude::*;
 
 pub use change::Dom;
+#[cfg(test)]
+pub(crate) use change::DomChange;
 pub use controls::{UiEvent, UiValue};
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 pub(crate) use details::SummaryOf;

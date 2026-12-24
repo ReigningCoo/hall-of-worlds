@@ -16,7 +16,7 @@ use crate::material::Material;
 use crate::skill::Skills;
 use crate::stock::{Stock, StockForm};
 
-fn carrying(items: Vec<Item>) -> Inventory {
+pub(super) fn carrying(items: Vec<Item>) -> Inventory {
     let mut inventory = Inventory::default();
     let stand_ins = &mut crate::id::stand_ins();
     for item in items {
@@ -44,7 +44,7 @@ fn spin(inputs: Vec<Id>) -> TailoringOrder {
     }
 }
 
-fn tunic(dyes: Vec<(Id, u32)>) -> TailoringOrder {
+pub(super) fn tunic(dyes: Vec<(Id, u32)>) -> TailoringOrder {
     let mut steps = vec![Tool::Shears, Tool::Needle];
     if !dyes.is_empty() {
         steps.push(Tool::Vat);
@@ -65,7 +65,7 @@ fn tunic(dyes: Vec<(Id, u32)>) -> TailoringOrder {
     }
 }
 
-fn wool_cloth() -> Item {
+pub(super) fn wool_cloth() -> Item {
     let form = StockForm {
         weave: Some(Weave::Plain),
         ..stock(Stock::Cloth, Material::Wool, 5_000)
@@ -73,7 +73,7 @@ fn wool_cloth() -> Item {
     piece(form, 3)
 }
 
-fn linen_thread() -> Item {
+pub(super) fn linen_thread() -> Item {
     piece(stock(Stock::Thread, Material::Linen, 200), 4)
 }
 

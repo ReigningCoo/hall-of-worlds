@@ -33,7 +33,8 @@ pub enum FireRefused {
     DraftUnfit,
     /// What is fired isn't a Greenware pot.
     NotGreenware,
-    /// The Greenware was formed to be something else.
+    /// The Greenware was formed to be something else, or another vessel or
+    /// size.
     OtherKind,
     /// Nothing is fired away from a lit Kiln (owner).
     NoKiln,
@@ -94,6 +95,9 @@ impl Firing<'_> {
         }
         let work = self.work().ok_or(FireRefused::NotGreenware)?;
         if work.becomes != self.draft.kind {
+            return Err(FireRefused::OtherKind);
+        }
+        if (work.pot).is_some_and(|pot| pot.fired_as(self.draft).is_none()) {
             return Err(FireRefused::OtherKind);
         }
         if !self.kiln {

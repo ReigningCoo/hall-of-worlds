@@ -124,6 +124,7 @@ fn rules_words(why: &Refused, heat: Heat) -> &'static str {
         Refused::Split { .. } => "Two steps take what one step makes: join them instead.",
         Refused::NothingIn { .. } => "A step has nothing in it.",
         Refused::JoinMissing { .. } => "A joining step needs something in both rows.",
+        Refused::OnlyWater { .. } => "Water alone makes no dish: put some food in.",
         Refused::NoLiquid { .. } => "A Cauldron or Sieve needs water or milk.",
         Refused::NoHeat { .. } if heat == Heat::Cold => "A Pan, Cauldron or Oven needs heat.",
         Refused::NoHeat { .. } => "That step needs more heat.",

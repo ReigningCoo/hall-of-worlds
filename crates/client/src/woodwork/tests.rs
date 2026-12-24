@@ -1,3 +1,4 @@
+use shared::cask::Toast;
 use shared::craft::Draft;
 use shared::id::Id;
 use shared::item::{Inventory, Item, ItemKind, Quality, StackLimits};
@@ -197,4 +198,20 @@ fn a_shop_planks_order_checks_against_the_rules() {
             Tool::Axe
         )))
     ));
+}
+
+#[test]
+fn a_casks_toast_stays_with_the_cask() {
+    let toasted = |kind| {
+        let mut bench = bench_of(&[Tool::Lathe]);
+        bench.toast = Toast::Heavy;
+        let draft = Draft::new(kind, None, RollRequest::NONE);
+        bench.draft = Some((draft, "Plan".to_owned()));
+        match bench.order(1, None).unwrap().work {
+            Work::Make { toast, .. } => toast,
+            Work::Process { .. } => panic!("a plan is made"),
+        }
+    };
+    assert_eq!(toasted(ItemKind::Cask), Toast::Heavy);
+    assert_eq!(toasted(ItemKind::Bowl), Toast::Untoasted);
 }

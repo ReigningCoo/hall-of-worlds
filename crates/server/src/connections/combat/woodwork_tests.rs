@@ -36,7 +36,7 @@ fn give(test: &mut TestClient, item: Item) {
 
 /// A client in an empty Dev Area, facing north from `(7, 11)`, with a
 /// Workbench along `(6, 10)` and `(7, 10)` if `bench`.
-fn in_a_workshop(bench: bool) -> TestClient {
+pub(super) fn in_a_workshop(bench: bool) -> TestClient {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevGenerateArea(DevArea {
         size: 32,

@@ -211,7 +211,7 @@ In your own room at The Way Inn, with the companion there, drag things between y
 Every crafting panel (Cooking, Repair, Alchemy, Woodwork, Smithing, Leatherwork, Tailoring, Jewellery, Glassblowing and Pottery) has a **Worker** list beside its buttons: **You**, or one of your hirelings. Set up the work as you would for yourself, choose a hireling, and press Start; they do it instead of you, for as many runs as you ask.
 
 - **Where:** a hireling on your level walks to the bench, forge or hearth you are facing and works there, acting it out. A hireling kept or waiting at the inn works where it stands, with no bench and no fire.
-- **What with:** what they carry or have lying within reach. What you put into the panel shows them what to use: you need one of each thing to hand, and they use their own of the same kind, whatever its quality. Their own tools must do for the steps, as yours would.
+- **What with:** what they carry or have lying within reach. What you put into the panel shows them what to use: you need one of each thing to hand, and they use their own of the same kind, whatever its quality. Their own tools must do for the steps, as yours would. For Cooking they use only what is in their pack and in the hearth's storage.
 - **How well:** by their own skills, which they practise as they work, as you would.
 - **What comes of it:** what they make goes into their pack, or to your receive box when it has no room. A notice tells you of each run. They stop when they run out of what they need, are knocked out or can't reach the place.
 - **Cooking:** load a recipe from the Recipes tab, or put a process in, and they cook it.

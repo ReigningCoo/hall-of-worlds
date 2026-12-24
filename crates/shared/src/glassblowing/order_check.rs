@@ -7,13 +7,14 @@
 //! `plan_blowing` and `glass_use`.
 
 use super::{
-    BlowRefused, Blowing, GlassJob, GlassStep, GlassblowingOrder, Melt, MeltChecked, MeltRefused,
-    Tool, blow_seconds, glass_use, melt_seconds, plan_blowing, plan_melt, ticks,
+    BlowRefused, Blowing, GLASS_VESSELS, GlassJob, GlassStep, GlassblowingOrder, Melt, MeltChecked,
+    MeltRefused, Tool, blow_seconds, glass_use, melt_seconds, plan_blowing, plan_melt, ticks,
 };
-use crate::craft::{Draft, MaterialUse, Planned};
+use crate::craft::{Draft, MaterialUse, Planned, roll_id};
 use crate::id::Id;
 use crate::item::{Inventory, Item, ItemKind, Quality};
 use crate::skill::Skills;
+use crate::vessel::any_vessel;
 
 /// Where a glassblower is working.
 #[derive(Clone, Copy, Debug, Default)]
@@ -85,6 +86,9 @@ impl MeltParts {
 #[derive(Clone, Debug)]
 pub struct BlowParts {
     pub draft: Draft,
+    /// What it is rolled from (`craft::roll_id`): the same item weighed here,
+    /// shown on the panel and made.
+    pub rolls: Id,
     pub steps: Vec<GlassStep>,
     pub glass: Item,
     pub mould: bool,
@@ -92,6 +96,19 @@ pub struct BlowParts {
 }
 
 impl BlowParts {
+    /// Any vessel asked for: one of glass's own that this row can blow.
+    fn settle_vessel(&mut self) {
+        let request = &self.draft.request;
+        if self.draft.kind != ItemKind::Vessel || request.vessel.is_some() {
+            return;
+        }
+        self.draft.request.vessel = any_vessel(&GLASS_VESSELS, self.rolls, |vessel| {
+            let mut trial = self.clone();
+            trial.draft.request.vessel = Some(vessel);
+            trial.with_blowing(|blowing| blowing.check().is_ok())
+        });
+    }
+
     /// The blowing, for the rules.
     pub fn with_blowing<R>(&self, f: impl FnOnce(&Blowing) -> R) -> R {
         f(&Blowing {
@@ -120,8 +137,7 @@ pub enum GlassChecked {
     },
     Blow {
         parts: Box<BlowParts>,
-        /// What it takes, for a stand-in work piece (the weight is the
-        /// same for the server's: `glass_use` again when it lands).
+        /// What it takes.
         used: MaterialUse,
         planned: Planned,
     },
@@ -238,17 +254,20 @@ impl Inventory {
                             .ok_or(GlassOrderRefused::NoTool(tool))
                     })
                     .collect::<Result<Vec<_>, _>>()?;
-                let parts = BlowParts {
+                let glass = self.glass_piece_named(*glass)?;
+                let mut parts = BlowParts {
                     draft: *draft,
+                    rolls: roll_id([&glass]),
                     steps,
-                    glass: self.glass_piece_named(*glass)?,
+                    glass,
                     mould: *mould,
                     furnace: works.furnace(),
                 };
+                parts.settle_vessel();
                 let (used, planned) = parts
                     .with_blowing(|blowing| {
                         blowing.check()?;
-                        let used = glass_use(blowing, Id::stand_in(0))?;
+                        let used = glass_use(blowing, parts.rolls)?;
                         Ok((used, plan_blowing(blowing, skills)))
                     })
                     .map_err(GlassOrderRefused::Blow)?;

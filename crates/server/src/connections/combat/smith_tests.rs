@@ -30,13 +30,13 @@ use crate::connections::tests::TestClient;
 /// Long enough for any run here.
 const RUN_TICKS: u64 = 4_000;
 
-fn give(test: &mut TestClient, item: Item) {
+pub(super) fn give(test: &mut TestClient, item: Item) {
     let new_id = &mut shared::id::stand_ins();
     let given = test.client.inventory.give(item, StackLimits::NONE, new_id);
     assert!(given.is_ok());
 }
 
-fn tool(id: u128, kind: ItemKind) -> Item {
+pub(super) fn tool(id: u128, kind: ItemKind) -> Item {
     new_tool(Id::for_test(id), kind, Quality::Common)
 }
 
@@ -51,7 +51,7 @@ fn hammer() -> Item {
     item
 }
 
-fn ingot(metal: Metal, grams: u32, id: u128) -> Item {
+pub(super) fn ingot(metal: Metal, grams: u32, id: u128) -> Item {
     let form = StockForm {
         stock: Stock::Ingot,
         material: metal,
@@ -69,7 +69,7 @@ fn ingot(metal: Metal, grams: u32, id: u128) -> Item {
 /// Forge along `(6, 10)` and `(7, 10)` with its anvil, slack tub and
 /// grindstone (made by hand, so not always lit), carrying a hammer, tongs
 /// and a piece of kindling.
-fn at_a_forge() -> TestClient {
+pub(super) fn at_a_forge() -> TestClient {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevGenerateArea(DevArea {
         size: 32,
@@ -113,7 +113,7 @@ fn at_a_forge() -> TestClient {
 }
 
 /// Lights the forge faced with the kindling carried.
-fn light(test: &mut TestClient) {
+pub(super) fn light(test: &mut TestClient) {
     test.send(&[ClientMessage::UseAbility {
         ability: Ability::MakeCampfire,
         target: None,
@@ -140,7 +140,7 @@ fn practised(test: &TestClient, path: &str) -> u32 {
     test.client.sheet.skills.practice(skill)
 }
 
-fn order(steps: &[Step], work: SmithWork) -> SmithingOrder {
+pub(super) fn order(steps: &[Step], work: SmithWork) -> SmithingOrder {
     SmithingOrder {
         steps: steps.to_vec(),
         work,

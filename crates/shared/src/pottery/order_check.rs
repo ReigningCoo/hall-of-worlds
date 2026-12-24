@@ -7,13 +7,15 @@
 //! `plan_forming`, `plan_firing`, `clay_use` and `fire_use`.
 
 use super::{
-    ClayUse, FireRefused, Firing, FormRefused, Forming, GlazeUse, PotJob, PotStep, PotteryOrder,
-    Tool, clay_use, fire_seconds, fire_use, form_seconds, plan_firing, plan_forming, ticks,
+    CLAY_VESSELS, ClayUse, FireRefused, Firing, FormRefused, Forming, GlazeUse, PotJob, PotStep,
+    PotteryOrder, Tool, clay_use, fire_seconds, fire_use, form_seconds, plan_firing, plan_forming,
+    ticks,
 };
-use crate::craft::{Draft, Planned};
+use crate::craft::{Draft, Planned, roll_id};
 use crate::id::Id;
 use crate::item::{Inventory, Item, ItemKind, Quality};
 use crate::skill::Skills;
+use crate::vessel::any_vessel;
 
 /// Where a potter is working.
 #[derive(Clone, Copy, Debug, Default)]
@@ -53,6 +55,9 @@ pub enum PotOrderRefused {
 #[derive(Clone, Debug)]
 pub struct PotParts {
     pub draft: Draft,
+    /// What it is rolled from (`craft::roll_id`): the same item weighed here,
+    /// shown on the panel and made.
+    pub rolls: Id,
     pub steps: Vec<PotStep>,
     /// The clay, or the Greenware fired.
     pub piece: Item,
@@ -67,6 +72,19 @@ pub struct PotParts {
 }
 
 impl PotParts {
+    /// Any vessel asked for: one of clay's own that this row can throw.
+    fn settle_vessel(&mut self) {
+        let request = &self.draft.request;
+        if self.draft.kind != ItemKind::Vessel || request.vessel.is_some() {
+            return;
+        }
+        self.draft.request.vessel = any_vessel(&CLAY_VESSELS, self.rolls, |vessel| {
+            let mut trial = self.clone();
+            trial.draft.request.vessel = Some(vessel);
+            trial.with_forming(|forming| forming.check().is_ok())
+        });
+    }
+
     /// The forming, for the rules.
     pub fn with_forming<R>(&self, f: impl FnOnce(&Forming) -> R) -> R {
         f(&Forming {
@@ -102,8 +120,7 @@ impl PotParts {
 pub enum PotChecked {
     Form {
         parts: PotParts,
-        /// What it takes, for a stand-in Greenware (the weight is the same
-        /// for the server's: `clay_use` again when it lands).
+        /// What it takes.
         used: ClayUse,
         planned: Planned,
     },
@@ -201,10 +218,12 @@ impl Inventory {
                 colourant,
             } => (greenware, 0, 0, glaze, colourant),
         };
-        let parts = PotParts {
+        let piece = self.pot_piece_named(Some(piece))?.ok_or_else(missing)?;
+        let mut parts = PotParts {
             draft: order.draft,
+            rolls: roll_id([&piece]),
             steps,
-            piece: self.pot_piece_named(Some(piece))?.ok_or_else(missing)?,
+            piece,
             sand,
             grog,
             glaze: self.pot_piece_named(glaze)?,
@@ -214,10 +233,11 @@ impl Inventory {
         };
         match order.job {
             PotJob::Form { .. } => {
+                parts.settle_vessel();
                 let (used, planned) = parts
                     .with_forming(|forming| {
                         forming.check()?;
-                        let used = clay_use(forming, Id::stand_in(0))?;
+                        let used = clay_use(forming, parts.rolls)?;
                         Ok((used, plan_forming(forming, skills)))
                     })
                     .map_err(PotOrderRefused::Form)?;
@@ -228,6 +248,10 @@ impl Inventory {
                 })
             }
             PotJob::Fire { .. } => {
+                // Fired as it was thrown; `Firing::check` refuses another.
+                let shape = parts.piece.work().and_then(|work| work.pot);
+                let fired = shape.and_then(|shape| shape.fired_as(&parts.draft));
+                parts.draft = fired.unwrap_or(parts.draft);
                 let (used, planned) = parts
                     .with_firing(|firing| {
                         firing.check()?;

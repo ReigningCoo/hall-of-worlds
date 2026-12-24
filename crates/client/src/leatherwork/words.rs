@@ -25,11 +25,10 @@ pub(super) fn product_item(checked: &LeatherChecked, wearer: CreatureKind) -> Op
             (!pieces.is_empty()).then(|| pieces.swap_remove(0))
         }
         LeatherChecked::Make(made) => made.with_making(|making| {
-            let work_piece = Id::stand_in(SHOWN);
-            let uses = part_uses(making, made.product, work_piece).ok()?;
+            let uses = part_uses(making, made.product, made.rolls).ok()?;
             let history = made.planned.history.clone();
             let product = made.product;
-            let made = (history, quality, wearer, work_piece);
+            let made = (history, quality, wearer, made.rolls);
             make(
                 making, product, &uses, made.0, made.1, made.2, made.3, None, &mut ids,
             )

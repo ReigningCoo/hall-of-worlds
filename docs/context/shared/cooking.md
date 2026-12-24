@@ -11,7 +11,7 @@ Cooking (plan: `docs/context/cooking.md`, research: `docs/context/research-cooki
 - `cooking/table.rs`: `Ingredients`, built in.
 - `cooking/tool.rs`: `Tool` (Knife, Pan, Cauldron, Bowl, Oven, Sieve, Mortar; `ALL`, `name`, `sub_skill`, `needs_heat`, `needs_liquid`, `of_item`, `index`), `COOKING` and the sub-skills' paths (`CUTTING` ... `POUNDING`).
 - `cooking/skills.rs`: `CookingSkills { cooking, sub }` (`of`, `cooking_percent`, `sub_root`).
-- `cooking/process.rs`: `Process`, `Step`, `Portion`, `Carried`, `History`, `Heat`, `Refused`, `MOST_ROWS`, `MOST_COLUMNS`.
+- `cooking/process.rs`: `Process`, `Step`, `Portion`, `Carried`, `History`, `Heat`, `Refused` (`OnlyWater`: each thing made holds some food), `MOST_ROWS`, `MOST_COLUMNS`.
 - `cooking/grid.rs`: crate-private `flow`: the grid checked, each step's inputs, the outputs. Tests in `cooking/grid_tests.rs`.
 - `cooking/chance.rs`: `chance`.
 - `cooking/balance.rs`: `balance`, `is_seasoning` and its constants.

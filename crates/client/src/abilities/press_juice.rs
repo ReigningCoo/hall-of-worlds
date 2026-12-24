@@ -57,8 +57,11 @@ pub(super) fn show_requester(
     mut chooser: ResMut<JuiceChooser>,
     carried: Res<Carried>,
     mut dom: Dom,
+    mut was_open: Local<bool>,
 ) {
-    let opened = chooser.is_changed() && chooser.open;
+    // Only as it opens: choosing changes the resource too.
+    let opened = chooser.open && !*was_open;
+    *was_open = chooser.open;
     if opened || (chooser.open && carried.is_changed()) {
         let choices = carried.0.juice_choices();
         if choices != chooser.choices || opened {
@@ -128,3 +131,6 @@ pub(super) fn answer_requester(
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

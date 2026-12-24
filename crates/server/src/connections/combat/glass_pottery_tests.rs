@@ -33,7 +33,7 @@ use crate::connections::tests::TestClient;
 /// Long enough for any one run here untrained (a melt of 2.8 kg is 120 s).
 const RUN_TICKS: u64 = 160 * 20;
 
-fn give(test: &mut TestClient, item: Item) {
+pub(super) fn give(test: &mut TestClient, item: Item) {
     let given = (test.client.inventory).give(item, StackLimits::NONE, &mut stand_ins());
     assert!(given.is_ok());
 }
@@ -44,7 +44,7 @@ fn counted(kind: ItemKind, count: u32, id: u128) -> Item {
     item
 }
 
-fn clay(grams: u32, id: u128) -> Item {
+pub(super) fn clay(grams: u32, id: u128) -> Item {
     let form = StockForm {
         stock: Stock::Clay,
         material: Stuff::Earthenware,
@@ -68,7 +68,7 @@ fn cup() -> Draft {
 
 /// A client in an empty Dev Area, facing north from `(7, 11)` at a `craft`
 /// bench starting at `(6, 10)` (or at `(7, 10)` alone, a 1 × 1 one).
-fn at_a_bench(craft: Craft) -> TestClient {
+pub(super) fn at_a_bench(craft: Craft) -> TestClient {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevGenerateArea(DevArea {
         size: 32,
@@ -102,7 +102,7 @@ fn at_a_bench(craft: Craft) -> TestClient {
 }
 
 /// Lights the bench faced with a piece of kindling, as a hearth.
-fn light(test: &mut TestClient) {
+pub(super) fn light(test: &mut TestClient) {
     give(test, new_kindling(Stuff::Pine, 1, Id::for_test(5), None));
     assert!((test.client.sheet.abilities).learn_from(&test.client.inventory));
     test.send(&[ClientMessage::UseAbility {
@@ -243,7 +243,7 @@ fn greenware() -> Item {
         used,
         planned.history,
         Quality::Common,
-        piece,
+        (piece, piece),
         None,
     )
     .unwrap()

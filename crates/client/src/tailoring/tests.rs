@@ -14,9 +14,10 @@ use shared::tailoring::{TAILORING, TailorChecked, TailorJob, Tool};
 use super::bench::{Bench, Kind};
 use super::designs::use_design;
 use super::here::ShopNow;
-use super::order::{Unready, bottles_for};
+use super::order::Unready;
 use super::spaces::{Place, drop_in, fits};
 use super::words::{needs_words, product_item};
+use shared::tailoring::bottles_for;
 
 fn carrying(items: Vec<Item>) -> Inventory {
     let mut inventory = Inventory::default();

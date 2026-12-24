@@ -27,11 +27,9 @@ pub(super) fn product_item(checked: &TailorChecked, wearer: CreatureKind) -> Opt
         TailorChecked::Make(made) => made.with_making(|making| {
             let mut ids = stand_ins();
             let history = made.planned.history.clone();
-            // The work piece `check_tailoring` worked out its uses for.
-            let work_piece = Id::stand_in(0);
             let made_as = (&made.product, &made.uses);
             make(
-                making, made_as.0, made_as.1, history, quality, wearer, work_piece, None, &mut ids,
+                making, made_as.0, made_as.1, history, quality, wearer, made.rolls, None, &mut ids,
             )
             .ok()
         }),

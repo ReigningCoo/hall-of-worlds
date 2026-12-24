@@ -33,3 +33,6 @@ pub(super) struct SetPanel {
 pub(super) fn spawn_panel(mut commands: Commands) {
     commands.spawn(crate::dom::document(&markup::SET_TRAP));
 }
+
+#[cfg(test)]
+mod tests;

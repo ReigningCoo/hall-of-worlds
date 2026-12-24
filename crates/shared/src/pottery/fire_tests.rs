@@ -37,7 +37,7 @@ pub(super) fn greenware(draft: &Draft, body: Material) -> Item {
         used,
         planned.history,
         planned.quality,
-        piece,
+        (piece, piece),
         None,
     )
     .unwrap()

@@ -56,8 +56,11 @@ pub(super) fn show_requester(
     carried: Res<Carried>,
     herbs: Res<HerbTable>,
     mut dom: Dom,
+    mut was_open: Local<bool>,
 ) {
-    let opened = chooser.is_changed() && chooser.open;
+    // Only as it opens: choosing changes the resource too.
+    let opened = chooser.open && !*was_open;
+    *was_open = chooser.open;
     if opened || (chooser.open && (carried.is_changed() || herbs.is_changed())) {
         let choices = carried.0.press_choices(&herbs.0);
         if choices != chooser.choices || opened {
@@ -126,3 +129,6 @@ pub(super) fn answer_requester(
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

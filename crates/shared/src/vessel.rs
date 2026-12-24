@@ -5,11 +5,13 @@
 //! emptied by pouring (`shared::pour`); water drunk from one does nothing yet.
 //! See `docs/context/shared/vessel.md`.
 
+mod any;
 mod drink;
 mod form;
 mod kind;
 mod roll;
 
+pub use any::any_vessel;
 pub use drink::SERVING_ML;
 pub use form::VesselForm;
 pub use kind::VesselKind;

@@ -96,3 +96,34 @@ fn an_object_shows_an_ability_once_someone_says_how_it_looks() {
     let cell = cells.iter(app.world()).next().expect("drawn");
     assert_eq!((cell.of, cell.thing), (thing, Ability::Attack.into()));
 }
+
+static ROW: Template = html!(
+    "row",
+    r#"<form id="a"><object id="thing" type="item" width="64" height="64"/></form>"#
+);
+
+#[test]
+fn a_long_item_in_a_row_takes_no_more_than_the_room_it_is_given() {
+    use bevy::ecs::system::RunSystemOnce;
+    let item = Item::new(Id::for_test(8), ItemKind::Bow);
+    assert!(item.shape().height as f32 * CELL > 64.0, "a long one");
+    let mut app = built(&ROW);
+    let thing = find(&mut app, "a/thing");
+    let found = KnownItem::Found(Box::new(item), 0.0);
+    let id = Id::for_test(8);
+    app.world_mut().resource_mut::<KnownItems>().set(id, found);
+    let name = move |mut dom: Dom| dom.set("a/thing", "for", &id.to_string());
+    app.world_mut().run_system_once(name).unwrap();
+    app.update();
+    let room = app.world().get::<Children>(thing).unwrap()[0];
+    let node = app.world().get::<Node>(room).unwrap();
+    assert_eq!(node.height, px(64));
+}
+
+#[test]
+fn an_item_is_made_smaller_to_fit_and_never_larger() {
+    let bow = Vec2::new(32.0, 192.0);
+    assert_eq!(fitted(bow, None), 1.0);
+    assert_eq!(fitted(bow, Some((64.0, 64.0))), 64.0 / 192.0);
+    assert_eq!(fitted(Vec2::splat(32.0), Some((64.0, 64.0))), 1.0);
+}
