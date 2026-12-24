@@ -19,12 +19,14 @@ pub(super) async fn upgrade(upgrade: WebSocketUpgrade, State(sockets): State<Soc
         .on_upgrade(move |socket| carry(socket, sockets))
 }
 
-/// Sends a message; `false` if it failed or the client isn't taking it.
-async fn send(socket: &mut WebSocket, message: Message, limit: Duration) -> bool {
-    matches!(
-        tokio::time::timeout(limit, socket.send(message)).await,
-        Ok(Ok(()))
-    )
+/// Sends a message, or why it didn't go: it failed, or the client isn't
+/// taking it. (Never an address: it is logged.)
+async fn send(socket: &mut WebSocket, message: Message, limit: Duration) -> Result<(), String> {
+    match tokio::time::timeout(limit, socket.send(message)).await {
+        Ok(Ok(())) => Ok(()),
+        Ok(Err(error)) => Err(format!("sending failed: {error}")),
+        Err(_) => Err("it isn't taking what is sent".to_owned()),
+    }
 }
 
 /// Logs a connection going into trouble or coming out of it.
@@ -69,7 +71,7 @@ async fn carry(mut socket: WebSocket, sockets: Sockets) {
     let mut ping = tokio::time::interval(sockets.ping_every);
     // After a hold-up, carry on rather than sending the missed ones in a burst.
     ping.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
-    loop {
+    let ended = loop {
         tokio::select! {
             incoming = socket.recv() => {
                 last_heard = Instant::now();
@@ -77,11 +79,12 @@ async fn carry(mut socket: WebSocket, sockets: Sockets) {
                     Some(Ok(Message::Binary(bytes))) => {
                         if let Some(sent) = ClientMessage::read_ping(&bytes) {
                             let pong = ServerMessage::pong_bytes(sent, sockets.clock.seconds());
-                            if !send(&mut socket, Message::Binary(pong.into()), limit).await {
-                                break;
+                            let pong = Message::Binary(pong.into());
+                            if let Err(why) = send(&mut socket, pong, limit).await {
+                                break why;
                             }
                         } else if to_link.send(bytes.to_vec()).is_err() {
-                            break;
+                            break "the game dropped it".to_owned();
                         }
                     }
                     Some(Ok(Message::Pong(payload))) => {
@@ -95,27 +98,28 @@ async fn carry(mut socket: WebSocket, sockets: Sockets) {
                     // Text isn't part of the game; pings are answered by the
                     // library.
                     Some(Ok(Message::Text(_) | Message::Ping(_))) => {}
-                    Some(Ok(Message::Close(_)) | Err(_)) | None => break,
+                    Some(Ok(Message::Close(_))) => break "the client closed it".to_owned(),
+                    Some(Err(error)) => break format!("reading failed: {error}"),
+                    None => break "the client went".to_owned(),
                 }
             }
             outgoing = to_socket.recv() => match outgoing {
                 Some(bytes) => {
-                    if !send(&mut socket, Message::Binary(bytes.into()), limit).await {
-                        warn!("Connection {number} isn't taking what is sent: dropping it");
-                        break;
+                    let message = Message::Binary(bytes.into());
+                    if let Err(why) = send(&mut socket, message, limit).await {
+                        break why;
                     }
                 }
                 // The game has dropped this client.
                 None => {
-                    send(&mut socket, Message::Close(None), limit).await;
-                    break;
+                    let _ = send(&mut socket, Message::Close(None), limit).await;
+                    break "the game dropped it".to_owned();
                 }
             },
             _ = ping.tick() => {
                 let now = Instant::now();
                 if now.duration_since(last_heard) >= limit {
-                    warn!("Connection {number} has gone silent: dropping it");
-                    break;
+                    break "it has gone silent".to_owned();
                 }
                 if pings
                     .waiting_since()
@@ -125,17 +129,19 @@ async fn carry(mut socket: WebSocket, sockets: Sockets) {
                     log_trouble(number, &latency, troubled);
                 }
                 let payload = pings.next(now).to_vec();
-                if !send(&mut socket, Message::Ping(payload.into()), limit).await {
-                    break;
+                let ping = Message::Ping(payload.into());
+                if let Err(why) = send(&mut socket, ping, limit).await {
+                    break why;
                 }
             }
         }
-    }
-    if let Some(round_trip) = latency.smoothed_ms() {
-        info!(
-            "Connection {number} ended: round trips {round_trip:.0} ms, varying by {:.0} ms",
+    };
+    match latency.smoothed_ms() {
+        Some(round_trip) => info!(
+            "Connection {number} ended: {ended} (round trips {round_trip:.0} ms, varying by {:.0} ms)",
             latency.jitter_ms()
-        );
+        ),
+        None => info!("Connection {number} ended: {ended}"),
     }
     // Dropping `to_link` tells the game the client has gone.
 }
