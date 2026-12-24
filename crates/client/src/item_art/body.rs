@@ -18,9 +18,8 @@ mod coat_hair;
 mod coat_shape;
 mod details;
 mod extras;
-mod eye;
 mod features;
-mod fins;
+mod fishes;
 mod fit;
 mod flesh;
 mod fringe;
@@ -30,12 +29,15 @@ mod hide;
 mod horns;
 mod humps;
 mod insect;
+mod jelly;
+mod laid;
 mod legs;
 mod marks;
 mod morph;
 mod mouth;
 mod neck_and_head;
 mod neck_curve;
+mod orb;
 mod ovals;
 mod person;
 mod plumage;
@@ -55,7 +57,7 @@ mod wing_cases;
 pub(super) use birds::{Kind, wing_joints};
 pub(super) use coat_hair::coat_hair;
 pub(super) use details::details;
-pub(super) use eye::great_eye;
+pub(super) use fishes::is_fish;
 use fit::fitted;
 pub(super) use fit::turn_of;
 pub(super) use flesh::flesh;
@@ -116,7 +118,7 @@ fn point(mm: [i32; 3]) -> Vec3 {
 
 /// The body, in millimetres, standing as its layout says, with whatever it has beyond
 /// a person's: an animal's, a people's and a bird's smooth (`animal.rs`, `person.rs`,
-/// `birds.rs`), any other faceted.
+/// `birds.rs`, and so on), any other faceted.
 pub(super) fn build(layout: &Layout) -> Shaped {
     if skin::is_animal(layout) {
         return animal::build(layout);
@@ -135,6 +137,15 @@ pub(super) fn build(layout: &Layout) -> Shaped {
     }
     if snakes::is_snake(layout) {
         return snakes::build(layout);
+    }
+    if fishes::is_fish(layout) {
+        return fishes::build(layout);
+    }
+    if jelly::is_jelly(layout) {
+        return jelly::build(layout);
+    }
+    if orb::is_orb(layout) {
+        return orb::build(layout);
     }
     let mut triangles = Vec::new();
     trunk_and_coat(&mut triangles, layout);
@@ -274,6 +285,12 @@ pub(super) fn body_parts(
         transform: Transform::from_rotation(camera.rotation),
     })
     .collect()
+}
+
+/// Whether a point is not under the ground, give or take what an outline is.
+#[cfg(test)]
+fn on_ground(at: &Vec3) -> bool {
+    at.y > -1.0
 }
 
 #[cfg(test)]

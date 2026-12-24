@@ -10,7 +10,7 @@ Every creature that realistic animals (`animal-models.md`) and realistic peoples
 | 2 | **The void skin** (built, for `endgame.md`): any creature drawn jet black with stars, below | 1 |
 | 3 | **Birds, kind by kind, and the bat** (built): beaks, eyes, combs, wattles, markings, each kind's build | 1 |
 | 4 | **Reptiles and snakes** (built): crocodile, giant lizard, tortoise, viper, python | |
-| 5 | **Fish, eel and shark, then ooze and floating eye** | |
+| 5 | **Fish, eel and shark, ooze, slime and floating eye** (built) | |
 | 6 | **Insects, spiders and scorpions**, with the drider's and scorpion man's lower halves | |
 
 ## Rules
@@ -67,13 +67,31 @@ A bird is 3,000 to 3,900 triangles (a Muscovy drake 5,900, a turkey 6,400) and a
 - **Its curves are the animation's** (`gait/slither.rs`), not the model's. Twelve bones along the trunk, and weights by place along it alone (`model/weights/line.rs`), bend it without pinching. Sheets show it lying in them.
 - **`ovals.rs`**: `Oval` and `through`, a smooth loft that may start on a skin. Meant for reuse: tails and long necks.
 
+## Fish
+
+`body/fishes.rs`: the fish, eel and shark (`is_fish`: anything with fins), one tube of ovals from the stalk of the tail to the nose, so the head has no join. Built straight; `animation`'s swimming bends it, weighted by place along it (`model/weights/line.rs`), as a snake is.
+
+- **`fishes/kinds.rs`**: a `Kind` each in `kinds/`: the outline (half width, back and belly along it, in shares of the layout's thickest), the fins and the face. **To change a fish's look, change its row.** Fins go by rays: where each starts, how far out it reaches and how far back it leans.
+- **Laid on it**, in colours of their own: `fins.rs` (thin sheets, thicker at the root) and `face.rs` (eyes, mouth, gill cover or slits, a shark's teeth).
+- **`laid.rs`**: `Laid`, for putting lines, spots and domes on any smooth surface told by two numbers a place. Meant for reuse.
+
+## Ooze and slime
+
+`body/jelly.rs`: one uneven mass (`OOZE`, `SLIME`: rows of height and width), its lobes and folds from sines of the way round, so no two sides are alike but each builds the same every time. Models are drawn solid, so it can't be see-through: `jelly/caught.rs` paints bones and bubbles on it in colours already mixed with the jelly's, as if a little way in.
+
+## Floating eye
+
+`body/orb.rs`: a leathery ball with heavy lids round a bulging eyeball (veins, iris, pupil, glint), so which way it looks shows from the side too, and nerves trailing behind, so its back is plainly its back.
+
 ## Markings by place
 
-`reptiles/marks.rs` and `snakes/marks.rs` say what is marked by where a point is along and round the body, not by noise: bands, rows of spots, a zigzag, blotches, a stripe through the eye. `marks/smooth.rs` cuts triangles along their edges by testing their corners, so a marking, or a gap between two, narrower than a triangle's side comes out as stray slivers: keep them wider, or make the body's rows finer (`TRUNK`, `CORNERS`, `OVALS`).
+`reptiles/marks.rs`, `snakes/marks.rs` and `fishes/marks.rs` say what is marked by where a point is along and round the body, not by noise: bands, rows of spots, a zigzag, blotches, a stripe through the eye. `marks/smooth.rs` cuts triangles along their edges by testing their corners, so a marking, or a gap between two, narrower than a triangle's side comes out as stray slivers: keep them wider, or make the body's rows finer (`TRUNK`, `CORNERS`, `OVALS`).
 
 ### Cost
 
 Adults: crocodile 6,700 triangles, giant lizard 7,700, tortoise 4,500, viper 5,700, python 5,500, against 7,800, 7,800, 2,200 (8,700 with pale plates), 2,200 and 2,400 before. A model is built once, in 8 to 22 ms.
+
+Fish 2,500 triangles, eel and shark 2,800, ooze 580, slime 420, floating eye 1,360, against 1,840, 1,740, 1,930, 220, 240 and 890 before; built in 1 to 6 ms.
 
 ## The void skin
 

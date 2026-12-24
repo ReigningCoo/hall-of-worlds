@@ -15,7 +15,7 @@ use shared::sheet::{Face, Marks};
 
 use super::super::model::{BodyPart, Bones};
 use super::neck_curve::NeckCurve;
-use super::{birds, reptiles, skin, snakes, trunk};
+use super::{birds, fishes, reptiles, skin, snakes, trunk};
 
 mod belly;
 mod dots;
@@ -34,9 +34,10 @@ struct Body<'a> {
     neck: NeckCurve,
     /// The tops of an animal's legs, none for any other body.
     legs: Vec<Vec3>,
-    /// Where places are on a sprawling reptile or a snake, none for any other body.
+    /// Where places are on a sprawling reptile, a snake or a fish, none for any other body.
     reptile: Option<reptiles::marks::Places<'a>>,
     snake: Option<snakes::marks::Places<'a>>,
+    fish: Option<fishes::marks::Places>,
     /// How far up the neck a hood begins.
     hood_from: f32,
     /// How big a patch is, in millimetres: a share of the trunk's length.
@@ -82,6 +83,7 @@ impl<'a> Body<'a> {
             legs,
             reptile: (skin::is_reptile(layout)).then(|| reptiles::marks::Places::of(layout)),
             snake: snakes::is_snake(layout).then(|| snakes::marks::Places::of(layout)),
+            fish: fishes::is_fish(layout).then(|| fishes::marks::Places::of(layout)),
             bones: Bones::of(layout),
             neck: NeckCurve::of(layout),
             // Bare from within the ruff.
@@ -97,6 +99,9 @@ impl<'a> Body<'a> {
     fn marked(&self, marks: &Marks, at: Vec3) -> bool {
         if let Some(snake) = &self.snake {
             return snake.marked(marks, at);
+        }
+        if let Some(fish) = &self.fish {
+            return fish.marked(marks, at);
         }
         if let Some(reptile) = &self.reptile {
             let patched = marks

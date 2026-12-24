@@ -7,7 +7,7 @@ use shared::body::{Layout, RINGS, Ring};
 use super::super::coat_hair::mane_on;
 use super::super::skin::{Skin, is_shelled};
 use super::super::trunk::{Axes, middle_of, ring_at};
-use super::super::{Triangle, features, neck_and_head, reptiles, trunk_and_coat};
+use super::super::{Triangle, neck_and_head, reptiles, trunk_and_coat};
 
 /// How far off a smooth skin tack keeps, as a share of the trunk's length: the skin's
 /// flat triangles reach out of its true shape in a hollow (`skin/grid.rs`).
@@ -46,7 +46,6 @@ impl Fit {
                 let mut faces = Vec::new();
                 trunk_and_coat(&mut faces, layout);
                 neck_and_head(&mut faces, layout);
-                faces.extend(features::fins(layout));
                 (Surface::Faces(faces), FACETED)
             },
             |skin| (Surface::Skin(Box::new(skin)), FLAT),

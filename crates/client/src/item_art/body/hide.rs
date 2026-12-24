@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 use shared::body::{Layout, People};
 
-use super::{Shaped, is_snake, skin};
+use super::{Shaped, is_fish, is_snake, skin};
 
 /// How dark the back is, and how much one triangle differs from the next.
 struct Hide {
@@ -37,7 +37,7 @@ fn of(layout: &Layout) -> Option<Hide> {
 
 /// Whether it lies level, its back above rather than behind.
 fn is_level(layout: &Layout) -> bool {
-    skin::is_reptile(layout) || is_snake(layout)
+    skin::is_reptile(layout) || is_snake(layout) || is_fish(layout)
 }
 
 /// Shades a skin that has no colours of its own.
