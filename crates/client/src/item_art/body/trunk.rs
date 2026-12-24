@@ -1,6 +1,8 @@
 //! The trunk, lofted along its spine from the crotch to the neck, at whatever tilt the
 //! spine has; and its surface as drawn, for armour to keep clear of.
 
+use std::cell::RefCell;
+
 use bevy::prelude::*;
 use shared::body::{Frame, Layout, NONE, RINGS, Ring};
 
@@ -175,14 +177,37 @@ impl Girth {
     }
 }
 
+/// The height and girth of each ring of an upright frame's trunk, from the lowest up.
+type Levels = Vec<(f32, Girth)>;
+
+thread_local! {
+    /// The last frame `trunk_half` was asked about, and its trunk's levels.
+    static LAST: RefCell<Option<(Frame, Levels)>> = const { RefCell::new(None) };
+}
+
 /// The trunk's girth at a height, as it is drawn on an upright frame: what armour on it
 /// is offset from. Below the crotch and above the neck's base it carries straight on.
+/// Asked about one frame thousands of times over, so that frame's levels are remembered.
 pub(in crate::item_art) fn trunk_half(frame: &Frame, y: f32) -> Girth {
+    LAST.with_borrow_mut(|last| match last {
+        Some((known, levels)) if known == frame => girth_at(levels, y),
+        _ => {
+            let (_, levels) = last.insert((*frame, trunk_levels(frame)));
+            girth_at(levels, y)
+        }
+    })
+}
+
+fn trunk_levels(frame: &Frame) -> Levels {
     let hip = frame.hip as f32;
-    let levels: Vec<(f32, Girth)> = drawn(&Layout::biped(frame, NONE).spine.rings)
+    drawn(&Layout::biped(frame, NONE).spine.rings)
         .iter()
         .map(|ring| (hip + ring.along as f32, Girth::of(ring)))
-        .collect();
+        .collect()
+}
+
+/// The girth at a height, between the levels either side of it.
+fn girth_at(levels: &[(f32, Girth)], y: f32) -> Girth {
     let (first, last) = (levels[0], levels[levels.len() - 1]);
     if y <= first.0 {
         return first.1;
@@ -210,3 +235,6 @@ pub(in crate::item_art) fn trunk_depth(frame: &Frame, x: f32, y: f32, front: boo
     let girth = trunk_half(frame, y);
     girth.deep(front) * (1.0 - (x / girth.across).powi(2)).max(0.0).sqrt()
 }
+
+#[cfg(test)]
+mod tests;

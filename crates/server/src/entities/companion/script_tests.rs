@@ -2,6 +2,8 @@
 //! keeping range, the spells it likes, holding, drinking, coins, staying by
 //! its owner and flanking; pets and wild mobs untouched.
 
+use std::sync::LazyLock;
+
 use shared::behaviour::Member;
 use shared::companion::{CompanionKind, Script, Stance, Toggles};
 use shared::creature::CreatureKind;
@@ -13,12 +15,17 @@ use super::super::tests::{beside_a_mob, the_mob};
 use super::super::{Mob, Spot};
 use super::Tie;
 
+/// A player and the mob beside them, as every test here starts: made once, as
+/// making them enters a castle. Each test changes only its own copy of the mob.
+static PAIR: LazyLock<(Id, Mob)> = LazyLock::new(|| {
+    let test = beside_a_mob(CreatureKind::Human, 3);
+    (test.client.entity_id(), the_mob(&test))
+});
+
 /// A mob of `kind` made a companion of `kind` by a player, fighting by
 /// `script` with `toggles`.
 fn companion(kind: CompanionKind, script: Script, toggles: Toggles) -> Mob {
-    let test = beside_a_mob(CreatureKind::Human, 3);
-    let owner = test.client.entity_id();
-    let mut mob = the_mob(&test);
+    let (owner, mut mob) = PAIR.clone();
     let mut tie = Tie::new(owner, kind, "Tom".into(), Stance::Assist);
     tie.script = script;
     tie.toggles = toggles;

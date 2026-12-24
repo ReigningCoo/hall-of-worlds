@@ -85,16 +85,16 @@ fn towers_stand_on_the_corners_and_by_the_gate() {
             assert!(spots.iter().any(|spot| (spot.x, spot.y) == corner));
         }
         assert!(spots.len() > 6, "towers along a long wall");
-        let ground = site.level(0).level;
+        let levels: Vec<Level> = (0..site.levels()).map(|n| site.level(n).level).collect();
+        let ground = &levels[0];
         for spot in &spots {
             let tower = spot.rect();
-            let doors = cells(&ground)
+            let doors = cells(ground)
                 .filter(|&(x, y)| tower.contains(x, y) && ground.cell(x, y) == Cell::Door)
                 .count();
             assert_eq!(doors, 1, "a door into each tower");
-            let floors = (0..site.levels())
-                .filter(|&index| {
-                    let level = site.level(index).level;
+            let floors = (levels.iter())
+                .filter(|level| {
                     level.cell(spot.x, spot.y) == Cell::Floor
                         && level.room(spot.x, spot.y).is_some()
                 })
@@ -152,11 +152,12 @@ fn a_courtyard_pond_and_sometimes_a_moat() {
 #[test]
 fn ruins_have_gaps_and_fallen_towers() {
     let tallest = |site: &Site| {
-        tower_spots(site.level(0).walls[0].rect)
+        let levels: Vec<_> = (0..site.levels()).map(|n| site.level(n)).collect();
+        tower_spots(levels[0].walls[0].rect)
             .iter()
             .map(|spot| {
-                (0..site.levels())
-                    .filter(|&i| site.level(i).level.room(spot.x, spot.y).is_some())
+                (levels.iter())
+                    .filter(|floor| floor.level.room(spot.x, spot.y).is_some())
                     .count()
             })
             .sum::<usize>()
