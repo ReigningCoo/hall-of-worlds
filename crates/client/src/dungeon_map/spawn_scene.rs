@@ -192,6 +192,13 @@ pub(super) fn spawn_scene(
             },
             MaskSide::OutOfSight,
         )),
+        memory_outside: surface_materials.add(masked(
+            StandardMaterial {
+                unlit: true,
+                ..default()
+            },
+            MaskSide::OutOfSight,
+        )),
         outline: surface_materials.add(masked(
             StandardMaterial {
                 base_color: Color::BLACK,

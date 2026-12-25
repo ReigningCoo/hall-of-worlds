@@ -115,7 +115,7 @@ pub(super) fn update_fungi(
                     NotShadowCaster,
                 ));
             };
-            copy(&model.memory, &sepia.memory);
+            copy(&model.memory, sepia.memory_on(&dungeon, &[(x, y)]));
             copy(&model.outline, &sepia.outline);
             if now_drawn.lit {
                 copy(&model.fill, if glows { &lit.glow } else { &lit.fill });

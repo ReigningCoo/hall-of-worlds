@@ -129,8 +129,9 @@ impl Plugin for DomPlugin {
         app
             // After `Update`, where documents are spawned and changed, and in
             // time to be laid out and seen this frame: before Bevy measures
-            // words, and before it passes visibility down, or rows just built
-            // are not drawn for a frame, and a tap on them goes through.
+            // words, before it passes visibility down, and before it works out
+            // what is in front of what, or rows just built are not drawn for a
+            // frame, or are behind their own panel, and a tap on them is lost.
             .add_systems(
                 PostUpdate,
                 (
@@ -161,7 +162,8 @@ impl Plugin for DomPlugin {
                 )
                     .chain()
                     .before(bevy::ui::UiSystems::Prepare)
-                    .before(VisibilitySystems::VisibilityPropagate),
+                    .before(VisibilitySystems::VisibilityPropagate)
+                    .before(bevy::ui::UiSystems::Stack),
             )
             .add_systems(
                 PostUpdate,

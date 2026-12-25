@@ -20,7 +20,7 @@ use super::models::VARIANTS;
 use super::pieces::Pieces;
 use super::plan::{WOOD, between, colour};
 use super::triangles::Triangles;
-use crate::common::{lightness, sepia_linear};
+use crate::common::remembered;
 
 mod broadleaf;
 mod conifer;
@@ -176,14 +176,12 @@ fn heartwood(tree: &Tree) -> Vec3 {
     colour(shared::herb::Rgb(r, g, b))
 }
 
-/// `fill` in sepia for memory (`common::sepia_linear`): each triangle's
-/// lightness kept, so the shape still shows, around the maps' shade of memory.
+/// `fill` in sepia for memory (`common::remembered`): each triangle by its own
+/// lightness, so the shape still shows, as dark as remembered ground.
 fn sepia_copy(fill: &Triangles) -> Triangles {
     let mut toned = fill.clone();
     for c in &mut toned.colours {
-        let shade = (0.2 + lightness([c[0], c[1], c[2]]) * 0.6).min(0.45);
-        let [r, g, b] = sepia_linear(shade);
-        *c = [r, g, b, 1.0];
+        *c = remembered([c[0], c[1], c[2]]);
     }
     toned
 }

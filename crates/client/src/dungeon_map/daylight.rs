@@ -10,6 +10,7 @@ mod open;
 mod outside;
 mod town_lights;
 
+pub(crate) use open::sky_over;
 pub(super) use open::{open_air, open_to_sky, under_sky};
 #[cfg(test)]
 use outside::direct_share;

@@ -130,7 +130,7 @@ fn update_traps(
                     NotShadowCaster,
                 ));
             };
-            copy(&model.memory, &sepia.memory);
+            copy(&model.memory, sepia.memory_on(&dungeon, &want.cells));
             if outlined {
                 copy(&model.outline, &sepia.outline);
             }

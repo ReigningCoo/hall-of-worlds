@@ -12,7 +12,7 @@ use bevy::prelude::*;
 
 use super::super::pieces::OUTLINE_WIDTH;
 use super::super::triangles::{LIGHT, LIT, NEVER_RAISED, SHADOW};
-use crate::common::{lightness, sepia_linear};
+use crate::common::remembered;
 
 /// Smooth pieces put together: points with normals and colours (linear), and
 /// triangles as point numbers.
@@ -145,9 +145,7 @@ impl Shell {
         let colours = (self.normals.iter().zip(&self.colours))
             .map(|(normal, colour)| {
                 let [r, g, b, _] = shaded(*colour, *normal);
-                let shade = (0.2 + lightness([r, g, b]) * 0.6).min(0.45);
-                let [r, g, b] = sepia_linear(shade);
-                [r, g, b, 1.0]
+                remembered([r, g, b])
             })
             .collect();
         self.mesh(self.positions.clone(), colours)
