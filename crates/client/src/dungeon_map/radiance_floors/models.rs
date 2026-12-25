@@ -8,7 +8,9 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 use super::{Daylight, ProbeGrid, SunShade};
-use crate::common::{CurrentDungeon, ModelMaterial, ModelRadiance, RadianceLight, RadianceLit};
+use crate::common::{
+    CurrentDungeon, ModelMaterial, ModelRadiance, ModelsLitBy, RadianceLight, RadianceLit,
+};
 
 /// Texels in the place picture: radiance's area, the sky's light and whether
 /// light is kept in 8 bits, the gain, least light and cascade 0's tile, and
@@ -24,7 +26,7 @@ pub(in crate::dungeon_map) struct ModelPlace(pub(in crate::dungeon_map) Option<H
 pub(super) fn follow_models(
     (light, dungeon): (Res<RadianceLight>, Res<CurrentDungeon>),
     (grid, daylight, shade): (Res<ProbeGrid>, Res<Daylight>, Res<SunShade>),
-    mut place: ResMut<ModelPlace>,
+    (mut place, mut lit_by): (ResMut<ModelPlace>, ResMut<ModelsLitBy>),
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<ModelMaterial>>,
     mut sized: Local<Option<UVec2>>,
@@ -55,6 +57,9 @@ pub(super) fn follow_models(
         }
         _ => None,
     };
+    if resized || lit_by.0 != given {
+        lit_by.0 = given.clone();
+    }
     let ids: Vec<_> = materials.ids().collect();
     for id in ids {
         let stale = materials

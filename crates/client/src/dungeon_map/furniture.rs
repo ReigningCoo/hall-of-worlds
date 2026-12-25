@@ -110,9 +110,12 @@ fn parts_of(level: &Level, piece: &shared::furniture::Piece) -> (Vec<Part>, (Vec
         .or_else(|| fireplace::parts(piece))
         .or_else(|| games_table::parts(piece))
         // Candles, barrels, sacks, beds, chests and wardrobes are drawn with
-        // decor, in their own colours (`decor`).
+        // decor, in their own colours (`decor`), and the Astrolabe by itself
+        // (`crate::astrolabe`).
         .or_else(|| {
-            use shared::furniture::Furniture::{Barrel, Bed, Candles, Chest, Sacks, Wardrobe};
+            use shared::furniture::Furniture::{
+                Astrolabe, Barrel, Bed, Candles, Chest, Sacks, Wardrobe,
+            };
             let decor = matches!(
                 piece.furniture,
                 Candles { .. }
@@ -121,6 +124,7 @@ fn parts_of(level: &Level, piece: &shared::furniture::Piece) -> (Vec<Part>, (Vec
                     | Bed { .. }
                     | Chest { .. }
                     | Wardrobe { .. }
+                    | Astrolabe
             );
             decor.then(Vec::new)
         });

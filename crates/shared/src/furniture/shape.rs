@@ -2,7 +2,7 @@
 //! face, and stone styles of stone. The furnishing step only makes such
 //! pieces; the server checks Place Furniture's (dev tools) by the same rules.
 
-use super::{BenchStyle, ChairStyle, Furniture, Piece, TableStyle};
+use super::{ASTROLABE_LENGTH, BenchStyle, ChairStyle, Furniture, Piece, TableStyle};
 use crate::door::Side;
 
 impl Furniture {
@@ -25,7 +25,7 @@ impl Furniture {
             | Self::Bed { .. }
             | Self::Chest { .. }
             | Self::Wardrobe { .. } => false,
-            Self::Fireplace { .. } => true,
+            Self::Fireplace { .. } | Self::Astrolabe => true,
         }
     }
 }
@@ -51,7 +51,8 @@ pub fn footprint(furniture: Furniture, (long, short): (u8, u8), facing: Side) ->
         | Furniture::Crates { .. }
         | Furniture::Sacks { .. }
         | Furniture::Chest { .. }
-        | Furniture::Wardrobe { .. } => matches!(facing, Side::North | Side::South),
+        | Furniture::Wardrobe { .. }
+        | Furniture::Astrolabe => matches!(facing, Side::North | Side::South),
     };
     if along_x {
         (long, short)
@@ -109,6 +110,7 @@ impl Piece {
             Furniture::Bed { bed } => long == bed.length() && short == bed.width(),
             Furniture::Chest { chest } => long == chest.length() && short == 1,
             Furniture::Wardrobe { wardrobe } => long == wardrobe.length() && short == 1,
+            Furniture::Astrolabe => long == ASTROLABE_LENGTH && short == 1,
         };
         sized
             && footprint(self.furniture, (long, short), self.facing) == self.size

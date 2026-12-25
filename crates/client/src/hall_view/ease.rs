@@ -9,7 +9,7 @@ const HOUR: f32 = 3600.0;
 
 /// `now` is always `Time::elapsed_secs_wrapped`, as the shaders' is.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) struct Ease {
+pub struct Ease {
     from: f32,
     to: f32,
     start: f32,
@@ -23,7 +23,7 @@ pub(super) fn since(start: f32, now: f32) -> f32 {
 
 impl Ease {
     /// Staying at `value`.
-    pub(super) fn still(value: f32) -> Self {
+    pub fn still(value: f32) -> Self {
         Self {
             from: value,
             to: value,
@@ -34,7 +34,7 @@ impl Ease {
 
     /// From wherever it is now to `to`, in `length` seconds. Unchanged if it
     /// is going there already.
-    pub(super) fn towards(self, to: f32, now: f32, length: f32) -> Self {
+    pub fn towards(self, to: f32, now: f32, length: f32) -> Self {
         if self.to == to {
             return self;
         }
@@ -69,7 +69,7 @@ impl Ease {
     }
 
     /// As the shaders take it.
-    pub(super) fn uniform(&self) -> Vec4 {
+    pub fn uniform(&self) -> Vec4 {
         Vec4::new(self.from, self.to, self.start, self.length)
     }
 }

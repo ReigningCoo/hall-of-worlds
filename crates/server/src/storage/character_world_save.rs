@@ -23,9 +23,9 @@ pub struct CharacterWorldSave {
     /// having come from this world (older saves' cells read as middles).
     #[serde(default, deserialize_with = "super::spot_compat::optional_spot")]
     pub hall: Option<Spot>,
-    /// While in The Way Inn: the Hall's walkway tile (in units) they stepped
-    /// off into it from, where leaving it takes them back to. Kept here, as
-    /// `hall` is, with the world they came into the Hall from.
+    /// Only read, from saves made in The Way Inn before characters had an
+    /// Astrolabe (`EndgameSave::astrolabe`): the Hall's walkway tile (in units)
+    /// they stepped off into it from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub inn_return: Option<Spot>,
     /// The world map chunks whose poi they have seen, and what they

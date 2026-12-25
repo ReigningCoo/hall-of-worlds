@@ -27,8 +27,8 @@ mod squeeze;
 
 pub use blocker::{Blocker, Shape};
 pub use cell_blockers::{
-    DOOR_HALF_GAP, FENCE_HALF, NATURAL_WALL_FOOT, TRUNK_RADIUS, WALL_HALF, blockers_near,
-    cell_blockers,
+    DOOR_HALF_GAP, FENCE_HALF, FURNITURE_FRONT, NATURAL_WALL_FOOT, TRUNK_RADIUS, WALL_HALF,
+    blockers_near, cell_blockers,
 };
 pub use crowd::{Crowding, Other, check_among, crowd_per_mille, crowded_at, passes_through};
 pub use footing::{Footing, has_footing, has_footing_by, swims_in, under_door};

@@ -1,12 +1,12 @@
-//! `server.inn_exit`: where a player in The Way Inn comes out into the Hall
-//! (`CharacterWorldSave::inn_return`), read, set or rerolled, to test leaving
-//! as a new character does (`sites::inn::first_exit`; `HOW_DEBUG_INN_EXIT`
-//! sets it for every new character).
+//! `server.inn_exit`: where a player in The Way Inn comes out into the Hall,
+//! by the gate their Astrolabe is set to: read, set or rerolled, to test
+//! leaving as a new character does (`sites::inn::first_exit`;
+//! `HOW_DEBUG_INN_EXIT` sets it for every new character).
 
 use bevy::prelude::*;
 use serde::Deserialize;
+use shared::hall::{GatePlace, gate_across};
 use shared::rng::Seed;
-use shared::spot::Spot;
 
 use super::super::{BrpResult, Value, json, params, refused};
 use crate::Connections;
@@ -17,22 +17,25 @@ pub(super) struct InnExitParams {
     /// Which connected player, in `server.state`'s order.
     #[serde(default)]
     player: usize,
-    /// A Hall tile to come out on, `"x"` or `"x,y"` as the variable takes it.
+    /// The gate itself, by its number along the Hall.
+    gate: Option<u32>,
+    /// A Hall tile to come out by, `"x"` or `"x,y"` as the variable takes it.
     set: Option<String>,
     /// Somewhere else along the walkway, rolled from this (any number).
     reroll: Option<u64>,
 }
 
-/// `server.inn_exit { "player": 0, "set": "1000,1" }` or `{ "reroll": 7 }`:
-/// the Hall tile the player comes out on when they leave the inn, after
-/// setting or rerolling it. Only while they are in the inn: it is kept only
-/// until they leave.
+/// `server.inn_exit { "player": 0, "set": "1000,1" }` `{ "reroll": 7 }`
+/// or `{ "gate": 12 }`: the gate a player in the inn has their Astrolabe set to,
+/// and the Hall tile opposite it that they come out on, after setting it to the
+/// gate across from a tile or to a gate.
 pub(super) fn inn_exit(
     In(request): In<Option<Value>>,
     mut connections: ResMut<Connections>,
 ) -> BrpResult {
     let InnExitParams {
         player,
+        gate,
         set,
         reroll,
     } = params(request)?;
@@ -50,13 +53,14 @@ pub(super) fn inn_exit(
         (None, Some(seed)) => Some(rolled(Seed::new(seed).derive("inn exit reroll"))),
         (None, None) => None,
     };
-    if let Some(tile) = tile {
-        client.character.inn_return = Some(Spot::middle_of(tile));
-        client.unsaved = true;
+    let gate = gate.map(GatePlace::from_number);
+    if let Some(gate) = gate.or(tile.map(|(x, y)| gate_across(x, y))) {
+        client.set_astrolabe(gate);
     }
-    let exit = client.character.inn_return.map(Spot::cell);
+    let (x, y) = client.inn_exit().cell();
     Ok(json!({
         "character": client.character_id,
-        "exit": exit.map(|(x, y)| json!({ "x": x, "y": y })),
+        "gate": client.astrolabe().number(),
+        "exit": { "x": x, "y": y },
     }))
 }

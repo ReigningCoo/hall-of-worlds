@@ -33,7 +33,7 @@ fn is_garrick(mob: &Mob) -> bool {
 fn new_character() -> (TestClient, (SiteId, u32)) {
     let mut test = TestClient::new();
     test.client.world = Some(test.world.seed.id());
-    assert!(super::super::start_in_inn(&mut test.client));
+    assert!(super::super::start_in_inn(&mut test.client, &test.world));
     test.send(&[]);
     let visit = test.client.visit.as_ref().expect("in the inn");
     let place = (visit.id(), visit.index());

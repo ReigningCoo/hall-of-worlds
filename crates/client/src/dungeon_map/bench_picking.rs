@@ -3,11 +3,12 @@
 //! counter, or a bar counter), or what
 //! lies on it: each is taken as a box over its
 //! cells, from the ground to above its shelf's tools or its casks.
-//! `click.rs` sends `BenchClicked` for it; `hover.rs` names it.
+//! `click.rs` sends `BenchClicked` for it; `hover.rs` names it. The Astrolabe
+//! is found the same way.
 
 use bevy::prelude::*;
 use shared::dungeon::{Level, Sight};
-use shared::furniture::{Holder, Piece};
+use shared::furniture::{Furniture, Holder, Piece};
 
 use super::ground_hit::Ground;
 use super::mesh::WallFace;
@@ -26,9 +27,33 @@ pub(super) fn bench_clicked(
     solid_faces: &[WallFace],
     ground: Ground,
 ) -> Option<Piece> {
+    let has_places = |piece: &Piece| Holder::of(piece.furniture).is_some();
+    piece_clicked(ray, (level, seen), solid_faces, ground, has_places)
+}
+
+/// The Astrolabe, the same way.
+pub(super) fn astrolabe_clicked(
+    ray: Ray3d,
+    level: &Level,
+    seen: &Sight,
+    solid_faces: &[WallFace],
+    ground: Ground,
+) -> Option<Piece> {
+    let is_it = |piece: &Piece| piece.furniture == Furniture::Astrolabe;
+    piece_clicked(ray, (level, seen), solid_faces, ground, is_it)
+}
+
+/// The remembered piece `wanted` that the ray reaches first.
+fn piece_clicked(
+    ray: Ray3d,
+    (level, seen): (&Level, &Sight),
+    solid_faces: &[WallFace],
+    ground: Ground,
+    wanted: impl Fn(&Piece) -> bool,
+) -> Option<Piece> {
     let floor = (ground.hit(ray)).map_or(f32::INFINITY, |(distance, _, _)| distance);
     let (distance, piece) = (level.furniture().chain(level.furniture_on_top()))
-        .filter(|piece| Holder::of(piece.furniture).is_some())
+        .filter(|piece| wanted(piece))
         .filter(|piece| piece.cells().any(|(x, y)| seen.is_seen(x, y)))
         .filter_map(|piece| {
             let foot = (piece.cells().map(|(x, y)| ground.at(x, y))).fold(f32::MIN, f32::max);
@@ -60,11 +85,12 @@ pub(super) fn bench_clicked(
     (!blocked).then_some(piece)
 }
 
-/// How tall a chest or wardrobe is, for picking.
+/// How tall a chest, wardrobe or the Astrolabe is, for picking.
 fn storage_height(piece: &Piece) -> Option<f32> {
     match piece.furniture {
-        shared::furniture::Furniture::Chest { .. } => Some(super::decor::CHEST_HEIGHT),
-        shared::furniture::Furniture::Wardrobe { .. } => Some(super::decor::WARDROBE_HEIGHT),
+        Furniture::Astrolabe => Some(crate::astrolabe::HEIGHT * CELL_SIZE),
+        Furniture::Chest { .. } => Some(super::decor::CHEST_HEIGHT),
+        Furniture::Wardrobe { .. } => Some(super::decor::WARDROBE_HEIGHT),
         _ => None,
     }
 }

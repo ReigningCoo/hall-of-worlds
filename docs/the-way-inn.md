@@ -14,13 +14,15 @@ Nobody remembers the inn being built. It has always been here, somewhere off the
 
 ## Starting here
 
-A new character wakes in their own room upstairs. Garrick Tailor, the innkeeper, comes in to welcome them and tells them about the inn; once they have heard him out, he heads back downstairs, and his first quest begins (see [Garrick's quests](#garricks-quests)). The inn's door opens onto the Hall of Worlds: a marble walkway hanging in a void, with a gate to a different world every few steps along both sides. The first time you leave, you come out somewhere along the Hall, a place of its own for each character.
+A new character wakes in their own room upstairs. Garrick Tailor, the innkeeper, comes in to welcome them and tells them about the inn; once they have heard him out, he heads back downstairs, and his first quest begins (see [Garrick's quests](#garricks-quests)). The inn's door opens onto the Hall of Worlds: a marble walkway hanging in a void, with a gate to a different world every few steps along both sides. The first time you leave, you come out opposite a gate somewhere along the Hall, picked for each character.
 
 ## Finding it again
 
 The way in is hidden. Step off either edge of the Hall's walkway halfway between two gates on that side, or click or tap there, and you walk into the inn's entrance. Stepping off anywhere else does nothing. The marble looks a little worn in front of each way in, and the way in itself glints faintly, like flecks of mica, if you look closely. The inn's entrance door glints the same way from inside.
 
-Every way in leads to the same inn, whichever world you came from. Leaving through the entrance door takes you back to the place in the Hall you came in from.
+Every way in leads to the same inn, whichever world you came from. Leaving through the entrance door takes you out onto the Hall opposite the gate your Astrolabe shows.
+
+**The Astrolabe** is the marble wedge in the foyer, opposite the table. It shows the last gate you went through: its address in runes, and its planet turning in the crystal above them. A golden glow means the gate works; a smeared planet in a cracked crystal means it is broken. Runes you know are filled with gold, and ones you don't are only cut in the stone. Everyone sees their own gate on it. If you die, it is set to the nearest gate that isn't dark to where you fell.
 
 ## Inside
 

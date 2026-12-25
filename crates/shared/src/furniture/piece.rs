@@ -101,7 +101,15 @@ pub enum Furniture {
     Wardrobe {
         wardrobe: Wardrobe,
     },
+    /// The Astrolabe in The Way Inn's foyer (endgame): a wedge of the Hall's
+    /// gates' stone, `ASTROLABE_LENGTH` long and 1 deep against a wall,
+    /// facing away from it. The one piece that is in the way
+    /// (`blocks_moves`). The client draws it itself (`astrolabe`).
+    Astrolabe,
 }
+
+/// How long the Astrolabe is, in cells.
+pub const ASTROLABE_LENGTH: u8 = 3;
 
 impl Furniture {
     pub fn is_table(self) -> bool {
@@ -129,6 +137,13 @@ impl Furniture {
         }
     }
 
+    /// Whether nothing walks over it: its cells give no footing and its body
+    /// is in the way (`clearance::cell_blockers`). Everything else is climbed
+    /// over, at a cost. It is low enough to see and shoot over.
+    pub fn blocks_moves(self) -> bool {
+        matches!(self, Self::Astrolabe)
+    }
+
     /// How much longer a move over it takes, in thousandths of open floor's.
     pub fn cost_per_mille(self) -> u32 {
         match self {
@@ -143,7 +158,9 @@ impl Furniture {
             | Self::Crates { .. }
             | Self::Bed { .. }
             | Self::Chest { .. }
-            | Self::Wardrobe { .. } => TABLE_COST_PER_MILLE,
+            | Self::Wardrobe { .. }
+            // Never walked over.
+            | Self::Astrolabe => TABLE_COST_PER_MILLE,
             // A counter as a table's; its flap lifts, as open floor.
             Self::BarCounter { counter } if counter.is_counter() => TABLE_COST_PER_MILLE,
             Self::BarCounter { .. } => 1000,
@@ -162,7 +179,8 @@ pub struct Piece {
     /// bench its craft's length and 1 deep, a cask rack, bottle rack or bar
     /// counter its length and 1 deep, a fireplace its length and 1 deep, a
     /// games table, barrel, crates or sacks 1 × 1, a bed 2 × 1 or 2 × 2, a
-    /// chest or wardrobe its length and 1 deep).
+    /// chest or wardrobe its length and 1 deep, the Astrolabe
+    /// `ASTROLABE_LENGTH` long and 1 deep).
     pub size: (u8, u8),
     /// A seat: the way someone sitting on it faces (towards their table, or
     /// away from the wall behind). A table: the way its length runs from its
@@ -174,7 +192,7 @@ pub struct Piece {
     /// counter: the side drinkers stand on, the barkeep behind it. A
     /// fireplace: as a crafting bench, its hearth stone to the front. A games
     /// table: the way the light player looks across the board. A bed: from
-    /// its head to its foot. A chest or wardrobe: as a crafting bench. A barrel,
+    /// its head to its foot. A chest, wardrobe or the Astrolabe: as a crafting bench. A barrel,
     /// crates or sacks: only which way the model turns.
     pub facing: Side,
     pub material: Material,

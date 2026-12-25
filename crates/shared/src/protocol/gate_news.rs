@@ -25,6 +25,20 @@ pub enum GateNews {
     Dark,
     /// How the player's own relighting of a gate goes.
     Relight(RelightNews),
+    /// The gate their Astrolabe is set to: on going into The Way Inn, and
+    /// whenever it changes while they are in it. Only ever their own.
+    Astrolabe(ChosenGate),
+}
+
+/// The gate a character's Astrolabe is set to: they step out of the inn
+/// opposite it (`hall::inn_exit`). Always one of the Hall's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChosenGate {
+    /// `hall::GatePlace::number`.
+    pub place: u32,
+    pub state: GateState,
+    /// Whether this player can go through it, as `BrokenGate::open`.
+    pub open: bool,
 }
 
 /// What came of asking to relight a gate (`ClientMessage::Relight`).

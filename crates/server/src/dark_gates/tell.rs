@@ -44,6 +44,7 @@ pub(super) fn tell(client: &mut Client, world: &ServerWorld) {
     if super::seen::sees_dark(client, world, &near) {
         crate::quests::tutorial::ask_about_gates(client);
     }
+    super::astrolabe::tell_astrolabe(client, world);
     if client.endgame.told.as_ref() != Some(&near) {
         client
             .link

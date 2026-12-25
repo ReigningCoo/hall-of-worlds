@@ -28,7 +28,7 @@ pub const FOYER: Rect = span(19, 46, 21, 48);
 /// The archway from the foyer into the main room: an opening with no door.
 pub const ARCHWAY: (i64, i64) = (MIDDLE_X, 45);
 /// The foyer's furniture along its west wall (a chair, a 1 × 1 table, a
-/// chest) and its 1 × 3 chest along the east; the middle lane stays clear.
+/// chest) and the Astrolabe along the east; the middle lane stays clear.
 pub const FOYER_WEST: Rect = span(19, 46, 19, 48);
 pub const FOYER_EAST: Rect = span(21, 46, 21, 48);
 

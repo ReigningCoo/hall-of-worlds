@@ -1,11 +1,11 @@
 //! Waking in their own bed after dying (owner): where in the inn that is, and
 //! where stepping out of the inn afterwards goes.
 
-use shared::hall::{GateAddress, GatePlace};
+use shared::hall::{self, GateAddress, GatePlace};
 use shared::inn::{UPSTAIRS, waking_cell, welcome};
 use shared::spot::Spot;
 
-use super::{InnMove, front_of_nearest_way, way_beside};
+use super::InnMove;
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::storage::{LevelSave, SiteId, VisitSave};
@@ -21,7 +21,7 @@ impl Client {
     /// Killed but not yet moved to their bed: where they are saved as being, so
     /// that coming back after a crash or a lost connection wakes them there.
     pub(crate) fn waking_visit(&self) -> Option<VisitSave> {
-        let Some(InnMove::Wake { .. }) = self.inn.moving else {
+        let Some(InnMove::Wake) = self.inn.moving else {
             return None;
         };
         Some(VisitSave {
@@ -33,14 +33,13 @@ impl Client {
     }
 }
 
-/// Where leaving the inn goes for someone killed where they are now: where it
-/// already did if that is in the inn, in front of the way in nearest them if in
-/// the Hall, else beside a gate of the planet they were killed on.
-pub(in crate::sites) fn way_back_after_death(client: &Client, world: &ServerWorld) -> Spot {
-    if super::in_inn(client)
-        && let Some(back) = client.character.inn_return
-    {
-        return back;
+/// The gate someone killed where they are now steps out of the inn opposite,
+/// which their Astrolabe is set to: the one it already was if that is in the
+/// inn, across from the way in nearest them if in the Hall, else one of the
+/// planet they were killed on.
+pub(in crate::sites) fn gate_after_death(client: &Client, world: &ServerWorld) -> GatePlace {
+    if super::in_inn(client) {
+        return client.astrolabe();
     }
     // From a made area, as from where they were before it.
     let made = client.visit.as_ref().is_some_and(|v| v.id.is_made_area());
@@ -50,13 +49,14 @@ pub(in crate::sites) fn way_back_after_death(client: &Client, world: &ServerWorl
         None => client.character.hall.filter(|_| client.visit.is_none()),
     };
     if let Some(at) = hall {
-        return front_of_nearest_way(at);
+        let (x, y) = at.cell();
+        return hall::gate_across(x, y);
     }
     let at = before.map_or_else(|| client.world_position(), |before| before.world_position);
-    Spot::middle_of(way_beside(gate_back(client, world, at)))
+    gate_back(client, world, at)
 }
 
-/// The gate to step out beside to get back to `at` on the world map: the
+/// The gate to step out opposite to get back to `at` on the world map: the
 /// nearest that lets them through, one they have been through before if any
 /// (Claude: they know the way from it). The Hall's first gate for a world that
 /// isn't one of the Hall's.

@@ -1,5 +1,5 @@
 //! The gates' stone: white marble with fine veins of mithril through it, drawn
-//! by a shader (`assets/shaders/gate_stone.wesl`) from the stone's own
+//! by a shader (`assets/shaders/veins.wesl`) from the stone's own
 //! coordinates (`stone_coords`), so each gate's veins stay put as it moves.
 //! The veins mirror made-up surroundings, so they glint as the camera moves,
 //! and slowly by themselves by the shader's own clock: the material changes
@@ -28,7 +28,7 @@ pub type GateStoneMaterial = ExtendedMaterial<StandardMaterial, Veined>;
 /// Order matches `struct Veined` in the shader; whole `vec4`s, as WebGL 2
 /// wants uniforms in multiples of 16 bytes.
 #[derive(ShaderType, Clone, Copy, Debug, PartialEq)]
-struct VeinParams {
+pub struct VeinParams {
     /// `x`, `y`: cycles a second (0 still); the rest unused.
     params: Vec4,
     /// How burnt out it is, 0 to 1 (`Ease::uniform`).
@@ -45,14 +45,22 @@ pub struct Veined {
     params: VeinParams,
 }
 
+impl VeinParams {
+    /// Whole stone's, its glints `still` under Reduce Motion: for materials of
+    /// others' own made of it (`assets/shaders/veins.wesl`).
+    pub fn whole(still: bool) -> Self {
+        Self {
+            params: if still { Vec4::ZERO } else { DRIFT },
+            burn: Vec4::ZERO,
+            restored: Vec4::ZERO,
+        }
+    }
+}
+
 impl Default for Veined {
     fn default() -> Self {
         Self {
-            params: VeinParams {
-                params: DRIFT,
-                burn: Vec4::ZERO,
-                restored: Vec4::ZERO,
-            },
+            params: VeinParams::whole(false),
         }
     }
 }
