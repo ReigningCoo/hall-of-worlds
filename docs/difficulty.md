@@ -25,7 +25,9 @@ While playing, you can change between Easy, Normal and Hard at any time in **Set
 
 ## Dying
 
-On Normal and Easy you keep everything when you die. You wake on the world map with full Health, outside the place you died.
+Unless you play on Ironman, you wake in your own bed at [The Way Inn](the-way-inn) with full Health, wherever you died. Leave by the inn's front door and the Hall of Worlds to go on: you step out into the Hall near a World Gate of the planet you were on.
+
+On Normal and Easy you keep everything when you die.
 
 On Normal, every skill you know slips back a little, as much as eight hours without using it would take; on Hard, as much as a day would. It is a setback rather than a disaster: a skill never slips below half the most it has been, and you relearn the lost part twice as fast. See [Fighting](fighting#getting-better).
 

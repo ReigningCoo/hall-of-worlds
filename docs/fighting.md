@@ -102,4 +102,4 @@ Skills you set aside **slip back**. A weapon skill you haven't used for eight ho
 
 ## Dying
 
-When your Health runs out you are killed, and told so. You come back on the world map outside the place where you died (or outside the wilderness), whole again and with everything you carried. Poisons, wounds, harmful spells and any spell you were casting end with your death; what was helping you runs on.
+When your Health runs out you are killed, and told so. You wake in your own bed at [The Way Inn](the-way-inn), whole again. What dying costs goes by your [difficulty](difficulty#dying). Poisons, wounds, harmful spells and any spell you were casting end with your death; what was helping you runs on.

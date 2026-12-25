@@ -64,7 +64,7 @@ pub enum CompanionNews {
     /// A hireling has left its owner's service, its morale gone (PR 11).
     Left { who: Id, name: String },
     /// Someone escorted won't leave its planet (PR 14): it stays behind,
-    /// waiting by the gate its quester went through.
+    /// waiting where its quester left it.
     StaysBehind { who: Id, name: String },
     /// Someone escorted has had enough and set off home alone: the quest
     /// has failed (PR 14).

@@ -38,6 +38,7 @@ mod own_room;
 mod peace;
 mod stock;
 mod tiers;
+mod waking;
 
 pub(crate) use folk::{
     InnFolks, InnRole, Player, Standing, populate_folk, run_folk, run_welcomes, share_inn_mess,
@@ -45,7 +46,7 @@ pub(crate) use folk::{
 };
 pub(crate) use gather::moved_in;
 pub(crate) use litter::{Litter, clear_litter};
-pub(crate) use moving::{close_empty_inns, move_inn, out_of_inn};
+pub(crate) use moving::{close_empty_inns, move_inn, out_of_inn, wake_killed};
 pub(crate) use own_furniture::own_furniture;
 pub(in crate::sites) use own_furniture::put_own_furniture;
 pub(crate) use own_room::{close_own_room, hidden_in_own_room, keep_own_room};
@@ -54,6 +55,7 @@ pub(in crate::sites) use stock::stock_inn;
 pub(crate) use stock::{Restocked, restock_inns};
 pub(in crate::sites) use tiers::open_own_door;
 pub(crate) use tiers::{barred, current_door, in_own_room, own_door, owns_door};
+pub(in crate::sites) use waking::way_back_after_death;
 
 /// Where a client is with the inn.
 #[derive(Debug, Default)]
@@ -95,6 +97,9 @@ pub(crate) enum InnMove {
     In { back: Spot, at: Option<(u32, Spot)> },
     /// Out, back to the Hall where they came in from.
     Out,
+    /// Killed: into an instance, waking by the bed in their own room;
+    /// leaving goes to `back` in the Hall.
+    Wake { back: Spot },
 }
 
 /// The made-up poi standing for the inn, which is behind none: where the
@@ -145,15 +150,7 @@ pub(crate) fn dev_to_inn(
     let hall_spot = client.character.hall.filter(|_| client.visit.is_none());
     let back = match (in_inn, client.character.inn_return, hall_spot) {
         (true, Some(back), _) => back,
-        (_, _, Some(at)) => {
-            let (x, y) = at.cell();
-            let side = if y < hall::WALKWAY_ROWS / 2 {
-                hall::Side::North
-            } else {
-                hall::Side::South
-            };
-            Spot::middle_of(hall::inn_way_front(hall::inn_way_near(x, side), side))
-        }
+        (_, _, Some(at)) => front_of_nearest_way(at),
         _ => {
             let place = server_hall::gate_for(client, world, None, None);
             Spot::middle_of(way_beside(place))
@@ -196,6 +193,16 @@ fn first_way() -> (i64, i64) {
 /// The front of the way in just past a gate, on its side.
 fn way_beside(place: GatePlace) -> (i64, i64) {
     hall::inn_way_front(place.x() + INN_WAY_OFFSET, place.side)
+}
+
+/// The front of the way in nearest a spot in the Hall.
+fn front_of_nearest_way(at: Spot) -> Spot {
+    let (x, y) = at.cell();
+    let side = match y < hall::WALKWAY_ROWS / 2 {
+        true => hall::Side::North,
+        false => hall::Side::South,
+    };
+    Spot::middle_of(hall::inn_way_front(hall::inn_way_near(x, side), side))
 }
 
 /// Whether they are in the inn.

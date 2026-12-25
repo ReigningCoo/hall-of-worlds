@@ -102,6 +102,7 @@ pub(crate) fn run_mobs(
             why,
         );
     }
+    crate::sites::wake_killed(clients, &mut worlds);
 }
 
 /// Every tick: tells everyone on a level whose doors (or furniture put down by

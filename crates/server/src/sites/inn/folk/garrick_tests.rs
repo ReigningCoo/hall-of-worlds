@@ -147,3 +147,81 @@ fn leaving_the_floor_sends_their_garrick_away() {
     assert!(garricks(&test, place).is_empty());
     assert!((test.world.populations.3).1.is_empty());
 }
+
+/// Killed as by a deadly poison, and woken in their bed: their floor.
+fn dies(test: &mut TestClient) -> (SiteId, u32) {
+    test.client.endgame.saved.deaths.died();
+    crate::sites::killed(&mut test.client, &mut test.world, false);
+    test.send(&[]);
+    let visit = test.client.visit.as_ref().expect("in the inn");
+    (visit.id(), visit.index())
+}
+
+/// What Garrick says to them over the next half minute.
+fn hears(test: &mut TestClient) -> Vec<Tutorial> {
+    let mut said = Vec::new();
+    for _ in 0..30 {
+        said.extend(second(test).into_iter().filter_map(|told| match told {
+            ServerMessage::Tutorial(note) => Some(note),
+            _ => None,
+        }));
+    }
+    said
+}
+
+#[test]
+fn he_comes_up_after_the_first_deaths_and_then_leaves_them_be() {
+    let mut test = TestClient::new();
+    let lines = [
+        Tutorial::FirstDeath,
+        Tutorial::SecondDeath,
+        Tutorial::LaterDeath,
+    ];
+    for line in lines {
+        let place = dies(&mut test);
+        assert_eq!(garricks(&test, place).len(), 1);
+        assert_eq!(hears(&mut test), [line]);
+        // Once: not again on coming back.
+        assert_eq!(test.client.endgame.saved.deaths.owed(), None);
+        // Reading it takes no quest of his; dying again while he is still
+        // there leaves only the one of him.
+        let before = test.client.inn.tutorial.saved.clone();
+        test.send(&[ClientMessage::TutorialRead(line)]);
+        assert_eq!(test.client.inn.tutorial.saved, before);
+    }
+    // The last one walks out before they die again.
+    for _ in 0..60 {
+        second(&mut test);
+    }
+    let place = dies(&mut test);
+    assert!(garricks(&test, place).is_empty());
+    assert_eq!(hears(&mut test), []);
+}
+
+#[test]
+fn he_comes_up_in_a_larger_room_too() {
+    let mut test = TestClient::new();
+    test.client.inn.tiers = shared::inn::RoomTiers::default().with(4);
+    dies(&mut test);
+    assert_eq!(hears(&mut test), [Tutorial::FirstDeath]);
+}
+
+#[test]
+fn what_he_had_to_say_waits_for_their_coming_back_but_not_for_their_leaving() {
+    let mut test = TestClient::new();
+    dies(&mut test);
+    // Gone before he got to them, then back in their room.
+    (test.world.populations.3).1.clear();
+    let owed = test.client.endgame.saved.deaths.owed();
+    assert_eq!(owed, Some(Tutorial::FirstDeath));
+    let saved = test.client.visit.as_ref().unwrap().save();
+    test.client.inn.from = None;
+    crate::sites::resume(&mut test.client, &mut test.world, saved);
+    test.send(&[]);
+    assert_eq!(hears(&mut test), [Tutorial::FirstDeath]);
+    // Downstairs before he got to them: he doesn't follow them about later.
+    dies(&mut test);
+    downstairs(&mut test);
+    assert_eq!(hears(&mut test), []);
+    assert_eq!(test.client.endgame.saved.deaths.owed(), None);
+}

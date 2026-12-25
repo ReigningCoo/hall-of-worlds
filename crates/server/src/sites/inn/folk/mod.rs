@@ -45,7 +45,7 @@ pub(crate) use patron::populate_folk;
 pub(crate) use role::{Aim, InnRole, Job};
 pub(crate) use run::{Standing, run_folk};
 pub(crate) use tidy::share_inn_mess;
-pub(crate) use welcome::{Player, greet, run_welcomes, tell_welcomes, tutorial_read};
+pub(crate) use welcome::{Player, greet_in_room, run_welcomes, tell_welcomes, tutorial_read};
 
 /// Ticks a second (`ActionClock`).
 const SECOND: u64 = 20;

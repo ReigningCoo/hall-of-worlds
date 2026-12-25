@@ -48,7 +48,10 @@ impl Plugin for VitalsPlugin {
                 Update,
                 (bind_circle, take_vitals, show::show_circle).chain(),
             )
-            .add_systems(Update, killed::show_killed);
+            .add_systems(
+                Update,
+                (killed::put_to_bed, killed::show_killed, killed::get_up).chain(),
+            );
     }
 }
 

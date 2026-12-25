@@ -152,7 +152,7 @@ pub use kind_words::kinds_words;
 pub use lightning::{BoltStruck, Lightning, LightningStrike};
 pub use local_time::{local_date_time, local_hour_minute, unix_now};
 pub use login::{AccountDiscord, AccountEmail, LoggingIn, LoginChoice, LoginProvider};
-pub use lying::{Fallen, KnockedOut, Lying, Vanishing};
+pub use lying::{Abed, BED_TOP_SHARE, Fallen, KnockedOut, Lying, Vanishing};
 #[cfg(not(target_arch = "wasm32"))]
 pub use map::in_map_measure;
 pub use map::{

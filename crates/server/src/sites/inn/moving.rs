@@ -6,7 +6,7 @@
 
 use shared::door::Swing;
 use shared::inn::{self, spots};
-use shared::protocol::{ServerMessage, Tutorial};
+use shared::protocol::ServerMessage;
 use shared::site::Exit;
 use shared::spot::Spot;
 use std::collections::{BTreeMap, BTreeSet};
@@ -21,6 +21,17 @@ use crate::{ServerWorld, ServerWorlds, hall as server_hall};
 /// The most players in one instance of the inn (owner).
 pub(crate) const MOST_IN_ONE: usize = 30;
 
+/// Where in the inn someone goes in to.
+#[derive(Clone, Copy, Debug)]
+enum Into {
+    /// Inside its entrance, from the Hall.
+    Entrance,
+    /// Onto this floor and spot.
+    Place(u32, Spot),
+    /// Beside their own bed, waking.
+    Bed,
+}
+
 /// Does client `i`'s `InnState::moving`, if it asked for one. `false` if the
 /// client has gone.
 pub(crate) fn move_inn(clients: &mut [Client], i: usize, worlds: &mut ServerWorlds) -> bool {
@@ -29,14 +40,29 @@ pub(crate) fn move_inn(clients: &mut [Client], i: usize, worlds: &mut ServerWorl
     };
     match going {
         InnMove::In { back, at } => {
-            let (instance, fresh) = instance_for(clients, i);
-            let client = &mut clients[i];
-            go_in(client, worlds, instance, back, at, fresh)
-                && (!std::mem::take(&mut client.inn.welcome)
-                    || super::folk::greet(client, worlds.home_mut())
-                    || (client.link).send(&ServerMessage::Tutorial(Tutorial::WayInn)))
+            let to = at.map_or(Into::Entrance, |(level, spot)| Into::Place(level, spot));
+            let instance = instance_for(clients, i);
+            go_in(&mut clients[i], worlds, instance, back, to)
+                && super::folk::greet_in_room(&mut clients[i], worlds.home_mut())
+        }
+        InnMove::Wake { back } => {
+            let instance = instance_for(clients, i);
+            go_in(&mut clients[i], worlds, instance, back, Into::Bed)
+                && super::folk::greet_in_room(&mut clients[i], worlds.home_mut())
         }
         InnMove::Out => out_of_inn(&mut clients[i], worlds),
+    }
+}
+
+/// Everyone killed since their messages were read, by a mob or a shot, wakes in
+/// their bed this same tick, before anyone is told or saved anything.
+pub(crate) fn wake_killed(clients: &mut [Client], worlds: &mut ServerWorlds) {
+    for i in 0..clients.len() {
+        let killed = matches!(clients[i].inn.moving, Some(InnMove::Wake { .. }));
+        if killed && !clients[i].is_gone() && !move_inn(clients, i, worlds) {
+            let world = clients[i].world;
+            clients[i].disconnect(worlds.of(world));
+        }
     }
 }
 
@@ -95,15 +121,15 @@ pub(super) fn choose(counts: &BTreeMap<u32, usize>) -> u32 {
 }
 
 /// Into instance `number` of the inn, kept by the home world: inside its
-/// entrance, or onto `at`; to go back to `back` in the Hall on leaving. A
-/// `fresh` one starts as made, whatever an instance of that number left.
+/// entrance, or elsewhere in it (`to`); to go back to `back` in the Hall on
+/// leaving. A `fresh` one starts as made, whatever an instance of that number
+/// left.
 fn go_in(
     client: &mut Client,
     worlds: &mut ServerWorlds,
-    number: u32,
+    (number, fresh): (u32, bool),
     back: Spot,
-    at: Option<(u32, Spot)>,
-    fresh: bool,
+    to: Into,
 ) -> bool {
     let id = SiteId::InnInstance(number);
     leave(client, worlds.of(client.world));
@@ -119,8 +145,8 @@ fn go_in(
     super::own_room::open_own_room(client, world);
     carry_knowledge(&mut client.character, id);
     let poi = inn_poi(client);
-    match at {
-        Some((level, position)) => {
+    match to {
+        Into::Place(level, position) => {
             let save = VisitSave {
                 site: id,
                 level,
@@ -129,7 +155,14 @@ fn go_in(
             };
             resume(client, world, save)
         }
-        None => {
+        Into::Bed => {
+            // Their things as kept now, gathered from an old save if need be.
+            let own = (client.character_id).and_then(|id| world.own_room(SiteId::InnRoom(id)));
+            let spot = super::waking::waking_spot(client, own.unwrap_or(&client.inn.room));
+            let arrival = Arrival::At(spot);
+            enter_site(client, world, poi, id, inn::UPSTAIRS, arrival, false)
+        }
+        Into::Entrance => {
             // In from the Hall by a way in (not back to a save's place).
             crate::quests::tutorial::deed(client, shared::tutorial::Deed::BackIn);
             close_entrance(world, id);
