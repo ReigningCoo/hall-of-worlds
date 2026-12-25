@@ -19,7 +19,7 @@ inn-welcome-chest = I've left a few things for you in the chest between the beds
 ## he begins his welcome again (inn-welcome-start), and the third is the last.
 
 inn-woke-first-inn = The inn has always stood here, between the worlds: a meeting place for those who...
-inn-woke-first-catch = ...wait a minute, have I said this to you before? I must have. Well, some of the others carried you in and put you to bed, and you look better for it. Get up when you're ready.
+inn-woke-first-catch = ...wait a minute, have I said this to you before? I must have. Well, some of the others carried you in and put you to bed, and you look better for it. No need to hurry off.
 inn-woke-first-close = I think you have
 inn-woke-second = Ah, you're awake! They carried you in again, and up all those stairs too. Welcome to The...
 inn-woke-second-catch = No. I've told you this, haven't I? I'm sure of it this time.
