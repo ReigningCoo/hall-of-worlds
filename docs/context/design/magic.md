@@ -134,6 +134,7 @@ Mana is the real limit on a spell. The caps on steps, wheres and effects only ke
 
 ## Decided, not built
 
+- **Rune magic** (owner), a second kind of magic that costs time and not Mana. Runes a character knows are written on places and things as words of a runic language, and wait there until something sets them off: traps, transport and longer-lasting effects, where a spell acts at once on a target. How long they last goes by what they are made in. The rules, and what is still open, are in the [endgame](../endgame.md).
 - **Cursing an item** chosen from the inventory, so that it can't be taken off.
 - **Darkness on a place,** and Light on a place kept for those who come later. At present a light on bare ground is only seen by those there when it was cast.
 - **Calm and Fear on players.** They work on creatures only. What they would do to a player isn't settled.
@@ -141,7 +142,7 @@ Mana is the real limit on a spell. The caps on steps, wheres and effects only ke
 - **Rare effects learned from trainers or books** (Teleport, say). Every effect is open from the start until there are trainers (owner).
 - **Mobs designing spells of their own.** They cast from the server's list, and never yet choose one meant for escaping.
 - **Fire lighting lanterns,** once a lantern can be unlit.
-- **Magical traps** for Identify and Dispel to work on: see [places](places.md).
+- **Magical traps**, written in runes, for Identify and Dispel to work on: see [places](places.md).
 
 Claude's choices the owner has yet to check: merged wheres multiplying their costs, how strong and how long each effect is, fog's thickness, and the caps on a step.
 

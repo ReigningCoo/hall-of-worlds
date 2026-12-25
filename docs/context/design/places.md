@@ -129,7 +129,8 @@ Unless marked (owner), every number here is a first guess, for the owner to chec
 - **Other floors seen better:** pitched roofs, dark rooms behind set-back walls, and windows that aren't black.
 - **Digging, building and mining** by players, and with digging, setting pits of their own (owner). Cave rock is already sorted by kind of stone, so mining can ask what a wall is.
 - **Lock picking**, and doors of other qualities, materials and styles.
-- **Magical traps**, a different sort from built ones (owner's idea, not planned in detail).
+- **Magical traps**, a different sort from built ones: written in runes, by the rules of rune magic. Disarming one may teach a little of each rune in it (owner). See the [endgame](../endgame.md).
+- **Rune stones** in deep places, each teaching a rune to whoever studies it (owner). How common they are isn't decided.
 - **Clues to trap puzzles:** each part already keeps what it should be, and a seed for its clue.
 - **More from traps:** mobs falling through trapdoors, mobs with trap skills of their own, creatures outside minding traps at a site's edge, burning shots lighting oil in the wilderness, gas that lingers, finds shared with group members who are offline, an alarm shown on screen, and traps wearing with use, to be looked at once traps have been played with (owner).
 - **Marshes and murky pools:** Mud (slow to wade) and Murky Water (deep, its bed hidden) work in every rule, but no generator places them.

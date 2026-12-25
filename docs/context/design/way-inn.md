@@ -31,7 +31,7 @@ It is one fixed place written in code, as the Hall is, with no generator and no 
   - A rune they know glows and can be changed for another they know, so any change takes two. While it is being changed it glows red in a frame. The runes they don't know are never offered.
 - **An address that is no gate's** turns the crystal black and keeps them in the inn while it stands (owner). Leaving the Astrolabe puts back the last gate, however they leave it: closing the panel, walking off, logging out or dying. Trying the door does too, so it stops them only once.
 - **An address longer than any gate's** (owner: eight different runes, the same for everyone on a server, for a character who knows all eight). Once a character knows eight runes, whichever they are, the panel offers eight empty places to fill and dial. If it is the one, something plainly answers: gold light in the black crystal, and words. It leads nowhere yet, so they leave the inn as ever.
-- **The server alone knows it.** A try is answered yes or no, never how near it was, and it is never shown or logged. A character has 5 tries, then one more each 10 minutes, kept between sessions, so it can't be searched for (first guess). How anyone comes to know it is an open question of the [endgame](../endgame.md).
+- **The server alone knows it.** A try is answered yes or no, never how near it was, and it is never shown or logged. A character has 5 tries, then one more each 10 minutes, kept between sessions, so it can't be searched for (first guess). It is to go, once the circle below the inn is built in its place: see the [endgame](../endgame.md).
 - It stops steps, like no other furniture, and leaves room for the largest folk to pass.
 
 ## The layout
@@ -162,12 +162,14 @@ A fixed chain teaches the game a step at a time. It is always optional, and it i
 
 ## Decided, not built
 
-- **Somewhere for the address beyond the Hall to lead**, and how its runes are found out: part of the [endgame](../endgame.md).
+- **A lower floor** (owner), down stairs in the kitchen's empty corner and always open: staff quarters, and a large room with a circle of all 32 runes. Each group has its own. A rune is lit while someone there knows it, or someone who has gone through does, and with all of them lit a portal opens to the endgame's final area. It replaces the longer address dialled on the Astrolabe. The rules are in the [endgame](../endgame.md).
+- **Garrick's words about broken gates** (owner): rumours, and no longer a plain promise of a rune, with more to ask him after the first one. See the [endgame](../endgame.md).
+- **No rune magic in the inn** (owner) but the circle, own rooms included, once players can write runes ([magic](magic.md)).
 - **A successor to Garrick**, seen only by characters who have finished the main story: see the [endgame](../endgame.md).
 - **Real food and drink** served to patrons, once cooking by mobs exists.
 - **Varied floors**, such as flagstones in the kitchen and inlay in the suites. This needs a floor kept per cell and not per level.
 - **Reading the welcome again**, perhaps from a notice board. The owner hasn't settled how.
-- **The stair down** in the kitchen's empty corner, and a use for the spare and the locked rooms. What they lead to isn't decided.
+- **A use for the spare and the locked rooms.** What they are for isn't decided.
 - **Staff working upstairs**, and other mobs shutting doors as the inn's folk do.
 - **Tutorial gaps to close:** measuring small amounts of liquid, Garrick walking out of reach while his panel is open, a full pack when a reward is due, and a finished Garrick quest showing a "!" in the log.
 - **Memory:** the client uses far more memory after entering the inn than elsewhere, enough to stop on a small tablet. A fix is agreed as its own piece of work.
