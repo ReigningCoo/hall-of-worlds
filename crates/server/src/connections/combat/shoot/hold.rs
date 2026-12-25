@@ -2,16 +2,17 @@
 //! and slow it (`ranged::bolas`), then fall at its feet; a net or a lasso
 //! stays on it, holding it still (`entities::entangle_mob`) for as long as
 //! struggling free takes (`ranged::hold_ms`), those watching told it holds it
-//! (`ShotNews::Holds`). A lasso holds a second at a time, only while its
-//! thrower is on the level within its line's reach. Once free (or the mob
-//! gone) it is pulled back on its line if it can be (`back.rs`), else it
-//! lies where the mob stood.
+//! (`ShotNews::Holds`). Each holds a second at a time, so whoever is let go
+//! early is soon free: a lasso only while its thrower is on the level within
+//! its line's reach, either only while its thrower is connected. Once free
+//! (or the mob gone) it is pulled back on its line if it can be (`back.rs`),
+//! else it lies where the mob stood.
 
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::id::Id;
 use shared::protocol::ShotNews;
 use shared::ranged::{
-    Entangler, HeldLauncher, LASSO_STEP_MS, Tangle, bolas, hold, hold_ms, line_units, ms_ticks,
+    Entangler, HeldLauncher, TANGLE_STEP_MS, Tangle, bolas, hold, hold_ms, line_units, ms_ticks,
 };
 use shared::spot::Spot;
 use shared::world::WorldId;
@@ -21,9 +22,9 @@ use super::back::{pull_in, thrower_at};
 use super::fly::{Present, present};
 use super::seen::tell_watching;
 use super::stop::drop_left;
-use crate::ServerWorld;
 use crate::connections::Client;
 use crate::entities::{MobHit, entangle_mob, free_mob, held_mob};
+use crate::{ServerWorld, ServerWorlds};
 
 /// A net or lasso holding a mob.
 #[derive(Clone, Debug)]
@@ -34,7 +35,7 @@ pub(super) struct Hold {
     pub tangle: Tangle,
     /// Where the mob was last.
     at: Spot,
-    /// The action tick it is free on, and (a lasso) when to hold it again.
+    /// The action tick it is free on, and when to hold it again until then.
     until: u64,
     next_step: u64,
 }
@@ -68,10 +69,11 @@ pub(super) fn entangle(
         strength,
         false,
     );
-    let (tangle, first) = match entangler {
-        Entangler::Lasso => (Tangle::Lassoed, ms.min(LASSO_STEP_MS)),
-        _ => (Tangle::Netted, ms),
+    let tangle = match entangler {
+        Entangler::Lasso => Tangle::Lassoed,
+        _ => Tangle::Netted,
     };
+    let first = ms.min(TANGLE_STEP_MS);
     entangle_mob(
         world,
         shot.place,
@@ -95,8 +97,26 @@ pub(super) fn entangle(
     true
 }
 
-/// Keeps up client `i`'s holds on world `on`: a lasso held again while
-/// pulled; any let go once free, its mob gone or (a lasso) its thrower away.
+/// Nets and lassos of the clients who have gone let go of whoever they hold,
+/// and lie where they stood, saved at once: called before those clients are
+/// forgotten, their holds with them.
+pub(in crate::connections) fn let_go_of_gone(clients: &mut [Client], worlds: &mut ServerWorlds) {
+    for i in 0..clients.len() {
+        if !clients[i].gone {
+            continue;
+        }
+        while let Some(hold) = clients[i].shooting.holds.first() {
+            let on = hold.shot.world;
+            let world = worlds.of(on);
+            keep_holds(clients, i, world, on);
+            world.save_sites();
+        }
+    }
+}
+
+/// Keeps up client `i`'s holds on world `on`: held again a second at a time;
+/// any let go once free, its mob or its thrower gone, or (a lasso) its
+/// thrower away.
 pub(in crate::connections) fn keep_holds(
     clients: &mut [Client],
     i: usize,
@@ -115,15 +135,16 @@ pub(in crate::connections) fn keep_holds(
             return false;
         };
         held.at = at;
-        if tick >= held.until || held.tangle == Tangle::Lassoed && !pulled(&clients[i], world, held)
-        {
+        let thrower = &clients[i];
+        let loose = thrower.gone || held.tangle == Tangle::Lassoed && !pulled(thrower, world, held);
+        if tick >= held.until || loose {
             free_mob(world, place, held.on, held.tangle, tick);
             let_go(clients, i, world, held);
             return false;
         }
-        if held.tangle == Tangle::Lassoed && tick >= held.next_step {
+        if tick >= held.next_step {
             let left_ms = (held.until - tick) * 1000 / ACTION_TICKS_PER_SECOND as u64;
-            let ms = LASSO_STEP_MS.min(left_ms);
+            let ms = TANGLE_STEP_MS.min(left_ms);
             entangle_mob(
                 world,
                 place,

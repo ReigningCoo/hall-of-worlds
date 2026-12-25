@@ -47,6 +47,7 @@ pub(super) fn catch(
         if !shot && let Some(kept) = trap_mut(world, place, trap.id) {
             // Nowhere to shoot: its arrows are still in it.
             (kept.arrows, kept.spent) = (trap.arrows, trap.spent);
+            kept.loaded.clone_from(&trap.loaded);
         }
         return;
     }

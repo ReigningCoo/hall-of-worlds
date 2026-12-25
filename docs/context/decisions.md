@@ -394,3 +394,9 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - Harming with a spell counts as fighting whenever it lands on someone else, however little of it gets through, as a blocked blow does. A spell's poison counts as it is laid, not for as long as it lasts. Harming only yourself changes nothing new. Curses, paralysis, knocking about and draining Mana aren't fighting by themselves.
 - A vacuum pulls towards where whoever its where came from is now: the caster, or for a later where the creature the one before hit. From a spot with nobody on it, it stops at the spot. Cast on yourself alone it is still a hop back.
 - Abandon is refused in a fight in a group mate's copy of the quest's dungeon too. The reason is a notice at the top of the window. Anywhere else it works as before, fighting or not.
+
+## 2026-12-25: Arrow traps and nets (Claude's choices, to check)
+
+- An arrow trap takes arrows from anywhere they are carried, the quiver too: whole ones before broken, then the smallest stack first, as shooting does. It keeps the very arrows put in, so their heads count, and those not shot come back when it is disarmed. An empty one can't be refilled where it is: disarm it and set it again.
+- Nets now hold a second at a time, as lassos do, for as long in all as before. A creature let go of early is free within a second.
+- Nets and lassos also drop where their creature stands when players are sent away or the server stops. Things still in the air when their thrower disconnects are lost, as before.

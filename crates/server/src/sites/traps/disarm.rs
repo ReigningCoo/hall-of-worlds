@@ -129,6 +129,10 @@ pub(super) fn back_items(trap: &SetTrap) -> Vec<Item> {
                 item.coating = trap.coating.clone();
                 items.push(item);
             }
+            // The very ones put in, if it was loaded by hand.
+            Back::Arrows(_) if !trap.loaded.is_empty() => {
+                items.extend(trap.loaded.iter().cloned());
+            }
             Back::Arrows(count) => items.extend(super::shots::trap_arrows(trap, count)),
         }
     }

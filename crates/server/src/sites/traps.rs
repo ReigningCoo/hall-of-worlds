@@ -179,6 +179,8 @@ fn locked_doors(saved: &LevelSave) -> BTreeSet<(i64, i64)> {
 }
 
 #[cfg(test)]
+mod arrow_tests;
+#[cfg(test)]
 mod denizen_tests;
 #[cfg(test)]
 mod dev_tests;

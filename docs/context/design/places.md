@@ -115,6 +115,7 @@ Unless marked (owner), every number here is a first guess, for the owner to chec
 
 - A character can have 10 traps set on a planet at once, each lasting 2 real days. In the wilderness only snares and jaw traps can be set. None can be set in towns or the inn.
 - A player's trap catches only mobs and animals, never another player (owner).
+- Setting an Arrow Trap takes up to 12 arrows the player carries, and it can't be set with none. The player is told how many it took, or that they have none (owner). It shoots those very arrows, and disarming gives back what is left of them.
 - Snares and jaw traps in the wilderness catch small game by world time, even with nobody near: a snare up to 12 kg, a jaw trap up to 30 kg. The odds each game hour go by Trapping and the trap's quality, at most 25%.
 - Smithing, Woodwork and Leatherwork make traps ([crafting](crafting.md)). Nets, gas and alarms can only be found.
 

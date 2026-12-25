@@ -99,7 +99,7 @@ Set Trap sets a trap or trigger you carry. A panel asks what to set and, if you 
 - Your traps catch only creatures, never other players.
 - You can't set traps in The Way Inn or in towns. In the wilderness you can set only snares and jaw traps, to hunt with.
 - You can have up to 10 traps set on each world, and each goes after two days.
-- An arrow trap you set has no arrows to start with.
+- Setting an arrow trap loads it with up to 12 of the arrows you carry, whole ones before broken, and you are told how many it took. With no arrows you can't set one. Disarm it to get back those it hasn't shot.
 
 ### Hunting
 

@@ -5,8 +5,9 @@
 //! spell's paralysis) or slowed (`Stat::Speed`). How long a hold lasts is
 //! worked out when it takes: by the thrower's Entangling skill and the
 //! weapon's quality against the held one's Strength, cut quicker with a
-//! cutting blade held. A lasso holds a second at a time while its thrower
-//! keeps pulling (the server's). Numbers are first guesses.
+//! cutting blade held. Nets and lassos hold a second at a time (the
+//! server's), a lasso while its thrower keeps pulling. Numbers are first
+//! guesses.
 
 use serde::{Deserialize, Serialize};
 
@@ -103,8 +104,9 @@ pub const LASSO_MS: u64 = 6_000;
 pub const HOLD_MS: (u64, u64) = (2_000, 20_000);
 /// How a cutting blade held shortens a hold, in percent of it.
 pub const CUT_PERCENT: u64 = 50;
-/// A lasso's hold is laid on this long at a time, while it is pulled.
-pub const LASSO_STEP_MS: u64 = 1_000;
+/// A net's or lasso's hold is laid on this long at a time, so one let go of
+/// early is soon free.
+pub const TANGLE_STEP_MS: u64 = 1_000;
 
 /// What bolas do to someone of `size` struck at `location` from `now`:
 /// tripped and then slowed round the legs (not anything bigger than Large,

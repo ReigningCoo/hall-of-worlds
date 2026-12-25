@@ -3,7 +3,8 @@
 //! player where its piece goes (`Device::mounts`: the ground, a wall beside
 //! a cell, a door, a chest) and no trap is yet, worked at for
 //! `trap::work_ms`. Its quality is the lesser of the item's and Traps ›
-//! Setting's (`set_quality`), a coatable device keeps its poison, and it
+//! Setting's (`set_quality`), a coatable device keeps its poison, an arrow
+//! trap takes its arrows from what they carry (`SetTrap::load`), and it
 //! catches only mobs and animals. Never in The Way Inn or a town; in the
 //! wilderness only a snare or jaw trap on its own cells (never those of a
 //! place set into it), to hunt small game
@@ -22,8 +23,8 @@ use shared::item_form::ItemForm;
 use shared::protocol::{Landed, ServerMessage};
 use shared::skill::SkillId;
 use shared::trap::{
-    MOST_OWN_TRAPS, SET_PRACTICE, SETTING, SetRefused, SetTrap, Setter, TRAPPING, TrapAt,
-    TrapPiece, hunts, link_after, set_quality, work_ms,
+    Device, MOST_OWN_TRAPS, SET_PRACTICE, SETTING, SetRefused, SetTrap, Setter, TRAPPING, TrapAt,
+    TrapLaid, TrapPiece, hunts, link_after, set_quality, work_ms,
 };
 
 use super::disarm::{landed, work_ticks};
@@ -107,6 +108,9 @@ pub(crate) fn land_set(client: &mut Client, world: &mut ServerWorld, order: SetO
     trap.coating = item.coating.filter(|_| coatable(piece));
     let trapping = SkillId::find(TRAPPING).map_or(0, |s| client.sheet.skills.percent(s));
     trap.trapping = trapping.min(100) as u8;
+    if takes_arrows(piece) {
+        trap.load(client.inventory.take_arrows_to_load(&mut new_id));
+    }
     let levels = &mut world.site_mut(order.place.site).levels;
     let traps = levels
         .entry(order.place.index)
@@ -124,7 +128,13 @@ pub(crate) fn land_set(client: &mut Client, world: &mut ServerWorld, order: SetO
     client.learn_trap(order.place, &trap, true);
     practise(client, world);
     client.unsaved = true;
-    client.send_inventory() && landed(client, Landed::TrapSet(Ok(quality)))
+    // Lighter by the trap and its arrows.
+    client.update_speed(world.action_clock.ticks());
+    let laid = TrapLaid {
+        quality,
+        arrows: trap.arrows,
+    };
+    client.send_inventory() && landed(client, Landed::TrapSet(Ok(laid)))
 }
 
 /// Whether `item` may be set at `at` (the visit's cells) after `after`, and
@@ -158,6 +168,9 @@ fn check(
     let taken = |t: &SetTrap| t.at.cell() == cell && t.at.mount() == at.mount();
     if traps.iter().any(taken) {
         return Err(SetRefused::Taken);
+    }
+    if takes_arrows(piece) && !client.inventory.has_arrows_to_load() {
+        return Err(SetRefused::NoArrows);
     }
     let now = crate::quests::unix_now().max(0) as u64;
     if client.own_traps_now(world, now) >= MOST_OWN_TRAPS {
@@ -197,7 +210,12 @@ fn quality_of(client: &Client, item: Id) -> Quality {
     set_quality(own, percent)
 }
 
-/// Where a piece may be set: a device by its mounts, a trigger on the ground.
+/// Whether `piece` is loaded with arrows as it is set.
+fn takes_arrows(piece: TrapPiece) -> bool {
+    piece == TrapPiece::Device(Device::ArrowTrap)
+}
+
+/// Whether `piece` keeps a poison spread on it.
 fn coatable(piece: TrapPiece) -> bool {
     matches!(piece, TrapPiece::Device(device) if device.coatable())
 }

@@ -38,14 +38,14 @@ pub(super) fn shoot(
     let Some((population, from, target)) = aimed else {
         return false;
     };
-    let Some(arrow) = trap_arrows(trap, 1) else {
-        return false;
-    };
-    let Some(ItemForm::Ammo(ammo)) = arrow.form.clone() else {
-        return false;
-    };
     let mut loosed_any = false;
     for number in 0..count {
+        let Some(arrow) = next_arrow(trap, number) else {
+            break;
+        };
+        let Some(ItemForm::Ammo(ammo)) = arrow.form.clone() else {
+            break;
+        };
         let Some((heading, loosed)) = arrow_shot(trap, &ammo, (from, target), (now.ms, number))
         else {
             break;
@@ -61,11 +61,9 @@ pub(super) fn shoot(
             &loosed.launch,
             loosed.cap,
         );
-        let mut item = arrow.clone();
-        item.id = new_id();
         let shot = TrapShot {
             by: harmer_id(trap),
-            item,
+            item: arrow,
             flight,
             shot: loosed.shot,
         };
@@ -129,6 +127,17 @@ fn aim(
         }
         Victim::Nobody => None,
     }
+}
+
+/// Arrow `number` of the volley `trap` looses, as an item of its own: the one
+/// put in, if it was loaded by hand, else of the trap's make.
+fn next_arrow(trap: &SetTrap, number: u8) -> Option<Item> {
+    let Some(stack) = trap.loaded_arrow(number) else {
+        return trap_arrows(trap, 1);
+    };
+    let mut arrow = stack.clone();
+    (arrow.id, arrow.count) = (new_id(), 1);
+    Some(arrow)
 }
 
 /// `count` of `trap`'s arrows as an item: the same make every time for the
