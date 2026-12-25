@@ -110,6 +110,7 @@ impl Client {
             looking_up: Vec::new(),
             quest_seen: Default::default(),
             companions: Default::default(),
+            endgame: Default::default(),
         }
     }
 
@@ -232,6 +233,7 @@ impl Client {
                 trading: self.trade.to_save(),
                 tutorial: self.inn.tutorial.saved.clone(),
                 companions: self.companions.to_save(),
+                endgame: self.endgame.saved.clone(),
             },
         );
         self.unsaved = false;

@@ -1,6 +1,6 @@
 # shared: rune
 
-Runes as knowledge: which of the 32 a character knows, what crossing a recovering gate teaches, and the 8-rune key to what lies beyond the Hall ([the endgame](../endgame.md)). The runes themselves, gates' codes and how runes are drawn are in `shared::hall`. Not used in play yet.
+Runes as knowledge: which of the 32 a character knows, what crossing a recovering gate teaches, and the 8-rune key to what lies beyond the Hall ([the endgame](../endgame.md)). The runes themselves, gates' codes and how runes are drawn are in `shared::hall`.
 
 ## Files
 
@@ -19,10 +19,10 @@ A rune is its index in `hall::RUNES`, as in a `GateCode`.
 
 ## Used by
 
-- Nothing yet: the server's gates and the Astrolabe come next.
+- The server's `dark_gates` (`KnownRunes`, saved with a character's `EndgameSave`), `protocol` (`GateNews::Own`) and the client's `common::OwnEndgame`. Nothing uses `BeyondKey` yet.
 
 ## Notes
 
-- **The key is secret** until a character can dial it: it needs the server's secret seed, never a planet's, and `BeyondKey` can't be serialized on purpose, so sending or saving one takes a deliberate step. Don't log it.
+- **The key is secret** until a character can dial it: it needs the server's secret seed, never a planet's, and `BeyondKey` can't be serialized on purpose, so sending or saving one takes a deliberate step. Its `Debug` hides it.
 - 8 runes, one more than a gate's code, so it is never mistaken for a gate.
 - A golden test holds one seed's key: changing how it is made changes every server's.

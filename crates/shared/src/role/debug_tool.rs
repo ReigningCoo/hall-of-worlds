@@ -28,6 +28,8 @@ pub enum DebugTool {
     Vitals,
     LearnSkills,
     Alignment,
+    /// Has Won: the character counts as having finished the main story.
+    HasWon,
     // Mobs.
     CreateMob,
     ExamineMob,
@@ -56,6 +58,8 @@ pub enum DebugTool {
     /// Fog Here: thick fog on the outside cells of the level the player is
     /// on, whatever the weather, until used again.
     FogHere,
+    /// Relight Dark Gate, and moving every gate's recovery on in time.
+    DarkGates,
     GeneratePoi,
     /// Dev Area, and making it again.
     DevArea,
@@ -69,7 +73,7 @@ pub enum DebugTool {
 }
 
 impl DebugTool {
-    pub const ALL: [Self; 40] = [
+    pub const ALL: [Self; 42] = [
         Self::ShowDebugInfo,
         Self::LightningNow,
         Self::SunsAndMoons,
@@ -86,6 +90,7 @@ impl DebugTool {
         Self::Vitals,
         Self::LearnSkills,
         Self::Alignment,
+        Self::HasWon,
         Self::CreateMob,
         Self::ExamineMob,
         Self::KillMob,
@@ -106,6 +111,7 @@ impl DebugTool {
         Self::WorldTime,
         Self::LightningStrikeHere,
         Self::FogHere,
+        Self::DarkGates,
         Self::GeneratePoi,
         Self::DevArea,
         Self::LoadDebugString,
@@ -115,7 +121,7 @@ impl DebugTool {
     /// Only for Owners and Admins by default, and not given by
     /// `HOW_DEBUG_TOOLS`: they change the world for everyone in it.
     pub fn admin_only(self) -> bool {
-        matches!(self, Self::WorldTime | Self::FreezeMobs)
+        matches!(self, Self::WorldTime | Self::FreezeMobs | Self::DarkGates)
     }
 
     /// Whether Moderators have it by default, as well as Developers (who have

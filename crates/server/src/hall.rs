@@ -35,8 +35,9 @@ pub(crate) fn landing(from: Spot, to: Spot, gait: Gait, size: Size) -> Option<Le
 }
 
 /// The player moves in the Hall to `to` (the Hall's own units), if they can (a
-/// refused move is left for `Position` to put right). Whether they moved.
-pub(crate) fn moved(client: &mut Client, to: Spot) -> bool {
+/// refused move is left for `Position` to put right). Whether they moved. A
+/// gate that is dark for them is only a floor to stand on.
+pub(crate) fn moved(client: &mut Client, world: &ServerWorld, to: Spot) -> bool {
     let Some(from) = client.character.hall else {
         return false;
     };
@@ -48,13 +49,15 @@ pub(crate) fn moved(client: &mut Client, to: Spot) -> bool {
     client.character.hall = Some(to);
     client.unsaved = true;
     // Onto a gate's floor: through it, to its planet.
-    let cell = to.cell();
-    if let Some((seed, entrance)) = crate::gates::hall_gate_leads(cell) {
-        if let Some(place) = GatePlace::at(cell.0, cell.1) {
-            client.went_through(place.number());
-        }
+    let (x, y) = to.cell();
+    let gate = GatePlace::at(x, y).map(GatePlace::address);
+    let dark = gate.filter(|&gate| !client.can_cross(&world.dark_gates, gate));
+    client.stands_in_dark(dark);
+    if let Some(gate) = gate.filter(|_| dark.is_none()) {
+        client.went_through(gate.place().number());
         crate::quests::tutorial::deed(client, shared::tutorial::Deed::ThroughGate);
-        client.go_to_world(seed, crate::connections::Arrival::Gate(entrance));
+        let arrival = crate::connections::Arrival::Gate(gate.entrance());
+        client.go_to_world(WorldSeed::new(gate.seed().into()), arrival);
     }
     true
 }

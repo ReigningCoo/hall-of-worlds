@@ -1,0 +1,100 @@
+//! `gate-secret.ron` and `gates.ron`, the server's own, and what is saved of a
+//! character's endgame.
+
+use serde::{Deserialize, Serialize};
+use shared::dark_gate::Relit;
+use shared::rune::KnownRunes;
+use std::collections::BTreeMap;
+
+use super::Storage;
+use crate::saves::{LoadError, Save, SaveKey};
+
+/// `gate-secret.ron`: the seed of everything players mustn't work out
+/// (`dark_gates::secret`). Written once.
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+pub struct SecretSave {
+    pub seed: u64,
+}
+
+/// Never its seed.
+impl std::fmt::Debug for SecretSave {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("SecretSave(secret)")
+    }
+}
+
+/// `gates.ron`: the gates players have relit.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct GatesSave {
+    /// The last relighting on each planet, by its seed (`GateAddress::seed`).
+    #[serde(default)]
+    pub relit: BTreeMap<u32, Relit>,
+    /// Ticks dev tools have moved every gate on by, past the action clock.
+    #[serde(default)]
+    pub skipped: u64,
+}
+
+/// What a character has done of the endgame, the same on every world.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EndgameSave {
+    /// They have finished the main story: dark gates work for them.
+    #[serde(default)]
+    pub won: bool,
+    #[serde(default)]
+    pub runes: KnownRunes,
+    /// The relighting (`Relit::at`) each planet last taught them a rune at,
+    /// by its seed: a rune each time, so never more of these than runes.
+    #[serde(default)]
+    pub learnt: BTreeMap<u32, u64>,
+}
+
+impl EndgameSave {
+    /// As a new character's: nothing worth writing.
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
+impl Storage {
+    /// The server's secret, if it has one yet. A broken file is an error, and
+    /// not put aside: only its host may give it up. What is in it stays out of
+    /// the error.
+    pub(crate) fn load_secret(&self) -> Result<Option<SecretSave>, String> {
+        let Some(queue) = &self.queue else {
+            return Ok(None);
+        };
+        match queue.read(&SaveKey::Secret) {
+            Ok(Some(Save::Secret(save))) => Ok(Some(save)),
+            Ok(_) => Ok(None),
+            Err(LoadError::CantReach(error)) => Err(error),
+            Err(LoadError::Broken(_)) => Err(
+                "can't understand gate-secret.ron in the data folder: put it back from a \
+                 backup, or delete it for a new one, which changes every planet's dark gate"
+                    .into(),
+            ),
+        }
+    }
+
+    pub(crate) fn save_secret(&self, save: &SecretSave) {
+        if let Some(queue) = &self.queue {
+            queue.save(SaveKey::Secret, Save::Secret(save.clone()));
+        }
+    }
+
+    /// The gates relit so far. A broken file is put aside, and none are.
+    pub(crate) fn load_relit(&self) -> Result<GatesSave, String> {
+        let Some(queue) = &self.queue else {
+            return Ok(GatesSave::default());
+        };
+        match queue.load(&SaveKey::Gates)? {
+            Some(Save::Gates(save)) => Ok(save),
+            _ => Ok(GatesSave::default()),
+        }
+    }
+
+    pub(crate) fn save_relit(&self, save: &GatesSave) {
+        if let Some(queue) = &self.queue {
+            queue.save(SaveKey::Gates, Save::Gates(save.clone()));
+        }
+    }
+}

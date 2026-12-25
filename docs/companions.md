@@ -83,7 +83,7 @@ A pet carries things only in what it wears, one piece at a time:
 | Panniers | Over the back, a woven basket hanging either side | A bigger pack |
 | Saddle | On the back with saddlebags behind, or a pack frame round a dromedary's hump; only horses, donkeys, mules, camels, llamas, reindeer and yaks | Far more room |
 
-Each is made in a size for the animal, from Small to Huge, and a bigger animal's holds more. Only animals of Small size or larger can wear one. They are made of leather by Leatherwork, and Inns' stables sell them beside their pets.
+Each is made in a size for the animal, from Small to Huge, and a bigger animal's holds more. Only animals of Small size or larger can wear one. They are made of leather by [Leatherwork](leatherwork), and Inns' stables sell them beside their pets.
 
 To put one on, open the trade window on your pet and give it the piece: it wears it in place of the one it had, which comes back to you with whatever was in it. Anything else you give it, coins too, goes into what it wears. A pet's things change hands without a word about morale. Riding is not in the game yet.
 
@@ -214,5 +214,5 @@ Every crafting panel (Cooking, Repair, Alchemy, Woodwork, Smithing, Leatherwork,
 - **What with:** what they carry or have lying within reach. What you put into the panel shows them what to use: you need one of each thing to hand, and they use their own of the same kind, whatever its quality. Their own tools must do for the steps, as yours would. For Cooking they use only what is in their pack and in the hearth's storage.
 - **How well:** by their own skills, which they practise as they work, as you would.
 - **What comes of it:** what they make goes into their pack, or to your receive box when it has no room. A notice tells you of each run. They stop when they run out of what they need, are knocked out or can't reach the place.
-- **Cooking:** load a recipe from the Recipes tab, or put a process in, and they cook it.
+- **[Cooking](cooking):** load a recipe from the Recipes tab, or put a process in, and they cook it.
 - **Repair:** with a hireling chosen, **Repair** has them mend the item you chose for you (while you share a level), and **Its own things** has them mend the worst of their own.

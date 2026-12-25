@@ -5,6 +5,7 @@
 //! for World Gates on the world map too. See `docs/context/client/hall_view.md`.
 
 mod bend;
+mod broken;
 mod gate;
 mod place;
 mod raise;
@@ -34,6 +35,8 @@ impl Plugin for HallViewPlugin {
             .init_resource::<place::Gates>()
             .init_resource::<worn::Worn>()
             .init_resource::<VisitedGates>()
+            .init_resource::<crate::common::BrokenGates>()
+            .init_resource::<crate::common::OwnEndgame>()
             .init_resource::<visited::WaterMaterials>()
             .add_systems(
                 Update,
@@ -59,7 +62,13 @@ impl Plugin for HallViewPlugin {
                 (place::remove_gates, worn::remove_worn),
             )
             .add_systems(Update, sight::hall_reach.after(View3dSystems::Place))
-            .add_systems(Update, stone::follow_motion);
+            .add_systems(Update, stone::follow_motion)
+            .add_systems(Update, broken::read_server);
+        #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
+        {
+            use server::debug_api::AddDebugMethod;
+            app.add_debug_method("client.gates", broken::gates);
+        }
     }
 }
 

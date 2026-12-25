@@ -43,6 +43,15 @@ Going into a site makes each level it needs once, shared by everything that look
 - A character whose save is lost or broken comes off its account (the broken file is put aside, not deleted). It used to hold its place unseen, which left a guest with nothing to play.
 - Let's Encrypt's certificates keep one key as they are renewed, as players may only accept a server with the key they know.
 
+## 2026-12-25: Dark gates on the server (Claude's choices, for the owner to check)
+
+- **One rune for each relighting, per character**, however often they cross in its hour: "gains one" (decision 10). Which gates taught them is kept, so logging out changes nothing. A winner can learn too.
+- **A dark gate in the Hall can be stood on.** Refusing the step would jerk the player back; instead they stand there and are told it is dark, once until they step off.
+- **The group counts members who are logged out**, by whether they had won when last seen, so nobody gets past by having a friend log out.
+- **The server's secret is its own file** (`gate-secret.ron`). Lost, a new one is made; damaged, the server won't start, since a new one would quietly change every planet's dark gate and, later, the key beyond the Hall. The relightings (`gates.ron`) matter less, so a damaged file is put aside and started again.
+- **A planet with fewer than 8 gates found** (all of 360 tried had 8) may have none dark at times: the dark one is then a gate it lacks, whose Hall side stays dark. Finding out from the Hall would mean making every planet in sight.
+- **Relighting and moving the gates' clock need a permission only Owners and Admins have**, as they change every player's world. Has Won doesn't.
+
 ## 2026-12-25: What dying, stopping and coming back do to time owed (Claude, to check)
 
 - Dying ends a drunken collapse, though not the drink: a character comes back able to move.

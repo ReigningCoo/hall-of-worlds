@@ -16,6 +16,7 @@ mod bleed;
 mod blood;
 mod brain;
 mod condition;
+mod gates;
 mod inn_exit;
 mod puzzle;
 mod roster;
@@ -44,6 +45,7 @@ pub(crate) fn add_server_methods(app: &mut App, data: Option<PathBuf>) {
     .add_debug_method("server.blood", blood::blood)
     .add_debug_method("server.bleed", bleed::bleed)
     .add_debug_method("server.inn_exit", inn_exit::inn_exit)
+    .add_debug_method("server.gates", gates::gates)
     .add_debug_method("server.roster", roster::roster)
     .add_debug_method("server.cells", cells)
     .add_debug_method("server.sites", sites)

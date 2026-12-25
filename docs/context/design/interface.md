@@ -170,7 +170,7 @@ The target has a ring drawn on the ground round its feet. Native and browser dra
 
 **The debug menu** (backtick, or the warning button) is a full-screen list with a filter box, in the groups Display, Galleries, Travel, Character, Mobs, Level and World, with Admin Tools for staff. An entry ending in "..." opens something more.
 
-- Each tool is its own permission, held by a role ([server.md](server.md)). World Time and Freeze Mobs change the world for everyone in it, so by default only Owners and Admins have them, and `HOW_DEBUG_TOOLS`, which gives everyone the rest on a private test server, leaves them out.
+- Each tool is its own permission, held by a role ([server.md](server.md)). World Time, Freeze Mobs and the dark gates' tools change the world for everyone in it, so by default only Owners and Admins have them, and `HOW_DEBUG_TOOLS`, which gives everyone the rest on a private test server, leaves them out.
 - A tool the player may not use is hidden. One that can't be used here is greyed.
 - God Mode is one switch for everything it comes to do.
 

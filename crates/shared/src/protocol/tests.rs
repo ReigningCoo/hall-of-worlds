@@ -276,6 +276,9 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
         ClientMessage::DevToInn,
         ClientMessage::DevLightning,
         ClientMessage::DevFog,
+        ClientMessage::DevGates(DevGates::Relight),
+        ClientMessage::DevGates(DevGates::Skip { ticks: 72_000 }),
+        ClientMessage::DevGates(DevGates::Won(true)),
         ClientMessage::DevRevealPois,
         ClientMessage::DevRevealMap,
         ClientMessage::DevForgetMap,
@@ -917,6 +920,17 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             mana: crate::vitals::VitalNow::default(),
         },
         ServerMessage::VisitedGates(vec![3, 175_562_835]),
+        ServerMessage::Gates(GateNews::Near(vec![BrokenGate {
+            place: 175_562_835,
+            state: crate::dark_gate::GateState::Recovering { share: 512 },
+            open: true,
+        }])),
+        ServerMessage::Gates(GateNews::Own {
+            runes: crate::rune::KnownRunes::default(),
+            won: true,
+            learnt: Some(31),
+        }),
+        ServerMessage::Gates(GateNews::Dark),
         ServerMessage::EntitySeen(EntityLook {
             id: Id(uuid::Uuid::from_u128(4)),
             kind: CreatureKind::Giant,

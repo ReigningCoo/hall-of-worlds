@@ -9,8 +9,15 @@ pub const BEYOND_LENGTH: usize = 8;
 
 /// A server's key: 8 different runes (owner). Kept on the server until a
 /// character can dial it, so it has no way to be sent by accident.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub struct BeyondKey(pub [u8; BEYOND_LENGTH]);
+
+/// Never its runes, so that no log or error gives them away.
+impl core::fmt::Debug for BeyondKey {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str("BeyondKey(secret)")
+    }
+}
 
 impl BeyondKey {
     /// From the server's own seed, which must be kept secret and never change.

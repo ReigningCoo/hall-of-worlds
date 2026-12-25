@@ -583,6 +583,7 @@ fn welcome_sends_the_level_after_the_world() {
             ServerMessage::Vitals { .. },
             ServerMessage::ActionBar(_),
             ServerMessage::VisitedGates(_),
+            ServerMessage::Gates(_),
             ServerMessage::Inventory(_),
             ServerMessage::Difficulty { .. },
             ServerMessage::Marks(_),
@@ -723,7 +724,7 @@ fn coming_back_to_a_changed_site_puts_the_player_out_with_the_map_sent() {
     assert!(test.client.visit.is_none());
     assert!(!test.client.character.memory.contains_key(&id));
     assert!(matches!(
-        test.welcome[11],
+        test.welcome[12],
         ServerMessage::OnWorldMap { x: 70, y: -3 }
     ));
     assert!(
@@ -748,7 +749,7 @@ fn coming_back_to_a_site_that_cannot_run_puts_the_player_out() {
 
     let test = TestClient::of(world);
     assert!(test.client.visit.is_none());
-    assert!(matches!(test.welcome[11], ServerMessage::OnWorldMap { .. }));
+    assert!(matches!(test.welcome[12], ServerMessage::OnWorldMap { .. }));
 }
 
 #[test]

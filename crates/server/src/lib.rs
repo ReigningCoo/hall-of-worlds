@@ -15,6 +15,7 @@ mod combat;
 mod companions;
 mod connections;
 mod corpses;
+mod dark_gates;
 pub mod debug_api;
 mod embedded;
 mod entities;
@@ -203,6 +204,7 @@ impl Plugin for ServerPlugin {
                         connections::follow_quests,
                         connections::note_found_keys,
                         connections::sync_ground,
+                        dark_gates::tell_of_gates,
                         connections::tell_the_time,
                         connections::tell_of_lightning,
                     )

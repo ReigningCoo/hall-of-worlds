@@ -15,6 +15,7 @@ use crate::dom::{Dom, Template, document, top_strip};
 use crate::html;
 
 mod broken;
+mod gates;
 mod traps;
 
 pub use traps::Notify;
@@ -148,6 +149,7 @@ fn show_notices(
                 landed: Landed::Fermented { days },
                 ..
             } => fermenting(*days),
+            ServerMessage::Gates(news) => gates::gate_words(news)?,
             ServerMessage::VinegarSoon(cask) => format!("{cask} turns to vinegar soon"),
             // Shields plan PR 4: a shot stopped by a shield.
             ServerMessage::AbilityLanded {

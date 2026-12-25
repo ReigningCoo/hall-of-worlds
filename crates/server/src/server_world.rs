@@ -48,11 +48,11 @@ pub struct ServerWorld {
     pub(crate) river_points: shared::river::RiverPoints,
     params: WorldParams,
     celestial: Celestial, // the suns and moons: tides, mist's hour
-    /// The server's clock, which the world's time is worked out from (`time`).
-    pub(crate) server_clock: ServerClock,
+    pub(crate) server_clock: ServerClock, // what `time` is worked out from
     /// The world's time: game minutes since it began, by the server's clock.
     time: WorldTime,
     pub(crate) action_clock: ActionClock, // what creatures' energy goes by
+    pub(crate) dark_gates: super::dark_gates::GateStore, // every planet's, shared by every world
     /// The time's whole hours: the tide follows this, moving once an hour.
     pub(crate) hour: u32,
     /// `time` has been moved or sped up, which everyone in the world needs telling.
@@ -72,10 +72,9 @@ pub struct ServerWorld {
     /// Sites whose saves couldn't be reached: blank in `sites`, never saved over the real one.
     unreachable_sites: BTreeSet<SiteId>,
     pub(crate) populations: Populations, // who is on the site levels in use
-    /// What has been left lying in the inn's instances, and since when.
-    pub(crate) litter: crate::sites::Litter,
+    pub(crate) litter: crate::sites::Litter, // left lying in the inn's instances, and since when
     pub(crate) inn_restocked: crate::sites::Restocked, // racks last refilled
-    pub(crate) died: BTreeSet<shared::id::Id>,         // since entities::sync told who's seen
+    pub(crate) died: BTreeSet<shared::id::Id>, // since entities::sync told who's seen
     /// Creatures harmed lately, told to others who see them (`entities::sync`).
     pub(crate) harmed: Vec<crate::combat::Harm>,
     /// Abilities begun or called off lately, told to others who see who began them.
@@ -171,6 +170,7 @@ impl ServerWorld {
             server_clock: shared.clock.clone(),
             time,
             action_clock: shared.action_clock.clone(),
+            dark_gates: shared.dark_gates.clone(),
             hour: (minutes / MINUTES_PER_HOUR) as u32,
             clock_moved: false,
             lightning_second: now.floor() as i64,

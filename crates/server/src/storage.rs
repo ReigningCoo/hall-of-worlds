@@ -30,6 +30,7 @@ mod companion_save;
 mod dev_return;
 mod dungeon_stay;
 mod forget_sites;
+mod gate_saves;
 mod known_poi;
 mod mob_record;
 mod quest_book;
@@ -49,6 +50,7 @@ mod world_save;
 pub use characters::Everywhere;
 pub use companion_save::CompanionSave;
 pub use dungeon_stay::DungeonStay;
+pub use gate_saves::{EndgameSave, GatesSave, SecretSave};
 pub use mob_record::{MobRecord, SavedMob};
 #[cfg(test)]
 pub use quest_book::RETAKE_AFTER;

@@ -55,6 +55,9 @@ fn keep_seats(clients: &[Client], group: &mut Group, looks: bool) {
             seat.fresh = seat.online;
             group.changed = true;
         }
+        if let Some(j) = found {
+            seat.won = clients[j].endgame.saved.won;
+        }
         if let Some(j) = found.filter(|_| looks) {
             let look = look_of(&clients[j]);
             if look != seat.look {

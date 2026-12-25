@@ -30,6 +30,7 @@ pub(super) fn seat_of(client: &Client) -> Seat {
         name: client.name.clone(),
         look: look_of(client),
         online: true,
+        won: client.endgame.saved.won,
         effects_told: None,
         fresh: true,
     }

@@ -1,0 +1,61 @@
+//! A player's own part in the endgame: what is saved of it, and what their
+//! client has been told of the gates near them.
+
+use shared::protocol::{BrokenGate, GateNews, ServerMessage};
+
+use crate::connections::Client;
+use crate::storage::EndgameSave;
+
+/// A client's endgame.
+#[derive(Default)]
+pub(crate) struct Endgame {
+    pub(crate) saved: EndgameSave,
+    /// The broken gates near them as last told (`None`: not yet), on which of
+    /// the maps they have been on, and the tick to look again at.
+    pub(super) told: Option<Vec<BrokenGate>>,
+    pub(super) told_on: u32,
+    pub(super) look_at: u64,
+    /// The dark gate they stand in, told that it is.
+    pub(super) refused_by: Option<u32>,
+}
+
+impl Endgame {
+    pub fn loaded(saved: EndgameSave) -> Self {
+        Self {
+            saved,
+            ..Self::default()
+        }
+    }
+}
+
+impl Client {
+    /// Tells the client the runes its character knows and whether they have
+    /// won, on joining a world, when it forgets the gates near it too.
+    pub(crate) fn send_endgame(&mut self) -> bool {
+        self.endgame.told = None;
+        self.endgame.look_at = 0;
+        self.tell_own(None)
+    }
+
+    /// The same whenever it changes: `learnt` is a rune just learnt.
+    pub(super) fn tell_own(&self, learnt: Option<u8>) -> bool {
+        let EndgameSave { won, runes, .. } = self.endgame.saved;
+        self.link
+            .send(&ServerMessage::Gates(GateNews::Own { runes, won, learnt }))
+    }
+
+    /// Whether dark gates work for the player: they have won, and so has
+    /// everyone in their group, online or not (owner).
+    pub(crate) fn past_dark_gates(&self) -> bool {
+        self.endgame.saved.won && !self.held_back()
+    }
+
+    /// Developer tools: whether the character has won.
+    pub(super) fn set_won(&mut self, won: bool) -> bool {
+        self.endgame.saved.won = won;
+        // The gates near may let them through now, or no longer.
+        self.endgame.look_at = 0;
+        self.unsaved = true;
+        self.tell_own(None)
+    }
+}

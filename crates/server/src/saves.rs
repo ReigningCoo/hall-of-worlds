@@ -21,7 +21,9 @@ pub(crate) use whole_file::write_whole;
 pub(crate) use whole_file::write_whole_with;
 
 use crate::accounts::{AccountId, AccountSave, LoginSave, NameIndex};
-use crate::storage::{CharacterSave, RoadSave, ServerSave, SiteId, SiteSave, WorldSave};
+use crate::storage::{
+    CharacterSave, GatesSave, RoadSave, SecretSave, ServerSave, SiteId, SiteSave, WorldSave,
+};
 
 /// Says which format a data folder's saves are in.
 const FORMAT_FILE: &str = "save_format.ron";
@@ -35,6 +37,10 @@ const SAVE_FOLDERS: [&str; 4] = ["accounts", "characters", "logins", "worlds"];
 pub(crate) enum SaveKey {
     /// The server's own clocks.
     Server,
+    /// The seed of what players mustn't work out.
+    Secret,
+    /// The gates relit, on every planet.
+    Gates,
     World(WorldId),
     /// All of a world's sites at once: only ever removed.
     Sites(WorldId),
@@ -54,6 +60,8 @@ pub(crate) enum SaveKey {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Save {
     Server(ServerSave),
+    Secret(SecretSave),
+    Gates(GatesSave),
     World(WorldSave),
     Site(SiteSave),
     Road(RoadSave),
@@ -95,6 +103,7 @@ pub(crate) trait SaveBackend: Send + Sync {
 
 /// Saves as RON files in a data folder:
 ///
+/// - `gate-secret.ron` and `gates.ron`: the server's secret seed, and the gates relit.
 /// - `worlds/<world id>/world.ron`: the world.
 /// - `worlds/<world id>/sites/<site>.ron`: a site that has been entered.
 /// - `worlds/<world id>/roads/<a>_<b>.ron`: a road between the towns in chunks `a` and `b`.
@@ -121,6 +130,8 @@ impl FileBackend {
     fn path(&self, key: &SaveKey) -> PathBuf {
         match key {
             SaveKey::Server => self.data.join("server.ron"),
+            SaveKey::Secret => self.data.join("gate-secret.ron"),
+            SaveKey::Gates => self.data.join("gates.ron"),
             SaveKey::World(id) => self.world_folder(*id).join("world.ron"),
             SaveKey::Sites(id) => self.world_folder(*id).join("sites"),
             SaveKey::Site(id, site) => self
@@ -144,6 +155,8 @@ impl SaveBackend for FileBackend {
         let file = self.path(key);
         Ok(match key {
             SaveKey::Server => read(&file)?.map(Save::Server),
+            SaveKey::Secret => read(&file)?.map(Save::Secret),
+            SaveKey::Gates => read(&file)?.map(Save::Gates),
             SaveKey::World(_) => read(&file)?.map(Save::World),
             SaveKey::Sites(_) => None,
             SaveKey::Site(..) => read(&file)?.map(Save::Site),
@@ -159,6 +172,8 @@ impl SaveBackend for FileBackend {
         let file = self.path(key);
         match save {
             Save::Server(save) => write(&file, save),
+            Save::Secret(save) => write(&file, save),
+            Save::Gates(save) => write(&file, save),
             Save::World(save) => write(&file, save),
             Save::Site(save) => write(&file, save),
             Save::Road(save) => write(&file, save),
