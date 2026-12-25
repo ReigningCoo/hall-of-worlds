@@ -22,7 +22,11 @@ The way in is hidden. Step off either edge of the Hall's walkway halfway between
 
 Every way in leads to the same inn, whichever world you came from. Leaving through the entrance door takes you out onto the Hall opposite the gate your Astrolabe shows.
 
-**The Astrolabe** is the marble wedge in the foyer, opposite the table. It shows the last gate you went through: its address in runes, and its planet turning in the crystal above them. A golden glow means the gate works; a smeared planet in a cracked crystal means it is broken. Runes you know are filled with gold, and ones you don't are only cut in the stone. Everyone sees their own gate on it. If you die, it is set to the nearest gate that isn't dark to where you fell.
+### The Astrolabe
+
+The Astrolabe is the marble wedge in the foyer, opposite the table. It shows the last gate you went through: its address in runes, and its planet turning in the crystal above them. A golden glow means the gate works; a smeared planet in a cracked crystal means it is broken. Runes you know are filled with gold, and ones you don't are only cut in the stone. Everyone sees their own gate on it. If you die, it is set to the nearest gate that isn't dark to where you fell.
+
+Click or tap it to choose for yourself: another planet you have been to, any of its eight gates, or, once you know enough runes, an address of your own. If no gate has the address, the crystal goes black and the door won't let you out until it shows a gate again. [Dark gates and runes](dark-gates#using-the-astrolabe) explains its panel, and how runes are learnt.
 
 ## Inside
 
@@ -64,6 +68,6 @@ While you are in the inn, the minimap and the full map show a yellow dot for who
 | Out into the Hall | Step out of the front door onto the Hall of Worlds, go through any gate onto its world, then come back in | A herb pouch |
 | Into the Wild | Pick a herb, or any plant, out on a world | A mortar and pestle |
 
-One more quest has no place in that order. The first time you see a World Gate that has gone dark, in the Hall of Worlds or on a planet, **The Broken Gates** is added to your Quest Log: go back to the inn and ask Garrick what he knows about it. Talking to him is all it takes, and what he said stays in the log to read again. On a planet, while you follow the quest, the maps show a yellow dot for the nearest gate back to the Hall. If you abandon it, it comes back when you next see a dark gate after leaving the inn.
+One more quest has no place in that order. The first time you see a World Gate that has gone dark, in the Hall of Worlds or on a planet, **The Broken Gates** is added to your Quest Log: go back to the inn and ask Garrick what he knows about it (see [Dark gates and runes](dark-gates)). Talking to him is all it takes, and what he said stays in the log to read again. On a planet, while you follow the quest, the maps show a yellow dot for the nearest gate back to the Hall. If you abandon it, it comes back when you next see a dark gate after leaving the inn.
 
 Steps count only in order, while the quest is under way: something done early has to be done again. If your pack is too full for a reward, Garrick keeps it until you have made room: put on the belt and tie the pouch to it. The cook hands out the eggs, water and recipe only once: if you give that quest up and take it again, you are just taught the recipe. The candles are for standing on a table, not for carrying, so take a light spell or a lantern into the dark. See [magic](magic) for designing spells and [alchemy](alchemy) for what to do with a mortar and pestle.

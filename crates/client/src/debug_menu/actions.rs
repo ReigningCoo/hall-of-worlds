@@ -18,6 +18,7 @@ pub enum DebugAction {
     CreateMob,
     DetectMobs,
     DevArea,
+    DialTheKey,
     DrawingStates,
     ForgetMap,
     FreezeMobs,
@@ -32,6 +33,7 @@ pub enum DebugAction {
     Herbs,
     ItemPictures,
     KeyForThisDoor,
+    KnowEveryRune,
     LearnSkills,
     LightningNow,
     LightningStrikeHere,
@@ -69,6 +71,8 @@ pub(super) struct Facts {
     pub detecting: bool,
     pub god_mode: bool,
     pub has_won: bool,
+    /// Whether the character knows every rune.
+    pub knows_runes: bool,
     pub truesight: bool,
     pub freezing: bool,
     pub teleporting: bool,
@@ -90,7 +94,7 @@ pub(super) struct Facts {
 impl DebugAction {
     /// Every action, in the order the menu lists them: by group (`Group`),
     /// then as the owner ordered each group.
-    pub(super) const ALL: [Self; 51] = [
+    pub(super) const ALL: [Self; 53] = [
         // Display
         Self::ShowDebugInfo,
         Self::LightningNow,
@@ -119,6 +123,8 @@ impl DebugAction {
         Self::Herbs,
         Self::Alignment,
         Self::HasWon,
+        Self::KnowEveryRune,
+        Self::DialTheKey,
         // Mobs
         Self::CreateMob,
         Self::ExamineMob,
@@ -234,6 +240,7 @@ impl DebugAction {
             | Self::ShowPuzzleParts
             | Self::SetTrapHere
             | Self::SaveArea
+            | Self::DialTheKey
             | Self::FogHere => facts.view == GameView::Dungeon,
             // A town is known from the start, and would only come straight back.
             Self::ForgetMap => !facts.in_town,
@@ -252,6 +259,7 @@ impl DebugAction {
             Self::DetectMobs => Some(facts.detecting),
             Self::GodMode => Some(facts.god_mode),
             Self::HasWon => Some(facts.has_won),
+            Self::KnowEveryRune => Some(facts.knows_runes),
             Self::Truesight => Some(facts.truesight),
             Self::FreezeMobs => Some(facts.freezing),
             Self::ShowDebugInfo => Some(facts.showing_info),

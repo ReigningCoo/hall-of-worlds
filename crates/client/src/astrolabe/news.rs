@@ -1,7 +1,7 @@
 //! Keeps what the server says the player's Astrolabe is set to.
 
 use bevy::prelude::*;
-use shared::protocol::{GateNews, ServerMessage};
+use shared::protocol::{BeyondNews, GateNews, ServerMessage};
 
 use crate::common::Astrolabe;
 use crate::connection::FromServer;
@@ -17,13 +17,23 @@ pub(super) fn read_server(
                 astrolabe.set_if_neq(Astrolabe::default());
             }
             &ServerMessage::Gates(GateNews::Astrolabe(chosen)) => {
-                astrolabe.set_if_neq(Astrolabe::at(chosen));
+                let answers = astrolabe.answers;
+                astrolabe.set_if_neq(Astrolabe {
+                    answers,
+                    ..Astrolabe::at(chosen)
+                });
             }
             &ServerMessage::Gates(GateNews::NoGate(code)) => {
                 astrolabe.set_if_neq(Astrolabe {
                     code: Some(code),
-                    gate: None,
+                    ..default()
                 });
+            }
+            ServerMessage::Gates(GateNews::Beyond(news)) => {
+                let answers = *news == BeyondNews::Answers;
+                if astrolabe.answers != answers {
+                    astrolabe.answers = answers;
+                }
             }
             _ => {}
         }

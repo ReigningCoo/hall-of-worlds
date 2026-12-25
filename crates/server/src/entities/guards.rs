@@ -39,6 +39,14 @@ pub(crate) struct GateGuard {
     gone_at: Option<u64>,
 }
 
+/// Whether the guards of this world's broken gate are about now, for whoever is
+/// near it.
+pub(crate) fn guards_about(world: &ServerWorld) -> bool {
+    let mobs = world.populations.0.values().flat_map(|here| &here.mobs);
+    let mut guards = mobs.filter_map(|mob| mob.guard.as_ref());
+    guards.any(|guard| !guard.leaving)
+}
+
 /// Every tick, once the live areas are worked out: sees off guards whose gate
 /// needs them no more, and brings those it lacks.
 pub(super) fn mind_guards(clients: &[Client], world: &mut ServerWorld) {

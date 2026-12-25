@@ -3,6 +3,7 @@
 
 use bevy::prelude::*;
 use shared::dark_gate::{RECOVERY_TICKS, RESPITE_TICKS};
+use shared::hall::RUNES;
 use shared::protocol::{ClientMessage, DevGates, DevMobTool, ServerMessage};
 
 use super::{DebugAction, DebugMenu, OpenPanels};
@@ -160,6 +161,14 @@ pub(super) fn run_actions(
             DebugAction::HasWon => {
                 let won = DevGates::Won(!endgame.won);
                 to_server.write(ToServer(ClientMessage::DevGates(won)));
+            }
+            DebugAction::KnowEveryRune => {
+                let every = endgame.runes.iter().count() == RUNES.len();
+                let runes = DevGates::Runes(!every);
+                to_server.write(ToServer(ClientMessage::DevGates(runes)));
+            }
+            DebugAction::DialTheKey => {
+                to_server.write(ToServer(ClientMessage::DevGates(DevGates::DialKey)));
             }
             DebugAction::WorldTime | DebugAction::SunsAndMoons => {
                 open.toggle(action, &mut commands, &mut dom, &nodes);

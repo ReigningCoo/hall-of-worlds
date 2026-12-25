@@ -14,4 +14,9 @@ pub enum DevGates {
     Skip { ticks: u32 },
     /// Whether the player's character has won.
     Won(bool),
+    /// The character knows every rune, or none.
+    Runes(bool),
+    /// The Astrolabe answers as if the player, standing at it, had dialled the
+    /// key to what lies beyond the Hall. The key is told to nobody.
+    DialKey,
 }

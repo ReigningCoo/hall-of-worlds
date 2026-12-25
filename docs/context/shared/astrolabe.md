@@ -8,7 +8,8 @@ Choosing on the Astrolabe in The Way Inn's foyer ([the endgame](../endgame.md)):
 
 ## Public API
 
-- `AstrolabeAsk` (in `ClientMessage::Astrolabe`): `Turn { forward }` (a hand), `Planet { seed }` (the window), `Rune { at, from, to }` (`from`: what the client saw there), `Close`.
+- `AstrolabeAsk` (in `ClientMessage::Astrolabe`): `Turn { forward }` (a hand), `Planet { seed }` (the window), `Rune { at, from, to }` (`from`: what the client saw there), `Beyond(TriedKey)` (eight runes, an address longer than a gate's), `Close`.
+- `can_go_longer(KnownRunes)`: whether the longer address is offered: 8 runes known, whichever they are, so that it says nothing of the key.
 - `dialled(GateCode) -> Dialled::{Gate(GatePlace), Nowhere}`: what an address leads to.
 - `in_reach(floor index, Spot)`: whether someone stands at it, on the ground floor and near enough to any cell of it. The entrance door's cell is in reach.
 - `turned(GatePlace, forward)`: the planet's next gate or the one before, round all 8.
@@ -25,5 +26,5 @@ Choosing on the Astrolabe in The Way Inn's foyer ([the endgame](../endgame.md)):
 
 ## Notes
 
-- The key to what lies beyond the Hall (`rune::BeyondKey`) isn't dialled here yet: it is to be one more `Dialled`. Being a rune longer than a gate's address, it needs an ask of its own.
+- The key to what lies beyond the Hall (`rune::BeyondKey`) isn't a `Dialled`: being a rune longer than a gate's address, it has an ask of its own, which only the server can judge.
 - An address that is no gate's is never kept: only gates are saved, so nobody can be shut in the inn for good.

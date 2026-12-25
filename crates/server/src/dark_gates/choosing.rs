@@ -23,6 +23,11 @@ pub(crate) fn choose_on_astrolabe(
         client.put_back_astrolabe();
         return true;
     }
+    if let AstrolabeAsk::Beyond(tried) = ask
+        && client.at_astrolabe()
+    {
+        return super::beyond::try_beyond(client, world, tried);
+    }
     let Some(code) = asked_code(client, ask) else {
         debug!("Refused {ask:?} of an Astrolabe");
         return client.tell_astrolabe_news(GateNews::Unmoved);
@@ -62,13 +67,13 @@ fn asked_code(client: &Client, ask: AstrolabeAsk) -> Option<GateCode> {
             let now = client.endgame.nowhere.unwrap_or(gate.code());
             astrolabe::changed(now, client.endgame.saved.runes, (at, from, to))
         }
-        AstrolabeAsk::Close => None,
+        AstrolabeAsk::Beyond(_) | AstrolabeAsk::Close => None,
     }
 }
 
 impl Client {
     /// Whether they stand at the Astrolabe.
-    fn at_astrolabe(&self) -> bool {
+    pub(super) fn at_astrolabe(&self) -> bool {
         let visit = self.visit.as_ref().filter(|visit| visit.id().is_inn());
         visit.is_some_and(|visit| astrolabe::in_reach(visit.index(), visit.spot()))
     }
@@ -100,7 +105,7 @@ impl Client {
         self.tell_astrolabe_news(GateNews::ShutIn)
     }
 
-    fn tell_astrolabe_news(&self, news: GateNews) -> bool {
+    pub(super) fn tell_astrolabe_news(&self, news: GateNews) -> bool {
         self.link.send(&ServerMessage::Gates(news))
     }
 }

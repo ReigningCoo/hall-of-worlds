@@ -18,11 +18,14 @@ pub(super) struct GatesParams {
     /// Runes their character is to know, by number (0 to 31).
     #[serde(default)]
     learn: Vec<u8>,
+    /// Whether their character has won, from now on.
+    won: Option<bool>,
 }
 
-/// `server.gates { "player": 0, "skip": 1200, "learn": [3, 17] }`: the
-/// gates of the player's planet, the last of them relit, and the runes their
-/// character knows, whether they have won and whether dark gates work for them.
+/// `server.gates { "player": 0, "skip": 1200, "learn": [3, 17], "won": true }`:
+/// the gates of the player's planet, the last of them relit, and the runes
+/// their character knows, whether they have won and whether dark gates work for
+/// them.
 pub(super) fn gates(
     In(request): In<Option<Value>>,
     mut connections: ResMut<Connections>,
@@ -32,6 +35,7 @@ pub(super) fn gates(
         player,
         skip,
         learn,
+        won,
     } = params(request)?;
     let client = connections
         .clients_mut()
@@ -47,6 +51,9 @@ pub(super) fn gates(
     if !learn.is_empty() {
         (learn.into_iter()).for_each(|rune| client.endgame.saved.runes.learn(rune));
         client.send_endgame();
+    }
+    if let Some(won) = won {
+        client.set_won(won);
     }
     let planet = GateAddress::for_world(world.seed, 0).map(GateAddress::seed);
     let relit = planet.and_then(|planet| world.dark_gates.last_relit(planet));

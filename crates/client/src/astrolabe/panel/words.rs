@@ -38,6 +38,7 @@ pub(super) fn hint(more: More, code: GateCode, known: KnownRunes, planets: usize
         More::Planets if planets == 0 => "You have visited no planets yet.",
         More::Planets => "The planets you have visited:",
         More::Runes { .. } => "Change it to:",
+        More::Longer(_) => "Eight different runes, in order:",
         More::Nothing => match known.iter().count() {
             0 => "You know no runes yet, so you can't change any.",
             1 => "You know one rune. Changing one takes two.",

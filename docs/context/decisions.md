@@ -287,3 +287,12 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - A creature the ice thaws under makes for the nearest side before anything else, and rests there if it was at rest.
 - What a mob no save keeps (a split-off half, a quest's extra) had picked up lies on the ground once its level is let go of.
 - A body or bag left past the planet's seam lies at its place round the planet, where players walk to.
+
+## 2026-12-25: The address beyond the Hall, and groups at mixed stages (Claude's choices, for the owner to check)
+
+- **The longer address is offered at 8 known runes**, whichever they are. Offering it only to those who know the key's own eight would tell them so.
+- **Five tries, then one each 10 minutes** of the character's server's time. Someone who somehow knew which eight runes would still need months to go through their orders.
+- **What answers:** gold rings coming out of a small light in the black crystal, and "Something answers, from somewhere beyond the Hall. The way there isn't open yet, so you leave the inn as before."
+- **A winner held back by a group mate sees gates as broken as they do**, on the maps and in the Astrolabe too, and is told as soon as that changes.
+- **A winner exploring at a dark gate where guards are about for someone else** arrives 30 cells off, as others do.
+- **Dial the Key** (debug menu) has the Astrolabe answer without setting or showing the key, for Owners and Admins only.

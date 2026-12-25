@@ -20,6 +20,7 @@ fn each_telling_takes_the_last_ones_place() {
     let own = GateNews::Own {
         runes: KnownRunes::default(),
         won: true,
+        past: false,
         learnt: None,
     };
     for news in [
@@ -32,5 +33,6 @@ fn each_telling_takes_the_last_ones_place() {
     world.run_system_once(read_server).unwrap();
     let near: Vec<u32> = world.resource::<BrokenGates>().0.keys().copied().collect();
     assert_eq!(near, [9]);
-    assert!(world.resource::<OwnEndgame>().won);
+    let own = world.resource::<OwnEndgame>();
+    assert!(own.won && !own.past, "held back by their group");
 }

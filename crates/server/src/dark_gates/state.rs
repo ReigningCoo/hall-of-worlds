@@ -1,8 +1,9 @@
 //! A player's own part in the endgame: what is saved of it, and what their
 //! client has been told of the gates near them.
 
-use shared::hall::GateCode;
+use shared::hall::{GateCode, RUNES};
 use shared::protocol::{BrokenGate, ChosenGate, GateNews, ServerMessage};
+use shared::rune::KnownRunes;
 
 use crate::connections::Client;
 use crate::storage::EndgameSave;
@@ -24,6 +25,8 @@ pub(crate) struct Endgame {
     pub(super) nowhere: Option<GateCode>,
     /// The dark gate they stand in, told that it is.
     pub(super) refused_by: Option<u32>,
+    /// Whether they were last told that dark gates work for them.
+    told_past: bool,
 }
 
 impl Endgame {
@@ -47,10 +50,24 @@ impl Client {
     }
 
     /// The same whenever it changes: `learnt` is a rune just learnt.
-    pub(super) fn tell_own(&self, learnt: Option<u8>) -> bool {
+    pub(super) fn tell_own(&mut self, learnt: Option<u8>) -> bool {
         let EndgameSave { won, runes, .. } = self.endgame.saved;
-        self.link
-            .send(&ServerMessage::Gates(GateNews::Own { runes, won, learnt }))
+        let past = self.past_dark_gates();
+        self.endgame.told_past = past;
+        self.link.send(&ServerMessage::Gates(GateNews::Own {
+            runes,
+            won,
+            past,
+            learnt,
+        }))
+    }
+
+    /// Tells them again if their group has changed whether dark gates work for
+    /// them.
+    pub(super) fn tell_if_held_back(&mut self) {
+        if self.endgame.told_past != self.past_dark_gates() {
+            self.tell_own(None);
+        }
     }
 
     /// Whether dark gates work for the player: they have won, and so has
@@ -59,8 +76,21 @@ impl Client {
         self.endgame.saved.won && !self.held_back()
     }
 
+    /// Developer tools: the character knows every rune, or none, and any
+    /// recovering gate may teach them again.
+    pub(crate) fn know_runes(&mut self, all: bool) -> bool {
+        let own = &mut self.endgame.saved;
+        own.runes = KnownRunes::default();
+        own.learnt.clear();
+        if all {
+            (0..RUNES.len() as u8).for_each(|rune| own.runes.learn(rune));
+        }
+        self.unsaved = true;
+        self.tell_own(None)
+    }
+
     /// Developer tools: whether the character has won.
-    pub(super) fn set_won(&mut self, won: bool) -> bool {
+    pub(crate) fn set_won(&mut self, won: bool) -> bool {
         self.endgame.saved.won = won;
         // The gates near may let them through now, or no longer.
         self.endgame.look_at = 0;

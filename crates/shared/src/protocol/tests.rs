@@ -280,6 +280,9 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
         ClientMessage::DevGates(DevGates::Relight),
         ClientMessage::DevGates(DevGates::Skip { ticks: 72_000 }),
         ClientMessage::DevGates(DevGates::Won(true)),
+        ClientMessage::DevGates(DevGates::Runes(true)),
+        ClientMessage::DevGates(DevGates::DialKey),
+        ClientMessage::Astrolabe(AstrolabeAsk::Beyond(crate::rune::TriedKey([31; 8]))),
         ClientMessage::Astrolabe(AstrolabeAsk::Turn { forward: true }),
         ClientMessage::Astrolabe(AstrolabeAsk::Planet { seed: 77 }),
         ClientMessage::Astrolabe(AstrolabeAsk::Rune {
@@ -941,11 +944,14 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
         ServerMessage::Gates(GateNews::Own {
             runes: crate::rune::KnownRunes::default(),
             won: true,
+            past: false,
             learnt: Some(31),
         }),
         ServerMessage::Gates(GateNews::Dark),
         ServerMessage::Gates(GateNews::NoGate(crate::hall::GateCode([31; 7]))),
         ServerMessage::Gates(GateNews::Unmoved),
+        ServerMessage::Gates(GateNews::Beyond(BeyondNews::Answers)),
+        ServerMessage::Gates(GateNews::Beyond(BeyondNews::Resting { ticks: 12_000 })),
         ServerMessage::Gates(GateNews::ShutIn),
         ServerMessage::Gates(GateNews::Astrolabe(ChosenGate {
             place: 175_562_835,

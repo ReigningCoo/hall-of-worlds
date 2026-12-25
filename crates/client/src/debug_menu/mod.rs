@@ -10,6 +10,7 @@ mod run;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use shared::hall::RUNES;
 use shared::movement::Step;
 
 use crate::common::{
@@ -161,6 +162,7 @@ impl FactSources<'_> {
             detecting: self.detect.0,
             god_mode: self.god.0,
             has_won: self.endgame.won,
+            knows_runes: self.endgame.runes.iter().count() == RUNES.len(),
             truesight: self.truesight.0,
             freezing: self.freeze.0,
             teleporting: *self.mode == ClickMode::Teleport,

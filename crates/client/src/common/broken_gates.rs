@@ -22,4 +22,7 @@ pub struct BrokenGates(pub BTreeMap<u32, BrokenGate>);
 pub struct OwnEndgame {
     pub runes: KnownRunes,
     pub won: bool,
+    /// Whether dark gates work for them: a group with someone who hasn't won
+    /// holds them back.
+    pub past: bool,
 }

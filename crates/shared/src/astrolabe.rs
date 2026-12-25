@@ -12,7 +12,7 @@ use std::collections::BTreeSet;
 use crate::hall::{GateAddress, GateCode, GatePlace};
 use crate::inn;
 use crate::potion::COLLECT_REACH;
-use crate::rune::KnownRunes;
+use crate::rune::{BEYOND_LENGTH, KnownRunes, TriedKey};
 use crate::spot::Spot;
 use crate::world_gate::WORLD_GATES;
 
@@ -26,12 +26,15 @@ pub enum AstrolabeAsk {
     Planet { seed: u32 },
     /// Changing the rune at `at` along the address, seen as `from`, to `to`.
     Rune { at: u8, from: u8, to: u8 },
+    /// Eight runes, a longer address than any gate's: the server alone knows
+    /// whether anything answers it (`GateNews::Beyond`).
+    Beyond(TriedKey),
     /// Leaving it: an address that leads nowhere goes.
     Close,
 }
 
-/// What an address leads to. The key to what lies beyond the Hall
-/// (`rune::BeyondKey`), a rune longer, is to be one more of these.
+/// What a gate's address leads to. The key to what lies beyond the Hall, a rune
+/// longer, is asked by itself (`AstrolabeAsk::Beyond`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dialled {
     Gate(GatePlace),
@@ -87,6 +90,12 @@ pub fn changed(
     }
     *rune = to;
     Some(code)
+}
+
+/// Whether the longer address can be tried at all: once enough runes are known
+/// to fill it, whichever they are, so that it says nothing of the key.
+pub fn can_go_longer(known: KnownRunes) -> bool {
+    known.iter().count() >= BEYOND_LENGTH
 }
 
 #[cfg(test)]

@@ -50,7 +50,7 @@ mod foes;
 mod forget_spawn;
 mod gaze;
 mod gear;
-mod guards;
+pub(crate) mod guards;
 mod harmed;
 mod harmed_by;
 mod heal;

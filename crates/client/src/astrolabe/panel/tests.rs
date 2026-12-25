@@ -1,8 +1,10 @@
 use bevy::prelude::*;
 use shared::astrolabe::AstrolabeAsk;
 use shared::hall::{CODE_LENGTH, GatePlace, RUNES};
-use shared::rune::KnownRunes;
+use shared::protocol::BeyondNews;
+use shared::rune::{BEYOND_LENGTH, KnownRunes, TriedKey};
 
+use super::longer::{Longer, answer_words};
 use super::markup::ASTROLABE;
 use super::press::press;
 use super::state::{More, Open};
@@ -17,7 +19,11 @@ fn knowing(runes: &[u8]) -> KnownRunes {
 #[test]
 fn its_markup_is_good() {
     ASTROLABE.assert_good();
-    for (kind, count) in [("rune", CODE_LENGTH), ("pick", RUNES.len())] {
+    for (kind, count) in [
+        ("rune", CODE_LENGTH),
+        ("pick", RUNES.len()),
+        ("place", BEYOND_LENGTH),
+    ] {
         for at in 0..count {
             let id = format!("id=\"{kind}{at}\"");
             assert!(ASTROLABE.source.contains(&id), "{id}");
@@ -74,4 +80,39 @@ fn it_says_why_nothing_can_be_changed() {
     assert!(says(&absent[..2]).contains("none of these"));
     assert!(says(&[code.0[0], absent[0]]).contains("glowing"));
     assert!(leads(None).contains("No gate"));
+}
+
+#[test]
+fn a_longer_address_is_dialled_once_its_places_are_full() {
+    let mut open = Open::new(Entity::PLACEHOLDER);
+    let code = GatePlace::from_number(5).code();
+    let known = knowing(&[1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    let mut press = |name: &str| press(&mut open, (name, None), code, known);
+    assert_eq!(press("longer"), None);
+    for rune in 1..=8 {
+        assert_eq!(press("dial"), None, "not full");
+        // Twice, and one never learnt: neither goes in.
+        for pick in [rune, rune, 20] {
+            assert_eq!(press(&format!("pick{pick}")), None);
+        }
+    }
+    let ask = |runes| Some(AstrolabeAsk::Beyond(TriedKey(runes)));
+    assert_eq!(press("dial"), ask([1, 2, 3, 4, 5, 6, 7, 8]));
+    press("place2");
+    assert_eq!(press("dial"), None);
+    press("pick9");
+    assert_eq!(press("dial"), ask([1, 2, 9, 4, 5, 6, 7, 8]));
+    // Anything else on the panel puts it away.
+    press("window");
+    assert_eq!(press("dial"), None);
+    assert_eq!(open.more, More::Planets);
+    assert_ne!(open.more, More::Longer(Longer::default()));
+}
+
+#[test]
+fn it_says_what_came_of_the_longer_address() {
+    assert!(answer_words(BeyondNews::Answers).contains("Something answers"));
+    let words = |ticks| answer_words(BeyondNews::Resting { ticks });
+    assert!(words(1).ends_with("in 1 minute."));
+    assert!(words(1_201).ends_with("in 2 minutes."));
 }

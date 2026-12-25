@@ -284,6 +284,7 @@ fn a_characters_runes_and_victory_are_kept() {
     let told = GateNews::Own {
         runes,
         won: true,
+        past: true,
         learnt: None,
     };
     assert!(test.welcome.contains(&ServerMessage::Gates(told)));

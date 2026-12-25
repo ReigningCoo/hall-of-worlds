@@ -17,6 +17,8 @@ use crate::widgets::INK;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) enum PanelPicture {
     Rune(u8, RuneLook),
+    /// A place for a rune with none in it.
+    Empty,
     Hand {
         left: bool,
     },
@@ -92,6 +94,13 @@ fn draw(picture: PanelPicture) -> Image {
             let place = |[x, y]: [f32; 2]| heel + Vec2::new(x * side, -y) * HAND_LENGTH;
             let hand = HAND.map(|(from, to, half)| (place(from), place(to), half * HAND_LENGTH));
             lines(PALM, &hand, GOLD, true, None)
+        }
+        PanelPicture::Empty => {
+            let line = |from: f32, to: f32| {
+                let y = RUNE.y / 2.0 + STEP * 2.0;
+                (Vec2::new(from, y), Vec2::new(to, y), RUNE_HALF)
+            };
+            lines(RUNE, &[line(10.0, RUNE.x - 10.0)], STONE, false, None)
         }
         PanelPicture::Rune(rune, look) => {
             let strokes = RUNE_STROKES[usize::from(rune & 31)].iter();
