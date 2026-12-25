@@ -220,6 +220,7 @@ impl Item {
             None => BottleForm::new(liquid, 0),
         };
         self.quality = bottle.is_empty().then_some(bottle.quality);
+        self.inn.drink &= !bottle.is_empty();
         self.condition = Default::default();
         self.decay = Default::default();
         self.form = Some(ItemForm::Bottle(bottle));

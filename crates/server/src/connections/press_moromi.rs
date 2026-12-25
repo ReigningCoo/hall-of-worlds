@@ -36,6 +36,9 @@ pub(super) fn land_moromi(client: &mut Client, world: &mut ServerWorld) -> bool 
         };
         bottle = pressed_into(bottle, Liquid::SoySauce);
         bottle.quality = quality;
+        if moromi.makes_inns() {
+            bottle.made_from_inns();
+        }
         if let Err(item) = client.inventory.give(bottle, world.stacks, &mut new_id) {
             crate::ground::put_down(client, world, item);
             client.ground_told.again = true;

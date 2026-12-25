@@ -31,13 +31,23 @@ Click or tap it to choose for yourself: another planet you have been to, any of 
 ## Inside
 
 - **The main room**: tables, booths along one side and private rooms along the other, fireplaces, and the staircase up in the middle.
-- **The bar**: at the counter, a drinking vessel you carry is filled from the wine, spirits and casks stored behind it. Drinks poured into your own vessel are free, and the racks fill up again by themselves. The barkeeps also sell a tankard of ale, a cup of cider or a cup of wine, vessel and all: talk to one and press Trade. They buy nothing.
+- **The bar**: at the counter, a drinking vessel you carry is filled from the wine, spirits and casks stored behind it. Drinks poured into your own vessel are free to drink here, and the racks fill up again by themselves. The barkeeps also sell a tankard of ale, a cup of cider or a cup of wine, vessel and all: talk to one and press Trade. Most of the price is a deposit on the vessel: sell it back empty to a barkeep or a waiter and you get that part back. They buy nothing else.
 - **The kitchen, brewing and ageing rooms**: the kitchen is through the open arch behind the bar. The brewing room has a door of its own, and the ageing room is reached through it. They have hearths, an alchemy bench and casks to [cook](cooking), brew and ferment with.
 - **Your own room**: upstairs, a bedroom that is yours alone, with two beds and a chest (larger rooms more beds, chests and a wardrobe). What you leave in it is kept, and it is the same room whichever world you came from. Nobody else sees you in it. You can furnish it with furniture you make ([woodwork](woodwork#furniture-in-your-room)), and your [companions](companions#keeping-companions-at-the-way-inn) wait there when you don't take them along, a hireling by each bed and a pet in each pet basket. Those with you wait there too while you are in the Hall of Worlds or the inn, and hirelings there mend their own things.
 - **Waking after dying**: unless you play on Ironman, you wake in your own bed here when you [die](difficulty#dying), wherever it was. On Hard, what you drop on the world map, in the Hall of Worlds or in the inn is in your room's chest.
 - **Larger rooms**: you have one room at a time, and can buy a larger one from Garrick or a barkeep: talk to them and choose one (never a smaller one than you have). You give up your old room, and everything in it moves into the new one: bags on the floor keep their places from the door, and what was in its chests and wardrobe, and furniture you had put down, goes into the new room's chests and wardrobe. Buy it from outside your room, and call any companions kept there first if the new room has no bed or basket for them. A larger room has a bigger bed and more chests. Its door always stands open to you and nobody else, and it is the same room on every world, as your first one is.
 
 The inn is shared with up to 30 other travellers at a time; when it is full, a new copy of it opens. Going in, you join the copy someone in your group is in, if it has room. Anything left lying in its public rooms is cleared away after a couple of minutes, so don't leave things on the floor.
+
+## What you can take with you
+
+What you haven't paid for is the inn's, and stays there when you leave:
+
+- **The inn's own things**: drinks and casks from its racks, tools from its benches, and anything cooked or brewed with any of them in it. They go wherever you keep them, your own room included. Their popup says they are The Way Inn's, and they can't be sold, traded or given to a companion.
+- **What they did to you**: the effects of the inn's food and drink end as you step out, and so does being drunk on its drinks.
+- **The inn's drink in your own vessel** is poured away. The vessel stays yours.
+
+What is yours goes with you: anything you bought or were given, and anything you made from your own ingredients, even on the inn's hearths and with its tools. Your own drink left in one of the inn's casks stays with the cask, so pour it into your own first. Logging out in the inn, or waking there after dying, isn't leaving.
 
 ## The folk
 
@@ -47,7 +57,7 @@ The inn is never empty:
 - **Staff** in uniform, each with a name: cooks at the kitchen's hearths, bar staff behind the counter, waiters carrying orders between the tables, the kitchen and the bar, and cleaners clearing up crumbs, spills and anything left lying.
 - **Garrick Tailor**, the innkeeper: a bearded man in plain but finely made clothes, who walks the main room, stops his staff for a word and sometimes chats with the patrons.
 
-Point at any of them to see their name, and click or tap one to talk to them: you walk up to them and a panel opens with what they have to say. Garrick has quests for you, the cook and the barkeeps help with his quests, and a barkeep's panel has a Trade button.
+Point at any of them to see their name, and click or tap one to talk to them: you walk up to them and a panel opens with what they have to say. Garrick has quests for you, the cook and the barkeeps help with his quests, and a barkeep's or waiter's panel has a Trade button.
 
 ## Garrick's quests
 

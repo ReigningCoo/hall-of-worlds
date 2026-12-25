@@ -28,6 +28,7 @@ mod comings;
 mod duties;
 mod errands;
 mod garrick;
+mod hold;
 mod keeper;
 mod mess;
 mod patron;
@@ -41,6 +42,7 @@ mod uniform;
 mod waiter;
 mod welcome;
 
+pub(crate) use hold::{TALKED_TO, TRADING, hold_staff};
 pub(crate) use patron::populate_folk;
 pub(crate) use role::{Aim, InnRole, Job};
 pub(crate) use run::{Standing, run_folk};

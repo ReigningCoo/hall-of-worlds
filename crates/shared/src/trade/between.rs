@@ -226,9 +226,9 @@ impl Side {
 
 /// Whether something can be traded to another character: anything but a
 /// quest item or something holding one (quest items are the character's
-/// own). Coins can, unlike to a shop.
+/// own) or The Way Inn's own things (`item::OfInn`). Coins can, unlike to a shop.
 pub fn for_trade(item: &Item) -> bool {
-    !item.holds_quest_item() && !item.holds_locked()
+    !item.holds_quest_item() && !item.holds_locked() && !item.holds_inns()
 }
 
 /// Whether `outer` has `id` inside it, at any depth, also stacked on

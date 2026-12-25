@@ -350,3 +350,24 @@ fn a_pelican_circulates_a_powder_into_a_purer_one() {
         other => panic!("{other:?}"),
     }
 }
+
+#[test]
+fn what_is_made_from_the_inns_things_is_the_inns() {
+    for inns in [true, false] {
+        let mut test = TestClient::new();
+        test.enter_a_castle();
+        let order = carrying(&mut test, true, 1);
+        let mut carried = test.client.inventory.items.iter_mut();
+        let herbs = carried.find(|placed| placed.item.id == Id::for_test(91));
+        herbs.expect("the herbs").item.inn.own = inns;
+        test.send(&[ClientMessage::Alchemy(order)]);
+        run(&mut test, GRINDING_TICKS, false);
+        let carried = &test.client.inventory.items;
+        let made = carried
+            .iter()
+            .find(|placed| placed.item.kind == ItemKind::Ointment)
+            .expect("an ointment");
+        assert_eq!(made.item.holds_inns(), inns);
+        assert!(test.client.inventory.find(Id::for_test(93)).is_some());
+    }
+}

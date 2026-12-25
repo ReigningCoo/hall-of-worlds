@@ -370,6 +370,14 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - **A winner exploring at a dark gate where guards are about for someone else** arrives 30 cells off, as others do.
 - **Dial the Key** (debug menu) has the Astrolabe answer without setting or showing the key, for Owners and Admins only.
 
+## 2026-12-25: The Way Inn's own things (Claude's choices, for the owner to check)
+
+- **Any of the inn's in a mix makes all of it the inn's**, however little.
+- **Ash** from the inn's hearths goes by what was cooked: with one's own ingredients it is one's own.
+- **The deposit is what the vessel alone cost**, in whole copper. Haggling the price down lowers it by the same share, and a tip doesn't raise it.
+- **A deposit goes no further than a shop:** a vessel sold to a town's shop has none after. Traded between players it keeps it.
+- **The inn's staff stand still** for 8 seconds when talked to, and barkeeps and waiters while traded with and 2 seconds after.
+
 ## 2026-12-25: Companions and groups (Claude's choices, to check)
 
 - A pet has a hireling's leash on Follow and Guard me, but none while it guards a spot or is out scouting. One following a scent gives up once it is itself that far from its owner. Someone escorted has no leash, as before.

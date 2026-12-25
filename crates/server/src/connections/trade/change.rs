@@ -4,7 +4,7 @@
 //! is told of is one that could be completed now.
 
 use shared::protocol::TradeAsk;
-use shared::trade::{Refusal, Share, ShopTrade, for_sale};
+use shared::trade::{Refusal, Share, ShopTrade};
 
 use super::terms_rates;
 use crate::connections::Client;
@@ -39,7 +39,7 @@ pub(super) fn changed(
             if found.holds_locked() {
                 return Err(Refusal::Locked);
             }
-            if !terms.buys() || !for_sale(&found) || !client.may_take_off(item) {
+            if !trade.buys(&found) || !client.may_take_off(item) {
                 return Err(Refusal::NotForSale);
             }
             trade.selling.push(share);

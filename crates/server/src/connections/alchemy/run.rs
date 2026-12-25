@@ -19,8 +19,8 @@ use shared::item::ItemKind;
 use shared::protocol::Alchemised;
 use shared::rng::Seed;
 
-use super::product::give_product;
-use super::use_up::use_up;
+use super::product::{give_product, marked};
+use super::use_up::{use_up, uses_inns};
 use crate::ServerWorld;
 use crate::connections::alchemy_bench::order_bench;
 use crate::connections::bench::wear_tool;
@@ -79,6 +79,7 @@ pub(crate) fn alchemy_run(
     for fungus in fungi_in_order(hands.inventory(), order) {
         hands.handle_fungus(fungus, tick);
     }
+    let inns = uses_inns(hands.inventory(), order);
     let bottles = use_up(hands, world, order);
     let mut rng = Seed::new(new_id().seed().value()).rng();
     let chance_roll = rng.range_u64(0, u64::from(CERTAIN)) as u32;
@@ -95,13 +96,13 @@ pub(crate) fn alchemy_run(
             hands.learn_lesson(planned);
             salt = planned.salt;
             if salt > 0 {
-                hands.give(world, new_salt(salt, new_id()));
+                hands.give(world, marked(new_salt(salt, new_id()), inns));
             }
             if planned.alum > 0 {
                 let alum = new_solid(ItemKind::Alum, planned.alum, new_id());
-                hands.give(world, alum);
+                hands.give(world, marked(alum, inns));
             }
-            give_product(hands, world, product, quality, bottles)
+            give_product(hands, world, product, (quality, inns), bottles)
         }
     };
     for apparatus in &planned.practised {

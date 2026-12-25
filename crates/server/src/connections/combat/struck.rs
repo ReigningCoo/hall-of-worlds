@@ -116,7 +116,7 @@ pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorl
     // is still to start too, so no poison can kill again.
     (client.sheet.effects.0).retain(|effect| !effect.ends_at_death());
     client.sheet.later.forget(Effect::ends_at_death);
-    client.sheet.alcohol.revived();
+    client.sheet.revive_alcohol();
     client.sheet.vitals.fill();
     client.unsaved = true;
     let difficulty = client.playing_on();

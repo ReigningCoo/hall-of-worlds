@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use shared::cooking::{CookOrder, OrderInput, cut_down, cuts, drawn};
 use shared::id::Id;
-use shared::item::ItemKind;
+use shared::item::{Item, ItemKind};
 use shared::pour::BOTTLE_ML;
 
 use super::cook_kitchen::KitchenHere;
@@ -15,6 +15,24 @@ use crate::ServerWorld;
 use crate::connections::hands::{Hands, change_one};
 use crate::ids::new_id;
 use crate::sites::{bench_tools, keep_bench};
+
+/// Whether anything `order` uses is The Way Inn's own (`item::OfInn`), and so
+/// what it makes: its food and drink, not the hearth and tools.
+pub(super) fn uses_inns(hands: &impl Hands, order: &CookOrder, here: &KitchenHere) -> bool {
+    let inputs =
+        (order.steps.iter().flat_map(|step| &step.inputs)).filter_map(|input| match input {
+            OrderInput::Food { stack, .. }
+            | OrderInput::Liquid { stack, .. }
+            | OrderInput::Weighed { stack, .. } => Some(*stack),
+            OrderInput::WaterFaced { .. } => None,
+        });
+    let sources = order.sources.iter().flatten().copied();
+    inputs.chain(sources).chain(order.culture).any(|id| {
+        let carried = hands.inventory().find(id);
+        let found = carried.or_else(|| here.storage.iter().find(|item| item.id == id));
+        found.is_some_and(Item::makes_inns)
+    })
+}
 
 /// Takes what one run of `order` uses at `here`.
 pub(super) fn use_up(

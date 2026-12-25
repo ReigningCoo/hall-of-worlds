@@ -51,6 +51,9 @@ pub struct Trading {
     pub asking: bool,
     /// The shop's rates for this character, and its kind, once told.
     pub terms: Option<(Rates, BuildingKind)>,
+    /// With The Way Inn's folk, who buy only empty vessels sold at the bar
+    /// (`ShopTrade::bar`).
+    pub bar: bool,
     /// What is being sold or offered, still carried: shares of it (one of a
     /// stack alone, or part of a counted one).
     pub selling: Vec<Share>,

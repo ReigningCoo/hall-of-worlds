@@ -4,17 +4,40 @@
 //! cask's drink and clocks: `cask.rs`); a
 //! full bottle's how good the bottle itself is; a
 //! yeast's when each in the stack next needs feeding (`yeast.rs`); cooked
-//! food's foods, diet labels and rest (`food.rs`).
+//! food's foods, diet labels and rest (`food.rs`); last, whether it is The Way
+//! Inn's own, or the deposit the inn pays back for it.
 
-use shared::item::{Item, ItemKind};
+use shared::item::{Item, ItemKind, OfInn};
 use shared::lang::{Args, Lang};
 use shared::pour::Held;
 
-use crate::common::written;
+use crate::common::{coins_words, written};
 
 /// What the language files say of this kind of item, if anything. A stack's
 /// is its top's.
 pub(super) fn about(item: &Item, lang: &Lang) -> Option<String> {
+    let lines: Vec<String> = (what_it_is(item, lang).into_iter())
+        .chain(of_inn(item.top(), lang))
+        .collect();
+    (!lines.is_empty()).then(|| lines.join("\n"))
+}
+
+/// Whether it is The Way Inn's own (`shared::item::OfInn`), or what the inn
+/// pays back for it.
+fn of_inn(item: &Item, lang: &Lang) -> Option<String> {
+    let say = |id: &str, args: Args| Some(written(lang.render(id, &args)));
+    match item.inn {
+        OfInn { own: true, .. } => say("item-inns", Args::new()),
+        OfInn { drink: true, .. } => say("item-inns-drink", Args::new()),
+        OfInn { deposit, .. } => {
+            let price = coins_words(u64::from(deposit?));
+            say("item-deposit", Args::new().text("price", price))
+        }
+    }
+}
+
+/// `about` without whose it is.
+fn what_it_is(item: &Item, lang: &Lang) -> Option<String> {
     let id = about_id(item.top().kind);
     let about = lang
         .has(&id)

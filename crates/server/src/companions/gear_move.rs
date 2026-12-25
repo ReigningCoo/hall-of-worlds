@@ -150,7 +150,8 @@ fn give_them(
         None => client.inventory.find(item).cloned(),
     };
     let given = given.ok_or(CompanionRefusal::NotYours)?;
-    if given.holds_quest_item() {
+    // Nor the inn's own things (`item::OfInn`).
+    if given.holds_quest_item() || given.holds_inns() {
         return Err(CompanionRefusal::NotYours);
     }
     // Tried on a copy first, so nothing leaves the client for nothing.

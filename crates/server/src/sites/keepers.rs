@@ -90,7 +90,7 @@ pub(crate) fn keeper_building(client: &Client, world: &mut ServerWorld, with: Id
 /// A shop's side of a trade with the player, as their level has it: a
 /// town's shop, or The Way Inn's bar (`connections::trade`'s `bar.rs`).
 pub(crate) struct ShopTerms {
-    /// The town it is in: none at The Way Inn's bar, which only sells.
+    /// The town it is in: none at The Way Inn's bar.
     pub(crate) town: Option<ChunkPos>,
     /// What kind of shop it is (what it normally sells).
     pub(crate) kind: BuildingKind,
@@ -104,8 +104,8 @@ pub(crate) struct ShopTerms {
 }
 
 impl ShopTerms {
-    /// The Way Inn's bar's side: its menu, and whether the barkeep is near
-    /// enough.
+    /// The Way Inn's bar's side: its menu (none from a waiter), and whether
+    /// they are near enough.
     pub(crate) fn bar(stock: Vec<Item>, in_reach: bool) -> Self {
         Self {
             town: None,
@@ -114,11 +114,6 @@ impl ShopTerms {
             in_reach,
             at: None,
         }
-    }
-
-    /// Whether it buys what players sell: every shop but the bar.
-    pub(crate) fn buys(&self) -> bool {
-        self.at.is_some()
     }
 }
 

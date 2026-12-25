@@ -1,6 +1,7 @@
 //! Completing a shop trade: everything at once or nothing (owner). Worked
 //! out on copies, which the server keeps only if all of it could be done.
 
+use super::bar::deposit_of;
 use super::{Payment, Rates, Refusal, ShopTrade, Totals, judge};
 use crate::id::Id;
 use crate::item::{Inventory, Item, MadeAt, PayRefused, StackLimits};
@@ -43,6 +44,9 @@ pub fn complete(
 ) -> Result<Completed, Refusal> {
     let totals = trade.totals(stock, carried, rates, shop)?;
     let least = trade.totals(stock, carried, Rates::BEST, shop)?.due;
+    // A deposit is paid back as it is, never haggled over.
+    let returning = trade.bar && !trade.selling.is_empty();
+    let trading = if returning { 0 } else { trading };
     let (paid, payment) = judge(totals.due, least, trade.paying, trading)?;
     if trade.buying.is_empty() && trade.selling.is_empty() && paid <= 0 {
         return Err(Refusal::Nothing);
@@ -51,9 +55,12 @@ pub fn complete(
     let mut stock = stock.to_vec();
     let mut sold = Vec::new();
     for &share in &trade.selling {
-        let item = inventory
+        let mut item = inventory
             .take_share(share, new_id)
             .ok_or(Refusal::NotCarried)?;
+        // A deposit goes no further than whoever sells the vessel on.
+        item.inn.deposit = None;
+        item.above.iter_mut().for_each(|one| one.inn.deposit = None);
         sold.push(item.id);
         stock.push(item);
     }
@@ -71,7 +78,10 @@ pub fn complete(
     let (mut received, mut pets) = (Vec::new(), Vec::new());
     for buy in &trade.buying {
         let place = stock.iter().position(|item| item.id == buy.item);
-        let item = stock.remove(place.ok_or(Refusal::NotStocked)?);
+        let mut item = stock.remove(place.ok_or(Refusal::NotStocked)?);
+        if trade.bar {
+            item.inn.deposit = deposit_of(&item, rates, (paid, totals.due));
+        }
         if item.kind == crate::item::ItemKind::Pet {
             pets.push(item);
         } else if let Err(item) = inventory.give(item, limits, new_id) {

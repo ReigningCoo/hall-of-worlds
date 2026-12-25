@@ -74,8 +74,9 @@ pub fn drawn(item: &Item, ml: u32) -> Item {
         }
         _ => return item.clone(),
     };
-    Item {
+    let after = Item {
         form: Some(form),
         ..item.clone()
-    }
+    };
+    after.drink_mark_kept()
 }

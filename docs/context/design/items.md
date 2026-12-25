@@ -32,6 +32,8 @@ A weapon scaled to another size keeps only its generic name. A named weapon at a
 
 A belt can't come off, or be swapped for a worse one, while the slots left couldn't take what is tied.
 
+**The Way Inn's own things** are marked, stay in the inn when their holder leaves, and can't be sold or traded: see [way-inn.md](way-inn.md).
+
 **Moving things.** Rearranging or sorting one grid is free. Moving to another container costs a little by weight, and a quarter of a second for a bag. Sort lays out largest first, or changes nothing if anything wouldn't fit. A filter fades what isn't in the chosen category; a bag fades by its own category, not by what is in it (owner).
 
 **The bin** keeps the last thing dropped on it until the next destroys it, instead of asking for confirmation. **Locked items** can't be sold, traded or offered, and locked coins are never spent (owner).
