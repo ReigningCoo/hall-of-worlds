@@ -29,7 +29,7 @@ pub fn build_edges(
     square: ViewSquare,
 ) -> Mesh {
     let water_top = water_level as f32 * HEIGHT_SCALE;
-    let base = grid.lowest_shown() - FRAME_DEPTH * square.zoom();
+    let base = grid.lowest_shown(square) - FRAME_DEPTH * square.zoom();
     let (h, s, l) = style.earth_face;
     let earth_colour = linear(hsl_to_rgba(h, s, l));
     // Each edge from one corner to the next, walked so its face points

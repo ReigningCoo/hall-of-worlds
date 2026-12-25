@@ -15,6 +15,7 @@ use super::place_words::place_words;
 use super::playlist::{Ensemble, Players, PlaylistFile, TuneEntry, in_order, merge};
 use super::start::Music;
 use super::tune::Tune;
+use crate::common::asset_file::asset_file;
 
 /// The game's own playlist.
 const GAME_PLAYLIST: &str = "music/playlists/game.playlist.ron";
@@ -81,8 +82,17 @@ pub(super) fn load_library(
             let read = handles.iter().filter_map(|handle| playlists.get(handle));
             let mut merged = merge(read.map(|asset| asset.0.clone()));
             merged.tunes = in_order(&merged.tunes);
-            let files = merged.tunes.iter().map(|t| asset_server.load(&t.file));
-            let handles = files.collect();
+            let mut handles = Vec::new();
+            merged.tunes.retain(|tune| match asset_file(&tune.file) {
+                Ok(path) => {
+                    handles.push(asset_server.load(path));
+                    true
+                }
+                Err(why) => {
+                    warn!("Music: left out {}: {:?}: {why}", tune.id, tune.file);
+                    false
+                }
+            });
             Some(Library::Tunes(merged, handles))
         }
         Library::Tunes(playlist, handles) if all_done(&asset_server, handles) => {

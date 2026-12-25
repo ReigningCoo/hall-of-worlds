@@ -6,6 +6,7 @@ use shared::companion::escort::{IMPATIENCE_EVERY, IMPATIENCE_FALL};
 use shared::companion::{CompanionKind, CompanionNews, HIRED_MORALE};
 use shared::creature::CreatureKind;
 use shared::protocol::{QuestNews, QuestRefusal, ServerMessage};
+use shared::quest::QuestId;
 use shared::rng::Seed;
 use shared::spot::Spot;
 
@@ -151,7 +152,12 @@ fn they_wont_leave_their_planet_and_wait_by_the_gate() {
         })
     );
     assert!(!escort_kept(&test, quest.id));
-    let news = companion_news(&test.send(&[]));
+    let answers = test.send(&[]);
+    assert_eq!(
+        escorts_told(&answers),
+        Some((vec![], vec![(quest.id, gate)]))
+    );
+    let news = companion_news(&answers);
     assert!(
         news.iter()
             .any(|n| matches!(n, CompanionNews::StaysBehind { .. }))
@@ -161,6 +167,21 @@ fn they_wont_leave_their_planet_and_wait_by_the_gate() {
     tick(&mut test);
     assert_eq!(state(&test, &quest), Some(EscortAt::With));
     assert!(escort_kept(&test, quest.id));
+    let answers = test.send(&[]);
+    assert_eq!(escorts_told(&answers), Some((vec![quest.id], vec![])));
+}
+
+/// Whose quests' escortees are with the player, and which wait by a gate and
+/// where, as last told.
+type Told = (Vec<QuestId>, Vec<(QuestId, (i64, i64))>);
+
+fn escorts_told(answers: &[ServerMessage]) -> Option<Told> {
+    (answers.iter().rev()).find_map(|answer| match answer {
+        ServerMessage::Quest(QuestNews::Escort { with, at_gates, .. }) => {
+            Some((with.clone(), at_gates.clone()))
+        }
+        _ => None,
+    })
 }
 
 /// Met, with their patience long past: each tick from here counts on.

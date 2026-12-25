@@ -230,3 +230,11 @@ That the first sight of a dark gate adds a quest to talk to Garrick is the owner
 - Debug toggles and ways of clicking go off on going back to the startup menu, and on joining anywhere that doesn't allow them.
 - Losing the connection takes away what only the server could answer: a trade request, a group invite, naming a pet (it keeps the name it came with) and the pressing and fermenting dialogs.
 - Moving to another world turns Sneak, Search and Detect Traps off.
+
+## 2026-12-25: Someone left behind by a World Gate is marked there
+
+While someone escorted waits by the World Gate the player left the planet by, the world map marks that gate for their quest, on the land, on the maps and as the followed quest's dot, not the place they were first found.
+
+## 2026-12-25: Water and rain move at one speed
+
+The world map's water ripples at the same speed in any weather (a storm makes it rougher and greyer, not faster), and the clock moves rain and snow round by one usual fall everywhere. A speed that differs from place to place tears the pattern apart once the game has run for hours.

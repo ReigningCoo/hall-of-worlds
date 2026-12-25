@@ -4,7 +4,7 @@
 
 use shared::hall::GateCode;
 use shared::poi::ChunkPos;
-use shared::protocol::QuestAsk;
+use shared::protocol::{QuestAsk, QuestNews, ServerMessage};
 use shared::quest::QuestId;
 use shared::world::WorldId;
 
@@ -40,8 +40,8 @@ pub(crate) struct Seen {
     pub(super) bosses: Vec<shared::protocol::BossMark>,
     /// The sign over the player's quest item in sight, as last sent.
     pub(super) finds: Vec<shared::protocol::FindMark>,
-    /// The quests of those escorted with them, as last sent (`None`: not yet).
-    pub(super) escorting: Option<Vec<QuestId>>,
+    /// Those escorted, as last sent (`None`: not yet).
+    pub(super) escorting: Option<super::escort::Escorting>,
     /// Their escorts' clock and refusals told (`escort`).
     pub(super) escort: super::escort::EscortSeen,
     /// Where they were on the world map, for someone escorted a step behind.
@@ -103,9 +103,7 @@ fn follow_one(client: &mut Client, world: &mut ServerWorld, now: i64, size: u8) 
         // Learned here, so the Quest Log can name the planet from anywhere.
         client.character.quests.code = GateCode::of_planet(world.seed);
         let whole = log::whole_log(client, world);
-        client
-            .link
-            .send(&shared::protocol::ServerMessage::Quest(whole));
+        client.link.send(&ServerMessage::Quest(whole));
         super::ahead::tell_ahead(client, world);
     }
     if std::mem::take(&mut client.quest_seen.inventory_changed) {
@@ -129,9 +127,12 @@ fn follow_one(client: &mut Client, world: &mut ServerWorld, now: i64, size: u8) 
     super::dungeon_reset::reset_due(client, world, now);
 }
 
-/// On coming to another place: steps moving on, and the town's markers.
+/// On coming to another place: steps moving on, and the town's markers (none
+/// left of the last one's once out of it, as the wilderness has towns' doors
+/// too, and buildings are numbered the same in each).
 fn arrive(client: &mut Client, world: &mut ServerWorld, place: Option<QuestPlace>, now: i64) {
     client.quest_seen.place = place.map(|place| (place.poi.chunk, place.level, place.dungeon));
+    let last = client.quest_seen.town;
     client.quest_seen.town = place
         .filter(|place| place.poi.kind.is_town())
         .map(|place| place.poi.chunk);
@@ -142,6 +143,10 @@ fn arrive(client: &mut Client, world: &mut ServerWorld, place: Option<QuestPlace
     super::arrivals::quest_mobs(client, world);
     if let Some(town) = client.quest_seen.town {
         send_markers(client, world, town, now);
+    } else if let Some(town) = last {
+        let markers = Vec::new();
+        let news = QuestNews::Markers { town, markers };
+        client.link.send(&ServerMessage::Quest(news));
     }
 }
 

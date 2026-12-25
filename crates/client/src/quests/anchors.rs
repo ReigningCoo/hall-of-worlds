@@ -1,7 +1,7 @@
 //! Where each quest marker goes in the 3D view: over the doors of the town's
-//! givers, over the Hall's gates to planets with quests, and over pois on the
-//! world map with a step to do there; and over The Way Inn's innkeeper
-//! (`inn_anchors`).
+//! givers, over the Hall's gates to planets with quests, and over pois and
+//! World Gates on the world map with a step to do there; and over The Way
+//! Inn's innkeeper (`inn_anchors`).
 
 use bevy::prelude::*;
 use shared::dungeon::{CELL_UNITS, WALL_HALF_UNITS};
@@ -119,22 +119,28 @@ pub(super) fn gate_anchors(dungeon: &CurrentDungeon, gates: &GateQuests) -> Vec<
     anchors
 }
 
-/// The world map's pois in view with a quest step, over their tokens.
+/// The world map's pois in view with a quest step, and the World Gates someone
+/// escorted waits by, over their tokens.
 pub(super) fn poi_anchors(
     pois: &QuestPois,
     tokens: &Tokens,
     portals: &Query<&Portal>,
 ) -> Vec<Anchor> {
-    if pois.0.is_empty() {
+    if pois.pois.is_empty() && pois.gates.is_empty() {
         return Vec::new();
     }
     (tokens.iter())
         .filter(|(.., shown)| shown.get())
         .filter_map(|(view, token, _)| {
-            let poi = portals.get(view.owner).ok()?.poi()?;
-            let look = *pois.0.get(&poi.chunk)?;
+            let (over, look) = match portals.get(view.owner).ok()? {
+                Portal::Poi(poi) => (MarkOver::Poi(poi.chunk), pois.pois.get(&poi.chunk)?),
+                Portal::Gate(gate) => (
+                    MarkOver::Gate(gate.x, gate.y),
+                    pois.gates.get(&gate.entrance)?,
+                ),
+            };
             let at = token.translation() + Vec3::Y * TOKEN_DIAMETER * OVER_POI;
-            Some((MarkOver::Poi(poi.chunk), at, look))
+            Some((over, at, *look))
         })
         .collect()
 }

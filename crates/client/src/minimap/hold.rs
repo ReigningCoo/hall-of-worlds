@@ -19,6 +19,9 @@ const HOLD_SECONDS: f32 = 0.5;
 pub(super) struct MinimapHold {
     /// How long it has been held, while the mouse or a finger is on it.
     held: Option<f32>,
+    /// It is a finger's: lifting it is a tap, which comes as a click of its
+    /// own, so the hold ending opens nothing.
+    finger: bool,
     /// It already put the view back, so letting go doesn't open the map.
     done: bool,
 }
@@ -57,16 +60,21 @@ pub(super) fn hold_minimap(
         return;
     }
     if over && mouse.clear_just_pressed(MouseButton::Left) {
-        hold.held = Some(0.0);
-        hold.done = false;
+        *hold = MinimapHold {
+            held: Some(0.0),
+            ..default()
+        };
     }
     let mouse_held = hold.held.is_some() && mouse.pressed(MouseButton::Left);
     if finger.is_some() {
         // Not a long press for targeting as well.
         gesture.still_at = None;
         hold.held = Some(hold.held.unwrap_or(0.0));
+        hold.finger = true;
     }
     let Some(held) = hold.held else {
+        // The finger went without a tap (it slid away first): the next is new.
+        hold.done &= gesture.first_finger.is_some();
         return;
     };
     if mouse_held || finger.is_some() {
@@ -80,11 +88,14 @@ pub(super) fn hold_minimap(
         }
         return;
     }
-    // Let go: a short press opens the full map. A long one stays done until
-    // the tap a lifted finger makes, or the next press.
-    let done = hold.done;
-    *hold = MinimapHold { held: None, done };
-    if !done {
+    // Let go: a short press of the mouse (or a tap) opens the full map. A
+    // finger's hold ends as it slides away or lifts: a long one stays done
+    // while the finger is down, and for the tap it makes on lifting.
+    if !hold.done && !hold.finger {
         full.set_open(true);
     }
+    *hold = MinimapHold {
+        done: hold.done && gesture.first_finger.is_some(),
+        ..default()
+    };
 }

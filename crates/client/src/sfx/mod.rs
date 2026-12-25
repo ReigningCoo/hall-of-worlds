@@ -15,6 +15,7 @@ mod combat_keys;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
 mod doors;
+mod files;
 mod ground;
 mod heard;
 mod hearing;
@@ -66,7 +67,7 @@ impl Plugin for SfxPlugin {
             .add_systems(
                 Update,
                 (
-                    library::load_banks,
+                    (library::load_banks, files::check_files).chain(),
                     own_steps::footsteps,
                     heard::take_heard,
                     news::take_news,

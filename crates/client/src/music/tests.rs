@@ -85,3 +85,20 @@ fn the_stream_plays_notes_at_its_gain_and_silence_while_silent() {
     let loud: f32 = decoder.by_ref().take(44_100).map(f32::abs).sum();
     assert!(loud > 1.0, "a recorder's note: {loud}");
 }
+
+#[test]
+fn notes_over_before_the_music_is_heard_never_sound() {
+    let synth = Synthesizer::new(&font(), &SynthesizerSettings::new(SAMPLE_RATE as i32))
+        .expect("a synthesizer");
+    let shared = Arc::new(Shared::new());
+    let mut decoder = MusicDecoder::new(Some(synth), shared.clone());
+    shared.send(MusicEvent::program(0, 74));
+    for key in 40..100 {
+        shared.send(MusicEvent::note_on(0, key, 110));
+        shared.send(MusicEvent::note_off(0, key));
+        decoder.by_ref().take(441).for_each(drop);
+    }
+    shared.set_target_gain(1.0);
+    let after: f32 = decoder.by_ref().take(44_100).map(f32::abs).sum();
+    assert!(after < 0.01, "nothing was held: {after}");
+}

@@ -1,8 +1,8 @@
-use super::poi_marks::marks_of;
+use super::poi_marks::{gates_of, marks_of};
 use super::*;
 use shared::creature::CreatureKind;
 use shared::poi::ChunkPos;
-use shared::protocol::{LogEntry, Marker, QuestState};
+use shared::protocol::{GateInfo, LogEntry, Marker, QuestState};
 use shared::quest::{Hook, QuestId, QuestKind, Slot, Step, Target};
 use shared::rng::Seed;
 use shared::story::{
@@ -224,4 +224,20 @@ fn someone_escorted_is_marked_where_they_wait_then_the_way_home() {
     assert_eq!(marked(&book), [CAVE]);
     book.escorting = vec![id];
     assert_eq!(marked(&book), [TOWN]);
+    // Left behind by a World Gate: the gate, the near way round the planet,
+    // and no longer where they were found.
+    let gate = |entrance, x| GateInfo {
+        entrance,
+        x,
+        y: 40,
+        place: 0,
+    };
+    let gates = [gate(3, 500), gate(5, 999)];
+    assert!(gates_of(&book, &gates, 1_000).is_empty());
+    book.escorting.clear();
+    book.at_gates.insert(id, (1, 41));
+    assert!(marked(&book).is_empty());
+    let look = MarkLook::new(QuestKind::Daily, false);
+    let found: Vec<_> = gates_of(&book, &gates, 1_000).into_iter().collect();
+    assert_eq!(found, [(5, look)]);
 }

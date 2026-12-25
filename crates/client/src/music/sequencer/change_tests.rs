@@ -128,3 +128,54 @@ fn changing_with_nothing_playing_starts_at_once() {
     let heard = run(&mut sequencer, 0.1);
     assert_eq!(melody_ons(&heard).first().map(|on| on.1), Some(67));
 }
+
+/// One tune for good, with nobody but the melody.
+fn alone(tune: Arc<Tune>) -> Program {
+    let mut players = players();
+    (players.second, players.drone, players.percussion) = (None, None, None);
+    Program {
+        tunes: vec![tune],
+        players,
+        listed: Vec::new(),
+    }
+}
+
+#[test]
+fn changing_again_during_a_link_starts_only_the_last_tune() {
+    let old = tune(&[62, 64, 65, 67, 69, 67, 65, 64], 120.0);
+    // Of other lengths and metres than the old tune, so bars counted from the
+    // wrong one fall elsewhere.
+    let mut between = (*tune(&[81, 83, 84, 86, 88, 86], 90.0)).clone();
+    between.signatures = vec![Signature {
+        numerator: 3,
+        ..Signature::COMMON
+    }];
+    let between = Arc::new(between);
+    let last = tune(&[91, 93, 95, 96], 120.0);
+    for tenths in 0..60 {
+        let mut sequencer = Sequencer::new(RATE);
+        started(&mut sequencer, vec![old.clone()], players());
+        run_on(&mut sequencer, 0.5);
+        sequencer.change(alone(between.clone()), &mut Vec::new());
+        run_on(&mut sequencer, f64::from(tenths) / 10.0);
+        sequencer.change(alone(last.clone()), &mut Vec::new());
+        // Past the bar line and the longest link (three bars of 90 a minute).
+        run_on(&mut sequencer, 14.0);
+        let ons = melody_ons(&run(&mut sequencer, 8.0));
+        assert!(
+            ons.iter().all(|&(_, key, _)| key >= 91),
+            "only the last tune, changed {tenths} tenths on: {ons:?}"
+        );
+        // A quarter each half second: twice as many if it had started twice.
+        assert!(
+            (15..=17).contains(&ons.len()),
+            "once, changed {tenths} tenths on: {} notes",
+            ons.len()
+        );
+    }
+}
+
+/// Runs on for exactly `seconds`, between events too.
+fn run_on(sequencer: &mut Sequencer, seconds: f64) {
+    sequencer.advance((seconds * f64::from(RATE)) as usize, &mut Vec::new());
+}

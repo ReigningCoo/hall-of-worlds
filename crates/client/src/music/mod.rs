@@ -17,6 +17,7 @@ mod combat;
 mod decoder;
 mod font;
 mod gesture;
+mod held;
 mod library;
 mod loaders;
 mod midi;

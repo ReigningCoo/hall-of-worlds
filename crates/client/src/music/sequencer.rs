@@ -28,7 +28,7 @@ use due::{Due, Queue};
 
 use super::playlist::Players;
 use super::stream::MusicEvent;
-use super::tune::{PPQ, Tune};
+use super::tune::{PPQ, Signature, Tune};
 
 /// Times each tune goes round before the link into the next.
 pub(super) const LOOPS: u32 = 2;
@@ -60,6 +60,9 @@ struct Playing {
     loops: u32,
     /// The tick its present pass started on.
     pass_start: u64,
+    /// The link under way or about to start: its first tick, and the
+    /// signature its bars are in.
+    link: Option<(u64, Signature)>,
     /// The drone's keys sounding.
     drone: Vec<u8>,
 }
@@ -120,6 +123,7 @@ impl Sequencer {
             tune: 0,
             loops: 0,
             pass_start: 0,
+            link: None,
             drone: Vec::new(),
         });
         link::move_drone(self, 0, first.final_class);

@@ -34,8 +34,19 @@ pub(super) struct Under {
     pub(super) mark: f32,
     /// Another floor than the player's is shown, which way theirs is.
     pub(super) other_floor: Option<bool>,
-    /// The world's width, on the world map, where places wrap round.
+    /// The world's width where places wrap round: in points on the world map,
+    /// in cells in the wilderness (`wrap_of`).
     pub(super) wrap: Option<i64>,
+}
+
+/// How far it is round a planet `width` points wide on the map drawn, if it
+/// goes round: the world map in points, the wilderness (`wild`) in cells.
+pub(super) fn wrap_of(view: GameView, wild: bool, width: i64) -> Option<i64> {
+    match view {
+        GameView::WorldMap => Some(width),
+        GameView::Dungeon if wild => Some(width * shared::wilderness::SCALE),
+        _ => None,
+    }
 }
 
 /// The map the marks go over, as last drawn.

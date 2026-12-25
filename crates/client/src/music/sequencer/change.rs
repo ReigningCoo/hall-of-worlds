@@ -1,7 +1,9 @@
 //! Changing program (music by place) at the next bar line: everything the
 //! old program had coming from that bar is taken out, notes still sounding
 //! are let go on it, the new players take up their instruments, and a link
-//! (`link`) leads into the new program's first tune, as between tunes.
+//! (`link`) leads into the new program's first tune, as between tunes. A
+//! change during a link counts its bars from that link's start, so the link's
+//! end is always among what is taken out.
 
 use super::super::stream::MusicEvent;
 use super::super::tune::{Signature, Tune};
@@ -17,9 +19,18 @@ pub(super) fn change(sequencer: &mut Sequencer, program: Program) {
     let Some(first) = program.tunes.first().cloned() else {
         return;
     };
-    let tune = playing.program.tunes[playing.tune].clone();
-    let (at, signature) = next_bar(&tune, now.saturating_sub(playing.pass_start));
-    let cut = playing.pass_start + at;
+    let (cut, signature) = match playing.link {
+        Some((start, signature)) => {
+            let bar = signature.bar();
+            let bars = now.saturating_sub(start).div_ceil(bar);
+            (start + bars * bar, signature)
+        }
+        None => {
+            let tune = &playing.program.tunes[playing.tune];
+            let (at, signature) = next_bar(tune, now.saturating_sub(playing.pass_start));
+            (playing.pass_start + at, signature)
+        }
+    };
     let mut stopped_drone = Vec::new();
     for due in sequencer.queue.cut_from(cut) {
         match due {

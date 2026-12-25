@@ -12,8 +12,8 @@ use std::collections::BTreeSet;
 
 use crate::connections::Client;
 
-/// The longest a stretch is shown taking: two seconds (a jump across the
-/// world map's seam, say, is shown as a jump).
+/// The longest a stretch is shown taking: two seconds (a jump, as when who
+/// is told is counted from the planet's other side, is shown as a jump).
 const MOST_TICKS: u32 = 40;
 
 /// Someone seen, and how fast they act (energy a tick).

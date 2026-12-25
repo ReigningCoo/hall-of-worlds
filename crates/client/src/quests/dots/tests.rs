@@ -1,20 +1,47 @@
 use super::*;
 use crate::quests::tests::entry;
 use shared::poi::ChunkPos;
+use shared::quest::{Hook, Target};
+
+/// The places marked for a quest, with nobody escorted.
+fn places(entry: &LogEntry) -> Vec<StepPlace> {
+    world_places(entry, &QuestBook::default())
+}
 
 #[test]
 fn the_world_map_marks_the_steps_that_can_be_done_now() {
-    let cave = ChunkPos { x: 2, y: 1 };
-    let crypt = ChunkPos { x: -1, y: 3 };
-    assert_eq!(world_chunks(&entry(QuestState::Taken, vec![0, 0])), [cave]);
-    assert_eq!(world_chunks(&entry(QuestState::Taken, vec![1, 0])), [crypt]);
+    let cave = StepPlace::Poi(ChunkPos { x: 2, y: 1 });
+    let crypt = StepPlace::Poi(ChunkPos { x: -1, y: 3 });
+    assert_eq!(places(&entry(QuestState::Taken, vec![0, 0])), [cave]);
+    assert_eq!(places(&entry(QuestState::Taken, vec![1, 0])), [crypt]);
 }
 
 #[test]
 fn handing_in_marks_the_givers_town() {
     let ready = entry(QuestState::Ready, vec![1, 1]);
-    assert_eq!(world_chunks(&ready), [ready.id.town]);
-    assert!(world_chunks(&entry(QuestState::Done, vec![1, 1])).is_empty());
+    assert_eq!(places(&ready), [StepPlace::Poi(ready.id.town)]);
+    assert!(places(&entry(QuestState::Done, vec![1, 1])).is_empty());
+}
+
+#[test]
+fn someone_escorted_is_pointed_to_where_they_are_then_the_way_home() {
+    let mut taken = entry(QuestState::Taken, vec![0, 0]);
+    let cave = ChunkPos { x: 2, y: 1 };
+    taken.steps.truncate(1);
+    taken.counts.truncate(1);
+    taken.steps[0].target = Target::Poi {
+        chunk: cave,
+        hook: Hook::Escortee,
+    };
+    let mut book = QuestBook::default();
+    assert_eq!(world_places(&taken, &book), [StepPlace::Poi(cave)]);
+    book.escorting = vec![taken.id];
+    let home = StepPlace::Poi(taken.id.town);
+    assert_eq!(world_places(&taken, &book), [home]);
+    // Left behind at a World Gate.
+    book.escorting.clear();
+    book.at_gates.insert(taken.id, (70, -8));
+    assert_eq!(world_places(&taken, &book), [StepPlace::Gate((70, -8))]);
 }
 
 #[test]

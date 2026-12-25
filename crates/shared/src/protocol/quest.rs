@@ -120,11 +120,14 @@ pub enum QuestNews {
     /// Whom the player escorts and has with them: `gait` is theirs (owner: on
     /// the world map the pair go at the pace of the slower, so world map steps
     /// are paced by `Gait::slower` of it and the player's), `None` when nobody
-    /// is, and `with` the quests they are of, whose way is home now. Sent
-    /// whenever it changes.
+    /// is, and `with` the quests they are of, whose way is home now.
+    /// `at_gates`: the quests whose escortee stayed behind when the player
+    /// left the planet, and the world map point they wait at, by a World
+    /// Gate. Sent whenever it changes.
     Escort {
         gait: Option<crate::movement::Gait>,
         with: Vec<QuestId>,
+        at_gates: Vec<(QuestId, (i64, i64))>,
     },
     /// The Way Inn's tutorial quests (shared::tutorial).
     Inn(super::InnNews),

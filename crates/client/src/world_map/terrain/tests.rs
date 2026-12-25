@@ -171,3 +171,20 @@ fn tokens_rest_on_the_drawn_triangles() {
         );
     }
 }
+
+#[test]
+fn the_frame_hangs_from_the_lowest_point_shown_not_kept() {
+    let square = ViewSquare {
+        right: Vec2::X,
+        towards: Vec2::Y,
+        half: 10.0,
+    };
+    // Centred on (0, 0).
+    let mut grid = TerrainGrid::default();
+    assert_eq!(grid.lowest_shown(square), 0.0);
+    grid.put_for_test((0, 0), 5.0);
+    grid.put_for_test((4, -6), 3.0);
+    // Kept from where the player was, chunks away.
+    grid.put_for_test((3 * CHUNK, 0), -40.0);
+    assert_eq!(grid.lowest_shown(square), 3.0);
+}
