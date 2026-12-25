@@ -14,7 +14,7 @@ use super::inn::show_inn_detail;
 use super::state::LogPanel;
 use crate::common::{CurrentWorld, local_date_time};
 use crate::dom::Dom;
-use crate::quests::{InnBook, MarkLook, QuestBook, followed_quest, or_partly, plain};
+use crate::quests::{InnBook, MarkLook, QuestBook, Whereabouts, followed_quest, or_partly, plain};
 
 /// A log's ids: `quest_log/<name>`.
 pub(super) fn id(name: &str) -> String {
@@ -45,7 +45,7 @@ pub(super) fn show_page(
     (book, inn): (&QuestBook, &InnBook),
     lang: &Lang,
     world: Option<&CurrentWorld>,
-    on_world_map: bool,
+    (on_world_map, whereabouts): (bool, Whereabouts),
     dom: &mut Dom,
 ) {
     dom.set(&id("tabs"), "value", &plain(lang, panel.tab.tab()));
@@ -103,8 +103,9 @@ pub(super) fn show_page(
     let shows = match panel.chosen {
         Some(AnyQuest::Inn(quest)) => match inn.entries.get(&quest) {
             Some(entry) => {
-                let tracked = followed == Some(AnyQuest::Inn(quest)) && inn.tracked;
-                show_inn_detail(entry, tracked, panel.abandoning, lang, dom);
+                let tracked = inn.tracked == Some(quest);
+                let state = (tracked, panel.abandoning, whereabouts);
+                show_inn_detail(entry, state, lang, dom);
                 true
             }
             None => false,

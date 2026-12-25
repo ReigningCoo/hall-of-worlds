@@ -20,6 +20,17 @@ pub fn inn_said(lang: &Lang, quest: InnQuest, when: &str) -> String {
     plain(lang, &format!("inn-quest-{}-{when}", quest.key()))
 }
 
+/// What Garrick tells of the story's quest: his words while it is under way,
+/// a paragraph each (`-under-way`, `-under-way-2`...).
+pub fn inn_told(lang: &Lang, quest: InnQuest) -> Vec<String> {
+    let first = inn_said(lang, quest, "under-way");
+    let more = (2..)
+        .map(|at| format!("inn-quest-{}-under-way-{at}", quest.key()))
+        .take_while(|id| lang.has(id))
+        .map(|id| plain(lang, &id));
+    std::iter::once(first).chain(more).collect()
+}
+
 /// "Reward: a kitchen knife", if the quest has a reward to name.
 pub fn inn_reward_line(lang: &Lang, quest: InnQuest) -> Option<String> {
     let id = format!("inn-quest-{}-reward", quest.key());

@@ -155,3 +155,14 @@ That hidden places depend on a secret each server keeps is the owner's ([foundat
 ## 2026-12-25: An escort is left where their quester died
 
 As dying now takes a character off the planet, someone they were bringing home stays behind where the character left the world map, as when stepping into the Hall, and joins them again there. Their patience runs on meanwhile.
+
+## 2026-12-25: Asking Garrick about the broken gates (Claude's choices, for the owner to check)
+
+That the first sight of a dark gate adds a quest to talk to Garrick is the owner's ([endgame](endgame.md)).
+
+- **Seen means plainly in view,** by the server's own sight: within 16 tiles and in their field of view in the Hall, a cell they see in the wilderness, or within 40 points on the world map. A recovering gate doesn't count, nor any to someone who can go through it.
+- **It stands beside the tutorial,** which it neither waits for nor stops, and Garrick speaks of it first. It is followed by itself only when nothing else is being followed and no tutorial quest is under way.
+- **Given up, it comes back** with the next dark gate seen after leaving the inn. Once he has been asked, never.
+- **Garrick says nothing of dark gates to someone who hasn't seen one,** and there is no reward.
+- **The way back is a dot on a planet's maps,** the nearest gate that lets them through, but only words in the Hall, as the way in is to be noticed there.
+- **What he said stays in the Quest Log** once it is done, to read again.

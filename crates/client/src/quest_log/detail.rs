@@ -41,6 +41,7 @@ pub(super) fn show_detail(
     if active {
         steps.push(or_partly(entry.story.return_text(lang)));
     }
+    dom.set_flag(&id("steps_head"), "hidden", false);
     dom.set_text(&id("steps_head"), plain(lang, "talk-steps"));
     dom.empty(&id("steps"));
     for (at, step) in steps.into_iter().enumerate() {

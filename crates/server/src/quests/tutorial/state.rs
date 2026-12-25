@@ -17,13 +17,15 @@ pub(crate) struct TutorialState {
     pub(crate) markers: Vec<(Id, Marker)>,
     /// The cells the maps point to last sent (`dots.rs`).
     pub(crate) dots: Vec<(i64, i64)>,
+    /// The way back to the inn last sent (`way_back.rs`).
+    pub(crate) way_back: Option<(i64, i64)>,
 }
 
 impl TutorialState {
     /// As loaded on joining: nothing told yet.
     pub(crate) fn loaded(saved: TutorialSave) -> Self {
         Self {
-            saved,
+            saved: saved.brought_up_to_date(),
             ..Self::default()
         }
     }

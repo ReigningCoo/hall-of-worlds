@@ -7,7 +7,7 @@ The tracked quest under the minimap (owner): the quest followed (`quests::follow
 - `crates/client/src/tracked_quest/mod.rs`: `TrackedQuestPlugin` (`Startup`: `spawn_box`; `Update`: `bind_box` then `show_tracked`). Tests in `tests.rs`.
 - `tracked_quest/markup.rs`: `TRACKED` (`tracked/box`, top right, `span class="tip"` round `tracked/lines`; templates `head_<colour>` (a `mark` badge and the `name`), `line`, `return_<colour>` (`to` and the `ready` badge), one per colour as writing takes its class's colour only when made), `spawn_box`, `bind_box` (an observer on the box: a `dom::Click` anywhere in it sends `quests::OpenQuestLog`).
 - `tracked_quest/lines.rs`: `objectives`, `return_line`.
-- `tracked_quest/show.rs`: `show_tracked` (a town quest by `write_out`, Garrick's by `write_out_inn`: his step to do now with its count, "Return to Garrick Tailor at The Way Inn" with "?" once ready; written again when the quest followed, its progress, the words, the view or `minimap::MinimapArea` change; placed `GAP` under the minimap's picture and as wide; hidden while connecting, with no quest followed, or while the full map is open).
+- `tracked_quest/show.rs`: `show_tracked` (a town quest by `write_out`, Garrick's by `write_out_inn`: his step to do now with its count, "Return to Garrick Tailor at The Way Inn" with "?" once ready, or for the story's quest the next thing to do to reach him (`way_to_garrick`); written again when the quest followed, its progress, the words, the view or `minimap::MinimapArea` change; placed `GAP` under the minimap's picture and as wide; hidden while connecting, with no quest followed, or while the full map is open).
 
 ## Public API
 

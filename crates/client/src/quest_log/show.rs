@@ -6,9 +6,9 @@ use super::entries::Group;
 use super::page::{id, show_page};
 use super::planets::show_planets;
 use super::state::LogPanel;
-use crate::common::{CurrentWorld, GameView, Wording};
+use crate::common::{CurrentDungeon, CurrentWorld, GameView, Wording};
 use crate::dom::Dom;
-use crate::quests::{InnBook, QuestBook, QuestPlanets, plain};
+use crate::quests::{InnBook, QuestBook, QuestPlanets, Whereabouts, plain};
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn show_log(
@@ -17,7 +17,8 @@ pub(super) fn show_log(
     planets: Res<QuestPlanets>,
     wording: Res<Wording>,
     world: Option<Res<CurrentWorld>>,
-    view: Res<State<GameView>>,
+    (view, dungeon): (Res<State<GameView>>, Res<CurrentDungeon>),
+    mut was_at: Local<Whereabouts>,
     mut images: ResMut<Assets<Image>>,
     mut dom: Dom,
 ) {
@@ -35,8 +36,11 @@ pub(super) fn show_log(
             Group::ALL.map(|group| (tab(group), tab(group))),
         );
     }
-    // The places' buttons work only from the world map.
-    if view.is_changed() {
+    // The places' buttons work only from the world map, and the way back to
+    // Garrick is told from where they are.
+    let whereabouts = Whereabouts::of(*view.get(), &dungeon);
+    if view.is_changed() || *was_at != whereabouts {
+        *was_at = whereabouts;
         panel.dirty = true;
     }
     if panel.dirty || inn.is_changed() {
@@ -47,7 +51,7 @@ pub(super) fn show_log(
             (&book, &inn),
             lang,
             world.as_deref(),
-            on_world_map,
+            (on_world_map, whereabouts),
             &mut dom,
         );
     }

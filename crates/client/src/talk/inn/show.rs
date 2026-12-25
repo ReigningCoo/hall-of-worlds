@@ -19,7 +19,7 @@ use super::state::{InnTab, InnTalk, InnTalks, RoomsHad};
 use crate::common::Wording;
 use crate::dom::Dom;
 use crate::quests::{
-    InnBook, inn_reward_line, inn_said, inn_step_lines, inn_step_text, inn_title, plain,
+    InnBook, inn_reward_line, inn_said, inn_step_lines, inn_step_text, inn_title, inn_told, plain,
 };
 use crate::talk::quests_page::Ids;
 
@@ -139,7 +139,7 @@ fn garrick(talk: &InnTalk, book: &InnBook, lang: &Lang) -> Page {
             page.accept = true;
         }
         InnOfferState::Taken | InnOfferState::Ready => {
-            page.paragraphs = vec![inn_said(lang, quest, "under-way")];
+            page.paragraphs = inn_told(lang, quest);
             if let Some(entry) = book.entries.get(&quest) {
                 page.steps = inn_step_lines(lang, entry);
             }

@@ -7,6 +7,7 @@ mod crossing;
 mod dev;
 mod guards;
 mod secret;
+mod seen;
 mod state;
 mod store;
 mod tell;
@@ -18,5 +19,7 @@ pub(crate) use state::Endgame;
 pub(crate) use store::GateStore;
 pub(crate) use tell::tell_of_gates;
 
+#[cfg(test)]
+mod seen_tests;
 #[cfg(test)]
 mod tests;

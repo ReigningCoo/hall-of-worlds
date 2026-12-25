@@ -39,9 +39,9 @@ pub enum InnAsk {
     /// The character's tutorial: answered with `InnNews::Book` (also sent
     /// unasked on joining).
     Book,
-    /// Follow the quest under way under the minimap (in place of a town
-    /// quest), or not. Answered with `InnNews::Book`.
-    Track(bool),
+    /// Follow this quest, if under way, under the minimap (in place of a
+    /// town quest), or none. Answered with `InnNews::Book`.
+    Track(Option<InnQuest>),
     /// Buy the own room of this tier (companions plan PR 6) from Garrick or
     /// a barkeep within reach: answered with `InnNews::Rooms`, or
     /// `InnNews::RoomRefused`.
@@ -59,12 +59,15 @@ pub enum InnNews {
         /// others, or once the chain is done.
         offer: Option<InnOffer>,
     },
-    /// The character's tutorial as it stands, and whether its quest under
+    /// The character's tutorial as it stands, and which of its quests under
     /// way is followed.
     Book {
         entries: Vec<InnEntry>,
-        tracked: bool,
+        tracked: Option<InnQuest>,
     },
+    /// A quest of the story's has begun, by what the player saw: its entry
+    /// is in the `Book` sent before this.
+    Began(InnQuest),
     /// One quest changed: taken, a step moved on, handed in or given up.
     Changed(InnEntry),
     /// A quest handed in. Its reward is in the inventory sent before this.
@@ -80,6 +83,12 @@ pub enum InnNews {
     /// when they are on the other floor. Sent whenever it changes, empty for
     /// none.
     Dots(Vec<(i64, i64)>),
+    /// The way back to the inn while the story's quest is under way, on a
+    /// planet: the nearest gate that isn't dark for the player, as a point of
+    /// the world map, or as a cell of the wilderness. Sent whenever it
+    /// changes, `None` for none and in the Hall, where the way in is for them
+    /// to find.
+    WayBack(Option<(i64, i64)>),
     /// The own rooms the character has: sent on joining and when one is
     /// bought.
     Rooms(RoomTiers),

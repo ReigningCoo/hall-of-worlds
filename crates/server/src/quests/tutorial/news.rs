@@ -8,8 +8,8 @@ use crate::connections::Client;
 
 /// One quest as the Quest Log shows it, as it stands in `book`.
 pub(super) fn entry(book: &TutorialBook, quest: InnQuest) -> InnEntry {
-    let state = match (book.taken == Some(quest), book.is_done(quest)) {
-        (true, _) if book.is_ready() => QuestState::Ready,
+    let state = match (book.is_under_way(quest), book.is_done(quest)) {
+        (true, _) if book.can_turn_in(quest) => QuestState::Ready,
         (true, _) => QuestState::Taken,
         (false, true) => QuestState::Done,
         (false, false) => QuestState::Abandoned,
@@ -30,8 +30,8 @@ pub(super) fn entry(book: &TutorialBook, quest: InnQuest) -> InnEntry {
 /// order.
 pub(super) fn entries(book: &TutorialBook) -> Vec<InnEntry> {
     (InnQuest::ALL.into_iter())
-        .filter(|quest| quest.is_offered())
-        .filter(|quest| book.taken == Some(*quest) || book.is_done(*quest))
+        .filter(|quest| *quest != InnQuest::Welcome)
+        .filter(|quest| book.is_under_way(*quest) || book.is_done(*quest))
         .map(|quest| entry(book, quest))
         .collect()
 }
@@ -51,7 +51,7 @@ pub(super) fn tell_book(client: &mut Client) -> bool {
     let saved = &client.inn.tutorial.saved;
     let news = InnNews::Book {
         entries: entries(&saved.book),
-        tracked: saved.tracked,
+        tracked: saved.followed,
     };
     // The rooms they have go with it (companions plan PR 6).
     tell(client, news) && tell(client, InnNews::Rooms(client.inn.tiers))
