@@ -1,6 +1,7 @@
 //! A player's own part in the endgame: what is saved of it, and what their
 //! client has been told of the gates near them.
 
+use shared::hall::GateCode;
 use shared::protocol::{BrokenGate, ChosenGate, GateNews, ServerMessage};
 
 use crate::connections::Client;
@@ -17,6 +18,10 @@ pub(crate) struct Endgame {
     pub(crate) look_at: u64,
     /// What they were last told their Astrolabe is set to.
     pub(super) told_astrolabe: Option<ChosenGate>,
+    /// Runes that are no gate's, put on it at its panel (`choosing.rs`) in
+    /// place of the gate saved: never saved, so whatever ends them puts that
+    /// back.
+    pub(super) nowhere: Option<GateCode>,
     /// The dark gate they stand in, told that it is.
     pub(super) refused_by: Option<u32>,
 }
@@ -36,6 +41,7 @@ impl Client {
     pub(crate) fn send_endgame(&mut self) -> bool {
         self.endgame.told = None;
         self.endgame.told_astrolabe = None;
+        self.endgame.nowhere = None;
         self.endgame.look_at = 0;
         self.tell_own(None)
     }

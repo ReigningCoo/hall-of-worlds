@@ -15,17 +15,24 @@ pub(super) struct GatesParams {
     player: usize,
     /// Ticks of action time to move every gate on by first.
     skip: Option<u32>,
+    /// Runes their character is to know, by number (0 to 31).
+    #[serde(default)]
+    learn: Vec<u8>,
 }
 
-/// `server.gates { "player": 0, "skip": 1200 }`: the gates of the player's
-/// planet, the last of them relit, and the runes their character knows,
-/// whether they have won and whether dark gates work for them.
+/// `server.gates { "player": 0, "skip": 1200, "learn": [3, 17] }`: the
+/// gates of the player's planet, the last of them relit, and the runes their
+/// character knows, whether they have won and whether dark gates work for them.
 pub(super) fn gates(
     In(request): In<Option<Value>>,
     mut connections: ResMut<Connections>,
     mut worlds: ResMut<ServerWorlds>,
 ) -> BrpResult {
-    let GatesParams { player, skip } = params(request)?;
+    let GatesParams {
+        player,
+        skip,
+        learn,
+    } = params(request)?;
     let client = connections
         .clients_mut()
         .get_mut(player)
@@ -33,6 +40,13 @@ pub(super) fn gates(
     let world = worlds.of(client.world);
     if let Some(ticks) = skip {
         world.dark_gates.skip(ticks);
+    }
+    if let Some(rune) = learn.iter().find(|&&rune| rune > 31) {
+        return Err(refused(format!("no rune {rune}")));
+    }
+    if !learn.is_empty() {
+        (learn.into_iter()).for_each(|rune| client.endgame.saved.runes.learn(rune));
+        client.send_endgame();
     }
     let planet = GateAddress::for_world(world.seed, 0).map(GateAddress::seed);
     let relit = planet.and_then(|planet| world.dark_gates.last_relit(planet));

@@ -105,6 +105,8 @@ pub(super) enum Action {
     Extinguish,
     /// Relighting the dark gate beside them (`connections/combat/relight.rs`).
     Relight,
+    /// Choosing on their Astrolabe (`dark_gates::choose_on_astrolabe`).
+    Astrolabe(shared::astrolabe::AstrolabeAsk),
 }
 
 impl Action {

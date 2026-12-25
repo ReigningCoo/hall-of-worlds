@@ -204,8 +204,12 @@ pub(crate) fn follow_inn(client: &mut Client) -> bool {
     true
 }
 
-/// Out of the inn, into the Hall (`move_inn`).
+/// Out of the inn, into the Hall (`move_inn`): not while their Astrolabe is
+/// set to no gate, which only the first try finds, as it is set back.
 pub(crate) fn leave_inn(client: &mut Client) -> bool {
+    if client.shut_in_by_astrolabe() {
+        return client.tell_shut_in();
+    }
     client.inn.moving = Some(InnMove::Out);
     true
 }

@@ -7,11 +7,9 @@ use super::{
     DevAlignment, DevFurniture, DevGive, DevMobTool, DevSkills, DevVitals, DoorAsk, KindChange,
     OnlineSettings, PartMove, TradeAsk,
 };
-use crate::ability::{Ability, BarChange};
-use crate::difficulty::{Difficulties, Difficulty};
-use crate::item::{Holder, Rotation};
-use crate::{creature::CreatureKind, dungeon::Cell, id::Id};
-use crate::{movement::Step, poi::ChunkPos, poi::PoiKind};
+use crate::{ability::Ability, ability::BarChange, difficulty::Difficulties};
+use crate::{creature::CreatureKind, dungeon::Cell, id::Id, item::Holder, item::Rotation};
+use crate::{difficulty::Difficulty, movement::Step, poi::ChunkPos, poi::PoiKind};
 use crate::{site::DevArea, spot::Spot, world::ClockRate};
 
 /// From a client to the server.
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     Extinguish,
     /// Relight the dark World Gate the player is beside in the wilderness: `RelightNews`.
     Relight,
+    /// Choosing on the player's own Astrolabe (`GateNews::Astrolabe`, `NoGate`, `Unmoved`).
+    Astrolabe(crate::astrolabe::AstrolabeAsk),
 }

@@ -23,8 +23,13 @@ It is one fixed place written in code, as the Hall is, with no generator and no 
 - **Everyone sees their own**, whoever stands beside them, and nobody is sent anyone else's.
 - **A rune not yet known** is only cut in the stone, hollow, where a known one is inlaid with gold: told apart by shape, not colour alone.
 - **The crystal** glows golden for a gate that works, is smeared and cracked for one that is broken to the viewer (less and less as it recovers), and is black with no gate (owner). A character past the dark gates sees a clear planet in a cracked crystal. Seeing a broken one begins "The Broken Gates".
-- **What it is set to is one gate, saved with the character, and the last thing to happen decides it:** going through a gate sets it to that gate, and dying to the nearest that isn't dark (see "Waking after dying"). So dying wins over the gate gone through before it, and what the Astrolabe shows is always where one comes out.
+- **What it is set to is one gate, saved with the character, and the last thing to happen decides it:** going through a gate sets it to that gate, choosing on it to the one chosen, and dying to the nearest that isn't dark (see "Waking after dying"). So dying wins over the gate gone through before it, and what the Astrolabe shows is always where one comes out.
 - **A gate that has gone dark since** still lets them out opposite it: nobody is ever shut in, and the crystal warns them.
+- **Choosing on it** (owner): its panel, of the same marble, opens on a click or tap when one is at it.
+  - The crystal changes to another planet the character has visited, to that planet's first gate, whose runes are its name.
+  - The hands go round all 8 gates of the planet shown, including ones never visited.
+  - A rune they know glows and can be changed for another they know, so any change takes two. While it is being changed it glows red in a frame. The runes they don't know are never offered.
+- **An address that is no gate's** turns the crystal black and keeps them in the inn while it stands (owner). Leaving the Astrolabe puts back the last gate, however they leave it: closing the panel, walking off, logging out or dying. Trying the door does too, so it stops them only once.
 - It stops steps, like no other furniture, and leaves room for the largest folk to pass.
 
 ## The layout
@@ -145,7 +150,7 @@ A fixed chain teaches the game a step at a time. It is always optional, and it i
 
 ## Decided, not built
 
-- **Changing the Astrolabe's address** at it, on a panel, by planet, by gate or by rune, with an address that is no gate's keeping one in: part of the [endgame](../endgame.md).
+- **Dialling the address beyond the Hall** on the Astrolabe: part of the [endgame](../endgame.md).
 - **A successor to Garrick**, seen only by characters who have finished the main story: see the [endgame](../endgame.md).
 - **Real food and drink** served to patrons, once cooking by mobs exists.
 - **Varied floors**, such as flagstones in the kitchen and inlay in the suites. This needs a floor kept per cell and not per level.

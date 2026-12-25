@@ -19,6 +19,12 @@ pub(super) fn read_server(
             &ServerMessage::Gates(GateNews::Astrolabe(chosen)) => {
                 astrolabe.set_if_neq(Astrolabe::at(chosen));
             }
+            &ServerMessage::Gates(GateNews::NoGate(code)) => {
+                astrolabe.set_if_neq(Astrolabe {
+                    code: Some(code),
+                    gate: None,
+                });
+            }
             _ => {}
         }
     }

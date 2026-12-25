@@ -3,6 +3,7 @@ use super::link::{LinkError, local_pair, wired};
 use super::login::{CharacterId, Credentials, GuestToken, LoginMethod};
 use super::world_chunk::GateInfo;
 use super::*;
+use crate::astrolabe::AstrolabeAsk;
 use crate::creature::{CreatureKind, Size};
 use crate::dungeon::Cell;
 use crate::ground::Load;
@@ -279,6 +280,14 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
         ClientMessage::DevGates(DevGates::Relight),
         ClientMessage::DevGates(DevGates::Skip { ticks: 72_000 }),
         ClientMessage::DevGates(DevGates::Won(true)),
+        ClientMessage::Astrolabe(AstrolabeAsk::Turn { forward: true }),
+        ClientMessage::Astrolabe(AstrolabeAsk::Planet { seed: 77 }),
+        ClientMessage::Astrolabe(AstrolabeAsk::Rune {
+            at: 6,
+            from: 3,
+            to: 31,
+        }),
+        ClientMessage::Astrolabe(AstrolabeAsk::Close),
         ClientMessage::DevRevealPois,
         ClientMessage::DevRevealMap,
         ClientMessage::DevForgetMap,
@@ -935,6 +944,9 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             learnt: Some(31),
         }),
         ServerMessage::Gates(GateNews::Dark),
+        ServerMessage::Gates(GateNews::NoGate(crate::hall::GateCode([31; 7]))),
+        ServerMessage::Gates(GateNews::Unmoved),
+        ServerMessage::Gates(GateNews::ShutIn),
         ServerMessage::Gates(GateNews::Astrolabe(ChosenGate {
             place: 175_562_835,
             state: crate::dark_gate::GateState::Dark,

@@ -8,9 +8,9 @@ use shared::protocol::LevelKind;
 use shared::spot::Spot;
 
 use super::markup::BENCH;
-use super::state::{OpenBench, front_cell, in_reach, nearest_cell};
+use super::state::{OpenBench, in_reach};
 use super::{AT, BenchHeading, BenchPanel, COLUMNS};
-use crate::common::{Benches, CurrentDungeon, FaceTowards, SpotPosition};
+use crate::common::{Benches, CurrentDungeon, FaceTowards, SpotPosition, front_cell, nearest_cell};
 use crate::dom::{Dom, document, top_strip};
 use crate::dungeon_map::BenchClicked;
 use crate::player::{Arrived, Player, TakeStep, TravelTo, Walking};

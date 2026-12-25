@@ -13,6 +13,11 @@ impl Client {
         self.gates.contains(&place.number())
     }
 
+    /// Whether the player has gone through any gate of this planet, by its seed.
+    pub(crate) fn has_visited_planet(&self, seed: u32) -> bool {
+        shared::astrolabe::visited_planets(self.gates.iter().copied()).contains(&seed)
+    }
+
     /// The player has gone through the gates of Hall gate `place` (a
     /// `GatePlace::number`): remembered, and the client told if it is new.
     /// Their Astrolabe is set to it, new or not. `false` if the client has

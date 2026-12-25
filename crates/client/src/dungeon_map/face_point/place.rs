@@ -13,7 +13,7 @@ use shared::furniture::Holder;
 use shared::potion::holds_water;
 
 use super::super::Shown;
-use super::super::bench_picking::bench_clicked;
+use super::super::bench_picking::{astrolabe_clicked, bench_clicked};
 use super::super::fruit_picking::fruit_clicked;
 use super::super::gate_picking::gate_clicked;
 use super::super::ground_hit::Ground;
@@ -46,12 +46,12 @@ impl Found {
 }
 
 /// Everything the ray falls on that a menu can be about, topmost first as a
-/// click takes it; `cell` is the ground cell under the point.
+/// click takes it; `cell` is the ground cell under the point, if there is one.
 pub(super) fn place_at(
     ray: Ray3d,
     (dungeon, shown, known): (&CurrentDungeon, &Shown, &KnownTraps),
     ground: Ground,
-    cell: (i64, i64),
+    cell: Option<(i64, i64)>,
 ) -> Found {
     let (level, seen, walls) = (&dungeon.level, &dungeon.remembered, &shown.solid_faces);
     let mut found = Found::default();
@@ -75,6 +75,10 @@ pub(super) fn place_at(
         };
         found.at(piece.at, FabPart::Piece(piece), categories);
     }
+    if let Some(piece) = astrolabe_clicked(ray, level, seen, walls, ground) {
+        found.at(piece.at, FabPart::Astrolabe, &[C::Bench]);
+        found.name.get_or_insert("Astrolabe");
+    }
     if let Some(at) = fruit_clicked(ray, level, seen, walls, ground) {
         found.at(at, FabPart::None, &[C::Pickable]);
     }
@@ -89,7 +93,9 @@ pub(super) fn place_at(
         found.at(front, FabPart::InnWay(front), &[C::Way]);
         found.name.get_or_insert("Way into The Way Inn");
     }
-    on_cell(&mut found, dungeon, cell);
+    if let Some(cell) = cell {
+        on_cell(&mut found, dungeon, cell);
+    }
     found
 }
 
