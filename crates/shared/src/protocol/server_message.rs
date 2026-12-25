@@ -93,13 +93,11 @@ pub enum ServerMessage {
     WorldClock(WorldTime),
     /// The server's clock stopped or started again at this many seconds, every world's with it.
     Paused { paused: bool, clock: f64 },
-    /// The answer to `Ping`: its `sent`, and the server's clock (seconds) when
-    /// answering, which every world's time is worked out from.
+    /// The answer to `Ping`: its `sent`, and the server's clock (seconds), which worlds' time goes by.
     Pong { sent: f64, clock: f64 },
     /// The server won't talk to this client, and why.
     Refused(String),
-    /// Something the player tried to put on didn't go on, and why (with its
-    /// `Inventory` after, as for any refused move).
+    /// Something the player tried to put on didn't go on, and why (its `Inventory` follows).
     NotWorn {
         item: crate::id::Id,
         why: crate::wear::WearRefused,
@@ -180,6 +178,8 @@ pub enum ServerMessage {
     /// gates the pairs are (`hall::GatePlace::number`): after `Welcome`, and
     /// whenever another is added. Their water is drawn orange.
     VisitedGates(Vec<u32>),
+    /// About dark gates near, and what the character has learnt of them (`GateNews`).
+    Gates(super::GateNews),
     /// Something has come into sight: a mob or another player. The map changing
     /// (`EnterLevel`, `EnterHall`, `OnWorldMap`, `Teleported`) forgets everything seen before.
     EntitySeen(EntityLook),

@@ -76,6 +76,7 @@ pub(super) fn answer_dev(
             sites::place_decor(client, world, decor)
         }
         ClientMessage::DevTraps(ask) => sites::traps::dev_traps(client, world, ask),
+        ClientMessage::DevGates(ask) => crate::dark_gates::dev_gates(client, world, ask),
         ClientMessage::DevRevealPois => world_map::reveal_pois(client, world),
         ClientMessage::DevRevealMap => sites::reveal_level(client, world),
         ClientMessage::DevForgetMap => match client.visit {

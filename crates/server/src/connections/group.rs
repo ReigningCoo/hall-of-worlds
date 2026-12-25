@@ -36,6 +36,8 @@ pub(crate) struct GroupState {
     vitals_sent: bool,
     /// The other members of its group, online or not (`mates.rs`).
     mates: Vec<shared::id::Id>,
+    /// One of them hasn't won (`mates.rs`): gates are dark for all of them.
+    held_back: bool,
     /// Where each mate was last told to be (`whereabouts.rs`).
     told_where: whereabouts::Told,
     /// What it learnt this tick, for its mates (`found.rs`).
@@ -87,7 +89,7 @@ fn run(
 }
 
 /// Whether a client is playing and staying.
-fn playing(client: &super::Client) -> bool {
+pub(crate) fn playing(client: &super::Client) -> bool {
     !client.is_gone() && client.phase == super::Phase::Playing
 }
 

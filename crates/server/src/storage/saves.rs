@@ -261,6 +261,10 @@ pub struct CharacterSave {
     /// Missing from older saves.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub companions: Vec<super::CompanionSave>,
+    /// The runes they know and whether they have won (`dark_gates`), the
+    /// same on every world. Missing from older saves.
+    #[serde(default, skip_serializing_if = "super::EndgameSave::is_default")]
+    pub endgame: super::EndgameSave,
 }
 
 pub use super::building_save::BuildingSave;

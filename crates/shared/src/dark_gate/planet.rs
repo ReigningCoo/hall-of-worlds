@@ -36,9 +36,16 @@ impl Relit {
 
 /// Every planet's dark gates on one server. `planet` is always the planet's
 /// seed (`GateAddress::seed`), and `relit` what was kept of it, if anything.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy)]
 pub struct DarkGates {
     seed: Seed,
+}
+
+/// Never its seed, which tells every gate that will ever go dark.
+impl core::fmt::Debug for DarkGates {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str("DarkGates(secret)")
+    }
 }
 
 impl DarkGates {

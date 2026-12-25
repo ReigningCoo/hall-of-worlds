@@ -42,6 +42,7 @@ mod client_message;
 mod combat;
 mod dev_alignment;
 mod dev_furniture;
+mod dev_gates;
 mod dev_give;
 mod dev_go_to_place;
 mod dev_herbs;
@@ -51,6 +52,7 @@ mod dev_tool;
 mod dev_traps;
 mod dev_vitals;
 mod door_ask;
+mod gate_news;
 mod inn_quest;
 mod kind_change;
 mod level_weather;
@@ -88,6 +90,7 @@ pub use combat::{
 };
 pub use dev_alignment::DevAlignment;
 pub use dev_furniture::DevFurniture;
+pub use dev_gates::DevGates;
 pub use dev_give::DevGive;
 pub use dev_go_to_place::{DevGoToPlace, PlaceAnswer, PlaceRefusal};
 pub use dev_herbs::DevHerbs;
@@ -96,6 +99,7 @@ pub use dev_skills::{DEV_SKILLS_LEARNT, DevSkills};
 pub use dev_traps::{DevSafety, DevTraps};
 pub use dev_vitals::{DEV_BONUS, DEV_BONUS_TICKS, DevVitals};
 pub use door_ask::DoorAsk;
+pub use gate_news::{BrokenGate, GateNews};
 pub use inn_quest::{AnyQuest, InnAsk, InnEntry, InnNews, InnOffer, InnOfferState};
 pub use kind_change::KindChange;
 pub use level_weather::LevelWeather;
@@ -125,7 +129,7 @@ pub use yeast_ask::YeastAsk;
 
 /// Bump whenever a message changes, so mismatched clients and servers refuse
 /// each other instead of misreading messages.
-pub const PROTOCOL_VERSION: u32 = 286;
+pub const PROTOCOL_VERSION: u32 = 287;
 
 /// The most items one `ClientMessage::LookUpItems` is answered for.
 pub const MOST_LOOKED_UP: usize = 64;

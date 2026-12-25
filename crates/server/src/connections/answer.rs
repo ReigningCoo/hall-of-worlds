@@ -51,8 +51,7 @@ pub(crate) fn answer(
             client.difficulty = Some(difficulty.for_existing());
             offer_characters(client, accounts, world, options.difficulties)
         }
-        // Needs no login (tests): welcomed by `handle_messages`, which can see
-        // other clients, once made if new.
+        // Needs no login (tests): `handle_messages`, seeing others, welcomes it.
         ClientMessage::Hello {
             makes_characters,
             difficulty,
@@ -277,6 +276,7 @@ pub(crate) fn answer(
         | ClientMessage::DevSetCell { .. }
         | ClientMessage::DevFurniture(_)
         | ClientMessage::DevTraps(_)
+        | ClientMessage::DevGates(_)
         | ClientMessage::DevRevealPois
         | ClientMessage::DevRevealMap
         | ClientMessage::DevForgetMap

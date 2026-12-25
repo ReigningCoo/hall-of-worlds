@@ -11,7 +11,8 @@ use shared::world::WorldId;
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
-    CharacterSave, CharacterWorldSave, CompanionSave, LevelSave, Storage, TradeSave, TutorialSave,
+    CharacterSave, CharacterWorldSave, CompanionSave, EndgameSave, LevelSave, Storage, TradeSave,
+    TutorialSave,
 };
 use crate::saves::{Save, SaveKey};
 
@@ -43,6 +44,8 @@ pub struct Everywhere {
     pub tutorial: TutorialSave,
     /// `CharacterSave::companions`.
     pub companions: Vec<CompanionSave>,
+    /// `CharacterSave::endgame`.
+    pub endgame: EndgameSave,
 }
 
 impl Storage {
@@ -195,6 +198,14 @@ impl Storage {
             .unwrap_or_default())
     }
 
+    /// A character's runes, and whether they have won (a new one's if none).
+    pub fn load_endgame(&self, id: &CharacterId) -> Result<EndgameSave, String> {
+        Ok(self
+            .character(id)?
+            .map(|save| save.endgame)
+            .unwrap_or_default())
+    }
+
     /// Deletes a character's save (dev tools), if they have one.
     pub fn remove_character(&self, id: &CharacterId) {
         if let Some(queue) = &self.queue {
@@ -237,6 +248,7 @@ impl Storage {
                     trading: everywhere.trading,
                     tutorial: everywhere.tutorial,
                     companions: everywhere.companions,
+                    endgame: everywhere.endgame,
                     inn_room: Some(everywhere.inn_room)
                         .filter(|room| *room != LevelSave::default()),
                     inn_tiers: everywhere.inn_tiers,

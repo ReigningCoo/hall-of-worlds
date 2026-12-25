@@ -21,9 +21,12 @@ pub enum DebugAction {
     DrawingStates,
     ForgetMap,
     FreezeMobs,
+    GatesDayOn,
+    GatesHourOn,
     GeneratePoi,
     GiveItem,
     GodMode,
+    HasWon,
     ExamineMob,
     FogHere,
     Herbs,
@@ -39,6 +42,7 @@ pub enum DebugAction {
     PlayTestMusic,
     PlayTune,
     RegenerateDevArea,
+    RelightDarkGate,
     RemakeSite,
     RevealMap,
     SaveArea,
@@ -64,6 +68,7 @@ pub(super) struct Facts {
     pub view: GameView,
     pub detecting: bool,
     pub god_mode: bool,
+    pub has_won: bool,
     pub truesight: bool,
     pub freezing: bool,
     pub teleporting: bool,
@@ -83,7 +88,7 @@ pub(super) struct Facts {
 impl DebugAction {
     /// Every action, in the order the menu lists them: by group (`Group`),
     /// then as the owner ordered each group.
-    pub(super) const ALL: [Self; 47] = [
+    pub(super) const ALL: [Self; 51] = [
         // Display
         Self::ShowDebugInfo,
         Self::LightningNow,
@@ -111,6 +116,7 @@ impl DebugAction {
         Self::LearnSkills,
         Self::Herbs,
         Self::Alignment,
+        Self::HasWon,
         // Mobs
         Self::CreateMob,
         Self::ExamineMob,
@@ -133,6 +139,9 @@ impl DebugAction {
         Self::WorldTime,
         Self::LightningStrikeHere,
         Self::FogHere,
+        Self::RelightDarkGate,
+        Self::GatesHourOn,
+        Self::GatesDayOn,
         Self::GeneratePoi,
         Self::DevArea,
         Self::RegenerateDevArea,
@@ -236,6 +245,7 @@ impl DebugAction {
             Self::ChangeCellMode => Some(facts.changing_cells),
             Self::DetectMobs => Some(facts.detecting),
             Self::GodMode => Some(facts.god_mode),
+            Self::HasWon => Some(facts.has_won),
             Self::Truesight => Some(facts.truesight),
             Self::FreezeMobs => Some(facts.freezing),
             Self::ShowDebugInfo => Some(facts.showing_info),

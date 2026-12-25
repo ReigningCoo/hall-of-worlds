@@ -1,6 +1,6 @@
 # shared: dark_gate
 
-Which of a planet's 8 World Gates is dark, how a relit one comes back, and when the next goes dark ([the endgame](../endgame.md)). Rules only: it keeps nothing and knows nothing of players. Not used in play yet.
+Which of a planet's 8 World Gates is dark, how a relit one comes back, and when the next goes dark ([the endgame](../endgame.md)). Rules only: it keeps nothing and knows nothing of players.
 
 ## Files
 
@@ -18,12 +18,12 @@ Which of a planet's 8 World Gates is dark, how a relit one comes back, and when 
 
 ## Used by
 
-- Nothing yet: the server's gates come next.
+- The server's `dark_gates` (which keeps the seed and each planet's `Relit`), and `protocol` (`GateNews`, with `GateState`).
 
 ## Notes
 
 - **One gate is dark, except from a relighting until 24 hours after the restoration**, when none is (the relit one is recovering for the first hour). The next is always another than the one just restored; nothing has to happen for it to go dark, as it is worked out from `Relit` and the time.
-- **The server seed must be secret and never change.** Planets' own seeds are public, so anything made from those alone would tell everyone which gates are dark.
+- **The server seed must be secret and never change.** Planets' own seeds are public, so anything made from those alone would tell everyone which gates are dark. `DarkGates`' `Debug` hides it.
 - **Times are ticks of action time**, the server's one clock for all worlds: it stands still while a single player's game is paused or closed, so nobody loses the hour to learn a rune.
 - The curve is a logarithm in whole numbers (fast, then slower: half way after about 7 minutes). Its last tenth comes back at once at the hour, so that being restored is a moment to see.
 - A golden test holds the first dark gates of a seed: changing the hashing moves every server's.
