@@ -22,22 +22,24 @@ fn turning_round_and_round_looks_once() {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::SetDifficulty(Difficulty::Hard)]);
     test.enter_a_castle();
-    let (ahead, behind) = (Heading::SOUTH, Heading::NORTH);
-    test.send(&[ClientMessage::Face(ahead)]);
+    let ways = [Heading::EAST, Heading::SOUTH, Heading::WEST, Heading::NORTH];
+    test.send(&[ClientMessage::Face(ways[3])]);
     let before = remembered(&test);
     // However often they turn, nothing is worked out until the tick's end.
-    for _ in 0..20 {
-        test.client.face(behind);
-        test.client.face(ahead);
+    for way in ways.into_iter().cycle().take(20) {
+        test.client.face(way);
+        assert_eq!(test.client.heading, way, "faced at once");
     }
-    test.client.face(behind);
-    assert_eq!(test.client.heading, behind, "faced at once");
     assert_eq!(remembered(&test), before);
     assert!(has_turned(&test));
-    assert!(test.client.look_round());
-    assert!(!has_turned(&test));
-    assert!(remembered(&test) > before, "what was behind them is seen");
-    // Facing the same way again is no turn.
-    test.client.face(behind);
-    assert!(!has_turned(&test));
+    // Looking each way in turn, they see what was beside and behind them.
+    for way in ways {
+        test.client.face(way);
+        assert!(test.client.look_round());
+        assert!(!has_turned(&test));
+        // Facing the same way again is no turn.
+        test.client.face(way);
+        assert!(!has_turned(&test));
+    }
+    assert!(remembered(&test) > before);
 }

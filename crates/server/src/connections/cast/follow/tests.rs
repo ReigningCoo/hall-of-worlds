@@ -9,7 +9,6 @@ use crate::entities::keep_wild_areas;
 #[test]
 fn a_spell_goes_on_as_areas_change() {
     let mut test = TestClient::new();
-    test.time_passes = false;
     test.send(&[ClientMessage::Down]);
     keep_wild_areas(std::slice::from_mut(&mut test.client), &mut test.world);
     test.client.sheet.skills.set_all(100);
