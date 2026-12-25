@@ -15,7 +15,11 @@ use super::plans::use_plan;
 use super::spaces::{Place, drop_in, fits, swap_boxes};
 
 fn carrying(items: Vec<Item>) -> Inventory {
-    let mut inventory = Inventory::default();
+    // Room for whole planks.
+    let mut inventory = Inventory {
+        size: (10, 6),
+        ..Inventory::default()
+    };
     let stand_ins = &mut shared::id::stand_ins();
     for item in items {
         (inventory.give(item, StackLimits::default(), stand_ins)).unwrap();
