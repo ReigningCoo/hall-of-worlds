@@ -19,7 +19,7 @@ pub(crate) fn answer_planet_logs(clients: &mut [Client], worlds: &mut ServerWorl
         if client.is_gone() || client.phase != Phase::Playing {
             continue;
         }
-        let here = client.world == Some(id);
+        let here = client.own_world() == Some(id);
         let book = match here {
             true => &client.character.quests,
             false => match client.other_worlds().get(&id) {
@@ -31,7 +31,7 @@ pub(crate) fn answer_planet_logs(clients: &mut [Client], worlds: &mut ServerWorl
             continue;
         }
         let world = match here {
-            true => Some(worlds.of(client.world)),
+            true => Some(worlds.of(client.own_world())),
             false => match worlds.open_saved(id) {
                 Ok(Some(open)) => worlds.get_mut(open),
                 Ok(None) => None,

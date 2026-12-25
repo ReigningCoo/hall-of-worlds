@@ -171,7 +171,11 @@ fn taking_from_the_own_chest_counts_and_garrick_takes_it_back() {
     };
     assert_eq!(ids.len(), 4);
     for item in ids {
-        test.send(&[ClientMessage::Bench(BenchAsk::Take { bench: chest, item })]);
+        test.send(&[ClientMessage::Bench(BenchAsk::Take {
+            bench: chest,
+            on_top: false,
+            item,
+        })]);
     }
     assert!(book(&test).is_ready());
     // Not beside Garrick: nothing happens.
@@ -238,6 +242,24 @@ fn the_cook_hands_over_eggs_water_and_a_scroll() {
     // Talking again gives nothing more.
     ask(&mut test, InnAsk::Talk { mob: cook });
     assert_eq!(carried(&test, ItemKind::Egg), 4);
+}
+
+#[test]
+fn the_cook_gives_only_the_recipe_when_the_quest_is_taken_again() {
+    let mut test = downstairs();
+    at(&mut test, InnQuest::Cooking);
+    let cook = beside(&mut test, Occupation::Cook);
+    ask(&mut test, InnAsk::Talk { mob: cook });
+    ask(&mut test, InnAsk::Abandon(InnQuest::Cooking));
+    assert!(test.client.inn.tutorial.saved.book.take(InnQuest::Cooking));
+    ask(&mut test, InnAsk::Talk { mob: cook });
+    assert_eq!(carried(&test, ItemKind::Egg), 4);
+    assert_eq!(carried(&test, ItemKind::Bottle), 5);
+    assert_eq!(carried(&test, ItemKind::Recipe), 1);
+    // Told it, with no scroll to take out of the book, and on to cooking.
+    let form = shared::recipe::RecipeForm::cooking(TUTORIAL_DISH);
+    assert!(test.client.sheet.book.knows(&form));
+    assert_eq!(book(&test).counts, [1, 1, 0, 0]);
 }
 
 #[test]

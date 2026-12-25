@@ -189,6 +189,7 @@ fn busy_keys() -> Vec<String> {
         Busy::Eat,
         Busy::Drink,
         Busy::SetDown,
+        Busy::Relight,
         Busy::Work(Ability::Attack),
     ];
     busy.into_iter()

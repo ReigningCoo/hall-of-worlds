@@ -1,6 +1,6 @@
 //! Abilities used at a cell from the menu of choices (FAB menu plan PR 3):
 //! Search, Fell Tree, Collect Water, Feed, Make Campfire, Shoot here, a
-//! spell cast at a spot and Extinguish (PR 4, sent as itself). Each is done facing the cell from beside it, as by
+//! spell cast at a spot, and Extinguish and Relight (sent as themselves). Each is done facing the cell from beside it, as by
 //! hand: within a cell of it now, else walking to the seen cell beside it
 //! nearest the player first; then the player turns to it and the ability is
 //! queued as if pressed (`Manual`), a frame later, once the turn is in.
@@ -23,9 +23,17 @@ pub(in crate::abilities) struct Job {
     pub(in crate::abilities) thing: BarThing,
     /// The spot to shoot at, for Ranged Attack.
     pub(in crate::abilities) aimed: Option<Spot>,
-    /// Put out the fire there (`ClientMessage::Extinguish`) instead of
-    /// using `thing`.
-    pub(in crate::abilities) extinguish: bool,
+    /// Done instead of using `thing`.
+    pub(in crate::abilities) as_itself: Option<AsItself>,
+}
+
+/// What isn't an ability, asked for by a message of its own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::abilities) enum AsItself {
+    /// Put out the fire there.
+    Extinguish,
+    /// Relight the dark gate there.
+    Relight,
 }
 
 /// The job walked to, and the cell beside it walked to.
@@ -65,9 +73,12 @@ pub(in crate::abilities) fn act(
         to_server.write(ToServer(ClientMessage::Face(heading)));
         face.write(FaceTowards(to));
     }
-    if job.extinguish {
+    if let Some(what) = job.as_itself {
         // After the turn, so the server finds the fire faced.
-        to_server.write(ToServer(ClientMessage::Extinguish));
+        to_server.write(ToServer(match what {
+            AsItself::Extinguish => ClientMessage::Extinguish,
+            AsItself::Relight => ClientMessage::Relight,
+        }));
         return;
     }
     if job.aimed.is_some() {

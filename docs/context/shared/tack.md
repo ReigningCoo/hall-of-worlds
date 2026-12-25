@@ -6,7 +6,7 @@ Pets' tack (companions' home plan PR 9, `docs/context/design/social.md`): collar
 
 - `crates/shared/src/tack.rs`: `Tack` (Collar, Belt (panniers), Saddle; `ALL`, `of(kind)`, `kind()`), `Item::tack`, re-exports.
 - `tack/fits.rs`: `SADDLED` (the animals a saddle goes on), `may_wear(creature, tack)` (beasts of Small size or larger, never people, taurs or swimmers), `refused_for` (the place `wear` refuses it at).
-- `tack/form.rs`: `TackForm { tack, leather }` (`grams_at(size)`: the kind's weight by the size's quarters), `roll_form`, `roll_size` (one of its `PACK_LIMITS` sizes).
+- `tack/form.rs`: `TackForm { tack, leather }` (`grams_at(size)`: the kind's weight by the size's quarters), `TACK_LEATHERS` (what it may be made of, `choices`' too), `roll_form`, `roll_size` (one of its `PACK_LIMITS` sizes).
 - `tack/pack.rs`: `PACK_LIMITS` (grid and most weight by piece and size), `pack_grid(tack, size)` (nearest row at or below, else the smallest), `Inventory::as_pet` (no own grid once empty), `Inventory::worn_pack`.
 - `tack/put_on.rs`: `Inventory::put_on_tack` (the old piece handed back whole, the new one locked on).
 

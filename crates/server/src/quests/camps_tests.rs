@@ -52,6 +52,7 @@ fn kill(home: SiteId, band: shared::behaviour::Band) -> Kill {
         escort: None,
         home,
         band,
+        guard: false,
     }
 }
 

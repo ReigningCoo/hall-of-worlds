@@ -21,7 +21,7 @@ impl RecipeInput {
     pub fn takes(&self, top: &Item, ingredients: &Ingredients) -> bool {
         let liquid = || Held::of(top).and_then(|held| held.liquid);
         match self {
-            Self::Food { foods, .. } => {
+            Self::Food { foods, .. } | Self::Weighed { foods, .. } => {
                 (ingredients.of_item(top)).is_some_and(|def| wanted_by(foods, def.source, &def.key))
             }
             Self::Liquid { foods, .. } => liquid().is_some_and(|liquid| {
@@ -34,15 +34,17 @@ impl RecipeInput {
         }
     }
 
-    /// How much it asks for: items of a food, millilitres of a liquid.
+    /// How much it asks for: items of a food, grams of a butchered one,
+    /// millilitres of a liquid.
     pub fn amount(&self) -> u32 {
         match self {
             Self::Food { count, .. } => *count,
             Self::Liquid { ml, .. } | Self::Water { ml } => *ml,
+            Self::Weighed { grams, .. } => *grams,
         }
     }
 
-    /// Whether `given` (items, or millilitres) is enough: every item of a
+    /// Whether `given` (as `amount`) is enough: every item or gram of a
     /// food, but a liquid from `ENOUGH_LIQUID` of what is asked.
     pub fn is_enough(&self, given: u32) -> bool {
         match self.is_liquid() {
@@ -53,18 +55,19 @@ impl RecipeInput {
 
     /// Whether it is counted in millilitres.
     pub fn is_liquid(&self) -> bool {
-        !matches!(self, Self::Food { .. })
+        matches!(self, Self::Liquid { .. } | Self::Water { .. })
     }
 }
 
 impl Inventory {
-    /// Whether enough of `input` is carried: as many items of any of its
+    /// Whether enough of `input` is carried: as many items or grams of any of its
     /// foods, enough of any of its liquids, or of water (`is_enough`).
     pub fn has_recipe_input(&self, input: &RecipeInput, ingredients: &Ingredients) -> bool {
         let stacks = self.recipe_stacks(input, ingredients);
-        let carried: u32 = match input.is_liquid() {
-            false => stacks.iter().map(|stack| stack.count()).sum(),
-            true => (stacks.iter())
+        let carried: u32 = match input {
+            RecipeInput::Food { .. } => stacks.iter().map(|stack| stack.count()).sum(),
+            RecipeInput::Weighed { .. } => stacks.iter().map(|stack| stack.total_weight()).sum(),
+            RecipeInput::Liquid { .. } | RecipeInput::Water { .. } => (stacks.iter())
                 .map(|stack| Held::of(stack.top()).map_or(0, |held| held.ml) * stack.count())
                 .sum(),
         };

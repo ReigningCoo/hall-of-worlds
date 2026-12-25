@@ -95,3 +95,24 @@ fn picking_an_orchard_gives_fruit_and_is_kept() {
     let again = test.send(&[ClientMessage::Pick { x: at.0, y: at.1 }]);
     assert!(again.contains(&ServerMessage::Pick(PickNews::Refused { x: at.0, y: at.1 })));
 }
+
+/// Two pick one plant in the same tick, before `share_plants` tells the
+/// second it has gone.
+#[test]
+fn a_plant_just_picked_by_someone_else_is_refused() {
+    let mut test = at_an_orchard();
+    let (x, y) = by_a_ripe_plant(&mut test);
+    let when = now(&test);
+    let visit = test.client.visit.as_ref().unwrap();
+    assert!(!super::picked_by_another(visit, &test.world, x, y));
+    let key = visit.plant_key(x, y);
+    super::keep_harvest(&mut test.world, key, when);
+    let before = test.client.inventory.clone();
+    let answers = test.send(&[ClientMessage::Pick { x, y }]);
+    assert!(answers.contains(&ServerMessage::Pick(PickNews::Refused { x, y })));
+    assert_eq!(test.client.inventory, before);
+    let alone = std::slice::from_mut(&mut test.client);
+    super::share_plants(alone, &mut test.world);
+    let visit = test.client.visit.as_ref().unwrap();
+    assert_eq!(visit.fruit_at(x, y).unwrap().picked, Some(when), "told");
+}

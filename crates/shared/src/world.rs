@@ -1,9 +1,10 @@
 //! A world's seeds and its global settings.
 //!
-//! Each world has one secret seed, kept by the server. Everything else comes
-//! from it one way (hashed, so it can't be worked back): the public terrain
-//! seed the client generates the world map from, the secret seeds for
-//! pois and sites, and the world's public id.
+//! Everything about a world comes from its seed: the public terrain seed the
+//! client generates the world map from, the secret seed for pois and their
+//! sites, and the world's public id. Clients are never sent the seed itself,
+//! but it isn't what keeps anything hidden: that is the secret the server
+//! gives each new world (`WorldSecret`), which only its pois' seed has in it.
 
 use crate::celestial::Celestial;
 use crate::rng::Seed;
@@ -12,7 +13,9 @@ use core::f64::consts::PI;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+mod hidden;
 mod time;
+pub use hidden::{PoisSeed, WorldSecret};
 pub use time::{ClockRate, WorldTime};
 
 /// The world map generator's version (`WorldParams`, `surface`). Bump it only
@@ -51,8 +54,8 @@ pub const SMALLEST_RADIUS: u64 = 1_500_000;
 /// What world ids are hashed under. Changing it gives every world a new id.
 const WORLD_ID_NAMESPACE: Uuid = Uuid::from_u128(0x6f1d_3a84_9c27_4e5b_b0d6_28e7_41ac_f953);
 
-/// A world's secret seed. Only the server has it (and saves it); never send
-/// it to a client.
+/// A world's seed. The server saves it and never sends it to a client, but a
+/// Hall planet's is its public address.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WorldSeed(Seed);
 
@@ -72,12 +75,14 @@ impl WorldSeed {
         self.0.derive("terrain")
     }
 
-    /// The secret seed world map pois (and so their sites) come from.
-    pub fn pois(self) -> Seed {
-        self.0.derive("pois")
+    /// The secret seed world map pois (and so their sites) come from, with the
+    /// world's own secret in it. `None` for a world saved before there were
+    /// any: it keeps every place as it was.
+    pub fn pois(self, secret: Option<WorldSecret>) -> PoisSeed {
+        PoisSeed::new(self.0.derive("pois"), secret)
     }
 
-    /// The world's public id: the same seed is the same world on any server. A
+    /// The world's public id: the same seed is the same land on any server. A
     /// version 5 UUID, a one-way hash of the seed, with no clock or randomness.
     pub fn id(self) -> WorldId {
         WorldId(Uuid::new_v5(

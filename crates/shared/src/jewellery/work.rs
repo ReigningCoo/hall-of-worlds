@@ -7,7 +7,7 @@
 
 use super::{Blank, Cutting, JewelStep, Parts, Tool};
 use crate::craft::{Draft, Quench};
-use crate::creature::Size;
+use crate::creature::{CreatureKind, Size};
 use crate::item::Item;
 use crate::item_form::{Cut, Refused};
 use crate::material::Material;
@@ -56,6 +56,8 @@ pub struct JewelWork<'a> {
     pub bench: bool,
     /// At a Lapidary Wheel, whose Lap it is.
     pub lapidary: bool,
+    /// Who works: what is worn is made to fit them unless its size is asked.
+    pub wearer: CreatureKind,
 }
 
 /// What a row does in a making.
@@ -121,6 +123,10 @@ pub enum JewelRefused {
     MissingTool(Tool),
     /// A tool that has nothing to do where it stands.
     NotHere(Tool),
+    /// A pattern-welded ingot, which can't be cast as one metal.
+    Patterned,
+    /// A ready blank worked again, not finished, with a tool it has had.
+    Reworked(Tool),
     /// Casting starts at the Crucible.
     CrucibleFirst,
     /// No abrasive, too little, or not abrasive stock.

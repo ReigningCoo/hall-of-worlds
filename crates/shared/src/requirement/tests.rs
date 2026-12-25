@@ -137,3 +137,63 @@ fn other_items_ask_nothing() {
     assert!(item_requirements(&hat).is_empty());
     assert_eq!(effectiveness(&[], &Attributes::all(1)), FULL);
 }
+
+/// The first Legendary `kind` with a good bonus of `stat`, and that bonus's
+/// place among its bonuses.
+fn legendary_with(kind: ItemKind, stat: Stat) -> (Item, usize) {
+    (1..2000)
+        .find_map(|n| {
+            let item = make_item(
+                &ItemOrder::plain(kind, Quality::Legendary),
+                CreatureKind::Human,
+                Id::for_test(n),
+                Seed::new(n as u64),
+                None,
+                &mut || Id::for_test(n + 1_000_000),
+            );
+            let good = |amount: Amount| match amount {
+                Amount::Flat(milli) | Amount::Percent(milli) => {
+                    (milli > 0) != stat.worse_when_higher()
+                }
+            };
+            let bonuses = item_bonuses(&item);
+            let at = (bonuses.iter()).position(|one| one.stat == stat && good(one.amount))?;
+            Some((item, at))
+        })
+        .expect("one in 2000 has it")
+}
+
+fn is_nothing(amount: Amount) -> bool {
+    matches!(amount, Amount::Flat(0) | Amount::Percent(0))
+}
+
+#[test]
+fn less_harm_taken_is_good_and_shrinks_too() {
+    let (armour, at) = legendary_with(ItemKind::TorsoArmour, Stat::HarmTaken);
+    // Too weak and clumsy for any of it.
+    let bonuses = effective_bonuses(&armour, &Attributes::all(1));
+    assert!(is_nothing(bonuses[at].amount), "{:?}", bonuses[at]);
+}
+
+#[test]
+fn worn_through_boots_give_no_speed_whoever_asks() {
+    let (mut boots, at) = legendary_with(ItemKind::Boots, Stat::Speed);
+    let whole = item_bonuses(&boots);
+    assert_eq!(worn_bonuses(&boots), whole, "as good as new");
+    boots.condition = crate::durability::Condition::new(0, crate::durability::FULL);
+    let strong = Attributes::all(500);
+    for bonuses in [worn_bonuses(&boots), effective_bonuses(&boots, &strong)] {
+        assert!(is_nothing(bonuses[at].amount), "{:?}", bonuses[at]);
+        for (was, now) in whole.iter().zip(&bonuses) {
+            if was.stat == Stat::MoveCost {
+                assert_eq!(was.amount, now.amount, "what it costs stays");
+            }
+        }
+    }
+    let speed = |boots: Item| {
+        let mut inventory = crate::item::Inventory::default();
+        inventory.worn.push(boots);
+        inventory.worn_totals().per_mille(Stat::Speed)
+    };
+    assert_eq!(speed(boots), 1000);
+}

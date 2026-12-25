@@ -107,8 +107,7 @@ pub enum ServerMessage {
     /// The server is closing to other players on purpose (its host turned Online
     /// off), so this connection is ending and isn't worth trying again: the server's name.
     GoingOffline(String),
-    /// Whether this networked server is locked down: told to accounts with Server Options after
-    /// `Welcome` and whenever it changes, so their Online shows it (open while not). Never sent by an embedded server.
+    /// Whether this networked server is locked down: told to accounts with Server Options after `Welcome` and whenever it changes, so their Online shows it (open while not). Never sent by an embedded server.
     Lockdown(bool),
     /// Every herb here, mods' too (`shared::herb`): straight after `Welcome`.
     Herbs(crate::herb::Herbs),
@@ -132,8 +131,7 @@ pub enum ServerMessage {
     },
     /// Cells of the current level.
     LevelCells(LevelChunk),
-    /// Cells of another level of this site the player knows: all on coming
-    /// into the site (after `EnterLevel`), then more as they see them.
+    /// Cells of another level of this site the player knows: all on coming into the site (after `EnterLevel`), then more as they see them.
     RememberedLevel(RememberedLevel),
     /// A town's buildings, sent after `EnterLevel` and before its cells:
     /// players know a town's layout from the start.
@@ -195,6 +193,8 @@ pub enum ServerMessage {
     /// ticks and they can act again in `ready_in`.
     #[rustfmt::skip]
     AbilityStarted { who: Option<Id>, ability: Ability, target: Option<Id>, lands_in: u32, ready_in: u32 },
+    /// What a craft's run just made for the player, as they may know it: before the run's `AbilityLanded`.
+    Made(Box<Item>),
     /// What became of it (`who`, `target` as there; others' only if `Cancelled`).
     #[rustfmt::skip]
     AbilityLanded { who: Option<Id>, target: Option<Id>, landed: Landed },
@@ -202,7 +202,7 @@ pub enum ServerMessage {
     CastEnded,
     /// A cast's gestures: whose (`None` the player's, else anyone's in sight) and the news.
     Cast(Option<Id>, super::CastNews),
-    /// Busy at something for this many action ticks: whose (as `Cast`) and what.
+    /// Busy at something for this many action ticks (0: stopped): whose (as `Cast`) and what.
     Busy(Option<Id>, super::Busy, u32),
     /// The player was killed: on the world map at full Health now. `permanent`
     /// on Ironman: the character is deleted, `Characters` following.

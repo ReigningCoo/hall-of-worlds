@@ -142,3 +142,23 @@ fn weight_grows_with_the_square_of_size() {
         form.grams() * quarters * quarters / 16
     );
 }
+
+/// Mail under plate is of the plate's metal, and weighs as that metal does.
+#[test]
+fn mail_beneath_weighs_as_its_metal() {
+    let plate = rolled(WaistKind::Armour, None, Quality::Common)
+        .find(|form| form.mail_beneath && form.material == Material::Steel)
+        .expect("some have mail beneath");
+    let mail_of = |material| {
+        let with = WaistForm { material, ..plate };
+        let without = WaistForm {
+            mail_beneath: false,
+            ..with
+        };
+        with.grams() - without.grams()
+    };
+    let steel = mail_of(Material::Steel);
+    assert!(steel > 0);
+    assert_eq!(mail_of(Material::Mithril), steel * 39 / 78);
+    assert!(mail_of(Material::Adamantine) > steel);
+}

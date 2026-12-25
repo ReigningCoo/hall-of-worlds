@@ -146,7 +146,7 @@ At its count, each new thing pushes one out, a Legendary half as likely to go as
 
 One trade window (T, or the Trade button at a shop's door) serves shops, people and players within 5 cells. **Nothing moves until the trade completes, and then all of it does** (owner). Closing the window or walking away forgets it, so nothing unpaid can be used or eaten.
 
-**Shops** pay 50% of value and ask 150% (owner). Standing in the town and the Trading skill each move both by up to 25 points, so with both full each is 100%. Things the shop doesn't normally sell fetch half as much.
+**Shops** pay 50% of value and ask 150% (owner). Standing in the town and the Trading skill each move both by up to 25 points, but a shop always keeps at least 5% each way, so never better than 95% and 105%, and haggling can't go past those either (owner). Things the shop doesn't normally sell fetch half as much, each thing in a bag by its own kind.
 
 - What is bought lies in the Buying box (8 wide, growing) while still the shop's; what is sold stays in the inventory, marked with a small bag.
 - Coins are paid highest first and change given, whatever the weight. What doesn't fit goes to the receive box, so a full pack never blocks a trade.

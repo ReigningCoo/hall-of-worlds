@@ -147,6 +147,7 @@ Loops while someone is busy: picking, butchering, eating, drinking, setting some
 | `busy.drink` | None yet |
 | `busy.eat` | None yet |
 | `busy.pick` | None yet |
+| `busy.relight` | None yet |
 | `busy.set_down` | None yet |
 | `busy.work` | None yet |
 

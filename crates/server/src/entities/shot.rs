@@ -48,8 +48,9 @@ pub(crate) fn shoot_mob(
     by: Shooter,
     tick: u64,
 ) -> Option<ShotOnMob> {
-    // A shield standing on the ground in its way first (shields plan PR 8).
-    let placed = crate::ground::placed_on(world, place);
+    // A shield standing on the ground in its way first (shields plan PR 8): the
+    // ground is kept by the level, not by the wilderness's live area.
+    let placed = crate::ground::placed_on(world, (place.0, here_index));
     let population = world.populations.0.get(&place)?;
     let one = population.mobs.iter().find(|one| one.id == mob)?;
     let mut rng = luck(tick, by.id, mob);
@@ -115,6 +116,10 @@ pub(crate) fn lodge(
     else {
         return Some(item);
     };
+    // Nothing of a void creature is left to find it in: it falls instead.
+    if one.void {
+        return Some(item);
+    }
     let keep = (one.id, one.home_level, one.home);
     let site = one.kept_with(place.0);
     record_of(world, site, keep).carried.push(item);

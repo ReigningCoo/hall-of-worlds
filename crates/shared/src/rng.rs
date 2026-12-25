@@ -5,6 +5,8 @@
 
 use serde::{Deserialize, Serialize};
 
+mod one_way;
+
 /// The SplitMix64 increment ("golden ratio" constant).
 const GOLDEN_GAMMA: u64 = 0x9e37_79b9_7f4a_7c15;
 
@@ -24,7 +26,8 @@ impl Seed {
         self.0
     }
 
-    /// A new independent seed for a named purpose.
+    /// A new independent seed for a named purpose. Quick, but not a secret kept:
+    /// see `one_way` for that.
     pub fn derive(self, purpose: &str) -> Self {
         Self(mix(self.0 ^ mix(fnv1a(purpose))))
     }

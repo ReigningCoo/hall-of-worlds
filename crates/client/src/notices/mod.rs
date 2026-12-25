@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 use shared::item::ItemKind;
 use shared::lang::Lang;
-use shared::protocol::{Alchemised, Landed, PickNews, ServerMessage};
+use shared::protocol::{Alchemised, InnNews, Landed, PickNews, QuestNews, ServerMessage};
 use shared::sheet::Sheet;
 
 use crate::character::CharacterSheet;
@@ -150,6 +150,9 @@ fn show_notices(
                 ..
             } => fermenting(*days),
             ServerMessage::Gates(news) => gates::gate_words(news)?,
+            ServerMessage::Quest(QuestNews::Inn(InnNews::Began(quest))) => {
+                gates::began_words(&wording.0, *quest)
+            }
             ServerMessage::VinegarSoon(cask) => format!("{cask} turns to vinegar soon"),
             // Shields plan PR 4: a shot stopped by a shield.
             ServerMessage::AbilityLanded {

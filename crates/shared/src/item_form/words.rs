@@ -40,7 +40,7 @@ pub(super) fn gem_material(item: &Item) -> Option<Material> {
 }
 
 pub(super) fn counted(count: usize, one: &str, many: String) -> String {
-    let a = if one.starts_with(['A', 'E']) {
+    let a = if one.starts_with(['A', 'E', 'O']) {
         "an"
     } else {
         "a"
@@ -59,6 +59,7 @@ pub(super) fn plural(stone: Material) -> String {
     match stone {
         Material::Ruby => "Rubies".to_owned(),
         Material::Topaz => "Topazes".to_owned(),
+        Material::Onyx => "Onyxes".to_owned(),
         _ => format!("{}s", stone.name()),
     }
 }

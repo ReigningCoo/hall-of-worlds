@@ -58,8 +58,12 @@ fn join_earlier(grid: &mut [Placed], at: usize, limits: StackLimits) -> bool {
         if room == 0 {
             continue;
         }
-        // Counted: moving some is changing two numbers.
-        grid[earlier].item.count += room;
+        // Counted: moving some is changing two numbers, and joining at the
+        // average condition, as `Item::put_on` does.
+        let joining = grid[at].item.condition;
+        let stack = &mut grid[earlier].item;
+        stack.condition = stack.condition.joined(stack.count, joining, room);
+        stack.count += room;
         grid[at].item.count -= room;
         if grid[at].item.count == 0 {
             return true;

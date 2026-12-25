@@ -26,7 +26,7 @@ Tanning (leatherwork plan PR 3, owner 2026-12-01: shortened to one step and a wa
 
 ## Depends on
 
-- `item`, `butchery` (`ButcheredForm`, `Piece`), `livestock` (`Carcass`, `Cure`, `HIDE_ROTS_AFTER_SECONDS`), `potion` (`Liquid::Oil`), `material`, `stock` (`StockForm`, `new_item`), `craft` (sums, `WorkHistory`, `Planned`), `crafting_bench` (`Craft::Tannery`), `herb` (skill values), `skill`, `id`, `serde`.
+- `item`, `butchery` (`ButcheredForm`, `Piece`), `livestock` (`Carcass`, `Cure`, `HIDE_ROTS_AFTER_SECONDS`), `potion` (`Liquid::Oil`), `material`, `stock` (`StockForm`, `new_pieces`), `craft` (sums, `WorkHistory`, `Planned`), `crafting_bench` (`Craft::Tannery`), `herb` (skill values), `skill`, `id`, `serde`.
 
 ## Used by
 

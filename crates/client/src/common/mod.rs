@@ -108,7 +108,7 @@ pub use audio::{AudioPrefs, SoundChannel, SoundCue, SoundHeard, SoundMarkers, So
 pub use bench_ghost::{BenchGhost, PlacingGhost};
 pub use benches::{BenchHere, Benches};
 pub use bonus_words::{amount_of, bonus_line, does_words, effect_lines, stat_words, written};
-pub use broken_gates::{BrokenGates, OwnEndgame};
+pub use broken_gates::{BrokenGates, DarkGateHere, OwnEndgame};
 #[cfg(target_os = "ios")]
 pub use browser::open_waiting_pages;
 pub use browser::{open_in_browser, open_login_page};
@@ -137,7 +137,7 @@ pub use dungeon::CurrentDungeon;
 pub use fab::*;
 pub use facing::{FaceTowards, Facing, PlayerCone, PlayerField, PointedAtMap};
 pub use footfall::Footfall;
-pub use fungus_name::{fungus_key_name, fungus_name, item_name};
+pub use fungus_name::{fungus_key_name, fungus_name, item_name, kind_name};
 pub use graphics::*;
 #[cfg(test)]
 pub(crate) use group::tests::{led_group, member};
@@ -154,7 +154,7 @@ pub use kind_words::kinds_words;
 pub use lightning::{BoltStruck, Lightning, LightningStrike};
 pub use local_time::{local_date_time, local_hour_minute, unix_now};
 pub use login::{AccountDiscord, AccountEmail, LoggingIn, LoginChoice, LoginProvider};
-pub use lying::{Fallen, KnockedOut, Lying, Vanishing};
+pub use lying::{Abed, BED_TOP_SHARE, Fallen, KnockedOut, Lying, Vanishing};
 #[cfg(not(target_arch = "wasm32"))]
 pub use map::in_map_measure;
 pub use map::{

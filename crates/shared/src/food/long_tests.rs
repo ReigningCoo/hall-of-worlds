@@ -30,7 +30,7 @@ fn salt(grams: u32) -> Portion {
 fn cook(from: Option<&Item>, tools: Vec<(Tool, Vec<Portion>)>, culture: Option<Culture>) -> Item {
     let process = Process {
         rows: 1,
-        sources: vec![from.map(|item| item.food().unwrap().carried())],
+        sources: vec![from.map(|item| item.carried_food().unwrap())],
         steps: (tools.into_iter().enumerate())
             .map(|(at, (tool, portions))| Step::at(tool, at as u8, 0, portions))
             .collect(),
@@ -185,4 +185,34 @@ fn moromi_presses_into_soy_sauce_by_its_soybeans() {
         (def.source, def.key.as_str()),
         (Source::Pantry, "soy_sauce")
     );
+}
+
+#[test]
+fn resting_and_spoiling_count_once_in_what_is_made() {
+    let used = |item: &Item| {
+        let history = item.carried_food().unwrap().history;
+        (history.raised, history.spoiled)
+    };
+    // A culture's rise is kept through the turn and in what follows.
+    let koji = koji();
+    assert_eq!(used(&koji), (true, false));
+    let miso = cook(Some(&koji), vec![(Tool::Mortar, vec![salt(120)])], None);
+    assert_eq!(used(&miso), (true, false));
+    let mut wild = cooked_soybeans(None);
+    assert_eq!(used(&wild), (false, false));
+    wild.rest_food(2 * KOJI_GROWS, 0, CARRIED_CELSIUS);
+    assert_eq!(kind_of(&wild), Some(Rest::Koji));
+    assert_eq!(used(&wild), (false, true));
+    // Ageing raises it, and decay counts as spoiling.
+    let curd = vec![
+        food(Source::Milk, "cattle", 1000),
+        food(Source::Fruit, "lemon", 30),
+    ];
+    let curd = vec![(Tool::Cauldron, curd), (Tool::Sieve, vec![])];
+    let warm = cook(None, curd, None);
+    let mut cheese = cook(Some(&warm), vec![(Tool::Bowl, vec![salt(60)])], None);
+    cheese.rest_food(45 * DAY, 0, CARRIED_CELSIUS);
+    assert_eq!(used(&cheese), (true, false));
+    cheese.condition.now = 1_000;
+    assert_eq!(used(&cheese), (true, true));
 }

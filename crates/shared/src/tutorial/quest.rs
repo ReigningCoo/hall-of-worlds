@@ -1,4 +1,5 @@
-//! `InnQuest`: which of the tutorial's quests, in the chain's order.
+//! `InnQuest`: which of Garrick's quests: the tutorial's, in the chain's
+//! order, and the story's, which stand beside it.
 
 use serde::{Deserialize, Serialize};
 
@@ -23,11 +24,15 @@ pub enum InnQuest {
     Hall,
     /// "Into the Wild": a plant picked on a planet.
     Wild,
+    /// "The Broken Gates": ask Garrick about them. No part of the chain:
+    /// begun by seeing a dark gate (`TutorialBook::begin_story`), whatever
+    /// else is under way.
+    BrokenGates,
 }
 
 impl InnQuest {
-    /// Every quest, in the chain's order.
-    pub const ALL: [Self; 8] = [
+    /// Every quest: the chain's in its order, then the story's.
+    pub const ALL: [Self; 9] = [
         Self::Welcome,
         Self::Room,
         Self::Cooking,
@@ -36,12 +41,22 @@ impl InnQuest {
         Self::OwnSpell,
         Self::Hall,
         Self::Wild,
+        Self::BrokenGates,
     ];
 
-    /// The quest after this one, if any.
+    /// The chain's quests, in order.
+    pub fn chain() -> impl Iterator<Item = Self> {
+        Self::ALL.into_iter().filter(|quest| !quest.is_story())
+    }
+
+    /// Whether it is the story's, beside the chain rather than in it.
+    pub fn is_story(self) -> bool {
+        self == Self::BrokenGates
+    }
+
+    /// The quest after this one in the chain, if any.
     pub fn next(self) -> Option<Self> {
-        let at = Self::ALL.iter().position(|quest| *quest == self)?;
-        Self::ALL.get(at + 1).copied()
+        Self::chain().skip_while(|quest| *quest != self).nth(1)
     }
 
     /// Its key in `tutorial.ftl` (`inn-quest-<key>-title` and so on).
@@ -55,11 +70,12 @@ impl InnQuest {
             Self::OwnSpell => "own-spell",
             Self::Hall => "hall",
             Self::Wild => "wild",
+            Self::BrokenGates => "broken-gates",
         }
     }
 
-    /// Whether Garrick offers it and takes it back: every one but the note.
+    /// Whether Garrick offers it in its turn: the chain's but for the note.
     pub fn is_offered(self) -> bool {
-        self != Self::Welcome
+        self != Self::Welcome && !self.is_story()
     }
 }

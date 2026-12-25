@@ -29,11 +29,11 @@ Three wooden benches help. Many castles, forts, towers and farms have them. Clic
 
 | Bench | Has | Holds |
 | ----- | --- | ----- |
-| Spinning Wheel | Its own great wheel: spinning there is three times as quick and the thread a grade finer | Cards and a Spindle |
-| Loom | Its own broad loom: cloth comes out full width, and velvet, brocade and damask can be woven | Nothing |
+| Spinning Wheel | Its own great wheel, so you can spin with no Spindle: three times as quick and the thread a grade finer | Cards and a Spindle |
+| Loom | Its own broad loom, so you can weave with no Band Loom: cloth comes out full width, and velvet, brocade and damask can be woven | Nothing |
 | Tailor's Table | A broad table for cutting out, with room for cloth | Shears, a Needle and a Vat |
 
-**Working at a bench:** stand at it and face it, then use Tailor. Its tools count as yours and are used before any you carry. Whatever you make there is a tenth better.
+**Working at a bench:** stand at it and face it, then use Tailor. Its tools count as yours and are used before any you carry. A Spinning Wheel and a Loom work as a Common Spindle and Band Loom of their own, which never wear out; a better one on the bench, or carried when the bench has none, still makes better work. Whatever you make there is a tenth better.
 
 **In a town** (a hamlet, village, town or city) you can't go into the buildings, so every one has a tailor's workshop you use without seeing it: all three benches and every tool, at Common quality, which you can't take. Its Vat is heated too.
 
@@ -112,7 +112,7 @@ How good the result is depends on what went in, each tool's quality and your ski
 
 ### Garments
 
-A design cuts its cloth with the Shears and sews it with the Needle and a little thread. Some of the cloth comes back as offcuts, a smaller piece of the same cloth. What you make takes the cloth's weave, pattern and colours: a tartan wool cloth makes a tartan kilt.
+A design cuts its cloth with the Shears and sews it with the Needle and a little thread. Some of the cloth comes back as offcuts, a smaller piece of the same cloth, as good as the poorest piece you cut. You can use up to four pieces of cloth. What you make takes the cloth's weave, pattern and colours: a tartan wool cloth makes a tartan kilt.
 
 | Kind | Made from |
 | ---- | --------- |

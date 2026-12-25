@@ -48,7 +48,8 @@ impl Item {
             // on quality too (owner, 2026-11-17).
             bottle.look = 0;
             // Time in the glass isn't shown (its quality is): a counted stack
-            // keeps its bottom's.
+            // keeps its bottom's, open as long as the longest open
+            // (`Item::keep_older_glass`).
             bottle.glass = Default::default();
             if !bottle.is_potion() {
                 copy.quality = None;

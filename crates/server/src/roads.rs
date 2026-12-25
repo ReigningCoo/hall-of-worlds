@@ -12,16 +12,16 @@ use std::thread::{self, JoinHandle};
 use bevy::prelude::*;
 use shared::poi::PoiMap;
 use shared::road::{Road, RoadLink, Roads};
-use shared::world::{WorldId, WorldParams, WorldSeed};
+use shared::world::{PoisSeed, WorldId, WorldParams, WorldSeed};
 
 use crate::storage::Storage;
 
 /// What the road thread is asked.
 enum Ask {
     /// Every road through an area, `(min, max)` in world grid points, of the
-    /// world of `seed`, saved in `storage`.
+    /// world of these seeds, saved in `storage`.
     Area {
-        seed: WorldSeed,
+        seeds: (WorldSeed, PoisSeed),
         storage: Storage,
         min: (i64, i64),
         max: (i64, i64),
@@ -67,12 +67,18 @@ impl RoadWorker {
         }
     }
 
-    /// Asks for every road through an area of the world of `seed`. They come
+    /// Asks for every road through an area of the world of `seeds`. They come
     /// back from `found` once worked out, the ones already known too, as
     /// whoever asked needs them.
-    pub(crate) fn ask(&self, seed: WorldSeed, storage: &Storage, min: (i64, i64), max: (i64, i64)) {
+    pub(crate) fn ask(
+        &self,
+        seeds: (WorldSeed, PoisSeed),
+        storage: &Storage,
+        min: (i64, i64),
+        max: (i64, i64),
+    ) {
         self.send(Ask::Area {
-            seed,
+            seeds,
             storage: storage.clone(),
             min,
             max,
@@ -110,10 +116,10 @@ struct WorldRoads {
 }
 
 impl WorldRoads {
-    fn new(seed: WorldSeed, storage: Storage) -> Self {
+    fn new((seed, pois): (WorldSeed, PoisSeed), storage: Storage) -> Self {
         let params = WorldParams::from_seed(seed.terrain());
         Self {
-            pois: PoiMap::new(&params, seed.pois()),
+            pois: PoiMap::new(&params, pois),
             roads: Roads::new(&params),
             storage,
             known: BTreeMap::new(),
@@ -145,22 +151,22 @@ impl WorldRoads {
 fn work(asked: &Receiver<Ask>, tell: &Sender<(WorldId, Arc<Road>)>, stop: &AtomicBool) {
     let mut worlds: BTreeMap<WorldId, WorldRoads> = BTreeMap::new();
     while let Ok(ask) = asked.recv() {
-        let (seed, storage, min, max) = match ask {
+        let (seeds, storage, min, max) = match ask {
             Ask::Area {
-                seed,
+                seeds,
                 storage,
                 min,
                 max,
-            } => (seed, storage, min, max),
+            } => (seeds, storage, min, max),
             Ask::Forget(world) => {
                 worlds.remove(&world);
                 continue;
             }
         };
-        let world = seed.id();
+        let world = seeds.0.id();
         let roads = worlds
             .entry(world)
-            .or_insert_with(|| WorldRoads::new(seed, storage));
+            .or_insert_with(|| WorldRoads::new(seeds, storage));
         let links: Vec<RoadLink> = roads
             .roads
             .links_in_area(&roads.pois, min, max)

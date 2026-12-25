@@ -133,6 +133,7 @@ fn a_spirit_rack_stands_on_a_table_and_takes_one_bottle_of_a_stack() {
     assert!(given.is_ok());
     test.send(&[ClientMessage::Bench(BenchAsk::Put {
         bench: (7, 10),
+        on_top: true,
         item: Id::for_test(1),
     })]);
     assert_eq!(bottles_told(&share(&mut test)), vec![1]);

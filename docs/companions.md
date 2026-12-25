@@ -170,7 +170,7 @@ You can still ask a hireling for something locked on them; it comes back unlocke
 When you take an escort quest, the person you are escorting joins you as a hireling once you meet them, and stays until the quest ends. They take no wage (the quest pays) and are shown, ordered and knocked out like any hireling.
 
 - You need room for another hireling to take the quest, and again when you meet them. If there is none, they wait.
-- They won't leave their world: going into the Hall of Worlds, they stay behind by the gate and join you again when you come back through it. They never go into The Way Inn.
+- They won't leave their world: when you go into the Hall of Worlds, or die and wake at The Way Inn, they stay behind where you left the planet and join you again when you come back to them there. They never go into The Way Inn.
 - They grow impatient if the journey takes much longer than the walk home should, and their morale falls. Gifts of coins help. At 0 they set off home alone, and the quest fails.
 - They eat food and drink potions you give them, but read no scrolls.
 - They can't be dismissed (give up the quest to let them go), kept at the inn or looted.

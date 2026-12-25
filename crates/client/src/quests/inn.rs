@@ -1,6 +1,6 @@
 //! What the client knows of The Way Inn's tutorial (Garrick's quests,
-//! `shared::tutorial`): the character's quests in it, whether the one under
-//! way is followed, and the markers over the inn's folk, all from the server
+//! `shared::tutorial`): the character's quests in it, which one is
+//! followed, and the markers over the inn's folk, all from the server
 //! (`protocol::InnNews`). Kept apart from `QuestBook`, as these are the same
 //! from every planet.
 
@@ -16,22 +16,28 @@ use super::QuestBook;
 #[derive(Resource, Default, Clone, Debug, PartialEq)]
 pub struct InnBook {
     pub entries: BTreeMap<InnQuest, InnEntry>,
-    /// Whether the quest under way is followed under the minimap (in place
+    /// The quest under way chosen to be followed under the minimap (in place
     /// of a town quest).
-    pub tracked: bool,
+    pub tracked: Option<InnQuest>,
 }
 
 impl InnBook {
-    /// The quest under way (taken or ready to hand in), if any.
+    /// The quest under way (taken or ready to hand in), if any: the chain's
+    /// before the story's.
     pub fn under_way(&self) -> Option<&InnEntry> {
-        (self.entries.values())
-            .find(|entry| matches!(entry.state, QuestState::Taken | QuestState::Ready))
+        (self.entries.values()).find(|entry| is_active(entry))
     }
 
-    /// The quest under way while it is followed.
+    /// The quest chosen to be followed, while it is under way.
     pub fn followed(&self) -> Option<&InnEntry> {
-        self.under_way().filter(|_| self.tracked)
+        self.entries
+            .get(&self.tracked?)
+            .filter(|entry| is_active(entry))
     }
+}
+
+fn is_active(entry: &InnEntry) -> bool {
+    matches!(entry.state, QuestState::Taken | QuestState::Ready)
 }
 
 /// The marker over each of the inn's folk who has one, by mob id
@@ -51,6 +57,11 @@ impl InnMarks {
 /// (`InnNews::Dots`): whoever of its folk wants them, or the stairs.
 #[derive(Resource, Default)]
 pub struct InnDots(pub Vec<(i64, i64)>);
+
+/// The way back to the inn from a planet while the story's quest is under way
+/// (`InnNews::WayBack`): a gate, as a world map point or a wilderness cell.
+#[derive(Resource, Default)]
+pub struct InnWayBack(pub Option<(i64, i64)>);
 
 /// Which steps of a tutorial quest are done, from how far along each is.
 pub fn inn_done_steps(entry: &InnEntry) -> Vec<bool> {

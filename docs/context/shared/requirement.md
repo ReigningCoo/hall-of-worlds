@@ -7,13 +7,13 @@ What an item asks of whoever uses it, and how well it works for someone who fall
 - `crates/shared/src/requirement.rs`: the module list, re-exports. Tests.
 - `requirement/kind.rs`: `Requirement::{Attribute { attribute, min }, Skill { id, min }, Kinds(..)}` (`met_by`, `suits(kind)`), `item_requirements(item)`.
 - `requirement/armour.rs`: armour's, by milligrams per cm² covered: `mg_at_reference`, `milligrams_per_cm2`, `needs_agility`, `requirement_for`, `REFERENCE_MG`, `AGILITY_AND_STRENGTH_ABOVE`, `NON_METAL_PLATE_MG`.
-- `requirement/effectiveness.rs`: `factor_for`, `effectiveness`, `effective_bonuses`, `FULL`.
+- `requirement/effectiveness.rs`: `factor_for`, `effectiveness`, `effective_bonuses`, `worn_bonuses` (crate only: the same without what the item asks, for `Inventory::worn_totals`), `FULL`.
 
 ## Public API
 
 - `item_requirements(item)`: armour's (below), a bow's or crossbow's Strength by its draw (`ranged::RangedForm::strength_asked`, `docs/context/shared/ranged.md`), a shield's Strength by its weight (`shield::ShieldForm::strength_asked`: 40 + 15 a kg, checked before armour's, as shields are Armour), and `Kinds` for food that suits only some kinds (`bonus::food`: Dwarven Bread, Raw Meat). `Skill` is for later. `met_by` and `effectiveness` count `Skill` and `Kinds` as met; `suits(kind)` checks `Kinds` (anyone suits the others).
 - `effectiveness(requirements, attributes)`: thousandths (`FULL` 1000); per attribute `factor_for(min, value)` = (value − min/2) ÷ (min/2), clamped 0..1000; the lowest counts.
-- `effective_bonuses(item, attributes)`: `bonus::item_bonuses` with every good amount × the factor (footwear's and clothes' also × `durability::effectiveness` as they wear, durability plan PR 4), bad ones in full (negative, or positive where `Stat::worse_when_higher`, a slung shield's slower moves). `Sheet::totals` uses it, so players (server `connections/bonuses.rs`), mobs (`entities/made.rs`) and the client's sheet all follow it.
+- `effective_bonuses(item, attributes)`: `bonus::item_bonuses` with every good amount × the factor (footwear's and clothes' also × `durability::effectiveness` as they wear, durability plan PR 4), bad ones in full (negative, or positive where `Stat::worse_when_higher`, a slung shield's slower moves; less harm taken is a good one). `Sheet::totals` uses it, so players (server `connections/bonuses.rs`), mobs (`entities/made.rs`) and the client's sheet all follow it.
 
 ## Depends on
 

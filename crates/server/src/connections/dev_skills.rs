@@ -34,6 +34,9 @@ impl Client {
     /// Does `change` to this character's skills: whether anything may have changed.
     pub(super) fn change_skills(&mut self, change: DevSkills, now: u64) -> bool {
         let skills = &mut self.sheet.skills;
+        // What is set counts as used now, or it would rust for all the playtime
+        // before it.
+        let played = self.activity.played;
         match change {
             DevSkills::Ask => return false,
             DevSkills::LearnSome => {
@@ -45,14 +48,25 @@ impl Client {
                     let end = ends[rng.range_u64(0, ends.len() as u64) as usize];
                     let amount = rng.range_u64(PRACTICE.0, PRACTICE.1) as u32;
                     skills.practise(end, amount);
-                    skills.used(end, self.activity.played);
+                    skills.used(end, played);
                 }
             }
             DevSkills::Clear => skills.clear(),
-            DevSkills::Learn(skill) => skills.learn(skill),
+            DevSkills::Learn(skill) => {
+                skills.learn(skill);
+                skills.push_clocks(skill, played);
+            }
             DevSkills::Forget(skill) => skills.forget(skill),
-            DevSkills::Set { skill, percent } => skills.set_percent(skill, percent),
-            DevSkills::SetAll(percent) => skills.set_all(percent),
+            DevSkills::Set { skill, percent } => {
+                skills.set_percent(skill, percent);
+                skills.push_clocks(skill, played);
+            }
+            DevSkills::SetAll(percent) => {
+                skills.set_all(percent);
+                for skill in SkillId::all() {
+                    skills.push_clocks(skill, played);
+                }
+            }
         }
         self.unsaved = true;
         true

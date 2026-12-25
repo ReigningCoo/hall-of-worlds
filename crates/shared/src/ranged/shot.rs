@@ -53,7 +53,7 @@ pub fn loose(held: &HeldLauncher, ammo: Option<&AmmoForm>, strength: u16) -> Opt
         });
     }
     let split = held.launcher.thrown_split()?;
-    let launch = launch(held, strength, held.item.total_weight());
+    let launch = launch(held, strength, held.thrown_grams());
     let catches = matches!(held.family(), Family::Net | Family::Lasso);
     Some(Loosed {
         launch,

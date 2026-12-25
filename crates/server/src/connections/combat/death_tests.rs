@@ -23,7 +23,7 @@ fn killed_on(difficulty: Difficulty) -> (TestClient, Vec<Item>, Vec<ServerMessag
     let harm = Points(left.milli().saturating_sub(1));
     test.client.sheet.vitals.hurt(harm, limits, tick, 0);
     run(&mut test, 80, true);
-    assert!(test.client.visit.is_none(), "killed, on the world map");
+    assert!(test.client.visit.is_none(), "killed, on the way to bed");
     let ground = test
         .world
         .site(site)
@@ -122,7 +122,8 @@ fn a_spell_begun_ends_with_its_caster_who_can_cast_again() {
     super::struck::killed(&mut test.client, &mut test.world, tick);
     let told: Vec<_> = std::iter::from_fn(|| test.end.receive().unwrap()).collect();
     assert!(told.contains(&ServerMessage::CastEnded));
-    // On the world map, whole again and rested.
+    // In their bed, whole again and rested.
+    test.send(&[]);
     test.world.action_clock.advance(400);
     assert!(began(&test.send(&[ask])));
 }

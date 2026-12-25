@@ -18,11 +18,14 @@ use crate::site::BuildingKind;
 use crate::skill::SkillId;
 use crate::story::Goal;
 
-/// What a town's quests have used so far: exclusive hooks taken, and how
-/// often each shared one is used (each use halves its chances).
+/// What a town's quests have used so far: exclusive hooks taken, how often
+/// each shared one is used (each use halves its chances), and the chunks
+/// hidden ways down are in.
+#[derive(Default)]
 pub(super) struct Claims {
     pub taken: BTreeSet<(ChunkPos, Hook)>,
     pub uses: BTreeMap<(ChunkPos, Hook), u64>,
+    pub hidden: BTreeSet<ChunkPos>,
 }
 
 /// Percent of slots (outside hamlets) whose chain only characters with a
@@ -56,10 +59,10 @@ pub(super) fn slot_quests(
         let roll = rng.range_u64(0, 100);
         let cellars = super::dungeon::NORMAL_PERCENT;
         let hidden = (size >= 2 && roll >= cellars && roll < cellars + HIDDEN_PERCENT)
-            .then(|| plan_hidden(world, town, false, &mut rng))
+            .then(|| plan_hidden(world, town, false, &mut claims.hidden, &mut rng))
             .flatten();
         let plan = if roll < cellars {
-            super::dungeon::plan_cellar(town, false, &mut rng)
+            super::dungeon::plan_cellar(world.pois, town, false, &mut rng)
         } else if let Some(hidden) = hidden {
             hidden
         } else {

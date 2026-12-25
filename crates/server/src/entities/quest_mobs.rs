@@ -129,7 +129,13 @@ impl ServerWorld {
         let site = ground.home.0;
         let alive: usize = (self.populations.0.iter())
             .map(|(place, population)| {
-                let theirs = |m: &&Mob| m.kind == kind && m.kept_with(place.0) == site;
+                // Not someone's companion or escort: nobody is to slay those.
+                let theirs = |m: &&Mob| {
+                    m.kind == kind
+                        && m.kept_with(place.0) == site
+                        && m.companion().is_none()
+                        && m.escort.is_none()
+                };
                 population.mobs.iter().filter(theirs).count()
             })
             .sum();

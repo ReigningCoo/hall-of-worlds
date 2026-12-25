@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::guards::Guards;
 use super::recovery::recovery;
 use super::{GateState, PlanetGates, RECOVERY_TICKS, RESPITE_TICKS};
 use crate::hall::GateAddress;
@@ -86,6 +87,20 @@ impl DarkGates {
             round: relit.map_or(0, |last| last.round.saturating_add(1)),
             at: now,
         })
+    }
+
+    /// Who guards the planet's broken gate at this time, from its going dark
+    /// until it is restored, and how many of its gates were relit before that.
+    pub fn guards(self, planet: u32, relit: Option<Relit>, now: u64) -> Option<(u32, Guards)> {
+        let relit_before = relit.map_or(0, |last| last.round.saturating_add(1));
+        let round = match self.on_planet(planet, relit, now) {
+            PlanetGates::Dark(_) => relit_before,
+            PlanetGates::Recovering { .. } => relit?.round,
+            PlanetGates::AllWorking => return None,
+        };
+        let seed = self.seed.derive("guards");
+        let rolls = Seed::new(seed.at(&[planet.into(), round.into()]));
+        Some((round, Guards::new(rolls)))
     }
 
     /// The gate that is dark from the start.

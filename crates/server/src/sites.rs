@@ -24,6 +24,7 @@ mod generator;
 pub(crate) mod inn;
 mod keepers;
 mod key_place;
+mod killed;
 mod leave;
 mod levels;
 mod moves;
@@ -51,6 +52,7 @@ mod wild;
 
 pub(crate) use benches::{BenchHere, fireside, settle_held, settle_storage, share_benches};
 pub(crate) use benches::{BenchKey, HeldHere, bench_tools, create_bench, keep_bench, keep_held};
+pub(crate) use benches::{lay_down_held, take_up_held};
 use benches::{put_made_benches, stock_benches};
 pub(crate) use campfires::{FireTarget, fire_target, light_or_feed, sync_campfires};
 use cellar::{stock_cellar, stock_set_in_cellar};
@@ -74,12 +76,14 @@ pub(crate) use inn::{
     InnMove, InnState, Litter, Restocked, clear_litter, close_empty_inns, close_own_room,
     dev_to_inn, enter_from_hall, follow_inn, hidden_in_own_room, in_inn, in_own_room, inn_poi,
     keep_own_room, leave_inn, move_inn, moved_in, out_of_inn, refuses_harm, restock_inns,
+    wake_killed,
 };
 use keepers::{NewKeepers, keepers_in_window, keepers_of};
 pub(crate) use keepers::{ShopTerms, keeper_building, near_shop, shop_terms, traded_with};
 pub(crate) use key_place::key_place;
+pub(super) use killed::killed;
 use leave::leave_for_poi;
-pub(super) use leave::{forget_site, killed, leave, leave_dungeon, put_out, use_exit};
+pub(super) use leave::{forget_site, leave, leave_dungeon, put_out, use_exit};
 use levels::{NewVisit, arrive_again, enter_level, fall_through};
 pub(super) use moves::{moved, refused, set_cell, teleport};
 use other_floors::{OtherFloor, floors_of, see_other_floors};
@@ -87,8 +91,8 @@ pub(crate) use place::Mirror;
 use place::{Arrival, Place, SetIn};
 pub(crate) use place_name::place_name_of;
 pub(crate) use plants::{
-    PlantChange, PlantKey, keep_harvest, picked_of, plant_key, put_plants, set_picked,
-    share_plants, site_plants,
+    PlantChange, PlantKey, keep_harvest, picked_by_another, picked_of, plant_key, put_plants,
+    set_picked, share_plants, site_plants,
 };
 pub(crate) use quest_ground::QuestGround;
 pub(crate) use quest_place::{QuestPlace, beside_giver, in_town, town_buildings};
@@ -142,8 +146,9 @@ pub(crate) struct Visit {
     further: u32,
     /// A building's other floors, seen from this one (`other_floors`).
     floors: Vec<OtherFloor>,
-    /// Benches told of, by cell, and whether a hearth was told lit (`benches`).
-    benches_sent: std::collections::BTreeMap<(i64, i64), bool>,
+    /// Benches told of, by cell and whether each stands on furniture, and
+    /// whether a hearth was told lit (`benches`).
+    benches_sent: std::collections::BTreeMap<((i64, i64), bool), bool>,
     /// In The Way Inn, where what is in the player's own rooms is kept
     /// (`SiteId::InnRoom`): their copy of each, whoever else is in it.
     own_room: Option<SiteId>,

@@ -42,8 +42,12 @@ pub(super) fn step_look(tool: Tool, edge: ToolEdge, tip: String) -> ToolLook {
 }
 
 /// Why a tool can't be chosen now, if it can't: its sub-skill not known
-/// yet (learnt on first carrying one).
-pub(super) fn locked_why(tool: Tool, skills: &Skills) -> Option<String> {
+/// yet (learnt on first carrying one). A Loom or Spinning Wheel faced serves
+/// as its tool itself (`Tailorshop::serves_as`), known or not.
+pub(super) fn locked_why(tool: Tool, skills: &Skills, shop: &ShopNow) -> Option<String> {
+    if shop.bench.is_some() && shop.tailorshop().serves_as(tool) {
+        return None;
+    }
     let id = SkillId::find(tool.sub_skill())?;
     (!skills.knows(id)).then(|| {
         format!(
@@ -65,7 +69,8 @@ pub(super) fn locked_look(tool: Tool, why: &str, lang: &Lang) -> ToolLook {
 
 /// The quality a step would work at, as the rules choose its tool
 /// (`Inventory::tailor_tool`: the bench's, else the best carried, else a
-/// town's at Common); `None` when it isn't to hand.
+/// town's, or a Loom or Spinning Wheel itself, at Common); `None` when it
+/// isn't to hand.
 pub(super) fn used_quality(tool: Tool, carried: &Inventory, shop: &ShopNow) -> Option<Quality> {
     let used = carried.tailor_tool(tool, &shop.tailorshop())?;
     Some(used.quality.unwrap_or(Quality::Common))

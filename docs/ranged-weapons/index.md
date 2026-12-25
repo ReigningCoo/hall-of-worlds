@@ -30,18 +30,18 @@ A weapon is called by its named kind, such as a Yumi or an Arbalest. One made la
 
 ## Ammunition
 
-Arrows, bolts and darts come in sheaves of 24, and stack by their make. Arrows and bolts are named by their heads (bodkin, broadhead, barbed, trilobate, blunt, fire, whistling, flu-flu); bolts only bodkin, broadhead, blunt, fire. A broken arrow, bolt or dart, or a deformed lead bullet, can still be shot, but much worse.
+Ammunition stacks by its make, and shops sell it in the numbers below: arrows and bolts by the sheaf. Arrows and bolts are named by their heads (bodkin, broadhead, barbed, trilobate, blunt, fire, whistling, flu-flu); bolts only bodkin, broadhead, blunt, fire. A broken arrow, bolt or dart, or a deformed lead bullet, can still be shot, but much worse.
 
-| Ammunition | Shot by | Weight each |
-| ---------- | ------- | ----------- |
-| Arrow | Bows | About 70 g |
-| Bolt | Crossbows | About 70 g |
-| Sling Stone | Slings, the Bullet Crossbow | About 80 g |
-| Clay Shot | Slings, the Bullet Crossbow | About 50 g |
-| Lead Bullet | Slings, the Bullet Crossbow | About 30 g |
-| Blowgun Dart | Blowguns | About 1 g |
-| Clay Pellet | Blowguns, the Bullet Crossbow | About 5 g |
-| Spear-thrower Dart | Spear-throwers | About 200 g |
+| Ammunition | Shot by | Weight each | Sold together |
+| ---------- | ------- | ----------- | ------------- |
+| Arrow | Bows | About 70 g | 24 |
+| Bolt | Crossbows | About 70 g | 24 |
+| Sling Stone | Slings, the Bullet Crossbow | About 80 g | 20 |
+| Clay Shot | Slings, the Bullet Crossbow | About 50 g | 20 |
+| Lead Bullet | Slings, the Bullet Crossbow | About 30 g | 20 |
+| Blowgun Dart | Blowguns | About 1 g | 20 |
+| Clay Pellet | Blowguns, the Bullet Crossbow | About 5 g | 20 |
+| Spear-thrower Dart | Spear-throwers | About 200 g | 4 |
 
 ## Holders and spanning tools
 

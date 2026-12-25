@@ -187,6 +187,7 @@ impl Item {
             let (mine, theirs) = (self.count, part.count());
             self.condition = (self.condition).joined(mine, part.condition, theirs);
             self.count += theirs;
+            self.keep_older_glass(&part);
             return;
         }
         let above = std::mem::take(&mut part.above);

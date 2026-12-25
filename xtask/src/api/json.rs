@@ -1,5 +1,20 @@
 //! Fields from an answer, and answers indented for reading.
 
+use serde_json::Value;
+
+/// Whether an answer says the call failed: an `error` of its own, not one
+/// somewhere in what it describes. One that isn't JSON at all failed too.
+pub(super) fn is_error(answer: &str) -> bool {
+    serde_json::from_str::<Value>(answer).map_or(true, |answer| answer.get("error").is_some())
+}
+
+/// The process answering, from `client.state`'s answer.
+pub(super) fn pid_in(answer: &str) -> Option<u32> {
+    let answer: Value = serde_json::from_str(answer).ok()?;
+    let pid = answer.get("result")?.get("pid")?.as_u64()?;
+    pid.try_into().ok()
+}
+
 /// A string field anywhere in `json`, by name (enough for `wait_for_file`).
 pub(super) fn string_field(json: &str, name: &str) -> Option<String> {
     let start = json.find(&format!("\"{name}\":\""))? + name.len() + 4;

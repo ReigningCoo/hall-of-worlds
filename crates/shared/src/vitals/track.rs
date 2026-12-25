@@ -224,8 +224,13 @@ impl Track {
         self.value = (value * u64::from(new) / u64::from(old)) as u32;
     }
 
-    /// Takes this much away (settled first) out of `most`, never below 0.
+    /// Takes this much away (settled first) out of `most`, never below 0. With
+    /// a most of 0 there is nothing to take, and what is kept for when the most
+    /// comes back (`settle`) stays.
     pub(super) fn take(&mut self, amount: Points, most: u32) {
+        if most == 0 {
+            return;
+        }
         self.value = self
             .value
             .min(Points::whole(most).milli())
@@ -233,8 +238,11 @@ impl Track {
     }
 
     /// Adds this much (settled first) out of `most`: full at the most, and
-    /// what is beyond it lost.
+    /// what is beyond it lost. With a most of 0 all of it is lost.
     pub(super) fn give(&mut self, amount: Points, most: u32) {
+        if most == 0 {
+            return;
+        }
         let most = Points::whole(most).milli();
         let value = self.value.min(most).saturating_add(amount.milli());
         self.value = if value >= most { u32::MAX } else { value };

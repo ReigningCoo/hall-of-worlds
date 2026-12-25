@@ -57,7 +57,7 @@ pub(super) fn answer_panel(
             _ => continue,
         }
         let checked = checker.check(&bench);
-        let most = bench.most_runs(&checker.carried.0, checked.as_ref().ok());
+        let most = checker.most_runs(&bench, checked.as_ref().ok());
         let most = workers.most(FORM, most);
         if press_count(name, &mut bench.count, most) {
             continue;
@@ -119,7 +119,7 @@ pub(super) fn show_side(
     dom.set_text("leatherwork/words", WORDS);
     dom.set_text("leatherwork/where", where_words(&checker.shop.0));
     let checked = checker.check(&bench);
-    let most = workers.most(FORM, bench.most_runs(carried, checked.as_ref().ok()));
+    let most = workers.most(FORM, checker.most_runs(&bench, checked.as_ref().ok()));
     let theirs = bench.order(1, &checker.shop.0).is_ok();
     let running = (
         bench.is_running(),

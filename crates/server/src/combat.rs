@@ -55,6 +55,8 @@ pub(crate) enum Act {
     /// A campfire or fireplace being put out (players only,
     /// `connections/campfire/extinguish.rs`).
     Extinguish(crate::sites::FireTarget),
+    /// A dark gate being relit (players only, `connections/combat/relight.rs`).
+    Relight(shared::hall::GateAddress),
     /// A cask being set fermenting (players only): the order is the client's
     /// `fermenting`.
     Ferment,

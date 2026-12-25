@@ -6,7 +6,7 @@ use shared::dark_gate::Relit;
 use shared::rune::KnownRunes;
 use std::collections::BTreeMap;
 
-use super::Storage;
+use super::{DeathsSave, GuardsSave, Storage};
 use crate::saves::{LoadError, Save, SaveKey};
 
 /// `gate-secret.ron`: the seed of everything players mustn't work out
@@ -29,6 +29,9 @@ pub struct GatesSave {
     /// The last relighting on each planet, by its seed (`GateAddress::seed`).
     #[serde(default)]
     pub relit: BTreeMap<u32, Relit>,
+    /// The void guards last met at each planet's dark gate, by its seed.
+    #[serde(default)]
+    pub guards: BTreeMap<u32, GuardsSave>,
     /// Ticks dev tools have moved every gate on by, past the action clock.
     #[serde(default)]
     pub skipped: u64,
@@ -46,6 +49,9 @@ pub struct EndgameSave {
     /// by its seed: a rune each time, so never more of these than runes.
     #[serde(default)]
     pub learnt: BTreeMap<u32, u64>,
+    /// Their deaths, as Garrick speaks of them.
+    #[serde(default)]
+    pub deaths: DeathsSave,
 }
 
 impl EndgameSave {

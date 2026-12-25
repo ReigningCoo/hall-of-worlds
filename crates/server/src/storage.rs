@@ -27,13 +27,16 @@ mod building_save;
 mod character_world_save;
 mod characters;
 mod companion_save;
+mod deaths_save;
 mod dev_return;
 mod dungeon_stay;
 mod forget_sites;
 mod gate_saves;
+mod guard_saves;
 mod known_poi;
 mod mob_record;
 mod quest_book;
+mod quest_copies;
 mod remembered;
 mod roads;
 mod saves;
@@ -49,8 +52,10 @@ mod world_save;
 
 pub use characters::Everywhere;
 pub use companion_save::CompanionSave;
+pub use deaths_save::DeathsSave;
 pub use dungeon_stay::DungeonStay;
 pub use gate_saves::{EndgameSave, GatesSave, SecretSave};
+pub use guard_saves::GuardsSave;
 pub use mob_record::{MobRecord, SavedMob};
 #[cfg(test)]
 pub use quest_book::RETAKE_AFTER;
@@ -72,8 +77,8 @@ pub const DATA_FOLDER_VARIABLE: &str = "HOW_DATA";
 
 /// Bump when a save changes in a way older servers can't read (adding a
 /// field with a default doesn't need it). A server refuses a world saved
-/// with a newer format than its own.
-pub const SAVE_FORMAT: u32 = 4;
+/// with a newer format than its own. 5: worlds with a secret (`WorldSave`).
+pub const SAVE_FORMAT: u32 = 5;
 
 /// Saves from before this format are moved out of the way on starting
 /// (`saves::set_aside_old_saves`): raising it wipes every server's saves.

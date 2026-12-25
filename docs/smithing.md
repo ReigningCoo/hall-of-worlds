@@ -108,9 +108,9 @@ The panel tells you if the mix is wrong. A little is lost in the casting.
 
 ### Pattern welding
 
-A **Weld and fold** step on its own, with no pattern, welds two ingots together and folds them as many times as you choose. The result is an ingot of **pattern-welded** metal, named for the stronger of the two. It is a better quality than plain metal, and weapons made from it hit by the pattern's strength, which comes from both metals and the folding.
+A **Weld and fold** step on its own, with no pattern, welds two ingots together and folds them as many times as you choose. At least a quarter of the metal must be the stronger of the two. The result is an ingot of **pattern-welded** metal, named for the stronger of the two. It is a better quality than plain metal, and weapons made from it hit by the pattern's strength, which comes from both metals and the folding.
 
-More folds take longer, lose a little more metal and ask more Endurance; folding helps up to about twenty times and no further. Copper, bronze and brass weld poorly, so their patterns are weaker, but they are prized for their looks and worth more.
+More folds take longer, lose a little more metal and ask more Endurance; folding helps up to about twenty times and no further. Copper, bronze and brass weld poorly, so their patterns are weaker, but they are prized for their looks and worth more. What a pattern-welded piece is worth comes from both metals.
 
 ## Quenching
 
@@ -143,7 +143,7 @@ Using Smith opens the Smithing panel, with your Inventory beside it.
 Making a thing takes two runs of the bench:
 
 1. **Shaping:** an ingot is shaped into a **blank**, a rough piece that remembers what it will become: a Blade, Sheet, Rings, Scales, Head or Bar.
-2. **Finishing:** the blank is finished into the thing itself.
+2. **Finishing:** the blank is finished into the thing itself, which can't be heavier than the blank has metal for.
 
 | Blank | Shaped by | Finished by |
 | ----- | --------- | ----------- |

@@ -137,3 +137,27 @@ fn a_locked_item_cant_be_sold_and_locking_takes_it_out() {
     test.send(&[lock(b, false), sell(b)]);
     assert_eq!(selling(&test), [Share::one(b)]);
 }
+
+#[test]
+fn something_cursed_put_on_since_it_was_sold_isnt_bought() {
+    let (mut test, with) = at_a_roomy_shop();
+    let ring = Item {
+        favour: Some(shared::item::Favour::Cursed),
+        ..Item::new(new_id(), ItemKind::Ring)
+    };
+    let id = ring.id;
+    let limits = test.world.stacks;
+    (test.client.inventory.give(ring, limits, &mut new_id)).unwrap();
+    test.send(&[ClientMessage::OpenTrade { with }]);
+    assert_eq!(refused(&test.send(&[sell(id)])), None);
+    let items = &mut test.client.inventory.items;
+    let at = items
+        .iter()
+        .position(|placed| placed.item.id == id)
+        .unwrap();
+    let ring = items.remove(at).item;
+    test.client.inventory.worn.push(ring);
+    let answers = test.send(&[trade(TradeAsk::Complete)]);
+    assert_eq!(refused(&answers), Some(Refusal::NotForSale));
+    assert!(test.client.inventory.is_worn(id), "it stays on");
+}

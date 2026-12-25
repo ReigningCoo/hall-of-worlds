@@ -4,23 +4,23 @@ use bevy::prelude::*;
 use shared::protocol::{InnNews, QuestNews, QuestState, ServerMessage};
 
 use super::{
-    BossMarks, DoorMarkers, FindMarks, GateQuests, InnBook, InnDots, InnMarks, LevelDots,
-    QuestBook, QuestPlanets,
+    BossMarks, DoorMarkers, FindMarks, GateQuests, InnBook, InnDots, InnMarks, InnWayBack,
+    LevelDots, QuestBook, QuestPlanets,
 };
 use crate::connection::FromServer;
 
 pub(super) fn read_server(
     mut from_server: MessageReader<FromServer>,
     mut book: ResMut<QuestBook>,
-    mut doors: ResMut<DoorMarkers>,
-    mut gates: ResMut<GateQuests>,
+    (mut doors, mut gates): (ResMut<DoorMarkers>, ResMut<GateQuests>),
     (mut planets, mut dots): (ResMut<QuestPlanets>, ResMut<LevelDots>),
     (mut bosses, mut finds, mut escort): (
         ResMut<BossMarks>,
         ResMut<FindMarks>,
         ResMut<crate::common::EscortGait>,
     ),
-    (mut inn, mut inn_marks, mut inn_dots): (ResMut<InnBook>, ResMut<InnMarks>, ResMut<InnDots>),
+    (mut inn, mut inn_marks): (ResMut<InnBook>, ResMut<InnMarks>),
+    (mut inn_dots, mut way_back): (ResMut<InnDots>, ResMut<InnWayBack>),
 ) {
     for FromServer(message) in from_server.read() {
         match message {
@@ -37,17 +37,19 @@ pub(super) fn read_server(
                 *inn = InnBook::default();
                 *inn_marks = InnMarks::default();
                 *inn_dots = InnDots::default();
+                *way_back = InnWayBack::default();
             }
             ServerMessage::Quest(QuestNews::Inn(InnNews::Dots(told))) => {
                 inn_dots.0.clone_from(told);
             }
+            ServerMessage::Quest(QuestNews::Inn(InnNews::WayBack(told))) => way_back.0 = *told,
             ServerMessage::Quest(QuestNews::Inn(news)) => take_inn(news, &mut inn, &mut inn_marks),
             // Following a town quest stops following Garrick's (the server
             // says nothing more of it).
             ServerMessage::Quest(QuestNews::Tracked(Some(id))) => {
                 book.tracked = Some(*id);
-                if inn.tracked {
-                    inn.tracked = false;
+                if inn.tracked.is_some() {
+                    inn.tracked = None;
                 }
             }
             ServerMessage::Quest(QuestNews::Escort { gait, with }) => {
@@ -113,8 +115,9 @@ fn take_inn(news: &InnNews, inn: &mut InnBook, marks: &mut InnMarks) {
         InnNews::Changed(entry) => {
             inn.entries.insert(entry.quest, entry.clone());
             // A quest given up or handed in is no longer followed.
-            if !matches!(entry.state, QuestState::Taken | QuestState::Ready) {
-                inn.tracked = inn.under_way().is_some() && inn.tracked;
+            let ended = !matches!(entry.state, QuestState::Taken | QuestState::Ready);
+            if ended && inn.tracked == Some(entry.quest) {
+                inn.tracked = None;
             }
         }
         InnNews::Markers(told) => marks.0 = told.iter().copied().collect(),

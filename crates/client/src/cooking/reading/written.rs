@@ -66,7 +66,7 @@ pub(super) fn written(recipe: &Recipe, have: &Have, lang: &Lang) -> Vec<Line> {
     lines
 }
 
-/// "2 ${kind:vegetable:carrot}", "300 ml of ${kind:milk}".
+/// "2 ${kind:vegetable:carrot}", "300 ml of ${kind:milk}", "500 g of" a meat.
 fn food_words(input: &RecipeInput, token: &KindToken, lang: &Lang) -> String {
     let item = token.token();
     match input {
@@ -75,6 +75,12 @@ fn food_words(input: &RecipeInput, token: &KindToken, lang: &Lang) -> String {
                 .count("count", i64::from(*count))
                 .text("item", item);
             render(lang, "recipe-food", &args)
+        }
+        RecipeInput::Weighed { grams, .. } => {
+            let args = Args::new()
+                .count("grams", i64::from(*grams))
+                .text("item", item);
+            render(lang, "recipe-weight", &args)
         }
         RecipeInput::Liquid { ml, .. } | RecipeInput::Water { ml } => {
             let args = Args::new().count("ml", i64::from(*ml)).text("item", item);

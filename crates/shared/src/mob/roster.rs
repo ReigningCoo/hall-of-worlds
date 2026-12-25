@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::creature::CreatureKind;
 use crate::rng::Seed;
+use crate::world::PoisSeed;
 
 /// The fewest kinds a planet has, counting those that live everywhere.
 pub const ROSTER_MIN: usize = 40;
@@ -67,8 +68,8 @@ impl Roster {
     /// The roster of the planet whose secret pois seed (`WorldSeed::pois`) is
     /// `pois`: a mask rolled from it, rolled again from the next derived seed
     /// until the planet has at least `fewest()` kinds.
-    pub fn of_planet(pois: Seed) -> Self {
-        let seed = pois.derive("roster");
+    pub fn of_planet(pois: impl Into<PoisSeed>) -> Self {
+        let seed = pois.into().derive("roster");
         let rolled = (0..MOST_ROLLS)
             .map(|attempt| Self::rolled(seed, attempt))
             .find(|roster| roster.count() >= Self::fewest());

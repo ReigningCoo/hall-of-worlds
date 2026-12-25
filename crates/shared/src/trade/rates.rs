@@ -1,7 +1,7 @@
 //! What a shop pays and asks, as a percentage of an item's value: 50% and
 //! 150%, each moved towards 100% by town standing (up to 25%) and the
-//! Trading skill (up to 25%), added (owner). With both full a shop pays
-//! and asks the value itself.
+//! Trading skill (up to 25%), added (owner). A shop always keeps at least 5%
+//! each way, whatever they come to (owner).
 
 use serde::{Deserialize, Serialize};
 
@@ -19,6 +19,10 @@ pub const MOST_STANDING: u32 = 25;
 /// The most the Trading skill moves both, in percent.
 pub const MOST_SKILL: u32 = 25;
 
+/// What a shop always keeps of an item's value, buying and selling, in
+/// percent (owner).
+pub const KEEPS_PERCENT: u32 = 5;
+
 /// A shop's rates for one character, in percent of value.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rates {
@@ -29,13 +33,19 @@ pub struct Rates {
 }
 
 impl Rates {
+    /// The best anyone gets, by standing, skill or haggling.
+    pub const BEST: Self = Self {
+        buys: 100 - KEEPS_PERCENT,
+        sells: 100 + KEEPS_PERCENT,
+    };
+
     /// The rates for a character of this standing in the shop's town, with
     /// this much Trading (a whole percentage, `Skills::percent`).
     pub fn for_shop(standing: Standing, trading: u32) -> Self {
         let off = standing_percent(standing) + skill_percent(trading);
         Self {
-            buys: BUYS_AT + off,
-            sells: SELLS_AT - off,
+            buys: (BUYS_AT + off).min(Self::BEST.buys),
+            sells: (SELLS_AT - off).max(Self::BEST.sells),
         }
     }
 }

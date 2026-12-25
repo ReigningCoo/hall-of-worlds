@@ -117,6 +117,10 @@ impl Client {
         // Clothes worn and bags worn or carried wear slowly (`durability`).
         let worn = (self.inventory).wear_with_time(&mut self.activity.wear_owed, secs);
         self.activity.wear_owed.keep_carried(&self.inventory);
+        // Their bonuses fade with them, Speed too.
+        if worn.seen {
+            self.update_speed(world.action_clock.ticks());
+        }
         let yeast = worn.seen || yeast;
         let casks = self.inventory.age_casks(secs, now);
         for name in casks.warned {

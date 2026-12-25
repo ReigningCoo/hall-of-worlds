@@ -74,3 +74,22 @@ fn herbs_the_server_lacks_are_left_alone() {
     assert_eq!(grid[0].item.quality, Some(Quality::Poor));
     assert_eq!(grid[1].item.quality, Some(Quality::Common));
 }
+
+#[test]
+fn herbs_join_at_the_average_condition() {
+    use crate::durability::{Condition, FULL};
+    let roseroot = def("roseroot");
+    let mut old_one = old(&roseroot, Quality::Rare, 1, 2);
+    old_one.condition = Condition::new(6_000, FULL);
+    for fresh_first in [true, false] {
+        let mut stacks = vec![old(&roseroot, Quality::Rare, 3, 1), old_one.clone()];
+        if !fresh_first {
+            stacks.reverse();
+        }
+        let mut inventory = carrying(stacks);
+        settle_herbs(&mut inventory, &Herbs::built_in(), StackLimits::default());
+        let grid = inventory.grid(Holder::Inventory).unwrap();
+        assert_eq!((grid.len(), grid[0].item.count), (1, 4));
+        assert_eq!(grid[0].item.condition.now, 9_000);
+    }
+}

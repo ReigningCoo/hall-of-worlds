@@ -4,6 +4,8 @@
 
 use shared::blunt::{Back, Build, Family, Head, Join, Top};
 use shared::material::Material;
+use shared::smithing::SMITHS_HAMMERS;
+use shared::woodwork::MALLET;
 
 use super::blunt_facts::Facts;
 use super::blunt_family::{FamilyPage, skill};
@@ -23,11 +25,7 @@ pub(super) fn page(
         .filter(|(_, says)| !says.is_empty())
         .map(|(what, says)| format!("| {what} | {says} |\n"))
         .collect();
-    let tool = if facts.tool {
-        " A work tool, for now only used to fight."
-    } else {
-        ""
-    };
+    let tool = if facts.tool { work(name) } else { "" };
     format!(
         "---
 title: {name}
@@ -50,6 +48,17 @@ grand_parent: Blunt weapons
         family_title = family.title,
         family_lower = family.title.to_lowercase(),
     )
+}
+
+/// What a work tool is for: some crafts need theirs, the rest only fight yet.
+fn work(name: &str) -> &'static str {
+    if SMITHS_HAMMERS.contains(&name) {
+        " A work tool: [Smithing](../../smithing)'s hot steps and peening in [repairs](../../durability) need one, and it can be fought with."
+    } else if name == MALLET {
+        " A work tool: joinery in [Woodwork](../../woodwork) needs one, and it can be fought with."
+    } else {
+        " A work tool, for now only used to fight."
+    }
 }
 
 /// The table's rows, by what it is made like; an empty one is left out.

@@ -4,7 +4,7 @@ Deterministic randomness. The only source of randomness allowed in shared code.
 
 ## Files
 
-- `crates/shared/src/rng.rs`: `Seed`, `Rng`; private `mix` (SplitMix64 finaliser) and `fnv1a` (purpose names to numbers). Golden-value tests.
+- `crates/shared/src/rng.rs`: `Seed`, `Rng`; private `mix` (SplitMix64 finaliser) and `fnv1a` (purpose names to numbers). Golden-value tests. `rng/one_way.rs`: `Seed::one_way`.
 
 ## Public API
 
@@ -12,11 +12,12 @@ Deterministic randomness. The only source of randomness allowed in shared code.
 - `Seed::derive("purpose") -> Seed`: independent seed per purpose (e.g. `"land"`, `"radius"`). Always derive rather than reusing a seed for two things.
 - `Seed::at(&[i64]) -> u64`: hash of seed + coordinates, for position-based randomness in the infinite world.
 - `Seed::rng() -> Rng`: SplitMix64 sequence: `next_u64`, `next_f64` (`0..1`), `range_f64(min, max)`, `range_u64(min, max)` (max excluded), `pick_weighted(options)`.
+- `Seed::one_way(u64) -> Seed`: a new seed by a cryptographic hash (SHA-1, in a version 5 UUID), telling nothing of the one it came from. Slower than `derive`, which isn't one way: used through `world::PoisSeed`.
 - `Seed::noise_seed() -> i32`: seed for `fastnoise-lite`.
 
 ## Depends on
 
-- `serde` (derive only).
+- `serde` (derive only), `uuid` (`one_way`).
 
 ## Used by
 

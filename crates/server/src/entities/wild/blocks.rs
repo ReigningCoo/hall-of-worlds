@@ -73,7 +73,7 @@ pub(super) fn take_in(world: &mut ServerWorld, area: u32) {
     let Some(&Area { core, at, .. }) = world.wilderness.areas.areas.get(&area) else {
         return;
     };
-    let seed = world.seed.pois().derive("wild mobs");
+    let seed = world.pois_seed().derive("wild mobs");
     for block in core.blocks(world.wilderness.wild.block_columns()) {
         let areas = &mut world.wilderness.areas;
         let taken = match areas.owner.get(&block) {
@@ -83,7 +83,10 @@ pub(super) fn take_in(world: &mut ServerWorld, area: u32) {
         };
         let back = areas.kept.remove(&block).map(|(mobs, _)| mobs);
         let new = match taken {
-            true => spawned(world, seed, block, at),
+            true => {
+                world.wilderness.areas.taken.insert(block);
+                spawned(world, seed, block, at)
+            }
             false => Vec::new(),
         };
         let tick = world.action_clock.ticks();
@@ -149,7 +152,8 @@ fn keep(world: &mut ServerWorld, mobs: Vec<Mob>) {
     let (companions, mobs): (Vec<Mob>, Vec<Mob>) =
         (mobs.into_iter()).partition(|mob| mob.companion.is_some());
     maps.areas.part(companions);
-    for mob in mobs.into_iter().filter(stays) {
+    for mut mob in mobs.into_iter().filter(stays) {
+        mob.stand_down();
         let block = maps.wild.block_of(mob.position.0, mob.position.1);
         let kept = maps
             .areas

@@ -7,14 +7,16 @@
 //! action (`action`, from the owner's `common::Acting`) taking the arms and
 //! trunk while the legs keep walking, what the server says they are busy at
 //! (`Doing`), a swan's own poses (`swan`), a flyer's
-//! height and wing beats (`flight`), and a flinch when harmed. What nothing
-//! draws isn't written into its joints (`off_screen`).
+//! height and wing beats (`flight`), a flinch when harmed, and lying in bed or
+//! getting up from it instead of all of them (`abed`). What nothing draws isn't
+//! written into its joints (`off_screen`).
 
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
 
 use super::Frozen;
+use super::abed::abed;
 use super::action::{
     Doing, Flinching, Shaking, Sitting, SpellCast, act, casting, doing, flinch_pose, on_seat,
     seated, shake_pose,
@@ -30,8 +32,8 @@ use super::stride::Walker;
 use super::swan::{Swan, swan, wing_beating};
 use super::wobble::wobble;
 use crate::common::{
-    Acting, CurrentDungeon, Flies, Footfall, GameView, Lying, MapPosition, Other, Preferences,
-    Sneaking, Sneaks,
+    Abed, Acting, CurrentDungeon, Flies, Footfall, GameView, Lying, MapPosition, Other,
+    Preferences, Sneaking, Sneaks,
 };
 use crate::player::Player;
 use crate::view3d::{MODEL_SCALE, ModelAnchor, ModelJoint, TokenView};
@@ -61,6 +63,7 @@ type Owners<'w, 's> = Query<
             Option<&'static Shaking>,
             Option<&'static Flies>,
             Has<Busking>,
+            Option<&'static Abed>,
         ),
         Option<&'static Doing>,
         Option<&'static MapPosition>,
@@ -178,7 +181,7 @@ pub(super) fn animate(
             true => wobble(&walker, now, frozen.phase.is_none()),
             false => Vec3::ONE,
         };
-        if let Ok((acting, cast, other, (flinching, shaking, flies, busking), busy, at)) =
+        if let Ok((acting, cast, other, (flinching, shaking, flies, busking, _), busy, at)) =
             owners.get(view.owner)
         {
             let kind = other.map(|other| other.kind);
@@ -263,6 +266,11 @@ pub(super) fn animate(
             continue;
         }
         carry(&mut pose, &body, rig, free.clamp(0.0, 1.0));
+        if let Ok((.., (.., Some(bed)), _, Some(at))) = owners.get(view.owner)
+            && let Some(lying) = abed(&pose, (rig, &body), bed, (angle, (at.x, at.y)))
+        {
+            pose = lying;
+        }
         for &joint in anchor.joints() {
             let Ok((ModelJoint(at), mut transform)) = joints.get_mut(joint) else {
                 continue;

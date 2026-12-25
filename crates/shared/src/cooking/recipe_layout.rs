@@ -26,6 +26,15 @@ impl Placed {
         }
     }
 
+    pub fn weighed(foods: Vec<Wanted>, grams: u32, starch: bool) -> Self {
+        Self {
+            input: RecipeInput::Weighed { foods, grams },
+            grams,
+            wet: false,
+            starch,
+        }
+    }
+
     pub fn liquid(foods: Vec<Wanted>, ml: u32, starch: bool) -> Self {
         let wet = foods.first().is_some_and(is_milk);
         let input = RecipeInput::Liquid { foods, ml };
@@ -104,9 +113,7 @@ fn is_join(steps: &[RecipeStep]) -> bool {
 
 /// Whether a recipe's food is milk.
 fn is_milk(wanted: &Wanted) -> bool {
-    match wanted {
-        Wanted::Any(source) | Wanted::One(source, _) => *source == super::Source::Milk,
-    }
+    wanted.source() == super::Source::Milk
 }
 
 /// The empty steps for these tools: one row, or two joined by the last.
@@ -167,7 +174,7 @@ fn has_liquid(steps: &[RecipeStep], at: usize) -> bool {
     let own = steps[at].inputs.iter().any(|input| match input {
         RecipeInput::Water { .. } => true,
         RecipeInput::Liquid { foods, .. } => foods.first().is_some_and(is_milk),
-        RecipeInput::Food { .. } => false,
+        RecipeInput::Food { .. } | RecipeInput::Weighed { .. } => false,
     });
     own || (0..steps.len())
         .any(|before| next(steps, before) == Some(at) && has_liquid(steps, before))

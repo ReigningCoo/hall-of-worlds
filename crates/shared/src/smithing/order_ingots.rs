@@ -4,8 +4,8 @@
 
 use super::{
     ALLOY_STEPS, OrderRefused, SmithChecked, SmithInputs, SmithRefused, SmithStep, Smithy, Work,
-    alloy_of, check_weld, check_work, ingot_of, pattern_steps, plan_smithing, run_seconds,
-    steel_kindling, steps_of, welded,
+    alloy_of, check_weld, check_work, ingot_of, pattern_steps, plain_ingot, plan_smithing,
+    run_seconds, steel_kindling, steps_of, welded,
 };
 use crate::craft::{WorkHistory, moved};
 use crate::id::Id;
@@ -81,10 +81,8 @@ impl Inventory {
         }
         let a = self.smith_piece(a)?;
         let b = b.map(|b| self.smith_piece(b)).transpose()?;
-        let one = ingot_of(a).ok_or(SmithRefused::NotIngot)?;
-        let two = b
-            .map(|b| ingot_of(b).ok_or(SmithRefused::NotIngot))
-            .transpose()?;
+        let one = plain_ingot(a)?;
+        let two = b.map(plain_ingot).transpose()?;
         let pieces = match kindling {
             Some(id) => {
                 let stack = self.smith_piece(id)?;

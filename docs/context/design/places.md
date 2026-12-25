@@ -6,7 +6,7 @@ See also: [worlds](worlds.md), [the Way Inn](way-inn.md), [mobs](mobs.md), [move
 
 ## Pois
 
-- A poi (point of interest) is a place on the world map that can be gone into. The map is cut into chunks of 64 points. A chunk has at most one poi, and 80% try for one (owner), on dry land above the highest tide. The chunk's position alone decides the kind, the exact spot and the secret seed of what is inside.
+- A poi (point of interest) is a place on the world map that can be gone into. The map is cut into chunks of 64 points. A chunk has at most one poi, and 80% try for one (owner), on dry land above the highest tide. The world's pois seed and the chunk's position alone decide the kind, the exact spot and the secret seed of what is inside.
 - There are 42 kinds. 34 plain ones (huts, cottages, tents, towers, castles, forts, pyramids, ruins, crypts, caves and more) are equally likely. The rest take over from what a chunk rolled: Hamlets 3%, Villages 1.5%, Towns 0.5%, Cities 0.2%, farms 6% where crops grow, herbalists' huts 4% in forests, oases 10% in desert, and bandit camps 2.5% of the plain places 2 to 4 chunks from a town.
 - Desert keeps only one poi in four, oases aside. There are none past the polar ice or in a World Gate's chunk.
 - The client gets only an outside look of a poi (its size, floors, whether it is ruined), never its seed, so the model on the map matches the site without giving the inside away.

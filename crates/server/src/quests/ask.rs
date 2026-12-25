@@ -12,8 +12,20 @@ use crate::ServerWorld;
 use crate::connections::Client;
 use crate::sites::beside_giver;
 
-/// Answers one ask. `false` if the client has gone.
+/// Answers one ask. `false` if the client has gone. In the inn, which the
+/// home world keeps, those about the character's own world wait for it
+/// (`answer_from_inn`); the rest there are the inn's own or refused, as no
+/// town's giver is beside them.
 pub(crate) fn answer_quest(client: &mut Client, world: &mut ServerWorld, ask: QuestAsk) -> bool {
+    if client.inn.from.is_some() && matches!(ask, QuestAsk::Abandon(_) | QuestAsk::Log) {
+        client.quest_seen.ask_from_inn(ask);
+        return true;
+    }
+    answer(client, world, ask)
+}
+
+/// Answers one ask in `world`, the character's own (or the inn's, of the inn).
+pub(super) fn answer(client: &mut Client, world: &mut ServerWorld, ask: QuestAsk) -> bool {
     let now = unix_now();
     match ask {
         QuestAsk::Talk { town, building } => {
@@ -82,7 +94,7 @@ fn track(client: &mut Client, id: Option<QuestId>) -> bool {
     if id.is_none_or(|id| book.taken.contains_key(&id)) {
         book.tracked = id;
         // One quest followed: a town quest in place of Garrick's.
-        if id.is_some() && std::mem::take(&mut client.inn.tutorial.saved.tracked) {
+        if id.is_some() && client.inn.tutorial.saved.followed.take().is_some() {
             client.unsaved = true;
         }
     }

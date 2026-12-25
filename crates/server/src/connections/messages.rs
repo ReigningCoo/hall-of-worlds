@@ -87,6 +87,7 @@ pub(crate) fn handle_messages(
     super::group::do_groups(clients, groups, tick, options.group_size());
     crate::quests::note_copies(clients, &mut worlds);
     look_up::answer_look_ups(clients, &mut worlds, chat_items);
+    crate::quests::answer_from_inn(clients, &mut worlds);
     crate::quests::answer_planet_logs(clients, &mut worlds);
     super::role_ask::refresh_roles(clients, accounts, &mut worlds);
     accounts.forget_new_guests(|id| clients.iter().any(|c| !c.gone && c.account == Some(id)));

@@ -292,6 +292,8 @@ impl ItemKind {
             Self::Crossbow => 400,
             Self::FullArmour | Self::HalfArmour | Self::Barding => 400,
             _ if matches!(self, Self::ArmourCoat | Self::Corslet) || self.is_furniture() => 300,
+            // Stock and work pieces say theirs in their own rows (`stock_def.rs`).
+            _ if self.is_stock_or_work() => def.make_percent,
             _ => 100,
         })
     }

@@ -43,7 +43,8 @@ impl Portion {
 /// at them: they count towards the quality of what is made from it.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct History {
-    /// Its steps in halves: 2 a step, 3 a join (a step and a half).
+    /// Its steps in halves: 2 a step, 3 a join (a step and a half). Not all
+    /// count for quality (`quality::skill_steps`).
     pub halves: u32,
     /// The ∛ of each tool's sub-skill used (`CookingSkills::sub_root`), each
     /// tool once, the lowest kept when two cooks used it.
@@ -53,10 +54,19 @@ pub struct History {
     #[serde(default)]
     pub tools: Vec<Tool>,
     /// The kinds of intermediate that went into it as sources, in order
-    /// (`food::FoodForm::carried`): koji salted into moromi or miso, fresh
+    /// (`Item::carried_food`): koji salted into moromi or miso, fresh
     /// cheese salted into a cheese to age (cooking plan PR 12).
     #[serde(default)]
     pub rests: Vec<crate::food::Rest>,
+    /// Whether resting, ageing or a culture made any intermediate in it better
+    /// than it was made (`Item::carried_food`): what is made of it is a quality
+    /// step better, one at most (owner).
+    #[serde(default)]
+    pub raised: bool,
+    /// Whether any spoiled: over-proved, fermented wild, or decayed. A quality
+    /// step worse, one at most (owner).
+    #[serde(default)]
+    pub spoiled: bool,
 }
 
 impl History {
@@ -65,9 +75,22 @@ impl History {
         self.halves += other.halves;
         self.tools.extend(other.tools.iter().copied());
         self.rests.extend(other.rests.iter().copied());
+        self.raised |= other.raised;
+        self.spoiled |= other.spoiled;
         for &(tool, root) in &other.roots {
             self.add_root(tool, root);
         }
+    }
+
+    /// Notes an intermediate made at `made` being `now`.
+    pub fn note_change(&mut self, made: Quality, now: Quality) {
+        self.raised |= now > made;
+        self.spoiled |= now < made;
+    }
+
+    /// The quality steps its intermediates' resting and spoiling add.
+    pub fn rested_steps(&self) -> i32 {
+        i32::from(self.raised) - i32::from(self.spoiled)
     }
 
     /// How many of its steps were joins: each counts a half more than a step.

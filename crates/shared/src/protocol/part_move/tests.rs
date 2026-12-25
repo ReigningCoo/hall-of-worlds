@@ -17,6 +17,7 @@ fn a_part_named_again_is_about_the_new_id() {
     let put = |item| {
         ClientMessage::Bench(BenchAsk::Put {
             bench: (3, -4),
+            on_top: false,
             item,
         })
     };

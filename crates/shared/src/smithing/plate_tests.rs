@@ -29,7 +29,13 @@ fn cuirass() -> Draft {
 
 /// `draft`'s sheet of steel, as shaped at the anvil.
 fn sheet(draft: &Draft, id: u128) -> Item {
-    let grams = product_grams(draft, Material::Steel, finish_seed(Id::for_test(id))).unwrap();
+    let grams = product_grams(
+        draft,
+        Material::Steel,
+        finish_seed(Id::for_test(id)),
+        CreatureKind::Human,
+    )
+    .unwrap();
     let ranks = (WorkHistory::default(), Quality::Common, Quality::Common);
     let grams = blank_grams(Blank::Sheet, grams);
     shaped(draft, Material::Steel, grams, ranks, Id::for_test(id), None)
@@ -277,5 +283,17 @@ fn plate_takes_strap_parts_not_leather() {
         )
         .map(|_| ()),
         Err(OrderRefused::Hilt(HiltRefused::NotStraps))
+    );
+}
+
+/// A blank finished by a design that leaves its construction open still needs
+/// what its own takes.
+#[test]
+fn a_sheet_needs_straps_whatever_the_design_leaves_open() {
+    let open = Draft::new(ItemKind::TorsoArmour, None, RollRequest::NONE);
+    let carried = carrying(vec![sheet(&cuirass(), 7)]);
+    assert_eq!(
+        checked(&carried, &finish(&open, Hilt::default())).map(|_| ()),
+        Err(OrderRefused::Hilt(HiltRefused::NeedsStraps))
     );
 }

@@ -150,6 +150,7 @@ struct FactSources<'w> {
     info: Res<'w, DebugInfo>,
     tools: Res<'w, DebugTools>,
     role: Res<'w, crate::common::AccountRole>,
+    clock: Res<'w, crate::common::ServerClock>,
     panels: Res<'w, OpenPanels>,
 }
 
@@ -168,6 +169,7 @@ impl FactSources<'_> {
             in_town: *self.view.get() == GameView::Dungeon && self.dungeon.is_town(),
             world_time_open: self.panels.is_open(DebugAction::WorldTime),
             suns_and_moons_open: self.panels.is_open(DebugAction::SunsAndMoons),
+            own_server: self.clock.local_server,
             tools: *self.tools,
             accounts: self.role.has_accounts_panel(),
         }

@@ -112,6 +112,8 @@ Metal is first cast and worked into a blank, then finished into a ring or neckla
 
 Each step's tool decides part of what it becomes: the hammer a band's shape and a torc's ends, the pliers a chain's links and twists, the graver an engraving, the blowpipe the settings and stations, the burnisher which gems are set.
 
+A blank can only be finished into something it holds enough metal for. Before that you can work it further, with each tool it hasn't had yet, once.
+
 ### Cutting gems
 
 A rough gem is cut on the Lap with an abrasive, which is used up as you cut. **Emery** cuts anything up to topaz; it cuts ruby and sapphire too, but slowly and less surely, and never diamond. **Diamond dust** cuts everything. A faceted stone comes out a size smaller than the rough; a cabochon keeps its size. A cut stone is no better than the rough it came from.

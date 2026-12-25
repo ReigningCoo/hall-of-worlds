@@ -89,10 +89,43 @@ fn tools_come_from_the_bench_then_what_is_carried_then_the_town() {
     let quality = |shop: &Tailorshop, tool| carried.tailor_tool(tool, shop).map(|s| s.quality);
     assert_eq!(quality(&shop, Tool::Spindle), Some(Some(Quality::Rare)));
     shop.bench = None;
+    shop.craft = None;
     assert_eq!(quality(&shop, Tool::Spindle), Some(Some(Quality::Poor)));
     assert_eq!(quality(&shop, Tool::Shears), None);
     shop.town = true;
     assert_eq!(quality(&shop, Tool::Shears), Some(Some(Quality::Common)));
+}
+
+#[test]
+fn a_loom_or_wheel_is_its_own_common_tool_and_a_better_one_still_counts() {
+    let at = |craft| Tailorshop {
+        craft: Some(craft),
+        bench: Some(&[]),
+        ..Tailorshop::default()
+    };
+    let (loom, wheel) = (at(Craft::Loom), at(Craft::SpinningWheel));
+    let step = |carried: &Inventory, tool, shop: &Tailorshop| {
+        let step = carried.tailor_tool(tool, shop)?;
+        Some((step.quality.unwrap(), shop.wears_tool(&step)))
+    };
+    let common = Some((Quality::Common, false));
+    let empty = carrying(Vec::new());
+    assert_eq!(step(&empty, Tool::BandLoom, &loom), common);
+    assert_eq!(step(&empty, Tool::Spindle, &wheel), common);
+    assert_eq!(step(&empty, Tool::Spindle, &loom), None);
+    assert_eq!(step(&empty, Tool::BandLoom, &wheel), None);
+    assert_eq!(step(&empty, Tool::Shears, &loom), None);
+    let with = |quality| carrying(vec![tool(ItemKind::Spindle, quality, 9)]);
+    assert_eq!(step(&with(Quality::Poor), Tool::Spindle, &wheel), common);
+    assert_eq!(
+        step(&with(Quality::Rare), Tool::Spindle, &wheel),
+        Some((Quality::Rare, true))
+    );
+    assert_eq!(
+        step(&with(Quality::Common), Tool::Spindle, &loom),
+        Some((Quality::Common, true)),
+        "worn away from a wheel"
+    );
 }
 
 #[test]

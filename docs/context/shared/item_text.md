@@ -6,7 +6,7 @@ Items written into text as `${item:<uuid>}`, and kinds of item as `${kind:<kind>
 
 - `crates/shared/src/item_text.rs`: `ITEM_START`, `ITEM_END`, `Piece`, `Token`, `item_token`, `item_at`, `token_at`, `pieces`, `has_tokens`, `items_in`.
 - `crates/shared/src/item_text/kind.rs`: `KIND_START`, `KindToken` (`Food(Wanted)`, `Tool(Tool)`, `Water(Option<Water>)`), `token`, `kind_at`; the words for sources, tools and waters.
-- `crates/shared/src/item_text/kind_item.rs`: `KindToken::name` ("Any egg", "Carrot", "Knife", "Rain Water"; a fungus by key named), `KindToken::stand_in` (an item to draw it by, the same every time).
+- `crates/shared/src/item_text/kind_item.rs`: `KindToken::name` ("Any egg", "Carrot", "Knife", "Rain Water"; a fungus by key by its true name, which the client shows only as known), `KindToken::stand_in` (an item to draw it by, the same every time).
 
 ## Public API
 

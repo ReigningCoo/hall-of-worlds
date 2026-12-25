@@ -5,7 +5,7 @@
 //! - a reset takes the piece and the gems to set, giving the piece reset and
 //!   its old gems; a failure changes nothing;
 //! - a making takes each cast row's ingot grams (the rest kept as a smaller
-//!   piece), each blank or cord worked whole, and a potion's bottle (given
+//!   piece), each blank worked whole, a cord only when finished, and a potion's bottle (given
 //!   back empty), giving each row's blank, or the ring or necklace finished
 //!   with the gems set (taken only then).
 //!
@@ -135,6 +135,7 @@ fn given(hands: &mut impl Hands, world: &mut ServerWorld, made: Vec<Item>) -> Je
         count: made.len() as u32,
         quality: first.quality.unwrap_or(Quality::Common),
     };
+    hands.show_made(first);
     for item in made {
         hands.give(world, item);
     }
@@ -169,6 +170,8 @@ fn land_make(
             (Lane::Cast(_), Some(share)) => {
                 take_from(hands, piece, share);
             }
+            // A mount or charm cast alone leaves the cord as it was.
+            (Lane::Cord, _) if !*finishing => {}
             (Lane::Blank(_) | Lane::Cord, _) => {
                 drop(hands.inventory_mut().take_named(piece.id, &mut new_id));
             }
@@ -203,7 +206,10 @@ fn land_make(
                 .map(|item| vec![item])
                 .unwrap_or_default()
         }
-        false => made_blanks(work, job, used, (history, quality), made_at, &mut new_id),
+        false => {
+            let done = (&checked.histories, quality);
+            made_blanks(work, job, used, done, checked.rolls, made_at, &mut new_id)
+        }
     });
     if *finishing && !made.is_empty() {
         take_gems(hands, checked);

@@ -13,6 +13,7 @@
 mod blocks;
 mod core;
 mod gear;
+mod holding;
 mod living;
 mod parted;
 mod parties;
@@ -79,6 +80,8 @@ pub(crate) struct WildAreas {
     gear: BTreeMap<Id, Inventory>,
     /// Companions let go of with their blocks this tick (`parted.rs`).
     parted: Vec<Mob>,
+    /// Blocks taken in since a dark gate's guards were last seen to.
+    taken: BTreeSet<BlockPos>,
 }
 
 /// A live area.
@@ -149,6 +152,7 @@ pub(crate) fn keep_wild_areas(clients: &mut [Client], world: &mut ServerWorld) {
         }
     }
     blocks::forget_old(world, Instant::now());
+    super::guards::mind_guards(clients, world);
 }
 
 /// Each party's area: one some of them are in already, else a new one.

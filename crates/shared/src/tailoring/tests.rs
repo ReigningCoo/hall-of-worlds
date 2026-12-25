@@ -328,3 +328,24 @@ fn a_spinning_wheel_spins_faster_and_finer() {
     assert!((0..6).map(grades).all(|(hand, wheel)| wheel >= hand));
     assert!((0..6).map(grades).any(|(hand, wheel)| wheel > hand));
 }
+
+/// Bought thread says nothing of what was done to it; thread that was dyed
+/// says so. Both go on the loom together.
+#[test]
+fn bought_thread_weaves_with_dyed_thread_of_its_kind() {
+    let bought = piece(stock(Stock::Thread, Material::Wool, 500), 1);
+    let mut form = stock(Stock::Thread, Material::Wool, 500);
+    form.textile = Some(Textile {
+        colour: Some(Rgb(200, 20, 20)),
+        ..Textile::default()
+    });
+    let red = piece(form, 2);
+    let row = steps(&[Tool::BandLoom]);
+    let both = [&bought, &red];
+    let mut weaving = process(&row, &both);
+    weaving.cloth.pattern = Pattern::Striped;
+    let woven = weaving.check(&master()).unwrap();
+    let textile = woven.form.textile.unwrap();
+    assert_eq!(textile.pattern, Some(Pattern::Striped));
+    assert_eq!(textile.contrast, Some(Rgb(200, 20, 20)));
+}

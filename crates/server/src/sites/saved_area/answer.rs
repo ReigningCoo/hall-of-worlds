@@ -1,5 +1,6 @@
 //! Answering a client's `SavedAreaAsk`: saving where they are, going into a
-//! Saved Area, or listing them. Only the embedded server's own player may.
+//! Saved Area, or listing them. Only the embedded server's own player may;
+//! anyone else's list is empty, as Dev Area's panel asks for it on opening.
 
 use shared::protocol::{SavedAreaAsk, SavedAreaNews, ServerMessage};
 use shared::saved_area::SavedArea;
@@ -17,6 +18,9 @@ pub(crate) fn answer_saved_area(
     ask: SavedAreaAsk,
 ) -> bool {
     if !client.host {
+        if ask == SavedAreaAsk::List {
+            return tell(client, SavedAreaNews::List(Vec::new()));
+        }
         return refused(client, "Saved Areas are only for single player".into());
     }
     match ask {

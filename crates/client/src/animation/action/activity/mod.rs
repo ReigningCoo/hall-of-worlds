@@ -58,6 +58,8 @@ pub(in crate::animation) enum Activity {
     SetDown,
     /// Taking something off the ground: a quick crouch, one hand down.
     PickUp,
+    /// Hands held up to a dark gate.
+    Relight,
 }
 
 impl Activity {
@@ -88,6 +90,7 @@ impl Activity {
             Busy::Drink => Self::Drink,
             Busy::SetDown => Self::SetDown,
             Busy::PickUp => Self::PickUp,
+            Busy::Relight => Self::Relight,
             Busy::Work(ability) => Self::of_ability(ability).unwrap_or(Self::Stir),
         }
     }

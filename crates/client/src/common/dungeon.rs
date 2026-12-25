@@ -4,7 +4,7 @@ mod gone;
 mod weather;
 
 use bevy::prelude::*;
-use shared::dungeon::{Cell, Level, RoomId, Sight};
+use shared::dungeon::{Level, RoomId, Sight};
 use shared::movement::FlatGround;
 use shared::poi::PoiKind;
 use shared::protocol::{LevelChunk, LevelInfo, LevelKind, SeenStairs};
@@ -160,15 +160,6 @@ impl CurrentDungeon {
         self.buildings = buildings.to_vec();
     }
 
-    /// Whether the level is a town.
-    pub fn level_has(&self, cell: Cell) -> bool {
-        let (min_x, min_y, max_x, max_y) = match self.info.as_ref() {
-            Some(info) => info.bounds,
-            None => return false,
-        };
-        (min_y..=max_y).any(|y| (min_x..=max_x).any(|x| self.level.cell(x, y) == cell))
-    }
-
     /// Whether any cell known on this level is out in the open, under the sky.
     pub fn knows_outside(&self) -> bool {
         let (min_x, min_y, width, height) = self.level.bounds();
@@ -178,6 +169,7 @@ impl CurrentDungeon {
         })
     }
 
+    /// Whether the level is a town.
     pub fn is_town(&self) -> bool {
         self.info.as_ref().is_some_and(|info| info.kind.is_town())
     }

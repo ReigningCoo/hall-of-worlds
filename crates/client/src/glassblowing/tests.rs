@@ -137,7 +137,10 @@ fn the_glass_pot_alone_melts_in_town() {
     assert_eq!(stock.stock, Stock::Glass);
     assert_eq!(stock.glass_colour(), Some(GlassColour::Clear));
     assert_eq!(step_seconds(&checked, &skills()).len(), 1);
-    assert_eq!(bench.most_runs(&carried, Some(&checked)), 1);
+    assert_eq!(
+        bench.most_runs((&carried, &town(), &skills()), Some(&checked)),
+        1
+    );
     let away = check(&bench, &carried, &WorksNow::default());
     assert!(away.is_err(), "melting needs a furnace");
     bench.insert(1, Tool::BlowingIron);
@@ -165,7 +168,7 @@ fn a_form_lays_out_its_tools_and_blows_a_bottle_in_its_colour() {
     assert_eq!(made.kind, ItemKind::Bottle);
     assert_eq!(made.finish(), Some(Finish::Glass(GlassColour::Green)));
     assert_eq!(step_seconds(&checked, &skills()).len(), 3);
-    assert!(bench.most_runs(&carried, Some(&checked)) >= 1);
+    assert!(bench.most_runs((&carried, &town(), &skills()), Some(&checked)) >= 1);
     let away = check(&bench, &carried, &WorksNow::default());
     assert!(away.is_err(), "no furnace, and no town's");
     // Into a mould the Jacks aren't needed.

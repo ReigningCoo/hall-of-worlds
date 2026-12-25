@@ -57,9 +57,9 @@ impl Mob {
     }
 
     /// Whether it never fights and minds its own way: someone escorted, or
-    /// one of the inn's folk.
+    /// one of the inn's folk, or a gate's guard leaving through it.
     pub(crate) fn peaceful(&self) -> bool {
-        self.escort.is_some() || self.inn.is_some()
+        self.escort.is_some() || self.inn.is_some() || self.is_leaving()
     }
 
     /// Has it, just made, walk at half the normal pace whatever it wears (fine

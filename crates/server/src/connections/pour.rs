@@ -47,23 +47,76 @@ pub(super) fn put_back(
     side: &Side,
     changed: Item,
 ) -> bool {
+    match off_stack(client, world, side) {
+        Ok(Some(one)) => give(client, world, one_changed(&one, changed)),
+        Ok(None) if side.carried => return client.inventory.replace_carried(changed),
+        Ok(None) => crate::ground::replace_lying(client, world, changed),
+        Err(_) => return false,
+    }
+    true
+}
+
+/// `one`, just taken off its stack, as `changed` (its stack's top) became:
+/// alone, under its own id.
+fn one_changed(one: &Item, changed: Item) -> Item {
+    Item {
+        id: one.id,
+        count: 1,
+        above: Vec::new(),
+        ..changed
+    }
+}
+
+/// The side's top one taken off its stack: `None` if it was alone, to be
+/// changed where it is.
+fn off_stack(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    side: &Side,
+) -> Result<Option<Item>, &'static str> {
     if side.stack.count() == 1 {
-        if side.carried {
-            return client.inventory.replace_carried(changed);
-        }
-        crate::ground::replace_lying(client, world, changed);
-        return true;
+        return Ok(None);
     }
     let taken = match side.carried {
         true => client.inventory.take_one(side.stack.id, &mut new_id),
         false => crate::ground::take_top_lying(client, world, side.stack.id).ok(),
     };
-    let Some(mut one) = taken else {
-        return false;
+    taken.map(Some).ok_or("it can't be taken off its stack")
+}
+
+/// Puts both sides back, changed. Those from stacks are both taken off before
+/// either is given back, and one alone is changed first: something given back
+/// may join the other's stack, or make one of it.
+fn put_both_back(
+    client: &mut Client,
+    world: &mut ServerWorld,
+    (source, from): (&Side, Item),
+    (target, into): (&Side, Item),
+) -> Result<(), &'static str> {
+    let one_from = off_stack(client, world, source)?;
+    let one_into = match off_stack(client, world, target) {
+        Ok(one) => one,
+        Err(why) => {
+            if let Some(one) = one_from {
+                give(client, world, one);
+            }
+            return Err(why);
+        }
     };
-    one.form = changed.form;
-    give(client, world, one);
-    true
+    let mut given = Vec::new();
+    for (side, one, changed) in [(source, one_from, from), (target, one_into, into)] {
+        match one {
+            Some(one) => given.push(one_changed(&one, changed)),
+            None if !put_back(client, world, side, changed) => {
+                warn!("{} poured something now gone", client.in_log());
+            }
+            None => {}
+        }
+    }
+    for one in given {
+        give(client, world, one);
+    }
+    Ok(())
 }
 
 /// Pours `from` into `into`: whether the client is still there, and what it
@@ -101,12 +154,6 @@ fn poured(
     let tap = client.inventory.count_of(ItemKind::Tap) > 0;
     let done = shared::pour::pour(source.stack.top(), target.stack.top(), tap)
         .map_err(PourRefused::words)?;
-    // Out of the one first: what wasn't taken is never poured.
-    if !put_back(client, world, &source, done.from) {
-        return Err("it can't be poured from where it is");
-    }
-    if !put_back(client, world, &target, done.into) {
-        return Err("it can't be poured into where it is");
-    }
+    put_both_back(client, world, (&source, done.from), (&target, done.into))?;
     Ok(done.ml)
 }

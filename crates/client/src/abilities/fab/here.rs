@@ -146,7 +146,7 @@ pub(in crate::abilities) fn here_chosen(
             cell,
             thing,
             aimed,
-            extinguish: false,
+            as_itself: None,
         };
         match chosen.walk {
             false => act(job, (player.x, player.y), &mut doing),

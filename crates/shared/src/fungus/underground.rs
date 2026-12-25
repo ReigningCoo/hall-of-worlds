@@ -72,7 +72,8 @@ pub fn grow_underground(
                 continue;
             }
             let spot = spot_at(level, kind, &daylight, (x, y));
-            let Some(def) = choose(&suited(fungi, &spot, habitat), spot.depth, &mut rng) else {
+            let suited = suited(fungi, &spot, habitat);
+            let Some(def) = choose(&suited, spot.levels_down(), &mut rng) else {
                 continue;
             };
             let patch = FungusPatch {

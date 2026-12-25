@@ -74,7 +74,7 @@ impl Wilderness {
                         continue;
                     }
                     let options = surface_fungi(fungi, &habitat, lichens);
-                    let Some(def) = choose(&options, 0, &mut rng) else {
+                    let Some(def) = choose(&options, None, &mut rng) else {
                         continue;
                     };
                     let fits = |x: i64, y: i64| {

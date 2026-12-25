@@ -11,6 +11,7 @@ use shared::bottle_rack::{BottleRack, RackBottles};
 use shared::chest::{Storage, Stored};
 use shared::fireplace::{Fireplace, Fireside};
 use shared::furniture::{Held, Holder, Piece};
+use shared::item::Item;
 use shared::spot::Spot;
 
 use super::{BenchKey, settle_storage};
@@ -27,28 +28,35 @@ pub(crate) struct HeldHere {
 }
 
 impl Visit {
-    /// The piece with places covering `(x, y)` on the level, if any: one
-    /// standing on furniture there (a spirit rack on a table) first.
+    /// The piece with places standing on the floor and covering `(x, y)` on
+    /// the level, if any, whatever stands on it.
     pub(crate) fn held_at(&self, x: i64, y: i64) -> Option<HeldHere> {
-        let level = &self.level.level;
-        let on_top = level.furniture_on_top_at(x, y);
-        let holder_of = |piece: &&Piece| Holder::of(piece.furniture).is_some();
-        let piece = *on_top.filter(holder_of).or(level.furniture_at(x, y))?;
+        self.held_by(self.level.level.furniture_at(x, y)?)
+    }
+
+    /// The piece with places standing on furniture there (a spirit rack on a
+    /// table or a bar counter), if any.
+    pub(crate) fn held_on_top_at(&self, x: i64, y: i64) -> Option<HeldHere> {
+        self.held_by(self.level.level.furniture_on_top_at(x, y)?)
+    }
+
+    /// `piece`, one on the level, if it has places.
+    pub(crate) fn held_by(&self, piece: &Piece) -> Option<HeldHere> {
         let holder = Holder::of(piece.furniture)?;
         let key = self.plant_key(piece.at.0, piece.at.1);
-        Some(HeldHere { piece, holder, key })
+        Some(HeldHere {
+            piece: *piece,
+            holder,
+            key,
+        })
     }
 
     /// The drink storage a bar counter `bar` pours from: every piece with
     /// places in its room that stores drink (`shared::bar::room_storage`).
     pub(crate) fn bar_storage(&self, bar: &Piece) -> Vec<HeldHere> {
         let pieces = shared::bar::room_storage(&self.level.level, bar);
-        (pieces.into_iter())
-            .filter_map(|piece| {
-                let holder = Holder::of(piece.furniture)?;
-                let key = self.plant_key(piece.at.0, piece.at.1);
-                Some(HeldHere { piece, holder, key })
-            })
+        (pieces.iter())
+            .filter_map(|piece| self.held_by(piece))
             .collect()
     }
 }
@@ -66,6 +74,27 @@ impl HeldHere {
 /// Real time now, in Unix seconds, as things on the ground go by.
 fn unix_now() -> u64 {
     crate::quests::unix_now().max(0) as u64
+}
+
+/// `item` put on or in a piece with places: food left in storage rests as on
+/// the ground, yeast weakens as there, casks and sealed bottles go by world
+/// time (tools have no clocks).
+pub(crate) fn lay_down_held(item: &mut Item) {
+    let now = unix_now();
+    item.lay_yeast_down(now);
+    item.lay_food_down(now);
+    item.lay_decay_down(now);
+    item.lay_casks_down(now);
+}
+
+/// `item` taken off or out of one at `celsius`: its time lying there counted
+/// (a cask's last seconds as on the ground), its clocks carried from now.
+pub(crate) fn take_up_held(item: &mut Item, celsius: i32) {
+    let now = unix_now();
+    item.age_yeast(0, now);
+    item.rest_food(0, now, celsius);
+    item.decay(0, now, celsius);
+    let _ = item.age_casks(0, now);
 }
 
 /// What lies on the piece kept at `key`, settled to now: a bench's food in
@@ -143,8 +172,9 @@ pub(crate) fn fireside(world: &mut ServerWorld, key: BenchKey, fireplace: Firepl
         .unwrap_or_else(|| Fireside::new(fireplace))
 }
 
-/// What lies in the chest or wardrobe kept at `key`, its food rested to now
-/// at `celsius` as a Range's storage (`settle_storage`); empty if nothing was
+/// What lies in the chest or wardrobe kept at `key`, its yeast aged and its
+/// food rested to now at `celsius` as a Range's storage (`settle_storage`);
+/// empty if nothing was
 /// ever kept there.
 fn settle_stored(world: &mut ServerWorld, key: BenchKey, storage: Storage, celsius: i32) -> Stored {
     let (id, index, at) = key;
@@ -157,6 +187,9 @@ fn settle_stored(world: &mut ServerWorld, key: BenchKey, storage: Storage, celsi
     let mut changed = false;
     let mut rotted = Vec::new();
     for item in stored.items_mut() {
+        // Yeast put there before its clock ran in chests starts it now.
+        changed |= item.lay_yeast_down(now);
+        changed |= item.settle_lying_yeast(now).seen();
         changed |= item.settle_lying_food(now, celsius).seen();
         let decayed = item.settle_lying_decay(now, celsius);
         changed |= decayed.seen();

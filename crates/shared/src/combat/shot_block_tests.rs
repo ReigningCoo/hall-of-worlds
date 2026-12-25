@@ -140,3 +140,16 @@ fn a_blocked_shot_does_no_harm() {
     }
     assert!(blocked > hit, "{blocked} blocked, {hit} hit");
 }
+
+#[test]
+fn a_scorpion_mans_shield_covers_its_upper_body() {
+    let attributes = Attributes::all(100);
+    let none = Skills::default();
+    let shooter = fighter(&attributes, &none, None);
+    let bearer = Fighter {
+        kind: CreatureKind::ScorpionMan,
+        ..fighter(&attributes, &none, Some(shield(Family::Round, 6000)))
+    };
+    let (chance, _) = bearer.shot_block_chance(&arrow(), &shooter, Sector::Front, false);
+    assert!(chance > 0);
+}

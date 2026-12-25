@@ -90,9 +90,10 @@ impl Client {
 }
 
 /// Killed: their skills take their difficulty's rust, what it drops lies
-/// under their body where they died (Hard and Ironman), then they are put out of the site onto the world map, whole
-/// again, and told (owner, 2026-11-07, for now). On Ironman they are deleted
-/// after this tick's blows (`died_for_good`).
+/// under their body where they died (Hard and Ironman), then they are whole
+/// again, told, and wake in their own bed at The Way Inn before the tick is
+/// out (`sites::killed`). On Ironman they are deleted after this tick's blows
+/// instead (`died_for_good`).
 pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorld, tick: u64) {
     // Work under way is called off, and the client told, as when hurt; the
     // time owed for anything is forgotten with it.
@@ -138,7 +139,10 @@ pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorl
     client.send_inventory();
     let permanent = difficulty.permanent_death();
     client.died_for_good = permanent;
-    crate::sites::killed(client, world);
+    if !permanent {
+        client.endgame.saved.deaths.died();
+    }
+    crate::sites::killed(client, world, permanent);
     if let Some(number) = unwalked.filter(|_| client.map == map) {
         client.steps.dealt_with(number);
     }

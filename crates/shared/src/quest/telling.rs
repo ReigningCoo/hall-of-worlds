@@ -33,7 +33,9 @@ pub(super) struct Tale<'a> {
 pub(super) fn tell_plan(world: &QuestWorld, town: &Poi, plan: &Plan, tale: Tale) -> Telling {
     let home = (world.name_of)(town).unwrap_or_default();
     let goal = plan.steps.first().map_or(Goal::Visit, |step| step.goal);
-    let mut request = Request::new(tale.text_seed, tale.household, tale.member, home, goal);
+    // Clients are sent it.
+    let text_seed = world.pois.apart(tale.text_seed);
+    let mut request = Request::new(text_seed, tale.household, tale.member, home, goal);
     request.asks = plan.asks();
     let width = world.pois.width();
     let from = (town.x, town.y);
@@ -49,7 +51,11 @@ pub(super) fn tell_plan(world: &QuestWorld, town: &Poi, plan: &Plan, tale: Tale)
         Place {
             description: PlaceDescription::new(kind, ruined),
             name: (!wilds).then(|| (world.name_of)(&poi)).flatten(),
-            direction: Direction::between(from, (poi.x, poi.y), width),
+            direction: match (poi.x, poi.y) {
+                // The land round the giver's own town, not in it.
+                at if wilds && at == from => Direction::Outside,
+                at => Direction::between(from, at, width),
+            },
             distance: DistanceBand::between(from, (poi.x, poi.y), width),
         }
     });
@@ -90,7 +96,7 @@ pub(super) fn tell_plan(world: &QuestWorld, town: &Poi, plan: &Plan, tale: Tale)
         request.reason = Some(earlier.reason);
         request.later_step = true;
         let roles = [Role::Giver, Role::Relative, Role::Rival];
-        request.carried = earlier.carry(&roles, plan.pet.is_none(), true);
+        request.carried = earlier.carry_finished(&roles, plan.pet.is_none());
     }
     tell(&request)
 }

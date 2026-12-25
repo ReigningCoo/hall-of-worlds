@@ -89,6 +89,7 @@ pub(super) fn land_make(
         quality: made.item.quality.unwrap_or(Quality::Common),
         kindling: made.kindling.as_ref().map_or(0, Item::count),
     };
+    hands.show_made(&made.item);
     hands.give(world, made.item);
     if let Some(kindling) = made.kindling {
         hands.give(world, kindling);

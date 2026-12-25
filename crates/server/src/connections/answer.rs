@@ -235,10 +235,7 @@ pub(crate) fn answer(
             ));
             true
         }
-        ClientMessage::Door(ask) => {
-            client.queue(Action::Door(ask));
-            true
-        }
+        ClientMessage::Door(ask) => client.queue(Action::Door(ask)),
         ClientMessage::Consume { item } => client.queue(Action::Consume { item }),
         ClientMessage::Trap(ask) => client.queue(Action::Trap(ask)),
         ClientMessage::Pour { from, into } => client.queue(Action::Pour { from, into }),
@@ -252,6 +249,7 @@ pub(crate) fn answer(
         ClientMessage::Pick { x, y } => client.queue(Action::Pick { x, y }),
         ClientMessage::Butcher(ask) => client.queue(Action::Butcher { ask, now: false }),
         ClientMessage::Extinguish => client.queue(Action::Extinguish),
+        ClientMessage::Relight => client.queue(Action::Relight),
         ClientMessage::Bench(BenchAsk::Dev(order)) => {
             crate::sites::create_bench(client, world, order)
         }

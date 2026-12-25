@@ -101,12 +101,15 @@ impl Tally {
         self.watch_still(track, mob, &seen);
     }
 
-    /// Counts a stretch of `STUCK` ticks with a target and nothing changing.
+    /// Counts a stretch of `STUCK` ticks with a target and nothing changing. Time
+    /// at rest with no target is no part of one.
     fn watch_still(&mut self, track: &mut Track, mob: &MobView, seen: &Seen) {
         let now = (mob.position, mob.health, seen.bot_health);
         match track.still {
-            Some((at, health, bots, since)) if (at, health, bots) == now => {
-                if mob.target.is_some() && seen.tick - since >= STUCK {
+            Some((at, health, bots, since))
+                if mob.target.is_some() && (at, health, bots) == now =>
+            {
+                if seen.tick - since >= STUCK {
                     self.stuck += 1;
                     track.still = Some((at, health, bots, seen.tick));
                 }
@@ -127,3 +130,6 @@ impl Tally {
         (most * 1000).checked_div(all).unwrap_or(0)
     }
 }
+
+#[cfg(test)]
+mod tests;

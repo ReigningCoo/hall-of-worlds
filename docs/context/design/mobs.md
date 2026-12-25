@@ -93,7 +93,7 @@ Brains are trained in the arena, a headless server that sets mobs against script
 
 ## Which creatures live where
 
-**Rosters** (owner). Each planet has its own share of wild and monster kinds, worked out from its secret seed, and at least 40 kinds in all (never more than three quarters of those there are). Kinds that belong together come together. Every place carries the roster, so quests never ask for a kind the planet lacks.
+**Rosters** (owner). Each planet has its own share of wild and monster kinds, worked out from its secret pois seed (so it differs between servers), and at least 40 kinds in all (never more than three quarters of those there are). Kinds that belong together come together. Every place carries the roster, so quests never ask for a kind the planet lacks.
 
 **Places and wilderness.** Lairs are a table by kind of place and depth, and natives a table by biome. A wild block is empty 45% of the time, and 75% in a desert. A herd has one to three grown animals, and 40% have young. Wild cattle are aurochs and there are wild dromedaries, both very rare (owner). A kind that shifts by water, height, warmth or cliffs says so in its data. Nobody starts within 6 cells of stairs.
 
@@ -132,6 +132,18 @@ The numbers here are first guesses.
 A boss is harder than others of its kind, and looks it (owner). Every boss has 4 more in all nine attributes and half as much Health again, and each step of its tier above Common adds 2 more to every attribute (first guesses). Between two equal people with the same weapon, the one made a boss nearly always wins, so a boss takes a better fighter, better gear or company.
 
 Its health bar has an edge of rough silver ([interface.md](interface.md)). The metal is the boss's rank, and even harder ones will have gold (owner). A boss need not be a quest's: rank is apart from a quest boss's name and glow, so void creatures can have bosses too. A boss that is tamed becomes an ordinary animal, as hurt as it was.
+
+## Dark gates' guards
+
+A dark World Gate is guarded on its planet by void creatures (owner): a boss, most with a group and about one in four alone. All are of one kind, a people or a beast, the same for as long as the gate stays dark.
+
+- **They grow with who comes** (owner): a pet counts for half a player and a hireling for three quarters. One player meets a boss and one more, or a boss alone.
+- **They can be sneaked past** (owner). They all stand to one side of the gate and watch outwards, so whoever goes round finds their backs. Relighting makes no noise, though anything else a player spends time at is as loud as a fight, so sneaking in is a fair way for one alone. They go no further than 24 cells from their posts after anyone, or 48 once one of them is harmed, and once nobody is near they are back at their posts and hunt nobody they met before, so whoever they killed can try again.
+- **They belong to the gate.** Leaving, a second player or a restart brings no second set. One that falls comes back out of the gate after 10 minutes at the soonest, only while it is dark and never in plain view.
+- **There for everyone near if they are for anyone** (owner): only where every player near has won are there none.
+- **Once the gate is restored, those left walk into it and vanish** (owner), harming nobody. Nobody gets anything for them.
+- They and the land's own creatures leave each other alone, so no herd, farm or town suffers for being near a dark gate. Companions fight them as any enemy.
+- A void creature can't be tamed or given anything, and leaves only its body.
 
 ## Bodies and butchery
 

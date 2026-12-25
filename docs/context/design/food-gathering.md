@@ -19,7 +19,7 @@ Growth is worked out from the world's clock and each plant's own starting phase,
 - **Herbs** grow wild by biome and yearly temperature, in clumps of up to 5, about two clumps every three world map points (first guess). Commoner ones come up more often; herbalists' beds lean less that way. Marsh herbs grow in the wettest biomes, as the climate has no marshes.
 - **Fruit** is very rare in the wild (owner), a single plant about every 33 points (first guess). 35% of farms' crop fields are orchards, planted in rows by warmth alone. Some fruit grows only in orchards.
 - **Vegetables:** each farm field of crops grows one crop suited to its biome, never a wild-only kind. In the wild, escaped crops are 1.5 times as common as wild fruit and wild-only plants are as common as herbs (owner).
-- **Fungi** are mostly underground (owner): about 1 cave floor cell in 60. A cave is as warm as its land's yearly average. Each kind wants something to grow on or by, such as wood, dung, bones or water. Rarer kinds come up more often the deeper you go. Basements and cellars grow the wood, dung and soil kinds.
+- **Fungi** are mostly underground (owner): about 1 cave floor cell in 60. A cave is as warm as its land's yearly average. Each kind wants something to grow on or by, such as wood, dung, bones or water. Rarer kinds come up more often the deeper you go, and the rarest are a third as likely as rare ones above ground. Basements and cellars grow the wood, dung and soil kinds.
 - **Fungi above ground** are a quarter as common as herbs, except lichens, which are as common as herbs in tundra and boreal forest. Where a tree was felled, wood-feeders may come up (40% of trees) until the sapling does.
 - **Glowing fungi** give light when full grown, each kind its own colour. The light reaches the square root of the number of glowing cells joined together, and stops when they are picked.
 
@@ -107,13 +107,15 @@ Cooking names what it makes by **rules of cooking, not a list of recipes** (owne
 - **Naming:** an output takes a real dish's name when it is close to one of 219. Otherwise it is named from its form and its two biggest foods, such as "Mutton and Turnip Stew". Seasoning in sensible amounts never changes a dish.
 - **Fungi are always "Mushroom" in a generic dish's name**, so it never says which. A poisonous one carries its poison in, unless it is only poisonous raw and the dish is cooked. The preview doesn't warn of it.
 - **Medicinal herbs** count as bitter seasoning: they give their effect but make the dish worse (owner).
-- **Quality** is the ingredients' average, moved by balance (the roles the dish wants, less anything over its share), steps and sub-skills, and luck.
+- **Quality** is the ingredients' average, moved by balance (the roles the dish wants, less anything over its share), steps and sub-skills, and luck. Using one tool again on the same thing adds quality only once (owner).
 - **Time:** 10 to 40 seconds a step by tool, a little less with skill.
 - **Liquids:** bottles go in whole (100 ml); vessels and casks by the millilitre.
+- **Meat goes by weight**, in recipes too, since cuts come in any size: a step takes so many grams of a piece and the rest stays with the cook.
+- **What is drained off is gone:** water left behind by a step, but what dough and grain soak up, and the whey of strained milk aren't in what is made, so they make no servings.
 
 ### Eating dishes
 
-A dish is counted in servings of about 300 g. Eating one gives **Well Fed**: Health and Mana coming back a little at a time for 20 minutes at Poor and 10 more a quality step. Protein, fat and nuts lean it to Health, starch and sweet things to Mana, and the ingredients' own effects are added. Only the newest Well Fed counts, and moving or fighting doesn't end it.
+A dish is counted in servings of about 300 g, its water counting only up to four times its food's weight. Eating one gives **Well Fed**: Health and Mana coming back a little at a time for 20 minutes at Poor and 10 more a quality step. Protein, fat and nuts lean it to Health, starch and sweet things to Mana, and the ingredients' own effects are added. Only the newest Well Fed counts, and moving or fighting doesn't end it.
 
 Popups label food vegan, vegetarian, gluten free, lactose free or nut free, worked out from what went in. Oats count as gluten free, coconut is not a nut, chestnut and acorn are (owner).
 
@@ -125,6 +127,7 @@ A row stopped early gives an intermediate: dough, noodles, roux, stock, butter, 
 - Warm milk sets into yoghurt in 8 hours with a yoghurt culture, 16 wild.
 - **Cultures** are strains of the Yeast item. A ferment always works without one, only slower and a step poorer (owner).
 - Boiled, strained soybeans grow koji in 48 hours with a koji culture. Salted koji becomes moromi when wet or miso when not, and salted fresh cheese becomes cheese. These age a step better every 30, 20 and 15 game days, 3 steps at most. Press Oil turns moromi into soy sauce.
+- **Resting, ageing and cultures raise the dish** made from an intermediate by one quality step at most, and spoiling lowers it by one (owner).
 
 ## Recipes
 
@@ -164,7 +167,7 @@ Each yeast keeps its own clock, even in a stack (owner). It is fed with a sack o
 - **Quality** is the yeasts' average, a step less for cordial or whole fruit, and another for a pine cask.
 - **Ageing sealed** in oak raises it: 1 step for ale, cider and perry, 2 for fruit wine, 3 for wine. Pine spoils it, and other woods do little or nothing. A cask toasted in Woodwork ages faster.
 - **In glass**, a sealed bottle ages at half oak's pace, to one step less than oak. Bottles age anywhere (owner). Nothing in an open tankard ages or turns: it keeps no clock.
-- **Vinegar:** an opened cask's drink turns in 6 game days plus a quarter of its strength squared: 12 at 5%, 42 at 12%, never from 20%. Only a cask's drink turns: one poured into a jug keeps, which is accepted for now (owner).
+- **Vinegar:** an opened cask's drink turns in 6 game days plus a quarter of its strength squared: 12 at 5%, 42 at 12%, never from 20%. Only a cask's drink turns: one poured into a jug keeps, which is accepted for now (owner), but how long it had been open goes with it when it is poured again (owner). Vinegar poured into a drink changes nothing up to a tenth of the mix. Past that the drink loses a quality step, and another for each further quarter; from half, or below Poor, it is all vinegar (owner).
 - Opened juice doesn't spoil: after 2 game days it ferments wild into a Poor drink (owner).
 
 The owner set the division by 68, the vinegar rule's shape and roughly these times. The other numbers are first guesses.

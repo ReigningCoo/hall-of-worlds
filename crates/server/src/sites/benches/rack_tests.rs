@@ -95,6 +95,7 @@ fn a_placed_rack_is_kept_and_takes_casks_of_its_size_only() {
     let put = |test: &mut TestClient, n| {
         test.send(&[ClientMessage::Bench(BenchAsk::Put {
             bench: (7, 10),
+            on_top: false,
             item: Id::for_test(n),
         })])
     };
@@ -115,6 +116,7 @@ fn a_placed_rack_is_kept_and_takes_casks_of_its_size_only() {
 
     test.send(&[ClientMessage::Bench(BenchAsk::Take {
         bench: (6, 10),
+        on_top: false,
         item: Id::for_test(1),
     })]);
     let back = test.client.inventory.find(Id::for_test(1));

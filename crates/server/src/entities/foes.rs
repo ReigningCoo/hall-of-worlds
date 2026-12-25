@@ -68,9 +68,17 @@ impl Mob {
         }
         let me = self.member();
         let hunts = &behaviours.of(self.kind).hunts;
-        for other in (others.iter()).filter(|other| other.id != self.id && other.fights) {
+        // A dark gate's guards and the creatures of the land leave each other
+        // be; a companion is against them as players are.
+        let ally = self.companion().is_some();
+        let (id, guard) = (self.id, self.is_guard());
+        let rivals = |other: &&Other| other.id != id && other.fights;
+        let met = |other: &&Other| !guard && (ally || !other.guard);
+        for other in others.iter().filter(rivals).filter(met) {
             let them = other.member.kind;
-            if hunts.contains(&them) {
+            if other.guard {
+                self.foes.fights.push(other.id);
+            } else if hunts.contains(&them) {
                 self.foes.prey.push(other.id);
             } else if behaviours.of(them).hunts.contains(&self.kind) {
                 self.foes.hunters.push(other.id);
@@ -103,6 +111,7 @@ impl Mob {
     /// How it started out feeling about whoever harmed it, before that.
     pub(super) fn start_towards(&self, by: &Harmer, behaviours: &Behaviours) -> Feeling {
         match by.member {
+            _ if self.is_guard() => Feeling::Unfriendly,
             None => self.kind.band_feeling_about(self.band, by.kind),
             Some(them) => start_feeling(behaviours.relation(self.member(), them)),
         }

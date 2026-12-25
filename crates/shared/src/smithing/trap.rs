@@ -5,6 +5,7 @@
 
 use super::{SmithRefused, Step};
 use crate::craft::Draft;
+use crate::creature::Size;
 use crate::trap::{Device, TrapCraft, TrapPiece, craft_piece, is_trap_kind};
 
 use Step::{Fit, Harden, Sharpen, Swage};
@@ -24,11 +25,16 @@ pub fn trap_finish(piece: TrapPiece) -> &'static [Step] {
 }
 
 /// `draft` as Smithing makes it: a trap's piece filled in (the first it
-/// makes when none is asked). Refused as not made for another craft's
-/// piece or a trigger.
+/// makes when none is asked); a weapon asked for within limits but at no
+/// size at Medium, so the limits never make it another kind. Refused as not
+/// made for another craft's piece or a trigger.
 pub(super) fn smith_draft(draft: &Draft) -> Result<Draft, SmithRefused> {
     if !is_trap_kind(draft.kind) {
-        return Ok(*draft);
+        let mut draft = *draft;
+        if draft.request.limits.is_some() {
+            draft.size = draft.size.or(Some(Size::Medium));
+        }
+        return Ok(draft);
     }
     let piece = craft_piece(draft.kind, draft.request.trap, TrapCraft::Smithing)
         .ok_or(SmithRefused::NotMade)?;

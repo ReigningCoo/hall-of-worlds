@@ -70,6 +70,9 @@ pub(crate) fn woodwork_run(
                 pieces: done.pieces.len() as u32,
                 kindling: done.kindling.as_ref().map_or(0, Item::count),
             };
+            if let Some(first) = done.pieces.first() {
+                hands.show_made(first);
+            }
             for piece in done.pieces.into_iter().chain(done.kindling) {
                 hands.give(world, piece);
             }

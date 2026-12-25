@@ -1,7 +1,9 @@
 use super::*;
+use crate::armour::arms;
+use crate::armour::waist::{self, WaistForm, WaistKind, WaistPiece};
 use crate::creature::Size;
 use crate::item::Quality;
-use crate::rng::Seed;
+use crate::rng::{Rng, Seed};
 
 fn rolled(kind: SetKind) -> impl Iterator<Item = SetForm> {
     (0..300u64).map(move |seed| {
@@ -73,19 +75,33 @@ fn every_piece_shares_the_style_and_nearly_all_the_material() {
     assert!(matching * 10 >= pieces * 8, "{matching} of {pieces}");
 }
 
+/// Whether any of many rolls is one `wanted`.
+fn ever<F>(roll: impl Fn(&mut Rng) -> F, wanted: impl Fn(&F) -> bool) -> bool {
+    (0..2000u64).any(|seed| wanted(&roll(&mut Seed::new(seed).derive("ever").rng())))
+}
+
+/// Its sleeves and skirt are of its body's construction wherever its style makes
+/// such sleeves and skirts, and it has a skirt wherever its style makes one.
 #[test]
 fn a_coat_is_one_construction_with_a_skirt() {
+    let quality = Quality::Uncommon;
     for set in rolled(SetKind::Coat) {
+        let (style, body) = (Some(set.style()), set.construction());
         let arms = set.arms.expect("a coat has sleeves");
+        if arms.construction != body {
+            let roll = |rng: &mut Rng| arms::roll(rng, style, quality);
+            assert!(!ever(roll, |form| form.construction == body), "{set:?}");
+        }
         let waist = set.waist.expect("and a skirt");
-        if arms.construction == set.construction() && waist.construction == set.construction() {
+        let skirt = waist.piece == WaistPiece::Skirt;
+        if skirt && waist.construction == body {
             continue;
         }
-        // Only where the style makes no such sleeves or skirt.
-        assert!(
-            !set.torso.rigid() || set.construction() != Construction::Mail,
-            "{set:?}"
-        );
+        let roll = |rng: &mut Rng| waist::roll(rng, WaistKind::Armour, style, quality);
+        let suits = |form: &WaistForm| {
+            form.piece == WaistPiece::Skirt && (!skirt || form.construction == body)
+        };
+        assert!(!ever(roll, suits), "{set:?}");
     }
 }
 
@@ -98,4 +114,18 @@ fn harnesses_are_named_by_their_style() {
         "{names:?}"
     );
     assert!(rolled(SetKind::Coat).any(|set| set.name() == "Hauberk"));
+}
+
+#[test]
+fn dragon_scale_is_never_scale_twice() {
+    let named = |kind| {
+        let mut set = rolled(kind).next().unwrap();
+        set.torso.construction = Construction::Scale;
+        set.torso.material = Material::DragonScale;
+        set.torso.style = Style::Chinese;
+        set.name()
+    };
+    assert_eq!(named(SetKind::Coat), "Dragon Scale Coat");
+    assert_eq!(named(SetKind::Half), "Dragon Scale Half Armour");
+    assert_eq!(named(SetKind::Full), "Dragon Scale Full Armour");
 }

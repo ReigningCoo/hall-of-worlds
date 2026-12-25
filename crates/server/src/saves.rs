@@ -99,6 +99,9 @@ pub(crate) trait SaveBackend: Send + Sync {
 
     /// Every account saved (only for making the name index, once).
     fn accounts(&self) -> Result<Vec<AccountId>, String>;
+
+    /// Every copy of a quest's dungeon (`SiteId::Quest`) saved in a world.
+    fn quest_copies(&self, world: WorldId) -> Result<Vec<SiteId>, String>;
 }
 
 /// Saves as RON files in a data folder:
@@ -225,6 +228,10 @@ impl SaveBackend for FileBackend {
         // A folder lists its files in any order on Linux: the oldest first.
         found.sort();
         Ok(found)
+    }
+
+    fn quest_copies(&self, world: WorldId) -> Result<Vec<SiteId>, String> {
+        site_file::quest_copies_in(&self.path(&SaveKey::Sites(world)))
     }
 }
 

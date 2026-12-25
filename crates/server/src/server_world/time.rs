@@ -4,7 +4,7 @@
 use shared::world::{ClockRate, WORLD_MAP_VERSION, WorldTime};
 
 use super::ServerWorld;
-use crate::storage::{SAVE_FORMAT, WorldSave};
+use crate::storage::WorldSave;
 
 impl ServerWorld {
     /// When and where something made now is made.
@@ -43,8 +43,9 @@ impl ServerWorld {
     /// camps cleared and who was hired from today's boards.
     pub(crate) fn save_world(&self) {
         self.storage.save_world(&WorldSave {
-            format: SAVE_FORMAT,
+            format: WorldSave::format_with(self.secret),
             seed: self.seed,
+            secret: self.secret,
             world_map_version: WORLD_MAP_VERSION,
             clock: self.minutes(),
             server_clock: Some(self.server_clock.seconds()),

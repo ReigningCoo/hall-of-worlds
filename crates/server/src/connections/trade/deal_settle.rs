@@ -163,7 +163,7 @@ fn to_own_hireling(
             return Err(Refusal::NotStocked);
         }
         let taken = super::deal_hireling::asked_worth(&dealing.asked, &gear);
-        let given = super::deal_hireling::given_worth(client, dealing);
+        let given = super::deal_hireling::given_worth(client, world, dealing);
         crate::companions::may_trade(client, who, given, taken)?;
     }
     let mut copper = 0;

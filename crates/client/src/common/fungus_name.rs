@@ -2,10 +2,12 @@
 //! information): its name if their character knows it, "Looks like X" when
 //! they know the name of a lookalike X, else "Unknown mushroom" or "Unknown
 //! lichen" (`shared::fungus::Shown`). Every place a fungus is named goes
-//! through this: hover names, item popups, the effect bar, notices.
+//! through this: hover names, item popups, recipes, the effect bar, notices.
 
+use shared::cooking::{Source, Wanted};
 use shared::fungus::{Fungi, FungusDef, FungusKnowledge, Shown};
 use shared::item::Item;
+use shared::item_text::KindToken;
 use shared::lang::{Args, Lang};
 
 use super::written;
@@ -28,6 +30,15 @@ pub fn fungus_name(def: &FungusDef, known: &FungusKnowledge, lang: &Lang) -> Str
 pub fn fungus_key_name(key: &str, known: &FungusKnowledge, lang: &Lang) -> String {
     (Fungi::built_in().get(key))
         .map_or_else(|| "Fungus".to_owned(), |def| fungus_name(def, known, lang))
+}
+
+/// A kind of item written in text or wanted by a recipe (`KindToken::name`),
+/// a fungus as `known` lets it be shown.
+pub fn kind_name(kind: &KindToken, known: &FungusKnowledge, lang: &Lang) -> String {
+    match kind {
+        KindToken::Food(Wanted::One(Source::Fungus, key)) => fungus_key_name(key, known, lang),
+        _ => kind.name(),
+    }
 }
 
 /// An item's name (`Item::name`), a fungus's as `known` lets it be shown ("Unknown

@@ -1,9 +1,9 @@
 //! What the Cooking panel's spaces take (crafting panels plan PR 4): a
 //! step's boxes any carried raw food with culinary data (at most
-//! `MOST_FOODS` kinds) or bottle, vessel or cask of water, milk or honey (at
+//! `MOST_FOODS` kinds; butchered ones by weight) or bottle, vessel or cask of water, milk or honey (at
 //! most `MOST_LIQUIDS`); a row's source an intermediate, carried or in the
 //! hearth's storage; the culture a Yeast item. A stack already in a step
-//! dropped on it again gives one more (or 100 ml more) where it is. Each
+//! dropped on it again gives one more (or 100 ml, or a cut's worth, more) where it is. Each
 //! refusal says why, for the space's tip. Putting in, and swapping boxes.
 
 use shared::cooking::Ingredients;
@@ -14,11 +14,12 @@ use shared::pour::Held;
 
 use super::bench::{Bench, Kind, Station};
 use super::kitchen::KitchenNow;
-use super::spaces::{ML_STEP, MOST_FOODS, MOST_LIQUIDS, Place, most_ml};
+use super::spaces::{MOST_FOODS, MOST_LIQUIDS, Place, most_put, one_drop};
 use crate::craft_panel::{Input, Refusal, swap};
 
 /// What `item` counts as in a step's box, if anything: water, milk or
-/// honey as a liquid, a raw food with culinary data as a food.
+/// honey as a liquid, a raw food with culinary data as a food, one that is a
+/// butchered piece by weight.
 pub(super) fn kind_of(item: &Item) -> Option<Kind> {
     let ingredients = Ingredients::built_in();
     if let Some(liquid) = Held::of(item).and_then(|held| held.liquid) {
@@ -26,16 +27,29 @@ pub(super) fn kind_of(item: &Item) -> Option<Kind> {
             || ingredients.of_liquid(&liquid).is_some();
         return ok.then_some(Kind::Liquid);
     }
-    ingredients.of_item(item).map(|_| Kind::Food)
+    ingredients.of_item(item)?;
+    Some(match item.butchered() {
+        Some(_) => Kind::Weighed,
+        None => Kind::Food,
+    })
+}
+
+/// How many foods, however counted, and how many liquids are in a step.
+fn counts(station: &Station) -> (usize, usize) {
+    let count = |kind: Kind| station.inputs.of(kind).count();
+    (
+        count(Kind::Food) + count(Kind::Weighed),
+        count(Kind::Liquid),
+    )
 }
 
 /// Whether a step's boxes keep to their limits, or the first broken.
 pub(super) fn station_ok(station: &Station) -> Result<(), Refusal> {
-    let count = |kind: Kind| station.inputs.of(kind).count();
-    if count(Kind::Food) > MOST_FOODS {
+    let (foods, liquids) = counts(station);
+    if foods > MOST_FOODS {
         return Err("A step takes at most 6 foods");
     }
-    if count(Kind::Liquid) > MOST_LIQUIDS {
+    if liquids > MOST_LIQUIDS {
         return Err("A step takes at most 3 liquids");
     }
     Ok(())
@@ -43,8 +57,8 @@ pub(super) fn station_ok(station: &Station) -> Result<(), Refusal> {
 
 /// Whether a step has room for one more food or liquid.
 pub(super) fn has_room(station: &Station) -> bool {
-    let count = |kind: Kind| station.inputs.of(kind).count();
-    count(Kind::Food) < MOST_FOODS || count(Kind::Liquid) < MOST_LIQUIDS
+    let (foods, liquids) = counts(station);
+    foods < MOST_FOODS || liquids < MOST_LIQUIDS
 }
 
 /// The carried stack `id`, if carried and not worn.
@@ -83,14 +97,7 @@ pub(super) fn fits(
     let top = carried_stack(carried, id)?.top();
     let kind = kind_of(top).ok_or("Only a raw food, or water, milk or honey")?;
     let station = bench.steps.get(step).ok_or("No such step")?;
-    let more = match kind {
-        Kind::Food => 1,
-        Kind::Liquid => ML_STEP,
-    };
-    let most = match kind {
-        Kind::Food => u32::MAX,
-        Kind::Liquid => most_ml(carried, id),
-    };
+    let (more, most) = (one_drop(kind, top), most_put(kind, carried, id));
     if let Some(at) = station.inputs.find(id) {
         let had = station.inputs.get(at).map_or(0, |input| input.amount);
         let amount = (had + more).min(most).max(had);

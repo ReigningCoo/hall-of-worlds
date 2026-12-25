@@ -7,21 +7,25 @@
 
 use super::work::Lane;
 use super::{
-    Blank, JewelJob, JewelUses, JewelWork, cut_gem, request_for, set_gems, set_made, unset,
+    Blank, JewelJob, JewelUses, JewelWork, Row, cut_gem, request_for, set_gems, set_made, unset,
 };
-use crate::craft::{Draft, FinishRefused, WorkForm, WorkHistory, finish, new_work_piece};
+use crate::craft::{
+    Draft, FinishRefused, WorkForm, WorkHistory, finish, new_work_piece, rolled_from,
+};
 use crate::creature::CreatureKind;
 use crate::id::Id;
 use crate::item::{Item, MadeAt, Quality};
 use crate::item_form::{ItemForm, Strand};
 use crate::material::Material;
 
-/// A blank of `metal` weighing `grams`, at `quality`, with `history`.
+/// A blank of `metal` weighing `grams`, at `quality` (rolled), with `history`
+/// and `materials` (the ingot's quality: finishing moves it by every step
+/// again, so the rolled quality isn't kept as it).
 pub fn blank_piece(
     blank: Blank,
     metal: Material,
     grams: u32,
-    (history, quality): (WorkHistory, Quality),
+    (history, materials, quality): (WorkHistory, Quality, Quality),
     id: Id,
     made_at: Option<MadeAt>,
 ) -> Item {
@@ -29,7 +33,7 @@ pub fn blank_piece(
         becomes: blank.becomes(),
         material: metal,
         grams,
-        materials: quality,
+        materials,
         history,
         stage: 1,
         construction: None,
@@ -42,12 +46,16 @@ pub fn blank_piece(
 }
 
 /// Each row's piece when a making stops short of finishing: a cast blank, or
-/// the blank put in worked further; `history` the plan's, `quality` rolled.
+/// the blank put in worked further (as it was if its row has no steps); each
+/// with its row's own history (`row_histories`), `quality` rolled. A cast one
+/// keeps `rolls`, what it was weighed by, so it is finished as it was
+/// weighed.
 pub fn made_blanks(
     work: &JewelWork,
     job: &JewelJob,
     uses: &JewelUses,
-    (history, quality): (&WorkHistory, Quality),
+    (histories, quality): (&[WorkHistory; 2], Quality),
+    rolls: Id,
     made_at: Option<MadeAt>,
     new_id: &mut impl FnMut() -> Id,
 ) -> Vec<Item> {
@@ -58,17 +66,22 @@ pub fn made_blanks(
         return Vec::new();
     };
     let rows = [
-        (top, work.top, uses.top),
-        (bottom, work.bottom, uses.bottom),
+        (top, work.top, uses.top, Row::Top),
+        (bottom, work.bottom, uses.bottom, Row::Bottom),
     ];
     let mut made = Vec::new();
-    for (lane, piece, used) in rows {
+    for ((lane, piece, used, row), history) in rows.into_iter().zip(histories) {
+        let worked = work.steps.iter().any(|step| step.row == row);
         match (*lane, piece) {
             (Lane::Cast(blank), _) => {
                 let grams = used.map_or(1, |used| used.grams);
-                let done = (history.clone(), quality);
-                made.push(blank_piece(blank, *metal, grams, done, new_id(), made_at));
+                let materials = piece.and_then(|ingot| ingot.quality).unwrap_or_default();
+                let done = (history.clone(), materials, quality);
+                let mut piece = blank_piece(blank, *metal, grams, done, new_id(), made_at);
+                rolled_from(&mut piece, rolls);
+                made.push(piece);
             }
+            (Lane::Blank(_), Some(piece)) if !worked => made.push(piece.clone()),
             (Lane::Blank(_), Some(piece)) => {
                 let mut piece = piece.clone();
                 if let Some(ItemForm::Work(form)) = &mut piece.form {

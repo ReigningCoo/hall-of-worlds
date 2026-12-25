@@ -73,10 +73,14 @@ Client and server must work out the same world from the same seed, on every plat
 Everything about a world comes from one world seed, kept on the server. Other seeds are derived from it one way, by hashing, so they can't be worked back.
 
 - The **terrain seed** is sent to clients. Terrain, climate, rivers, tides, weather, suns, moons and World Gates come from it, so each client makes them itself, and all see the same sky with no messages.
-- **Pois, sites and what is in them** (mobs, quests, traps) come from secret seeds. A client only knows what it has been sent, and is never told a poi's map seed.
-- The **world id** is public: a version 5 UUID of the seed, so the same seed is the same world, with the same dungeons, on any server. Players can share worlds they enjoy (owner).
+- **Pois, sites and what is in them** (mobs, quests, traps) come from secret seeds, with the world's own secret in them (below). A client only knows what it has been sent, and is never told a poi's map seed.
+- The **world id** is public: a version 5 UUID of the seed, so the same seed is the same land on any server, and players can share worlds they enjoy (owner).
 
-**The seed is private by protocol, not by cryptography.** The Hall's planets are numbered by their seeds (every seed under 2^29), and a gate's runes say which planet it leads to (owner: seeds are public there). A changed client could therefore generate a Hall planet's secrets for itself. What must hold is that our client is never sent them and never works them out, and that no rule relies on them being unknowable.
+**Hidden places are placed with the server's own secret** (owner). Each new world gets a random secret of its own, saved with it, beside its seed. The seed of its pois, and so its roads, rosters, quests and everything in its places, comes from both by a one-way hash, so the same seed hides them differently on every server. What clients are sent, or see the results of, from a poi's seed (a quest's wording, a hireling's looks, a shop's stock) is cut off from it the same way. The secret never goes in a message, a log, an error or a debug answer.
+
+A world from before there were secrets has none, and never gets one, as every place in it would move. A world that is never saved has none either. A world with a secret is saved in a newer format, so that an older server refuses it rather than losing the secret.
+
+**The seed itself is private by protocol, not by cryptography.** The Hall's planets are numbered by their seeds (every seed under 2^29), and a gate's runes say which planet it leads to (owner: seeds are public there). What must hold is that our client is never sent a planet's secret seeds and never works them out, and that no rule relies on a planet's seed being unknowable.
 
 **Ids.** The server is the only maker of ids for things it issues (items, mobs, characters, accounts): version 6 UUIDs, whose machine part is random, so they say nothing about the host. An account reached through a login provider has a version 5 UUID of its login key instead (see [server](server.md)). Other players are seen by their character's id, so it is the same after they reconnect. Rooms and buildings keep small numbers, because both sides generate them, and a site's id is its place.
 

@@ -161,9 +161,10 @@ fn overview() -> String {
                 _ => shot_by.join(", "),
             };
             format!(
-                "| {} | {shot_by} | {} |\n",
+                "| {} | {shot_by} | {} | {} |\n",
                 ammo.name(),
                 super::weapon_page::about_weight(ammo.grams()),
+                ammo.bundle(),
             )
         })
         .collect();
@@ -197,10 +198,10 @@ A weapon is called by its named kind, such as a Yumi or an Arbalest. One made la
 
 ## Ammunition
 
-Arrows, bolts and darts come in sheaves of 24, and stack by their make. Arrows and bolts are named by their heads ({heads}); bolts only {bolt_heads}. A broken arrow, bolt or dart, or a deformed lead bullet, can still be shot, but much worse.
+Ammunition stacks by its make, and shops sell it in the numbers below: arrows and bolts by the sheaf. Arrows and bolts are named by their heads ({heads}); bolts only {bolt_heads}. A broken arrow, bolt or dart, or a deformed lead bullet, can still be shot, but much worse.
 
-| Ammunition | Shot by | Weight each |
-| ---------- | ------- | ----------- |
+| Ammunition | Shot by | Weight each | Sold together |
+| ---------- | ------- | ----------- | ------------- |
 {ammunition}
 ## Holders and spanning tools
 

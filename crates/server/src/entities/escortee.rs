@@ -69,6 +69,14 @@ pub(crate) fn escortee_worn(world: &ServerWorld, spawn: &Spawn) -> Vec<shared::w
     .shown()
 }
 
+#[cfg(test)]
+impl Mob {
+    /// Made someone escorted, in tests.
+    pub(crate) fn escort_as(&mut self, escort: Escortee) {
+        self.escort = Some(escort);
+    }
+}
+
 /// What an escortee does now: going after its quester while it follows them
 /// and they are on its level, else nothing. Whether it was at rest before,
 /// so needs a turn.

@@ -1,12 +1,14 @@
 //! Naming the item in writing under the pointer, as for items anywhere; a kind
-//! of item by its kind's name ("Carrot", "Any egg").
+//! of item by its kind's name ("Carrot", "Any egg"), a fungus's
+//! as far as the character knows it.
 
 use bevy::prelude::*;
 use bevy::text::TextLayoutInfo;
 use bevy::ui::UiGlobalTransform;
 
 use super::inline::{Inline, InlineItem};
-use crate::common::{KnownItem, KnownItems, WritingItemPointed};
+use crate::character::CharacterSheet;
+use crate::common::{KnownItem, KnownItems, Wording, WritingItemPointed, kind_name};
 use crate::dom::Hit;
 use crate::widgets::item::TOOLTIP_OFFSET;
 use crate::widgets::{ItemTip, ItemTooltip, Pointed, PointedItem};
@@ -38,7 +40,7 @@ pub(in crate::widgets) fn name_inline_items(
     hit: Res<Hit>,
     layouts: Query<(&TextLayoutInfo, &ComputedNode, &UiGlobalTransform)>,
     items: Query<&InlineItem>,
-    known: Res<KnownItems>,
+    (known, sheet, wording): (Res<KnownItems>, Res<CharacterSheet>, Res<Wording>),
     mut tooltip: ResMut<ItemTooltip>,
     mut pointed: ResMut<PointedItem>,
     mut for_menu: ResMut<WritingItemPointed>,
@@ -67,8 +69,9 @@ pub(in crate::widgets) fn name_inline_items(
     };
     let id = match &item.what {
         Inline::Item(id) => *id,
-        Inline::Kind { name, .. } => {
-            tooltip.0 = Some(named(name.clone(), at));
+        Inline::Kind { kind, .. } => {
+            let name = kind_name(kind, &sheet.0.fungi, &wording.0);
+            tooltip.0 = Some(named(name, at));
             return;
         }
     };

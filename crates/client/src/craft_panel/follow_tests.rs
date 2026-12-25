@@ -3,13 +3,18 @@
 use bevy::ecs::system::RunSystemOnce;
 use bevy::prelude::*;
 use shared::ability::Ability;
+use shared::id::Id;
+use shared::item::{Item, ItemKind, Quality};
 use shared::protocol::{ClientMessage, Landed, ServerMessage};
 
 use super::follow::{Step, step};
+use super::made_plan::Plan;
 use super::{RunNews, Running, stop_run};
 use crate::common::TimeFree;
 use crate::connection::{FromServer, ToServer};
 use crate::notices::Notify;
+
+impl Plan for () {}
 
 const NOW: (Ability, f64) = (Ability::Pottery, 10.0);
 
@@ -139,4 +144,22 @@ fn stop_before_a_run_begins_takes_it_back() {
     app.world_mut().run_system_once(stop).unwrap();
     assert!(app.world().resource::<Run>().0.is_some());
     assert_eq!(sent(&mut app), vec![ClientMessage::CancelAbility]);
+}
+
+#[test]
+fn a_run_shows_what_the_server_says_it_made() {
+    let shown = Item::new(Id::for_test(1), ItemKind::Vest);
+    let mut really = Item::new(Id::for_test(2), ItemKind::Vest);
+    really.quality = Some(Quality::Epic);
+    let mut run = Running::asked(1.0, shown);
+    let made = ServerMessage::Made(Box::new(really.clone()));
+    let mut shown_now = None;
+    step(&mut run, &started(Ability::Pottery), NOW, &mut |_, _| None);
+    assert_eq!(step(&mut run, &made, NOW, &mut |_, _| None), Step::On);
+    let own = landed(Landed::Door { left: 1 });
+    step(&mut run, &own, NOW, &mut |_, planned| {
+        shown_now = planned.cloned();
+        Some(1)
+    });
+    assert_eq!(shown_now, Some(really));
 }

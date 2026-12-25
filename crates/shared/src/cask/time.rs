@@ -23,6 +23,11 @@ pub struct CaskTime {
     /// Seconds aged sealed since it finished fermenting.
     #[serde(default)]
     pub aged: u64,
+    /// What `aged` hasn't counted yet of a drink ageing faster or slower than
+    /// time passes, in hundredths of a second (below 100): without it, a second
+    /// at 130% would only ever count as one.
+    #[serde(default)]
+    pub aged_part: u8,
     /// Seconds since it was opened holding what it holds: towards vinegar,
     /// or juice fermenting wild.
     #[serde(default)]

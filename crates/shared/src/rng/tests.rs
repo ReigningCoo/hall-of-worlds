@@ -38,3 +38,14 @@ fn ranges_stay_in_bounds() {
         assert!((-1.0..1.0).contains(&f));
     }
 }
+
+// If this changes, the hidden places of every world with a secret move.
+#[test]
+fn golden_one_way() {
+    let seed = Seed::new(1).one_way(2);
+    assert_eq!(seed.value(), GOLDEN_ONE_WAY);
+    assert_ne!(seed, Seed::new(2).one_way(1));
+    assert_ne!(seed, Seed::new(1).one_way(3));
+}
+
+const GOLDEN_ONE_WAY: u64 = 9961708137528805917;

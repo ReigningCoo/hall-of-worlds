@@ -108,6 +108,7 @@ lorc/hunting-horn
 lorc/jeweled-chalice
 lorc/lizardman
 lorc/machete
+lorc/magic-gate
 lorc/magic-palm
 lorc/magic-shield
 lorc/magic-swirl

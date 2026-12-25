@@ -12,6 +12,9 @@ pub const MOST_FOODS: usize = 6;
 /// The most stacks of liquid one step takes, besides the water faced (once):
 /// milk, honey and water, as rice pudding needs away from water.
 pub const MOST_LIQUIDS: usize = 3;
+/// The most millilitres of the water faced one step takes: well over what any
+/// dish's recipe needs, and more than the panel's taps give.
+pub const MOST_FACED_ML: u32 = 5_000;
 /// The most different portions one output, or a source, may hold.
 pub const MOST_PORTIONS: usize = 128;
 /// The most steps, and the most intermediates, in an output's history.
@@ -30,7 +33,7 @@ pub(super) fn inputs_fit(inputs: &[OrderInput]) -> bool {
     let (mut foods, mut liquids, mut faced) = (0, 0, 0);
     for input in inputs {
         match input {
-            OrderInput::Food { .. } => foods += 1,
+            OrderInput::Food { .. } | OrderInput::Weighed { .. } => foods += 1,
             OrderInput::Liquid { .. } => liquids += 1,
             OrderInput::WaterFaced { .. } => faced += 1,
         }

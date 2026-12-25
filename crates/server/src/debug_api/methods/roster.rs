@@ -16,7 +16,8 @@ pub(super) struct RosterParams {
     /// Which open world, the home unless asked.
     #[serde(flatten)]
     world: WorldParams,
-    /// A planet seed to work the roster out for instead of an open world.
+    /// A planet seed to work the roster out for instead of an open world, as
+    /// a world with no secret has it (`WorldSecret`): a new saved world's differs.
     #[serde(default)]
     seed: Option<u64>,
 }
@@ -27,7 +28,7 @@ pub(super) struct RosterParams {
 pub(super) fn roster(In(request): In<Option<Value>>, worlds: Res<ServerWorlds>) -> BrpResult {
     let RosterParams { world, seed } = params(request)?;
     let roster = match seed {
-        Some(seed) => Roster::of_planet(WorldSeed::new(seed).pois()),
+        Some(seed) => Roster::of_planet(WorldSeed::new(seed).pois(None)),
         None => chosen(&worlds, world)?.pois.roster(),
     };
     let kinds: Vec<Value> = CreatureKind::ALL

@@ -86,6 +86,7 @@ pub(super) enum Action {
     /// when its turn comes.
     PutPart {
         bench: (i64, i64),
+        on_top: bool,
         item: Id,
         part: crate::ground::StackPart,
     },
@@ -102,6 +103,8 @@ pub(super) enum Action {
     },
     /// Putting out the fire faced (`campfire/extinguish.rs`).
     Extinguish,
+    /// Relighting the dark gate beside them (`connections/combat/relight.rs`).
+    Relight,
 }
 
 impl Action {

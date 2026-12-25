@@ -50,7 +50,7 @@ A few weapons hide a spike, a blade or a chain that only the one holding it can 
 
 ## Tools
 
-Hammers, mallets, sledgehammers, pickaxes, splitting mauls, crowbars, shovels and threshing flails are made as tools. For now they are only used to fight, each like the family it is in.
+Hammers, mallets, sledgehammers, pickaxes, splitting mauls, crowbars, shovels and threshing flails are made as tools, and each fights like the family it is in. A hammer or sledgehammer is also what [Smithing](../smithing) and some [repairs](../durability) need, and a mallet what [Woodwork](../woodwork) needs. For now the rest are only used to fight.
 
 ## Weights and pictures
 

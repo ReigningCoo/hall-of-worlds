@@ -11,6 +11,7 @@ use super::state::TradeWindow;
 use crate::common::{TradeSetting, Trading};
 use crate::connection::{FromServer, ToServer};
 use crate::inventory::{Carried, OpenCharacter};
+use crate::notices::Notify;
 
 /// The window's systems with something in the receive box and trading off.
 fn with_a_full_box() -> App {
@@ -22,6 +23,7 @@ fn with_a_full_box() -> App {
         .add_message::<FromServer>()
         .add_message::<ToServer>()
         .add_message::<OpenCharacter>()
+        .add_message::<Notify>()
         .add_systems(Update, read_server);
     let sword = Item::new(Id::for_test(7), ItemKind::Sword);
     hear(
@@ -33,6 +35,8 @@ fn with_a_full_box() -> App {
         ServerMessage::Trade(TradeNews::Setting(TradingSetting::Never)),
     );
     assert!(app.world().resource::<TradeWindow>().receiving());
+    let told = app.world().resource::<Messages<Notify>>();
+    assert!(!told.is_empty(), "the window is closed: a notice says so");
     app
 }
 

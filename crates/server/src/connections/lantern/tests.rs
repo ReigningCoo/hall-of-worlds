@@ -118,3 +118,23 @@ fn only_a_held_lantern_burns_and_its_client_hears_every_ten_ml() {
     assert_eq!(oil_in_lantern(&test), 0);
     assert!(!test.client.inventory.lantern_lit());
 }
+
+#[test]
+fn one_of_a_stack_of_lanterns_is_filled() {
+    let mut test = TestClient::new();
+    let mut lanterns = lantern(0);
+    lanterns.put_on(Item {
+        id: Id::for_test(7),
+        ..lantern(0)
+    });
+    give(&mut test, lanterns);
+    give(&mut test, bottles(2, Liquid::Oil(Oil::Seed), 1));
+    fill(&mut test, 2);
+    let stacks = test.client.inventory.items.iter();
+    let mut founts: Vec<u32> = stacks
+        .flat_map(|placed| placed.item.members())
+        .filter_map(|item| Some(item.lantern()?.ml))
+        .collect();
+    founts.sort_unstable();
+    assert_eq!(founts, [0, BOTTLE_ML], "both still there, one filled");
+}

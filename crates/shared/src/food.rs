@@ -31,7 +31,7 @@ pub use give::dev_food;
 pub use long::{SOY_GRAMS_PER_BOTTLE, soy_sauce_bottles};
 pub use make::food_item;
 pub use rest::{KOJI_GROWS, Rest, SALTED_PERCENT};
-pub use serving::{SERVING_GRAMS, servings};
+pub use serving::{SERVING_GRAMS, servings, servings_of};
 pub use tint::{accent, tint};
 pub use warmth::{CARRIED_CELSIUS, warmth_percent};
 

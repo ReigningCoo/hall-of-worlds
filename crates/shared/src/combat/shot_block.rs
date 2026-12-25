@@ -7,7 +7,7 @@
 //! stopped does no harm. From behind, a shield slung on the back (PR 6)
 //! stops shots by its face as a held one would from the front.
 
-use crate::body::Frame;
+use crate::body::Layout;
 use crate::hit_location::Sector;
 use crate::rng::Rng;
 use crate::shield::{Family, MOST_COVER, cover_of};
@@ -62,7 +62,9 @@ impl Fighter<'_> {
         sector: Sector,
         seen: bool,
     ) -> (u32, Option<HeldShield>) {
-        let Some(frame) = Frame::of(self.kind) else {
+        // A centaur's or scorpion man's is its upper body's.
+        let layout = Layout::of(self.kind);
+        let Some((frame, _)) = layout.and_then(|layout| layout.worn_frame()) else {
             return (0, None);
         };
         let held = (self.wielded.shield).map(|held| (held, shield_share(held.family, sector)));

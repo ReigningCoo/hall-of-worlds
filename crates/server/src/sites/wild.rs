@@ -17,6 +17,7 @@ mod found;
 mod frame;
 mod in_poi;
 mod nearer_mark;
+mod off_gate;
 mod square;
 mod town;
 mod window;

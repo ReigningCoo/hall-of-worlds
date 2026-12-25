@@ -3,10 +3,11 @@
 //! with a hireling chosen, Its own things shows and Repair is offered for
 //! any item chosen, as the server may find it more to work with than the
 //! panel knows of (what is in the player's chest at the inn, the bench it
-//! faces).
+//! faces), with You only for one that can be mended now.
 
 use bevy::prelude::*;
 
+use super::details::Details;
 use super::panel::RepairPanel;
 use super::show::ToolsCanvas;
 use crate::common::companions::{CompanionSheets, OwnCompanions};
@@ -34,7 +35,13 @@ pub(super) fn show_workers(
     }
     let hireling = workers.of("repair").is_some();
     dom.set_flag("repair/own", "hidden", !hireling);
-    if hireling && panel.details.is_some() {
-        dom.set_flag("repair/go", "disabled", false);
+    if let Some(details) = &panel.details {
+        dom.set_flag("repair/go", "disabled", !offered(details, hireling));
     }
+}
+
+/// Whether Repair is offered: to a hireling always, else when the player
+/// can do it now and isn't already at a repair.
+pub(super) fn offered(details: &Details, hireling: bool) -> bool {
+    hireling || (details.refused.is_none() && !details.waiting)
 }

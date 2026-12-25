@@ -18,7 +18,7 @@ The keys below are the ones the game starts with. To change them, open Settings,
 | Travel somewhere | Click the place | Tap the place |
 | Enter a place, take stairs, leave a site (in the wilderness, the hatched ground round a place you know leads back to the world map) | Click it, and walk there | Tap it |
 | Up / Leave: up the stairs you stand on, or leave for the world map: the wilderness or a place's ground level from anywhere out in the open, a cave only from the edge of its map (or a Dev Area, from anywhere in it) | Shift + , (`<`), or . on the number pad, or the movement pad's Up ladder | The movement pad's Up ladder |
-| Down / Explore: down the stairs you stand on, or explore the wilderness where you stand on the world map (going into a place you know of whose circle your own overlaps by about a fifth) | Shift + . (`>`), or 0 on the number pad, or the movement pad's Down ladder | The movement pad's Down ladder |
+| Down / Explore: down the stairs you stand on, or explore the wilderness where you stand on the world map (going into a place you know of whose circle your own overlaps by about a fifth). Beside a dark World Gate in the wilderness it relights the gate, as Relight does in the gate's menu of choices | Shift + . (`>`), or 0 on the number pad, or the movement pad's Down ladder | The movement pad's Down ladder |
 | Open or close doors: closes the open doors beside you, or if none are open, opens the closed door you face (or else one beside you) | O | Not yet |
 | Talk to someone in a town: their quests, for a shop a Trade button that opens the trade window, and at an Inn or Tavern a Hirelings tab to [hire](companions#hiring) someone (a "!" over a door has a quest for you, a "?" one to hand in, a grey "?" one of theirs you are still doing, a grey "!" one for later) | Click their door, and walk there | Tap the door |
 | Talk to someone at [The Way Inn](the-way-inn): Garrick Tailor's quests, the cook's and barkeep's words, and a barkeep's Trade button | Click them, and walk up to them | Tap them |
@@ -30,6 +30,8 @@ The movement pad is the small panel at the bottom right, open when the game star
 In the wilderness you walk the land between places on foot, 16 steps to each step on the world map, and find places by walking up to them. Going into a place from the world map, by clicking it or by Down beside it, puts you in the wilderness at its way in, or where you last walked out of it, with the place's ground level set into the land round it: a town is known whole as soon as you step inside it. You find a place, and it goes on your map, when you see its way in or step inside it. Stairs down lead into the rest of a place, and back up into the wilderness. You can't explore from water, or leave the wilderness from inside a building or cave or into water.
 
 You can't change floors in a fight: for 10 seconds after you last attack or are attacked, stairs, Up, Down and the edge of a map do nothing. Walking onto stairs then leaves you standing on them, and Up or Down takes them once the fight is over.
+
+Relighting a dark World Gate takes 10 seconds beside it. Moving, being hurt or Esc stops it. Void creatures guard it, all watching the same way, so you can fight them or sneak round behind them.
 
 How fast you go depends on your kind of creature, what you carry, and the ground: the heavier the load, the slower everything is.
 

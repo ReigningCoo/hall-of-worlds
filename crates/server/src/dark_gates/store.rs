@@ -48,13 +48,21 @@ impl GateStore {
         }))
     }
 
-    fn kept(&self) -> MutexGuard<'_, GatesSave> {
+    pub(super) fn kept(&self) -> MutexGuard<'_, GatesSave> {
         self.0.kept.lock().expect("never poisoned")
     }
 
     /// The time gates go by: action time, and what dev tools have skipped.
-    fn now(&self, kept: &GatesSave) -> u64 {
+    pub(super) fn now(&self, kept: &GatesSave) -> u64 {
         self.0.clock.ticks().saturating_add(kept.skipped)
+    }
+
+    pub(super) fn gates(&self) -> DarkGates {
+        self.0.gates
+    }
+
+    pub(super) fn save(&self, kept: &GatesSave) {
+        self.0.storage.save_relit(kept);
     }
 
     /// How the gates of the planet of this seed (`GateAddress::seed`) are.

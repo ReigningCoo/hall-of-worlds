@@ -44,6 +44,35 @@ impl ServerWorld {
         (gear.give(item.clone(), StackLimits::default(), &mut new_id)).is_ok()
     }
 
+    /// Which of `gifts` hireling `id` on `place` would still hold were it
+    /// given them all, one after another: not those there is no room for by
+    /// then, nor those it would change out of again.
+    pub(crate) fn would_keep(&self, place: (SiteId, u32), id: Id, gifts: Vec<Item>) -> Vec<Item> {
+        let Some(mut gear) = self.companion_held(place, id) else {
+            return Vec::new();
+        };
+        let mut kept: Vec<Item> = Vec::new();
+        for gift in gifts {
+            let item = gift.clone();
+            let given = match self.companion_desire(place, id, &item) {
+                Some(desire) => into_gear(&mut gear, desire, item),
+                None => Err(item),
+            };
+            // What it takes off for it: nothing, when it goes into the pack.
+            let taken_off = match given {
+                Ok(off) => Some(off),
+                Err(item) => (gear.give(item, StackLimits::default(), &mut new_id))
+                    .is_ok()
+                    .then(Vec::new),
+            };
+            if let Some(off) = taken_off {
+                kept.retain(|had| !off.iter().any(|item| item.id == had.id));
+                kept.push(gift);
+            }
+        }
+        kept
+    }
+
     /// Whether companion `id` on `place` is a pet that would put `item` on:
     /// tack it can wear.
     fn pet_wears(&self, place: (SiteId, u32), id: Id, item: &Item) -> bool {

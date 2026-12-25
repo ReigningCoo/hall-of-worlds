@@ -139,6 +139,11 @@ pub(super) fn act(
                 mob.doing = Doing::GoingHome { since: tick };
                 return THINKING_COST;
             }
+            if mob.deserts(goal) {
+                // A dark gate's guard goes back to it.
+                mob.doing = Doing::GoingHome { since: tick };
+                return THINKING_COST;
+            }
             // A hive's members chase as far as their colony's orders say
             // (`colony_wants`), not their territory's leash, else they flip
             // between charging and guarding many times a second.

@@ -2,16 +2,17 @@
 //! (`cooking::grid`): each step's tool box (a join two rows tall) with its
 //! foods, liquids and water under it (a row's first step's starting with the
 //! row's intermediate to start from, if any), each the kind's usual item with how many (liquids in
-//! 100 ml, as the Cooking panel counts them). What is not to hand is red.
+//! 100 ml, meat in 100 g, as the Cooking panel counts them). What is not to hand is red.
 
 use bevy::prelude::*;
 use shared::cooking::{Recipe, RecipeInput, RecipeStep};
 use shared::item_text::KindToken;
 
+use super::super::bench::Kind;
 use super::super::boxes::tool_look;
 use super::super::grid_nodes::{at, spaces_node};
-use super::super::spaces::{ML_STEP, Place, SpaceIcons};
-use super::have::{Have, foods_named, input_token};
+use super::super::spaces::{ML_STEP, Place, SpaceIcons, shown_count};
+use super::have::{Have, Naming, foods_named, input_token};
 use crate::craft_panel::{space_shown, spawn_step};
 use crate::dom::Solid;
 use crate::widgets::{HoverTip, UiId};
@@ -20,12 +21,19 @@ use crate::widgets::{HoverTip, UiId};
 #[derive(Component)]
 pub(super) struct RecipeGrid;
 
+/// What the grid is drawn and named with.
+#[derive(Clone, Copy)]
+pub(super) struct Looks<'a> {
+    pub(super) icons: &'a SpaceIcons,
+    pub(super) naming: Naming<'a>,
+}
+
 /// Draws the whole grid into `canvas`.
 pub(super) fn draw_recipe(
     commands: &mut Commands,
     canvas: Entity,
     (recipe, have): (&Recipe, &Have),
-    icons: &SpaceIcons,
+    looks: Looks,
 ) {
     let columns = (recipe.steps.iter())
         .map(|step| step.column + 1)
@@ -46,7 +54,7 @@ pub(super) fn draw_recipe(
     commands.entity(canvas).with_children(|within| {
         within.spawn(node).with_children(|grid| {
             for (s, step) in recipe.steps.iter().enumerate() {
-                draw_step(grid, (recipe, s, step), have, icons);
+                draw_step(grid, (recipe, s, step), have, looks);
             }
         });
     });
@@ -67,14 +75,14 @@ fn draw_source(
     spaces: &mut ChildSpawnerCommands,
     (recipe, row): (&Recipe, usize),
     have: &Have,
-    icons: &SpaceIcons,
+    looks: Looks,
 ) {
     let Some(Some(rest)) = recipe.sources.get(row) else {
         return;
     };
     let tip = format!("Your {}, to start the row from", rest.name().to_lowercase());
     let missing = !have.source(row);
-    let icon = icons.of(Place::Source(row as u8));
+    let icon = looks.icons.of(Place::Source(row as u8));
     let shown = space_shown(None, icon, missing.then_some(false));
     let marks = (HoverTip(with_missing(tip, missing)), Solid);
     spaces.spawn((shown, marks, UiId::new("recipe", "source").at(row)));
@@ -85,7 +93,7 @@ fn draw_step(
     grid: &mut ChildSpawnerCommands,
     (recipe, s, step): (&Recipe, usize, &RecipeStep),
     have: &Have,
-    icons: &SpaceIcons,
+    looks: Looks,
 ) {
     let missing = !have.tool(s);
     let name = step.tool.name();
@@ -98,16 +106,16 @@ fn draw_step(
         .with_children(|column| {
             let marks = UiId::new("recipe", "tool").at(s);
             let edge = have.tool_edge(s);
-            let look = tool_look(step.tool, edge, tip, icons);
+            let look = tool_look(step.tool, edge, tip, looks.icons);
             spawn_step(column, (look, step.height.max(1)), false, marks, |_| {});
             column.spawn(spaces_node()).with_children(|spaces| {
                 for row in 0..recipe.sources.len() {
                     if first_in_row(recipe, row) == Some(s) {
-                        draw_source(spaces, (recipe, row), have, icons);
+                        draw_source(spaces, (recipe, row), have, looks);
                     }
                 }
                 for (i, input) in step.inputs.iter().enumerate() {
-                    draw_input(spaces, (s, i, input), have, icons);
+                    draw_input(spaces, (s, i, input), have, looks);
                 }
             });
         });
@@ -118,19 +126,24 @@ fn draw_input(
     spaces: &mut ChildSpawnerCommands,
     (s, i, input): (usize, usize, &RecipeInput),
     have: &Have,
-    icons: &SpaceIcons,
+    looks: Looks,
 ) {
     let item = input_token(input).as_ref().and_then(KindToken::stand_in);
     let (count, place, words) = match input {
         RecipeInput::Food { foods, count } => (
             *count,
             Place::Input(s, i),
-            format!("{count} × {}", foods_named(foods)),
+            format!("{count} × {}", foods_named(foods, looks.naming)),
         ),
         RecipeInput::Liquid { foods, ml } => (
             ml.div_ceil(ML_STEP),
             Place::Input(s, i),
-            format!("{ml} ml of {}", foods_named(foods)),
+            format!("{ml} ml of {}", foods_named(foods, looks.naming)),
+        ),
+        RecipeInput::Weighed { foods, grams } => (
+            shown_count(Kind::Weighed, *grams),
+            Place::Input(s, i),
+            format!("{grams} g of {}", foods_named(foods, looks.naming)),
         ),
         RecipeInput::Water { ml } => (
             ml.div_ceil(ML_STEP),
@@ -140,7 +153,7 @@ fn draw_input(
     };
     let missing = !have.input(s, i);
     let stack = item.as_ref().map(|item| (item, count.max(1)));
-    let shown = space_shown(stack, icons.of(place), missing.then_some(false));
+    let shown = space_shown(stack, looks.icons.of(place), missing.then_some(false));
     let tip = HoverTip(with_missing(words, missing));
     let id = UiId::new("recipe", "input").at(s * 100 + i);
     spaces.spawn((shown, tip, Solid, id));

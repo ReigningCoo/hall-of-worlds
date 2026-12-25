@@ -8,10 +8,11 @@ use crate::id::Id;
 use crate::item::{Inventory, Item, ItemKind, Quality, StackLimits};
 use crate::potion::{Contents, Dose};
 
-fn untrained() -> AlchemySkills {
+/// Skilled enough (a quarter) for 24 steps of a stat.
+fn brewer() -> AlchemySkills {
     AlchemySkills {
         brew: BrewSkills {
-            alchemy: 0,
+            alchemy: 2500,
             herbalism: 0,
         },
         sub: [0; 6],
@@ -36,7 +37,7 @@ fn run(source: Option<Stored>, steps: Vec<Step<'_>>) -> Result<Planned, Refused>
             steps,
             at_bench: false,
         },
-        untrained(),
+        brewer(),
     )
 }
 
@@ -134,13 +135,13 @@ fn a_pelican_order_needs_a_carried_pelican() {
         count: 1,
     };
     assert_eq!(
-        carried.check_alchemy(&order, &herbs, untrained()),
+        carried.check_alchemy(&order, &herbs, brewer()),
         Err(OrderRefused::Apparatus(Apparatus::Pelican))
     );
     let pelican = Item::new(Id::for_test(2), ItemKind::Pelican);
     carried
         .give(pelican, StackLimits::default(), stand_ins)
         .unwrap();
-    let checked = carried.check_alchemy(&order, &herbs, untrained()).unwrap();
+    let checked = carried.check_alchemy(&order, &herbs, brewer()).unwrap();
     assert_eq!(checked.planned.quality, Some(Quality::Uncommon));
 }

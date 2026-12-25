@@ -41,6 +41,7 @@ pub enum PartMove {
     /// `BenchAsk::Put`: onto a piece with places (a bench, a chest).
     PutOnBench {
         bench: (i64, i64),
+        on_top: bool,
         item: Id,
     },
 }
@@ -67,7 +68,15 @@ impl PartMove {
             ClientMessage::WearItem { item, at } => Self::WearItem { item, at },
             ClientMessage::BinItem { item } => Self::BinItem { item },
             ClientMessage::DropItem { item } => Self::DropItem { item },
-            ClientMessage::Bench(BenchAsk::Put { bench, item }) => Self::PutOnBench { bench, item },
+            ClientMessage::Bench(BenchAsk::Put {
+                bench,
+                on_top,
+                item,
+            }) => Self::PutOnBench {
+                bench,
+                on_top,
+                item,
+            },
             _ => return None,
         })
     }
@@ -93,7 +102,15 @@ impl PartMove {
             Self::WearItem { item, at } => ClientMessage::WearItem { item, at },
             Self::BinItem { item } => ClientMessage::BinItem { item },
             Self::DropItem { item } => ClientMessage::DropItem { item },
-            Self::PutOnBench { bench, item } => ClientMessage::Bench(BenchAsk::Put { bench, item }),
+            Self::PutOnBench {
+                bench,
+                on_top,
+                item,
+            } => ClientMessage::Bench(BenchAsk::Put {
+                bench,
+                on_top,
+                item,
+            }),
         }
     }
 

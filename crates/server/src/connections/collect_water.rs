@@ -79,6 +79,7 @@ impl Client {
                 | Act::Repair(_)
                 | Act::DisarmTrap(..)
                 | Act::SetTrap(_)
+                | Act::Relight(_)
         ) || pending.lands_at <= now
         {
             return true;
@@ -98,6 +99,9 @@ impl Client {
             _ => {}
         }
         self.energy.call_off(now, self.speed, 0);
+        if let Act::Relight(_) = pending.act {
+            return self.tell_relight_stopped();
+        }
         self.link.send(&ServerMessage::AbilityLanded {
             who: None,
             target: None,

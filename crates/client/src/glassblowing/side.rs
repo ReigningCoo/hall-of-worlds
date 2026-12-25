@@ -60,7 +60,7 @@ pub(super) fn answer_panel(
         }
         let carried = &checker.carried.0;
         let checked = checker.check(&bench);
-        let most = workers.most(FORM, bench.most_runs(carried, checked.as_ref().ok()));
+        let most = workers.most(FORM, checker.most_runs(&bench, checked.as_ref().ok()));
         if press_count(name, &mut bench.count, most) {
             continue;
         }
@@ -122,7 +122,7 @@ pub(super) fn show_side(
     dom.set_text("glassblowing/words", WORDS);
     dom.set_text("glassblowing/where", where_words(&checker.works.0));
     let checked = checker.check(&bench);
-    let most = workers.most(FORM, bench.most_runs(carried, checked.as_ref().ok()));
+    let most = workers.most(FORM, checker.most_runs(&bench, checked.as_ref().ok()));
     let theirs = bench.order(1, carried, &checker.works.0).is_ok();
     let running = (
         bench.is_running(),

@@ -49,7 +49,7 @@ Wine and fruit wine in sealed bottles get better too, wherever they are, at half
 
 ## Vinegar
 
-Once a cask is opened, its drink starts to turn to vinegar. Stronger drinks keep longer: about 12 game days at 5%, about 42 at 12%, and anything of 20% or more keeps for ever. The popup says "Turns to vinegar in 9 days", and you are told when it is close. Pouring vinegar into a drink makes it turn sooner.
+Once a cask is opened, its drink starts to turn to vinegar. Stronger drinks keep longer: about 12 game days at 5%, about 42 at 12%, and anything of 20% or more keeps for ever. The popup says "Turns to vinegar in 9 days", and you are told when it is close. A drink poured into a jug or bottle waits there, but goes on from where it was once it is back in a cask. Pouring vinegar into a drink makes it turn sooner. Up to a tenth of vinegar can't be tasted; more makes the drink poorer, and half or more makes it all vinegar.
 
 Opened juice or cordial doesn't go off: left 2 game days, it ferments by itself into a Poor cider or fruit wine.
 

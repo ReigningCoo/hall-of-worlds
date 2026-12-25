@@ -201,6 +201,12 @@ impl Client {
         false
     }
 
+    /// The world the character is in, whose quests are theirs: the one they
+    /// came from while in the inn, which the home world keeps.
+    pub(crate) fn own_world(&self) -> Option<shared::world::WorldId> {
+        self.inn.from.or(self.world)
+    }
+
     /// Saves the character if anything changed (only once welcomed: before
     /// that nothing has been loaded).
     pub(super) fn save(&mut self, world: &mut ServerWorld) {
@@ -212,7 +218,8 @@ impl Client {
         if !self.unsaved {
             return;
         }
-        self.character.visit = self.visit.as_ref().map(Visit::save);
+        self.character.visit =
+            (self.waking_visit()).or_else(|| self.visit.as_ref().map(Visit::save));
         // In the inn they are kept by the home world, but saved with their own.
         world.storage.save_character(
             &id,

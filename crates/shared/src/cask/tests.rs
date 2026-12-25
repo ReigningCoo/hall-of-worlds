@@ -177,3 +177,11 @@ fn casks_load_from_saves_in_litres_sealed() {
     let wire: CaskForm = postcard::from_bytes(&postcard::to_allocvec(&now).unwrap()).unwrap();
     assert_eq!(wire, now);
 }
+
+#[test]
+fn an_emptied_cask_keeps_its_toast() {
+    let mut cask = CaskForm::new(CaskSize::Pin, Material::Oak);
+    cask.toast = Toast::Heavy;
+    let full = cask.clone().full_of(Liquid::Water(Water::Plain));
+    assert_eq!(full.holding(None, 0), cask);
+}

@@ -8,7 +8,7 @@ use super::{Length, WaistForm, WaistKind, WaistPiece};
 use crate::armour::Construction;
 use crate::creature::Size;
 use crate::item::Shape;
-use crate::material::Material;
+use crate::material::{Category, Material};
 
 /// Square centimetres of one fauld hoop, one culet hoop, and a mitra's plate.
 const HOOP: u32 = 320;
@@ -17,6 +17,9 @@ const MITRA: u32 = 450;
 /// A mail skirt's own area under plate, and a groin plate's.
 const MAIL_BENEATH: u32 = 1200;
 const GROIN: u32 = 150;
+
+/// Steel's density, in tenths of a gram per cm³.
+const STEEL: u32 = 78;
 
 impl WaistForm {
     /// Square centimetres it covers, with overlaps.
@@ -67,7 +70,6 @@ impl WaistForm {
     /// Milligrams per square centimetre of its main part, and the density in tenths of
     /// a gram per cm³ that was worked out for: plates about 1 mm, leather 4 mm.
     fn per_area(&self) -> (u32, u32) {
-        const STEEL: u32 = 78;
         match self.construction {
             Construction::Plate => (750, STEEL),
             Construction::Leather => (400, 11),
@@ -117,9 +119,13 @@ impl WaistForm {
         };
         let main = area * per_area / 1000 * density / reference;
         let backing = area * self.backing() / 1000;
-        // Under plate, in the plate's metal.
+        // Under plate, in the plate's metal (steel under what isn't metal).
         let mail = if self.mail_beneath {
-            MAIL_BENEATH * 750 / 1000
+            let metal = match self.material.category() {
+                Category::Metal => density,
+                _ => STEEL,
+            };
+            MAIL_BENEATH * 750 / 1000 * metal / STEEL
         } else {
             0
         };

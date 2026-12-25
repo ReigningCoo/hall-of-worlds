@@ -8,18 +8,21 @@
 
 use bevy::prelude::*;
 
+use shared::cooking::{Ingredients, PART_GRAMS, weighed_unit};
 use shared::id::Id;
-use shared::item::{Inventory, ItemKind};
+use shared::item::{Inventory, Item, ItemKind};
 
 use shared::pour::{BOTTLE_ML, Held};
 
-use super::bench::{Bench, Station};
+use super::bench::{Bench, Kind, Station};
 use super::limits::has_room;
 
 pub(super) use shared::cooking::{MOST_FOODS, MOST_LIQUIDS};
 
 /// Millilitres added a time to a liquid or the water faced.
 pub(super) const ML_STEP: u32 = BOTTLE_ML;
+/// The grams each one of the number on a weighed food stands for.
+pub(super) const GRAMS_SHOWN: u32 = 100;
 /// The most millilitres of water faced a step takes before going back to none.
 pub(super) const MOST_FACED: u32 = 1000;
 
@@ -57,7 +60,8 @@ pub(super) fn places(
     places
 }
 
-/// What is in a space: a stack and how many of it (items, or millilitres).
+/// What is in a space: a stack and how much of it (items, millilitres or
+/// grams).
 pub(super) fn in_place(bench: &Bench, place: Place) -> Option<(Id, u32)> {
     match place {
         Place::Source(row) => bench
@@ -83,6 +87,38 @@ pub(super) fn most_ml(carried: &Inventory, id: Id) -> u32 {
     match stack.top().kind {
         ItemKind::Bottle => stack.count() * BOTTLE_ML,
         _ => Held::of(stack.top()).map_or(0, |held| held.ml),
+    }
+}
+
+/// How much one drop of `item` puts in: one, 100 ml, or a cut's or part's
+/// usual weight.
+pub(super) fn one_drop(kind: Kind, item: &Item) -> u32 {
+    match kind {
+        Kind::Food => 1,
+        Kind::Liquid => ML_STEP,
+        Kind::Weighed => (Ingredients::built_in().of_item(item))
+            .and_then(|def| weighed_unit(def.source))
+            .unwrap_or(PART_GRAMS),
+    }
+}
+
+/// The most a stack can give: any number of items (`Bench::most_runs` and the
+/// order's check count them), else what it holds or weighs.
+pub(super) fn most_put(kind: Kind, carried: &Inventory, id: Id) -> u32 {
+    match kind {
+        Kind::Food => u32::MAX,
+        Kind::Liquid => most_ml(carried, id),
+        Kind::Weighed => carried.find(id).map_or(0, Item::total_weight),
+    }
+}
+
+/// The number shown on a box for `amount` in it: items, or 100 ml or 100 g
+/// at a time.
+pub(super) fn shown_count(kind: Kind, amount: u32) -> u32 {
+    match kind {
+        Kind::Food => amount,
+        Kind::Liquid => amount / ML_STEP,
+        Kind::Weighed => amount.div_ceil(GRAMS_SHOWN),
     }
 }
 
@@ -144,7 +180,8 @@ pub(super) fn tip(place: Place) -> &'static str {
     match place {
         Place::Source(_) => "Dough, stock, butter or another intermediate to start the row from",
         Place::Input(..) => {
-            "A raw food, or water, milk or honey (100 ml a drop): drop it again for one more"
+            "A raw food, or water, milk or honey (100 ml a drop), or meat (500 g a drop, other \
+             parts 100 g): drop it again for more"
         }
         Place::Faced(_) => "Water from the water faced: click or tap for 100 ml more",
         Place::Culture => "A culture (yeast, yoghurt, koji) for whatever ferments",

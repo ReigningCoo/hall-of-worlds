@@ -5,6 +5,8 @@
 
 # A food put in: how many, and which.
 recipe-food = { $count } { $item }
+# A food put in by weight, as cuts of meat come in any size.
+recipe-weight = { $grams } g of { $item }
 # A liquid put in, by the millilitre (milk, honey, soy sauce, water).
 recipe-liquid = { $ml } ml of { $item }
 

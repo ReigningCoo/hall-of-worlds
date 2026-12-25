@@ -3,6 +3,7 @@
 //! motion; abilities begun are acted out over it (`action`). See
 //! `docs/context/client/animation.md`.
 
+mod abed;
 #[cfg(feature = "debug-api")]
 mod act_api;
 mod action;

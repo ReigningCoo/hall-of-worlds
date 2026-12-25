@@ -22,7 +22,7 @@ use crate::connection::ToServer;
 /// Where a grid's id is, as a `GearPlace`, if it is the companion's or a
 /// chest's.
 fn place_of(id: Id) -> Option<GearPlace> {
-    TheirGear::place_of(id).or_else(|| Benches::at_of(id).map(GearPlace::Chest))
+    TheirGear::place_of(id).or_else(|| Benches::at_of(id).map(|(at, _)| GearPlace::Chest(at)))
 }
 
 /// Whether something held from `from` (a grid's stock, or `None` when

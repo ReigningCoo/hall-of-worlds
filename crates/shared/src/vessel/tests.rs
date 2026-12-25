@@ -1,10 +1,13 @@
 use super::*;
+use crate::glass::GlassColour;
 use crate::id::Id;
 use crate::item::{Item, ItemKind};
 use crate::item_form::{Field, ItemForm, Refused, RollRequest};
+use crate::material::Material;
 use crate::potion::{Liquid, LiquidKind, Oil, Water};
 use crate::rng::Seed;
 use crate::site::BuildingKind;
+use crate::ware::Finish;
 
 fn vessel_item(form: VesselForm) -> Item {
     Item {
@@ -123,4 +126,16 @@ fn a_vessel_refuses_a_material_it_cant_be() {
     };
     let mut rng = Seed::new(1).rng();
     assert_eq!(vessel_to(&mut rng, &request), Err(Refused(Field::Material)));
+}
+
+/// Emptied and filled again, it is still of what it was made of.
+#[test]
+fn an_emptied_vessel_keeps_its_make() {
+    let mut made = VesselForm::new(VesselKind::Jug).made_of(Material::Glass);
+    made.finish = Some(Finish::Glass(GlassColour::Green));
+    let filled = made.clone().full_of(Liquid::Water(Water::Plain));
+    assert_eq!(filled.clone().holding(None, 0), made);
+    let again = filled.holding(None, 0).full_of(Liquid::Water(Water::Plain));
+    assert_eq!(again.finish, made.finish);
+    assert_eq!(again.name(), "Glass Jug of Water");
 }

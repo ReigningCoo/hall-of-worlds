@@ -20,7 +20,7 @@ mod written;
 use bevy::prelude::*;
 
 pub(super) use entry::Shown;
-pub(super) use have::{foods_named, input_token};
+pub(super) use have::{Naming, foods_named, input_token};
 pub(super) use open::Reading;
 
 use crate::connection::ForgetOn;

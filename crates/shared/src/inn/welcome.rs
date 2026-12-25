@@ -30,10 +30,7 @@ pub fn welcome() -> Welcome {
         .collect();
     let gap = |(x, y): (i64, i64), (a, b): (i64, i64)| (x - a).abs().max((y - b).abs());
     let door = room.door;
-    let keeper = (free.iter().copied())
-        .filter(|&cell| gap(cell, door) == 1)
-        .min_by_key(|&cell| ((cell.0 - door.0).abs() + (cell.1 - door.1).abs(), cell))
-        .expect("a free cell inside the door");
+    let keeper = inside_door(OPEN_TIER).expect("a free cell inside the door");
     let start = (free.iter().copied())
         .max_by_key(|&cell| (gap(cell, door), std::cmp::Reverse(cell)))
         .expect("a free cell in the room");
@@ -42,6 +39,17 @@ pub fn welcome() -> Welcome {
         keeper,
         door,
     }
+}
+
+/// Where someone comes in to the own room of `tier`: the free cell just inside
+/// its door.
+pub fn inside_door(tier: u8) -> Option<(i64, i64)> {
+    let room = own_rooms().into_iter().find(|room| room.tier == tier)?;
+    let up = level(UPSTAIRS)?.level;
+    let (rect, (x, y)) = (room.rect, room.door);
+    let near = (y - 1..=y + 1).flat_map(|b| (x - 1..=x + 1).map(move |a| (a, b)));
+    near.filter(|&(a, b)| rect.contains(a, b) && is_free(&up, a, b))
+        .min_by_key(|&(a, b)| ((a - x).abs() + (b - y).abs(), (a, b)))
 }
 
 /// A floor cell with no furniture on it.

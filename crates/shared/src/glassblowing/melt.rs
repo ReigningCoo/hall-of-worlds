@@ -91,7 +91,7 @@ fn cullet_colour(item: &Item) -> Option<GlassColour> {
 /// A Gold ingot's grams.
 fn gold_grams(item: &Item) -> Option<u32> {
     item.stock()
-        .filter(|stock| stock.stock == Stock::Ingot && stock.material == Material::Gold)
+        .filter(|stock| stock.plain_ingot() == Some(Material::Gold))
         .map(|stock| stock.grams)
 }
 

@@ -12,7 +12,7 @@ use crate::item::{Item, Quality};
 use crate::item_form::ItemForm;
 use crate::potion::Liquid;
 
-/// A sealed drink's time in its glass.
+/// A drink's times in its glass.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct GlassTime {
     /// Its quality when it was first aged in this glass: what ageing counts up
@@ -26,9 +26,22 @@ pub struct GlassTime {
     /// while it lies there: its clock then goes by world time.
     #[serde(default)]
     pub lying_since: Option<u64>,
+    /// Seconds it had been opened in a cask before it was poured in
+    /// (`CaskTime::opened_for`), kept to go on with it when it is poured
+    /// again (owner). It doesn't grow in the glass.
+    #[serde(default)]
+    pub opened_for: u64,
 }
 
 impl GlassTime {
+    /// A new clock for a drink opened this long already.
+    pub fn opened(opened_for: u64) -> Self {
+        Self {
+            opened_for,
+            ..Self::default()
+        }
+    }
+
     /// Lets `secs` pass for `liquid` in its glass, aged `percent`% as fast,
     /// if it is a sealed drink; anything else keeps no time. Whether its
     /// quality rose.

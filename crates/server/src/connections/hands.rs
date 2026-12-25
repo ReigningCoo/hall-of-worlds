@@ -8,6 +8,7 @@ use shared::alchemy::{Known, Planned, lesson};
 use shared::fungus::FungusDef;
 use shared::id::Id;
 use shared::item::{Inventory, Item};
+use shared::protocol::ServerMessage;
 use shared::recipe::RecipeBook;
 use shared::skill::Skills;
 use shared::tutorial::Deed;
@@ -30,6 +31,9 @@ pub(crate) trait Hands {
     /// Something made or handed back: into what they carry, or wherever
     /// what doesn't fit goes.
     fn give(&mut self, world: &mut ServerWorld, item: Item);
+    /// What a craft's run made, about to be given: a player's panel shows
+    /// it; nothing by default.
+    fn show_made(&mut self, _item: &Item) {}
     /// Practice in the skill at `path`.
     fn practise(&mut self, path: &str, amount: u32, tick: u64);
     /// Handling a fungus (a player's gloves and breath); nothing by default.
@@ -71,6 +75,29 @@ pub(crate) fn keep_rest(hands: &mut impl Hands, world: &mut ServerWorld, left: I
     hands.replace_lying(world, left);
 }
 
+/// Changes one of carried stack `id` by `change`: in place if it is alone,
+/// else its top one taken off, changed and given back (a stack's others
+/// stay as they are). `false`, and nothing changed, if it couldn't be.
+pub(crate) fn change_one(
+    hands: &mut impl Hands,
+    world: &mut ServerWorld,
+    id: Id,
+    change: impl FnOnce(&Item) -> Item,
+) -> bool {
+    let Some(stack) = hands.inventory().find(id) else {
+        return false;
+    };
+    if stack.count() == 1 {
+        let changed = change(stack);
+        return hands.inventory_mut().replace_carried(changed);
+    }
+    let Some(one) = hands.inventory_mut().take_one(id, &mut new_id) else {
+        return false;
+    };
+    hands.give(world, change(&one));
+    true
+}
+
 impl Hands for Client {
     fn inventory(&self) -> &Inventory {
         &self.inventory
@@ -91,6 +118,12 @@ impl Hands for Client {
 
     fn give(&mut self, world: &mut ServerWorld, item: Item) {
         give(self, world, item);
+    }
+
+    fn show_made(&mut self, item: &Item) {
+        for item in self.as_seen(vec![item.clone()]) {
+            self.link.send(&ServerMessage::Made(Box::new(item)));
+        }
     }
 
     fn practise(&mut self, path: &str, amount: u32, tick: u64) {

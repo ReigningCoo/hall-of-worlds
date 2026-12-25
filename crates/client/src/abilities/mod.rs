@@ -33,6 +33,7 @@ mod peace;
 mod press_juice;
 mod press_oil;
 mod rain_here;
+mod relight;
 mod shoot;
 mod shot_bars;
 mod sneak;
@@ -105,6 +106,7 @@ impl Plugin for AbilitiesPlugin {
                     fab::offer_level,
                     fab::offer_here,
                     fab::offer_extinguish,
+                    fab::offer_relight,
                     fab::offer_identify,
                 )
                     .in_set(crate::common::FabSystems::Answer),
@@ -125,7 +127,7 @@ impl Plugin for AbilitiesPlugin {
                     own_bar::take_bar,
                     peace::keep_peace,
                     held::use_by_key,
-                    use_ability::take_timing,
+                    (use_ability::take_timing, relight::show_relighting).chain(),
                     sneak::take_sneaking,
                     // Moving first, then what was chosen by hand, then
                     // automatic abilities if nothing else is waiting.
@@ -137,6 +139,7 @@ impl Plugin for AbilitiesPlugin {
                         fab::change_of_mind,
                         fab::level_chosen,
                         fab::extinguish_chosen,
+                        fab::relight_chosen,
                         fab::here_chosen,
                         fab::identify_chosen,
                         fab::act_on_arrival,
