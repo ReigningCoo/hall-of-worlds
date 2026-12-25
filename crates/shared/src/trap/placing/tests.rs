@@ -56,6 +56,7 @@ fn placed(seed: u64, site: TrapSite, denizens: &[Denizen]) -> Placed {
         level: &level,
         starts: &STARTS,
         reach: &reach,
+        from_way_in: &reach,
         has_below: false,
     };
     place_traps(
@@ -202,4 +203,41 @@ fn poison_only_on_coatable_devices_and_arrows_in_arrow_traps() {
         }
     }
     assert!(poisoned > 0);
+}
+
+/// With the door locked, and other stairs coming up beyond it: the kobolds
+/// there set traps, but carry none of their keys.
+#[test]
+fn no_key_is_carried_only_beyond_the_way_in() {
+    let level = level();
+    let locked = BTreeSet::from([(20, 6)]);
+    let starts = [(1, 1), (37, 11)];
+    let reach = reach_without(&level, &starts, &locked);
+    let from_way_in = reach_without(&level, &STARTS, &locked);
+    let beyond = kobolds(5);
+    assert!(beyond.iter().all(|kobold| reach.contains(&kobold.at)));
+    let ground = TrapGround {
+        level: &level,
+        starts: &starts,
+        reach: &reach,
+        from_way_in: &from_way_in,
+        has_below: false,
+    };
+    let site = (TrapSite::Poi(PoiKind::RockCave), 0);
+    let keys = |denizens: &[Denizen]| -> BTreeSet<u32> {
+        (0..200)
+            .flat_map(|seed| {
+                place_traps(Seed::new(seed), site, &ground, denizens, &mut stand_ins()).keys
+            })
+            .map(|(_, holder)| holder)
+            .collect()
+    };
+    assert_eq!(keys(&beyond), BTreeSet::new());
+    let mut both = beyond;
+    both.push(Denizen {
+        number: 9,
+        kind: CreatureKind::Kobold,
+        at: (5, 5),
+    });
+    assert_eq!(keys(&both), BTreeSet::from([9]));
 }

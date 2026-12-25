@@ -15,8 +15,9 @@
 //! - `HOW_BEHIND_PROXY`: `true` also serves everything on the plain port, for a
 //!   reverse proxy to reach. The secure port stays open.
 //! - `HOW_CONNECTION_LIMIT`: the most connections open at once (default 800, 0
-//!   for no limit), and `HOW_ADDRESS_CONNECTION_LIMIT` from one public address
-//!   (default 100, 0 for no limit). Behind a proxy, addresses are only told
+//!   for no limit), and `HOW_ADDRESS_CONNECTION_LIMIT` the most playing from
+//!   one public address (default 100, 0 for no limit), which may have four
+//!   times as many connections in all, for downloading the game. Behind a proxy, addresses are only told
 //!   apart by the header `HOW_PROXY_ADDRESS_HEADER` names, if it is set.
 //! - `HOW_DISABLE_SSL`: `true` doesn't open the secure port or set up a
 //!   certificate. It needs `HOW_BEHIND_PROXY`, or the server refuses to start.

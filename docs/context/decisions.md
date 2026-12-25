@@ -377,3 +377,9 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - A companion that can't open doors takes no notice of a door's trap. One whose only way is through a trapped door waits at it.
 - In the smallest room, with both beds kept, the cell before the chest is the only one left, so one more companion still waits there.
 - The Group panel's count is what the limit counts: members, their hirelings and invites.
+
+## 2026-12-25: The server's leftovers (Claude's choices, to check)
+
+- One address may have four times as many connections open as players (400 by default), half of all the server takes. `HOW_ADDRESS_CONNECTION_LIMIT` sets both, rather than a setting for each. A wider IPv6 network gets no more connections than one address, though it may have more players.
+- A trap safety's key is only carried by a creature that can be reached from the way into its level. Where traps go hasn't changed. Traps already placed stay as they are.
+- A paralysis laid again over one still lasting is given back whole when it is dispelled.

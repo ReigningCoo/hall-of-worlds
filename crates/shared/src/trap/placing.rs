@@ -40,12 +40,15 @@ pub struct Denizen {
 
 /// The level traps are placed on: its cells, where anyone comes onto it
 /// (stairs, the way in), what can be reached from there with its locked and
-/// secret doors shut (`door::reach_without`), and whether there is a level
-/// below (for trapdoors; pits only where there isn't, or in natural ground).
+/// secret doors shut (`door::reach_without`), what of that can be reached by
+/// someone who has come no further than this level (never only by stairs from
+/// beyond it), where safeties' keys go, and whether there is a level below
+/// (for trapdoors; pits only where there isn't, or in natural ground).
 pub struct TrapGround<'a> {
     pub level: &'a Level,
     pub starts: &'a [(i64, i64)],
     pub reach: &'a BTreeSet<(i64, i64)>,
+    pub from_way_in: &'a BTreeSet<(i64, i64)>,
     pub has_below: bool,
 }
 
@@ -122,7 +125,7 @@ pub fn place_traps(
     sequences::link(&mut placed.traps, &roll);
     sequences::add_triggers(&mut placed.traps, ground, denizens, &roll, new_id);
     let holders: Vec<u32> = (denizens.iter())
-        .filter(|denizen| ground.reach.contains(&denizen.at))
+        .filter(|denizen| ground.from_way_in.contains(&denizen.at))
         .map(|denizen| denizen.number)
         .collect();
     for trap in &mut placed.traps {

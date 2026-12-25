@@ -71,7 +71,8 @@ impl Client {
 
     /// After a move or a step: faces the way they went from `from`, if they
     /// went anywhere on the same map (a jump across the world map's seam
-    /// keeps the way they faced).
+    /// keeps the way they faced). A move on a level has turned them already,
+    /// before what they see was worked out (`face_spot` in `messages/moves.rs`).
     pub(super) fn moved_from(&mut self, from: (i64, i64), map: u32) {
         let to = self.standing();
         let (dx, dy) = (to.0 - from.0, to.1 - from.1);
@@ -79,7 +80,7 @@ impl Client {
             return;
         }
         if let Some(heading) = Heading::of(dx, dy) {
-            self.heading = heading;
+            self.face(heading);
         }
     }
 

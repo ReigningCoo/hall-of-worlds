@@ -52,6 +52,7 @@ fn traps(kind: PoiKind, seed: u64, levels: &[SiteLevel], kobolds: u32) -> Vec<Ve
                 level: &site_level.level,
                 starts: &starts,
                 reach: &reach,
+                from_way_in: &reach,
                 has_below: true,
             };
             place_traps(

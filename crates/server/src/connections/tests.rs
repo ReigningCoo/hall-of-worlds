@@ -37,7 +37,7 @@ use crate::storage::{SiteId, SiteSave, Storage, tests::TestFolder};
 /// A server world, a client connected to it, and the client's end.
 pub(crate) struct TestClient {
     pub world: ServerWorld,
-    accounts: Accounts,
+    pub(super) accounts: Accounts,
     pub client: Client,
     pub end: ClientLink,
     /// The answers to `Hello`.

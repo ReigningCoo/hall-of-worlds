@@ -2,7 +2,7 @@
 //! off without giving back anything else they owe. The server and the client
 //! both keep one, by the same rules.
 
-use super::Energy;
+use super::{Energy, HoldOwed};
 
 /// The energy `ticks` of standing still cost at this speed.
 pub fn ticks_cost(ticks: u64, speed: u32) -> u32 {
@@ -18,6 +18,8 @@ pub struct TimeOwed {
     energy: Energy,
     /// Without the last work begun; `None` once it has been called off.
     without_work: Option<Energy>,
+    /// What of it is for a spell's paralysis.
+    paralysis: HoldOwed,
 }
 
 impl TimeOwed {
@@ -54,10 +56,18 @@ impl TimeOwed {
         self.spend(tick, speed, ticks_cost(ticks, speed));
     }
 
-    /// Let go of at `tick`, with `ticks` of a hold still to go: what they owe
-    /// for those comes back.
-    pub fn let_go(&mut self, tick: u64, speed: u32, ticks: u64) {
-        let cost = ticks_cost(ticks, speed);
+    /// Held still by a spell's paralysis for `ticks` from `tick`: the one hold
+    /// that can be let go of early.
+    pub fn paralyse(&mut self, tick: u64, speed: u32, ticks: u64) {
+        let cost = self.paralysis.hold(tick, speed, ticks);
+        self.spend(tick, speed, cost);
+    }
+
+    /// A paralysis with `before` ticks still to go at `tick` is to end
+    /// `sooner` ticks earlier: what was taken for those comes back, whatever
+    /// their speed was then.
+    pub fn let_go(&mut self, tick: u64, speed: u32, (before, sooner): (u64, u64)) {
+        let cost = self.paralysis.let_go(tick, speed, (before, sooner));
         self.energy.give_back(tick, speed, cost);
         if let Some(without) = &mut self.without_work {
             without.give_back(tick, speed, cost);
@@ -74,6 +84,7 @@ impl TimeOwed {
     /// As `Energy::settle`.
     pub fn settle(&mut self, tick: u64, speed: u32) {
         self.spend(tick, speed, 0);
+        self.paralysis.settle(tick, speed);
     }
 
     /// The work is called off before it was done: what is still owed for it
@@ -100,6 +111,7 @@ impl TimeOwed {
                 at: tick,
             },
             without_work: None,
+            paralysis: HoldOwed::default(),
         };
     }
 }

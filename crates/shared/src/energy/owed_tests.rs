@@ -73,21 +73,34 @@ fn dying_forgives_everything() {
 fn let_go_early_only_the_rest_of_the_hold_comes_back() {
     let mut owed = TimeOwed::default();
     owed.spend(0, SPEED, 10 * SPEED);
-    owed.hold(0, SPEED, 60);
+    owed.paralyse(0, SPEED, 60);
     assert_eq!(owed.ready_at(20, SPEED), 70);
-    owed.let_go(20, SPEED, 40);
+    owed.let_go(20, SPEED, (40, 40));
     assert_eq!(owed.ready_at(20, SPEED), 30, "what else was owed stays");
-    // Never more than is owed.
-    owed.let_go(20, SPEED, 500);
-    assert_eq!(owed.at(20, SPEED), 0);
+    // Never more than was taken for it.
+    owed.let_go(20, SPEED, (500, 500));
+    assert_eq!(owed.ready_at(20, SPEED), 30);
 }
 
 #[test]
 fn let_go_during_work_the_work_stays_owed() {
     let mut owed = working();
-    owed.hold(0, SPEED, 60);
-    owed.let_go(0, SPEED, 60);
+    owed.paralyse(0, SPEED, 60);
+    owed.let_go(0, SPEED, (60, 60));
     assert_eq!(owed.ready_at(0, SPEED), 20);
     owed.call_off(0, SPEED, 0);
     assert_eq!(owed.ready_at(0, SPEED), 0);
+}
+
+#[test]
+fn let_go_after_a_change_of_speed_what_was_taken_comes_back() {
+    for now in [SPEED / 2, SPEED * 2] {
+        let mut owed = TimeOwed::default();
+        owed.spend(0, SPEED, 100 * SPEED);
+        owed.paralyse(0, SPEED, 60);
+        owed.settle(20, SPEED);
+        owed.let_go(20, now, (40, 40));
+        // As had it held them 20 ticks: 100 + 20 owed, 20 gained since.
+        assert_eq!(owed.at(20, now), -i64::from(100 * SPEED), "at {now}");
+    }
 }

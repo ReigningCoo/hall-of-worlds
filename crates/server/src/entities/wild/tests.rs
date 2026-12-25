@@ -8,7 +8,7 @@ use crate::connections::tests::TestClient;
 
 /// A client in the wilderness at the start (in woods, where wolves live), with
 /// the areas worked out.
-fn exploring() -> TestClient {
+pub(super) fn exploring() -> TestClient {
     let world = crate::ServerWorld::new(shared::world::WorldSeed::new(12345));
     let mut test = TestClient::of(world);
     test.send(&[ClientMessage::Down]);
@@ -16,7 +16,7 @@ fn exploring() -> TestClient {
     test
 }
 
-fn areas_tick(test: &mut TestClient) {
+pub(super) fn areas_tick(test: &mut TestClient) {
     keep_wild_areas(std::slice::from_mut(&mut test.client), &mut test.world);
 }
 

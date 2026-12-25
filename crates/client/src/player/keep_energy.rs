@@ -37,6 +37,8 @@ pub(super) fn keep_energy(
         energy.energy.settle(tick, old_speed);
         energy.speed = speed;
     }
+    // Owed after any work, as what is spent is.
+    let mut paralysed = 0;
     for work in work.read() {
         match *work {
             WorkEnergy::Begun(cost) => {
@@ -44,8 +46,10 @@ pub(super) fn keep_energy(
                 energy.stopped_for += f64::from(cost) / per_second;
             }
             WorkEnergy::CalledOff { penalty } => energy.energy.call_off(tick, speed, penalty),
-            // At the speed they were held at, as on the server.
-            WorkEnergy::LetGo { ticks } => energy.energy.let_go(tick, old_speed, ticks),
+            WorkEnergy::Paralysed { ticks } => paralysed += ticks,
+            WorkEnergy::LetGo { before, sooner } => {
+                energy.energy.let_go(tick, speed, (before, sooner));
+            }
             WorkEnergy::Forgiven => {
                 energy.energy.forgive(tick, speed);
                 energy.waiting.clear();
@@ -54,6 +58,10 @@ pub(super) fn keep_energy(
         // A journey stops no longer than time is still owed.
         let owed = -energy.energy.at(tick, speed).min(0);
         energy.stopped_for = energy.stopped_for.min(owed as f64 / per_second);
+    }
+    if paralysed > 0 {
+        energy.energy.paralyse(tick, speed, paralysed);
+        energy.stopped_for += paralysed as f64 / ACTION_TICKS_PER_SECOND;
     }
     for &SpentEnergy(cost) in spent.read() {
         energy.energy.spend(tick, speed, cost);
