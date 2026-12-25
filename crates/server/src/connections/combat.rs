@@ -209,6 +209,7 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         Act::CutKindling(log) => return super::cut_kindling::land_cut(client, world, log),
         Act::MakeCampfire(at) => return super::campfire::land_fire(client, world, at),
         Act::Extinguish(at) => return super::campfire::extinguish::land_out(client, world, at),
+        Act::Relight(gate) => return relight::land_relight(client, world, gate),
         Act::Shield(shield) => return crate::ground::land_shield(client, world, shield),
         _ => return true, // Landed by `crafts.rs` above.
     };
@@ -260,39 +261,24 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         })
 }
 
-/// Calls off an ability not yet landed, costing `CANCEL_PENALTY`. `false` if gone.
-pub(super) fn cancel_ability(client: &mut Client, world: &ServerWorld) -> bool {
-    let tick = world.action_clock.ticks();
-    let Some(pending) = client.fight.pending.take_if(|p| p.lands_at > tick) else {
-        return true;
-    };
-    super::cast::call_off(client, pending.act);
-    client.call_off(tick, pending.target);
-    if let Act::Shield(_) = pending.act {
-        let news = shared::protocol::ShieldNews::CalledOff;
-        return client.link.send(&ServerMessage::Shield(news));
-    }
-    client.link.send(&ServerMessage::AbilityLanded {
-        who: None,
-        target: Some(pending.target),
-        landed: Landed::Cancelled,
-    })
-}
-
 mod bleed;
+mod cancel;
 mod coat;
 mod coated;
 mod crafts;
 mod draw_weapon;
 mod ensnare;
 mod mob_blows;
+mod relight;
 mod shoot;
 mod struck;
 mod venom;
 mod weapon_worn;
 pub(crate) use bleed::{bleed, stanch};
+pub(super) use cancel::cancel_ability;
 pub(super) use coat::coat;
 pub(crate) use mob_blows::take_mob_blows;
+pub(super) use relight::start_relight;
 pub(crate) use shoot::{MobShots, fly_mob_shots, loose_mob_shots};
 pub(super) use shoot::{Shooting, fly_shots};
 pub(super) use struck::killed;

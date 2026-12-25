@@ -53,6 +53,8 @@ pub(crate) enum Act {
     /// A campfire or fireplace being put out (players only,
     /// `connections/campfire/extinguish.rs`).
     Extinguish(crate::sites::FireTarget),
+    /// A dark gate being relit (players only, `connections/combat/relight.rs`).
+    Relight(shared::hall::GateAddress),
     /// A cask being set fermenting (players only): the order is the client's
     /// `fermenting`.
     Ferment,
@@ -97,11 +99,13 @@ pub(crate) enum Act {
 
 impl Act {
     /// How loud winding it up is (`noise::Noise::blow`): a strike by its
-    /// weapon's loudness, anything else a fight's usual.
-    pub(crate) fn loudness(&self) -> Loudness {
+    /// weapon's loudness, anything else a fight's usual. `None` for relighting
+    /// a dark gate, silent so that sneaking past its guards can work.
+    pub(crate) fn loudness(&self) -> Option<Loudness> {
         match self {
-            Self::Strike(swing) => swing.weapon.loudness,
-            _ => Loudness::Ordinary,
+            Self::Strike(swing) => Some(swing.weapon.loudness),
+            Self::Relight(_) => None,
+            _ => Some(Loudness::Ordinary),
         }
     }
 }

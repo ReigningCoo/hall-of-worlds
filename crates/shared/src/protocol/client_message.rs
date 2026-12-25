@@ -63,8 +63,7 @@ pub enum ClientMessage {
     SetPaused(bool),
     /// Opens the server to others with these settings (`None` closes it): `Online`; own player only.
     SetOnline(Option<OnlineSettings>),
-    /// Locks a networked server down (only accounts with Server Options may play; the others are sent
-    /// away) or opens it again, answered with `Lockdown` to everyone who may change it, if they may.
+    /// Locks a networked server to accounts with Server Options, or opens it: `Lockdown` to them.
     SetLockdown(bool),
     /// Moves something carried to this place in this grid, turned this way: `Inventory`, moved or not.
     MoveItem {
@@ -79,9 +78,8 @@ pub enum ClientMessage {
     /// Lays out a carried grid again, in one go (`Inventory::sort_grid`): what looks the same
     /// stacked, then largest first from the top left. `Inventory`; nothing changes if it won't fit.
     SortGrid { holder: Holder },
-    /// Some of the items of a carried stack (a mixed one), lifted out together, keeping their
-    /// order: `then` is what to do with them, by the id of the lowest, answered as the message
-    /// it stands for is.
+    /// Some items of a carried (mixed) stack lifted out together, in order: `then` is what to do
+    /// with them, by the id of the lowest, answered as the message it stands for is.
     FromStack {
         stack: Id,
         items: Vec<Id>,
@@ -297,4 +295,6 @@ pub enum ClientMessage {
     Trap(crate::trap::TrapAsk),
     /// Put out the fire faced (a campfire or fireplace): as an ability, `Landed::Extinguished`.
     Extinguish,
+    /// Relight the dark World Gate the player is beside in the wilderness: `RelightNews`.
+    Relight,
 }

@@ -143,6 +143,7 @@ pub(super) fn take_score(desire: u8, apart: i64) -> i32 {
 fn free_to_take(mob: &Mob) -> bool {
     !mob.penned
         && !mob.peaceful()
+        && !mob.is_guard()
         && matches!(
             mob.doing,
             Doing::Idle

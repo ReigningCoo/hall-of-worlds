@@ -2,9 +2,10 @@
 //!
 //! - `list`: the scenes.
 //! - `play <scene or category> [seed=1] [bouts=1] [net=<weights file>]
-//!   [colony=<weights file>] [boss=<tier>] [out=]`: runs scenes with the
+//!   [colony=<weights file>] [boss=<tier>] [kind=] [count=] [out=]`: runs scenes with the
 //!   hand-written scores (or a net, and for hives a colony net), writing
-//!   replays. With `boss=`, the first mob tested in each is a boss.
+//!   replays. With `boss=`, the first mob tested in each is a boss; `kind=`
+//!   and `count=` change the first group's (to weigh a dark gate's guards).
 //! - `train <category> [generations=20] [population=16] [bouts=1] [seed=1]
 //!   [threads=] [out=]`: trains a brain, writing it, a log and replays.
 //!
@@ -12,6 +13,7 @@
 
 use std::path::{Path, PathBuf};
 
+use shared::creature::CreatureKind;
 use shared::item::Quality;
 
 use super::brain::Brain;
@@ -35,6 +37,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             let (brain, mut scenes) = scenes_of(what)?;
             let boss = option(&options, "boss").map(tier_named).transpose()?;
             scenes.iter_mut().for_each(|scene| scene.boss = boss);
+            change_first(&mut scenes, &options)?;
             let seed = number(&options, "seed", 1)?;
             let bouts = number(&options, "bouts", 1)?;
             let seeds: Vec<u64> = (0..bouts).map(|n| seed + n).collect();
@@ -85,6 +88,20 @@ fn number(options: &[(&str, &str)], key: &str, default: u64) -> Result<u64, Stri
             .parse()
             .map_err(|_| format!("{key}={value} isn't a whole number"))
     })
+}
+
+/// Has the first group of each scene be of `kind=`, `count=` of them.
+fn change_first(scenes: &mut [Scenario], options: &[(&str, &str)]) -> Result<(), String> {
+    let named = |name: &str| {
+        let is = |kind: &CreatureKind| format!("{kind:?}").eq_ignore_ascii_case(name);
+        (CreatureKind::ALL.into_iter().find(is)).ok_or(format!("no kind called {name}"))
+    };
+    let kind = option(options, "kind").map(named).transpose()?;
+    for group in scenes.iter_mut().filter_map(|scene| scene.mobs.first_mut()) {
+        group.kind = kind.unwrap_or(group.kind);
+        group.count = number(options, "count", group.count as u64)? as usize;
+    }
+    Ok(())
 }
 
 /// A boss's tier by its name.

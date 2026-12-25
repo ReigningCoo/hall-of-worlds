@@ -167,6 +167,7 @@ fn a_skirmisher_flanks_an_enemy_fighting_its_owner() {
     let owner = mob.companion.as_ref().unwrap().owner;
     let (busy, idle) = (Id::for_test(70), Id::for_test(71));
     let other = |id, target| Other {
+        guard: false,
         id,
         member: Member {
             kind: CreatureKind::Goblin,

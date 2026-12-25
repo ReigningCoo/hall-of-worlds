@@ -72,6 +72,8 @@ pub(super) fn rally(
     let defenders: Vec<usize> = (population.mobs.iter().enumerate())
         .filter(|(_, one)| one.id != victim.id && !one.still && !one.peaceful())
         .filter(|(_, one)| one.id != by.id && !sides_with(one, by, behaviours))
+        // Nobody of the land stands by a dark gate's guards, nor they by it.
+        .filter(|(_, one)| one.is_guard() == victim.is_guard())
         .filter(|(_, one)| defends(one, &victim, behaviours) && sees(one, &victim, population))
         .map(|(index, _)| index)
         .collect();

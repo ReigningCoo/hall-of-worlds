@@ -49,6 +49,7 @@ mod foes;
 mod forget_spawn;
 mod gaze;
 mod gear;
+mod guards;
 mod harmed;
 mod harmed_by;
 mod heal;
@@ -246,19 +247,18 @@ pub(crate) struct Mob {
     /// One of a wilderness block's own: its number may be any, so it says
     /// nothing of what made it (`made.rs`).
     wild: bool,
-    /// Someone a quester escorts (`escortee`): never kept, friendly to all.
-    escort: Option<Escortee>,
+    escort: Option<Escortee>, // someone a quester escorts (`escortee`): never kept
     /// A character's companion (`companion`): never kept, on its owner's side.
     companion: Option<companion::Tie>,
-    /// One of The Way Inn's folk and what they are about (`sites::inn::folk`):
-    /// never kept, friendly to all, minded by the inn.
+    /// One of a dark gate's void guards (`guards`): the gate keeps it, no save.
+    guard: Option<guards::GateGuard>,
+    /// One of The Way Inn's folk (`sites::inn::folk`): never kept, a friend, minded by it.
     pub(crate) inn: Option<crate::sites::inn::InnRole>,
     /// A named mob's name and occupation, told with its look (the inn's staff).
     pub(crate) title: Option<shared::mob::MobTitle>,
     /// A void creature (`Spawn::void`), told with its look and its body's.
     pub(crate) void: bool,
-    /// A boss, a quest's (`is_quest_boss`) or not (`Spawn::boss`): more
-    /// Health, and an edge to its bar.
+    /// A boss, a quest's or not (`Spawn::boss`): more Health, and an edge to its bar.
     boss: Option<shared::mob::BossRank>,
     /// Seen by this player (entity id) alone: the innkeeper welcoming them.
     pub(crate) seen_by: Option<Id>,

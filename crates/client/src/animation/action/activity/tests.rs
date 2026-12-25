@@ -4,7 +4,7 @@ use shared::protocol::Busy;
 use super::Activity;
 use super::table::row;
 
-const ALL: [Activity; 16] = [
+const ALL: [Activity; 17] = [
     Activity::Chop,
     Activity::Split,
     Activity::Hammer,
@@ -21,6 +21,7 @@ const ALL: [Activity; 16] = [
     Activity::Drink,
     Activity::SetDown,
     Activity::PickUp,
+    Activity::Relight,
 ];
 
 #[test]

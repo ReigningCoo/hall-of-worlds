@@ -25,7 +25,7 @@ pub(in crate::animation) fn take_busy(
     mut from_server: MessageReader<FromServer>,
     time: Res<Time>,
     player: Query<(Entity, Option<&Doing>), With<Player>>,
-    others: Query<(Entity, &Other)>,
+    others: Query<(Entity, &Other, Option<&Doing>)>,
 ) {
     let now = time.elapsed_secs();
     for FromServer(message) in from_server.read() {
@@ -35,16 +35,24 @@ pub(in crate::animation) fn take_busy(
         let activity = Activity::of_busy(busy);
         let found = match who {
             // The player's own crouch is already shown (`pick_up.rs`).
-            None => (player.single().ok())
-                .filter(|(_, doing)| !echoed(*doing, activity, now))
-                .map(|(entity, _)| entity),
+            None => (player.single().ok()).filter(|(_, doing)| !echoed(*doing, activity, now)),
             Some(id) => (others.iter())
-                .find(|(_, other)| other.id == id)
-                .map(|(entity, _)| entity),
+                .find(|(_, other, _)| other.id == id)
+                .map(|(entity, _, doing)| (entity, doing)),
         };
-        let Some(entity) = found else {
+        let Some((entity, doing)) = found else {
             continue;
         };
+        if ticks == 0 {
+            // Stopped: eased out from now, unless they are at something else.
+            if let Some(doing) = doing.filter(|doing| doing.activity == activity) {
+                let until = doing.until.min(now);
+                commands
+                    .entity(entity)
+                    .try_insert(Doing { until, ..*doing });
+            }
+            continue;
+        }
         let seconds = (f64::from(ticks) / ACTION_TICKS_PER_SECOND) as f32;
         commands.entity(entity).try_insert(Doing {
             activity,

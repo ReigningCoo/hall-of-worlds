@@ -83,7 +83,10 @@ pub(super) fn take_in(world: &mut ServerWorld, area: u32) {
         };
         let back = areas.kept.remove(&block).map(|(mobs, _)| mobs);
         let new = match taken {
-            true => spawned(world, seed, block, at),
+            true => {
+                world.wilderness.areas.taken.insert(block);
+                spawned(world, seed, block, at)
+            }
             false => Vec::new(),
         };
         let tick = world.action_clock.ticks();
@@ -146,7 +149,8 @@ fn keep(world: &mut ServerWorld, mobs: Vec<Mob>) {
     // nor is a companion, kept with its owner (`companion`), nor a quest's
     // extras.
     let stays = |mob: &Mob| mob.escort.is_none() && mob.companion.is_none() && !mob.is_extra();
-    for mob in mobs.into_iter().filter(stays) {
+    for mut mob in mobs.into_iter().filter(stays) {
+        mob.stand_down();
         let block = maps.wild.block_of(mob.position.0, mob.position.1);
         let kept = maps
             .areas

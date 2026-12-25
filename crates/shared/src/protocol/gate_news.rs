@@ -23,6 +23,21 @@ pub enum GateNews {
     },
     /// The gate the player tried to go through is dark: they haven't moved.
     Dark,
+    /// How the player's own relighting of a gate goes.
+    Relight(RelightNews),
+}
+
+/// What came of asking to relight a gate (`ClientMessage::Relight`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RelightNews {
+    /// Begun: done in this many action ticks unless they move or are hurt.
+    Started { ticks: u32 },
+    /// It came to nothing: they moved, were hurt or called it off.
+    Stopped,
+    /// The gate is relit, by them.
+    Done,
+    /// The gate isn't dark, perhaps relit by someone else meanwhile.
+    NotDark,
 }
 
 /// A gate that is dark or recovering.

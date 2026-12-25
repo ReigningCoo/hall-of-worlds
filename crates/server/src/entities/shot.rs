@@ -116,6 +116,10 @@ pub(crate) fn lodge(
     else {
         return Some(item);
     };
+    // Nothing of a void creature is left to find it in: it falls instead.
+    if one.void {
+        return Some(item);
+    }
     let keep = (one.id, one.home_level, one.home);
     let site = one.kept_with(place.0);
     record_of(world, site, keep).carried.push(item);

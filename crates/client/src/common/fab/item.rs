@@ -91,6 +91,7 @@ pub mod fab_slot {
     pub const TRAVEL: u16 = 100;
     pub const ENTER: u16 = 110;
     /// Things on the level: what each is mainly for.
+    pub const RELIGHT: u16 = 105;
     pub const GO: u16 = 110;
     pub const PICK: u16 = 120;
     pub const USE: u16 = 130;

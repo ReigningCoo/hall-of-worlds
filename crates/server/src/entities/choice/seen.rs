@@ -66,6 +66,10 @@ pub(in super::super) fn wants(mob: &Mob, spot: &Spot, feeling: Feeling) -> Wants
     if let Some(wants) = companion_wants(mob, spot, feeling) {
         return wants;
     }
+    // A dark gate's guard goes no further from its post after anyone.
+    if mob.deserts(spot.position) {
+        return Wants::Nothing;
+    }
     if mob.foes.is_prey(spot.id) {
         return match cells_apart(spot.position, mob.home) <= HUNT_LEASH {
             true => Wants::Attack,
@@ -108,6 +112,8 @@ pub(in super::super) struct Other {
     pub position: (i64, i64),
     /// It may fight other mobs and be fought by them (`foes::in_mob_fights`).
     pub fights: bool,
+    /// A dark gate's guard: only companions and players are its enemies.
+    pub guard: bool,
     /// Who it has in its sights (`Mob::target`): companions stand by
     /// whoever it is after.
     pub target: Option<Id>,
@@ -121,6 +127,7 @@ pub(in super::super) fn others_of(mobs: &[Mob]) -> Vec<Other> {
             member: mob.member(),
             position: mob.position,
             fights: super::super::foes::in_mob_fights(mob),
+            guard: mob.is_guard(),
             target: mob.target,
         })
         .collect()

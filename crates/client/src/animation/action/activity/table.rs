@@ -172,6 +172,21 @@ const DRINK: [Key; 3] = [
     key(0.35, arm(1.25, -0.4, 2.3), HANG, (-0.1, 0.1, 0.0, -0.35)),
     key(0.75, arm(1.3, -0.4, 2.25), HANG, (-0.12, 0.1, 0.0, -0.4)),
 ];
+/// Both hands held up before the gate, slowly rising and falling.
+const RELIGHT: [Key; 2] = [
+    key(
+        0.0,
+        arm(1.6, 0.25, 0.45),
+        arm(1.6, 0.25, 0.45),
+        (-0.05, 0.0, 0.05, -0.15),
+    ),
+    key(
+        0.5,
+        arm(2.1, 0.4, 0.3),
+        arm(2.1, 0.4, 0.3),
+        (-0.12, 0.0, 0.0, -0.3),
+    ),
+];
 
 /// Each activity's loop.
 pub(super) fn row(activity: Activity) -> Row {
@@ -204,5 +219,6 @@ pub(super) fn row(activity: Activity) -> Row {
         Activity::Drink => row(&DRINK, 2.0, 2.0),
         Activity::SetDown => row(&SET_DOWN, 1.4, 1.4),
         Activity::PickUp => row(&PICK_UP, 0.9, 0.9),
+        Activity::Relight => row(&RELIGHT, 2.4, 0.0),
     }
 }

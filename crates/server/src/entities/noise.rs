@@ -65,7 +65,7 @@ pub(super) fn made_here(
     steps: Vec<Made>,
 ) -> Vec<Made> {
     let striking =
-        (mobs.iter()).filter_map(|mob| Some((mob.spot, mob.fight.pending?.act.loudness())));
+        (mobs.iter()).filter_map(|mob| Some((mob.spot, mob.fight.pending?.act.loudness()?)));
     let blows = (fighting.iter().copied().chain(striking)).map(|(at, loudness)| Made {
         noise: Noise::blow(at, loudness),
         by: None,
