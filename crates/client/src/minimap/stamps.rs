@@ -8,9 +8,9 @@ use super::projection::Projection;
 use super::sprites::Part;
 use super::sprites::Sprites;
 use super::{COMPLETED_OPACITY, ICON_PIXELS, SIGN_PIXELS};
-use crate::common::{CurrentWorld, Portal, Token};
+use crate::common::{BrokenGates, CurrentWorld, Portal, Token};
 use crate::dungeon_map::{TOWN_ATLAS, door_picture};
-use crate::world_map::{gate_picture, gate_picture_name, poi_picture, poi_picture_name};
+use crate::world_map::{GatePicture, poi_picture, poi_picture_name};
 
 /// A picture to stamp on a map: its path, the part of it, its size in pixels,
 /// where it goes and how opaque it is.
@@ -29,7 +29,7 @@ pub(super) fn area_of(grid_box: ((f64, f64), (f64, f64))) -> ((i64, i64), (i64, 
 /// Gates on the world map. Also says whether any picture is still loading.
 pub(super) fn prepare_stamps(
     looks: Option<&Looks>,
-    world: Option<&CurrentWorld>,
+    (world, broken): (Option<&CurrentWorld>, &BrokenGates),
     pois: &Query<(&Portal, &Token)>,
     projection: &Projection,
     grid_box: ((f64, f64), (f64, f64)),
@@ -92,8 +92,9 @@ pub(super) fn prepare_stamps(
                 }
                 let at = projection.to_picture(x as f64, gate.y as f64);
                 let pixels = ((ICON_PIXELS * zoom) * dots).round().max(1.0) as u32;
-                let name = gate_picture_name(gate.place);
-                sprites.make(&name, pixels, |size| gate_picture(gate.place, size));
+                let picture = GatePicture::of(gate.place, broken);
+                let name = picture.name();
+                sprites.make(&name, pixels, |size| picture.draw(size));
                 stamps.push((name, None, pixels, at, 1.0));
             }
         }

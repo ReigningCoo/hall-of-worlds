@@ -9,10 +9,18 @@ fn coloured(places: &[u32], visited: &[u32]) -> (World, Vec<Entity>) {
     world.init_resource::<Assets<Image>>();
     world.init_resource::<Assets<GateWaterMaterial>>();
     world.init_resource::<WaterMaterials>();
+    world.init_resource::<BrokenLooks>();
+    world.init_resource::<Preferences>();
     world.insert_resource(VisitedGates(visited.iter().copied().collect()));
     let waters = places
         .iter()
-        .map(|&place| world.spawn(GateWater(place)).id())
+        .map(|&place| {
+            let water = GateWater {
+                place,
+                on_planet: false,
+            };
+            world.spawn((water, Visibility::default())).id()
+        })
         .collect();
     world.run_system_once(colour_water).unwrap();
     (world, waters)

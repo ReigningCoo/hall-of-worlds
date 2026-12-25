@@ -19,4 +19,7 @@ pub enum GroundShade {
     /// Something square standing on the ground, as wide as its mesh (turned
     /// by quarter turns).
     Block(Handle<Mesh>),
+    /// Burn marks round something, streaking outwards as far as `reach`:
+    /// `dark` from 0 to 1.
+    Burn { reach: f32, dark: f32 },
 }

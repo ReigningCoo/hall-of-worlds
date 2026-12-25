@@ -51,3 +51,14 @@ Going into a site makes each level it needs once, shared by everything that look
 - **The server's secret is its own file** (`gate-secret.ron`). Lost, a new one is made; damaged, the server won't start, since a new one would quietly change every planet's dark gate and, later, the key beyond the Hall. The relightings (`gates.ron`) matter less, so a damaged file is put aside and started again.
 - **A planet with fewer than 8 gates found** (all of 360 tried had 8) may have none dark at times: the dark one is then a gate it lacks, whose Hall side stays dark. Finding out from the Hall would mean making every planet in sight.
 - **Relighting and moving the gates' clock need a permission only Owners and Admins have**, as they change every player's world. Has Won doesn't.
+
+## 2026-12-25: Dark gates' look (Claude's choices, for the owner to check)
+
+The burning from the mithril outwards is the owner's.
+
+- **Veins turn to metal again only at the moment of being restored.** Until then a recovering gate's veins stay black cracks, so the last step shows.
+- **The restored moment lasts 6 seconds,** and only for a player who has had the gate in sight for 2. A gate that goes dark in sight burns over 8 seconds. One just come upon is drawn as it is.
+- **A dark gate on a planet lights 3 cells, not 8,** and grows back with its water; on the world map its glow dims the same way.
+- **Burn marks are only on planets,** as the Hall's floor is marble and nobody has fought there.
+- **A winner's water stays whole** while a gate recovers too, not only while it is dark.
+- **The maps show a gate as broken only while the server tells the client of it** (near the player). Farther ones look whole: the client can't know.

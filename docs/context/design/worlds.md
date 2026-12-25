@@ -91,7 +91,7 @@ All the numbers in this section are first guesses, to be tuned by eye.
 - A gate a character has gone through has orange water instead of blue, in the Hall and on the planet alike. Only going through counts, not seeing it. This belongs to the character for good and outlives a planet being remade.
 - **One of a planet's 8 gates is dark** (owner), the same for everyone on a server. Nobody it is dark for can go through it from either side: in the Hall it is only a floor to stand on. Relit, it recovers for an hour, lets everyone through, and 24 hours after that another goes dark. Which one comes from the server's own secret seed, so nobody can work it out.
 - **Crossing back into the Hall through a recovering gate teaches a rune** (owner): the first in its code the character doesn't know, once for each relighting.
-- **Dark gates work for whoever has won** (owner), though they look as broken, unless anyone in their group hasn't, logged out or not.
+- **Dark gates work for whoever has won** (owner), though they look as broken, unless anyone in their group hasn't, logged out or not. How they look is in [looks and sound](looks-sound.md).
 - **Nobody is stranded:** only one gate of 8 is ever dark, a character always knows where all 8 are, and nobody new to a planet arrives at a dark one.
 
 ## The Hall of Worlds
@@ -108,7 +108,7 @@ All the numbers in this section are first guesses, to be tuned by eye.
 ## Decided, not built
 
 - **The Astrolabe** (owner): an instrument in the Way Inn's foyer, the only place where a gate's code can be dialled. It sets where you step out of the inn: onto the Hall, directly opposite the chosen gate. A code that is no real gate keeps you in. Not dialling at the gates themselves. See [the endgame](../endgame.md).
-- **The rest of the dark gates (their look, guards, relighting them in play), the Astrolabe and an 8-rune address beyond the Hall** (owner): in [the endgame](../endgame.md), with its open questions.
+- **The rest of the dark gates (guards, relighting them in play), the Astrolabe and an 8-rune address beyond the Hall** (owner): in [the endgame](../endgame.md), with its open questions.
 - **Tides in the wilderness:** water there should follow the clock as it does on the world map.
 - **Lakes** where a river ends in a low point, instead of the river just stopping.
 - **Each world its own hue** for living land, green the most likely. The colours can already be turned, but every world has a turn of 0.
