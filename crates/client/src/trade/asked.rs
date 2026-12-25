@@ -8,8 +8,15 @@ use shared::protocol::{ClientMessage, TradeAsk};
 
 use super::markup::ASKED;
 use super::state::TradeWindow;
-use crate::connection::ToServer;
+use crate::connection::{ConnectionGone, ToServer};
 use crate::dom::{Dom, UiEvent, UiValue, document, top_strip};
+
+/// The connection has gone: nobody is asking any more.
+pub(super) fn nobody_asks(_: On<ConnectionGone>, mut window: ResMut<TradeWindow>) {
+    if window.asked.is_some() {
+        window.asked = None;
+    }
+}
 
 pub(super) fn spawn_asked(mut commands: Commands) {
     commands.spawn(document(&ASKED)).insert(top_strip());

@@ -60,6 +60,31 @@ fn pool(cells: &[(i64, i64)]) -> Level {
     level
 }
 
+/// Water frozen by a spell leaves the water round it as it was: no shore
+/// against the ice, no strip of floor beside it.
+#[test]
+fn water_runs_up_to_ice() {
+    let water = [(-1, 0), (0, 0), (1, 0), (-1, 1), (0, 1), (1, 1)];
+    let open = pool(&water);
+    let mut frozen = pool(&water);
+    frozen.set(1, 0, Cell::Ice);
+    for quarter in [(1.0, -1.0), (1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0)] {
+        for cell in [(0, 0), (0, 1), (1, 1)] {
+            let was = outline_at(&open, cell, quarter);
+            assert_eq!(outline_at(&frozen, cell, quarter), was, "{cell:?}");
+        }
+    }
+    let mut all_ice = pool(&[(0, 0)]);
+    for (x, y) in (-1..=1).flat_map(|y| (-1..=1).map(move |x| (x, y))) {
+        if (x, y) != (0, 0) {
+            all_ice.set(x, y, Cell::Ice);
+        }
+    }
+    all_ice.set(1, 1, Cell::Grass);
+    let (_, floor) = surfaces_near(&all_ice, (0, 0));
+    assert_eq!(floor, super::super::mesh::Surface::of_flat(Cell::Grass));
+}
+
 #[test]
 fn a_channel_is_narrow_and_curves_round_its_corner() {
     const NE: (f32, f32) = (1.0, -1.0);

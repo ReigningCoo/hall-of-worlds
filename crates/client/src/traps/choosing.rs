@@ -3,6 +3,7 @@
 //! `TrapAim` kept in step for `dungeon_map`'s clicks. Esc stops it before
 //! the system menu takes the key; moving stops it too.
 
+use bevy::input::InputSystems;
 use bevy::prelude::*;
 use shared::ability::Ability;
 use shared::id::Id;
@@ -10,6 +11,7 @@ use shared::id::Id;
 use super::asks::TrapAim;
 use super::set_panel::SetPanel;
 use crate::common::{OpenPanels, ProgressAsk, ProgressFill};
+use crate::dom::DomInput;
 use crate::player::{TakeStep, TravelTo};
 
 /// The choosing bar's key.
@@ -24,6 +26,15 @@ pub(super) enum Choosing {
     Disarm,
     /// Where to set carried `item`, perhaps after own trap `after`.
     Set { item: Id, after: Option<Id> },
+}
+
+/// Esc is taken once this frame's keys are read, and before the system menu
+/// sees it.
+pub(super) fn add(app: &mut App) {
+    app.add_systems(
+        PreUpdate,
+        stop_choosing.after(InputSystems).before(DomInput::Front),
+    );
 }
 
 /// While choosing: the ability shown as on (Set Trap's while its panel is up
@@ -69,7 +80,7 @@ pub(super) fn follow_aim(aim: Res<TrapAim>, mut choosing: ResMut<Choosing>) {
 
 /// Esc stops choosing, before the system menu takes the key; a step or a
 /// journey stops it too.
-pub(super) fn stop_choosing(
+fn stop_choosing(
     mut keys: ResMut<ButtonInput<KeyCode>>,
     mut choosing: ResMut<Choosing>,
     (mut steps, mut travel): (MessageReader<TakeStep>, MessageReader<TravelTo>),
@@ -85,3 +96,6 @@ pub(super) fn stop_choosing(
         *choosing = Choosing::Off;
     }
 }
+
+#[cfg(test)]
+mod tests;

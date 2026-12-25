@@ -54,6 +54,9 @@ fn panels_stay_on_the_screen() {
     // Too big to fit: the title bar stays.
     let big = Vec2::new(1000.0, 700.0);
     assert_eq!(on_screen(Vec2::new(50.0, 50.0), big, window), Vec2::ZERO);
+    // Too wide, it moves across until its close button, at the far end, shows.
+    let along = |x| on_screen(Vec2::new(x, 0.0), big, window).x;
+    assert_eq!((along(-150.0), along(-900.0)), (-150.0, -200.0));
 }
 
 #[test]

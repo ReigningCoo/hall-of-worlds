@@ -26,6 +26,9 @@ use crate::combat::{Act, Pending};
 /// `ClientMessage::Ferment`: the order kept for when it begins, and Ferment
 /// asked for like any ability, one at a time. Always stays.
 pub(super) fn ask_ferment(client: &mut Client, order: FermentOrder) -> bool {
+    if client.is_at(&Act::Ferment) {
+        return true;
+    }
     client.fermenting = Some(order);
     let asked = (client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. }));
     if !asked {

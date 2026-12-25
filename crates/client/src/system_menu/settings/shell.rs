@@ -23,7 +23,7 @@ static SETTINGS: Template = html!(
     "system_menu.settings",
     r#"
 <form id="settings">
-  <dialog id="layer" title="Settings" modal closable depth="1" width="50%" height="75%" hidden>
+  <dialog id="layer" title="Settings" modal closable depth="11" width="50%" height="75%" hidden>
     <tab-bar id="page">
       <option>Gameplay</option>
       <option>Controls</option>

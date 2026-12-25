@@ -14,6 +14,7 @@ use crate::dom::{GridShown, GridThing};
 mod aim;
 mod mark;
 mod place;
+mod restock;
 
 pub use aim::show_stock_aim;
 
@@ -21,7 +22,8 @@ pub(super) use mark::add;
 
 #[cfg(test)]
 use place::longest_side;
-use place::{first_place, landing, rows_for};
+use place::{Taken, rows_for};
+use restock::restocked;
 
 /// Where something held over a grid would land, with whose grid it is and its shape.
 pub type StockAimAt = (Id, (u8, u8), Shape);
@@ -32,6 +34,8 @@ pub struct StockGrid {
     pub with: Id,
     columns: u8,
     stock: Vec<Placed>,
+    /// How many things there are besides, with no room to show them.
+    more: usize,
     /// Things given, on their way, and where they were let go.
     gifts: Vec<Gift>,
     /// It needs drawing again.
@@ -71,10 +75,12 @@ pub struct StockOf(pub Id);
 impl StockGrid {
     /// Each thing in the first place it fits, oldest first.
     pub fn new(with: Id, columns: u8, items: &[Item]) -> Self {
+        let stock = restocked(columns, &[], items, &[]);
         Self {
             with,
             columns,
-            stock: restocked(columns, &[], items, &[]),
+            more: items.len().saturating_sub(stock.len()),
+            stock,
             gifts: Vec::new(),
             changed: true,
             filter: None,
@@ -124,7 +130,12 @@ impl StockGrid {
         Some((placed.x, placed.y))
     }
 
-    /// What is in it.
+    /// How many things there are that it has no room to show.
+    pub fn more(&self) -> usize {
+        self.more
+    }
+
+    /// What is in it, as far as it shows.
     pub fn items(&self) -> impl Iterator<Item = &Item> {
         self.stock.iter().map(|placed| &placed.item)
     }
@@ -133,6 +144,7 @@ impl StockGrid {
     /// given goes where it was let go if it fits, and the rest in the first place.
     pub fn heard(&mut self, items: &[Item]) {
         self.stock = restocked(self.columns, &self.stock, items, &self.gifts);
+        self.more = items.len().saturating_sub(self.stock.len());
         self.gifts.clear();
         self.changed = true;
     }
@@ -144,6 +156,7 @@ impl StockGrid {
             self.stock = placed;
             self.changed = true;
         }
+        self.more = 0;
         self.gifts.clear();
     }
 
@@ -151,16 +164,18 @@ impl StockGrid {
     /// for when it comes back from the server.
     pub fn gave(&mut self, gift: &HeldGift, node: &ComputedNode, transform: &UiGlobalTransform) {
         let wanted = cell_in_grid(gift.corner, node, transform);
-        let rest = others(&self.stock, gift.item);
-        let columns = self.columns;
+        let rest = self.taken_but(gift.item);
         let moved = self
             .stock
             .iter_mut()
             .find(|placed| placed.item.id == gift.item);
         if let Some(placed) = moved {
             let shape = placed.item.shape().turned(gift.rotation);
-            (placed.x, placed.y) = landing(columns, &rest, shape, wanted);
-            placed.rotation = gift.rotation;
+            // (With no room it stays as it was.)
+            if let Some(at) = rest.landing(shape, wanted) {
+                (placed.x, placed.y) = at;
+                placed.rotation = gift.rotation;
+            }
             self.changed = true;
         } else {
             self.gifts.push(Gift {
@@ -228,9 +243,14 @@ impl StockGrid {
         let item = theirs.map(|placed| &placed.item).or(from)?;
         let shape = item.shape().turned(gift.rotation);
         let wanted = cell_in_grid(gift.corner, node, transform);
-        let rest = others(&self.stock, gift.item);
-        let at = landing(self.columns, &rest, shape, wanted);
+        let at = self.taken_but(gift.item).landing(shape, wanted)?;
         Some((gift.to, at, shape))
+    }
+
+    /// The cells taken by everything in it but this.
+    fn taken_but(&self, item: Id) -> Taken {
+        let others = self.stock.iter().filter(|placed| placed.item.id != item);
+        Taken::of(self.columns, others)
     }
 }
 
@@ -239,53 +259,6 @@ fn cell_in_grid(corner: Vec2, node: &ComputedNode, transform: &UiGlobalTransform
     let (grid, _) = logical_rect(node, transform);
     let cell = ((corner - grid) / CELL).round();
     (cell.x as i32, cell.y as i32)
-}
-
-/// Everything in a grid but this.
-fn others(stock: &[Placed], item: Id) -> Vec<Placed> {
-    let others = stock.iter().filter(|placed| placed.item.id != item);
-    others.cloned().collect()
-}
-
-/// Oldest first. Things without a time are older than time was kept.
-fn oldest_first(items: &[Item]) -> Vec<&Item> {
-    let mut items: Vec<&Item> = items.iter().collect();
-    items.sort_by_key(|item| (item.made_at.map(|made| made.minute), item.id));
-    items
-}
-
-/// The grid after hearing what there is.
-fn restocked(columns: u8, old: &[Placed], items: &[Item], gifts: &[Gift]) -> Vec<Placed> {
-    // What was there stays where it was, as it is now: more may be known of it.
-    let mut stock: Vec<Placed> = old
-        .iter()
-        .filter_map(|placed| {
-            let item = items.iter().find(|item| item.id == placed.item.id)?;
-            Some(Placed {
-                item: item.clone(),
-                ..placed.clone()
-            })
-        })
-        .collect();
-    for item in oldest_first(items) {
-        if stock.iter().any(|placed| placed.item.id == item.id) {
-            continue;
-        }
-        let gift = gifts.iter().find(|gift| gift.item == item.id);
-        let rotation = gift.map_or(Rotation::None, |gift| gift.rotation);
-        let shape = item.shape().turned(rotation);
-        let (x, y) = match gift {
-            Some(gift) => landing(columns, &stock, shape, gift.wanted),
-            None => first_place(columns, &stock, shape),
-        };
-        stock.push(Placed {
-            item: item.clone(),
-            x,
-            y,
-            rotation,
-        });
-    }
-    stock
 }
 
 #[cfg(test)]

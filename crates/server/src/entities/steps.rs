@@ -72,7 +72,9 @@ pub(super) fn companion_moved(
         noises.push(companion_step(mob, tie.sneaking, level.snow_at(x, y)));
     }
     match tie.sneaking && was_spot != mob.spot {
-        true => shared::energy::sneak_move_energy(cost, was_spot.distance(mob.spot), mob.speed),
+        true => {
+            shared::energy::sneak_move_energy(cost, was_spot.fine_distance(mob.spot), mob.speed)
+        }
         false => cost,
     }
 }

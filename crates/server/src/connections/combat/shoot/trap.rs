@@ -54,6 +54,7 @@ pub(crate) fn loose_trap_shot(world: &mut ServerWorld, place: (SiteId, u32), sho
             launched: tick,
             along: 0,
             told: false,
+            watching: Vec::new(),
             way: Way::Out,
         },
         kind: CreatureKind::Human,

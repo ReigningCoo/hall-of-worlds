@@ -4,7 +4,7 @@ use bevy::prelude::*;
 use shared::protocol::ClientMessage;
 
 use super::ping::PING_EVERY;
-use super::{ServerConnection, ToServer};
+use super::{ConnectionGone, ServerConnection, ToServer};
 use crate::common::ServerClock;
 
 /// How much of what the clock is out by is put right at each answer.
@@ -32,6 +32,13 @@ pub(super) fn stop_game_time(clock: Res<ServerClock>, mut time: ResMut<Time<Virt
             time.unpause();
         }
     }
+}
+
+/// With no server nothing is paused, nor could be: game time goes on (behind
+/// the startup menu too), until the next welcome says.
+pub(super) fn nothing_paused(_: On<ConnectionGone>, mut clock: ResMut<ServerClock>) {
+    clock.paused = false;
+    clock.can_pause = false;
 }
 
 /// Puts the clock right from the server's latest answer. After `run_clock`, so
@@ -80,3 +87,6 @@ pub(super) fn send_local_pings(
         to_server.write(ToServer(ClientMessage::Ping { sent: now }));
     }
 }
+
+#[cfg(test)]
+mod tests;

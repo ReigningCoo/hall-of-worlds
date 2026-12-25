@@ -1,7 +1,7 @@
 //! What a connected `Client` can do: its position, speed, inventory and saving.
 
 use bevy::prelude::*;
-use shared::energy::{Energy, NORMAL_SPEED};
+use shared::energy::NORMAL_SPEED;
 use shared::id::Id;
 use shared::item::{Inventory, Item};
 use shared::protocol::{CharacterId, ServerLink, ServerMessage};
@@ -71,7 +71,7 @@ impl Client {
             activity: super::playtime::Activity::default(),
             vitals_told: None,
             bonused: Default::default(),
-            energy: Energy::default(),
+            energy: Default::default(),
             speed: NORMAL_SPEED,
             waiting: VecDeque::new(),
             served_at: None,
@@ -106,8 +106,7 @@ impl Client {
             reveal_pois: false,
             map: 0,
             hall_origin: 0,
-            last_step: None,
-            steps_done: 0,
+            steps: Default::default(),
             looking_up: Vec::new(),
             quest_seen: Default::default(),
             companions: Default::default(),
@@ -141,8 +140,7 @@ impl Client {
     /// sent next): steps the client took on the last one no longer count.
     pub(crate) fn changed_map(&mut self) {
         self.map += 1;
-        self.last_step = None;
-        self.steps_done = 0;
+        self.steps.on_new_map();
         self.waiting.clear();
         self.served_at = None;
         // The client forgets them too.
@@ -220,7 +218,8 @@ impl Client {
         if !self.unsaved {
             return;
         }
-        self.character.visit = self.visit.as_ref().map(Visit::save);
+        self.character.visit =
+            (self.waking_visit()).or_else(|| self.visit.as_ref().map(Visit::save));
         // In the inn they are kept by the home world, but saved with their own.
         world.storage.save_character(
             &id,

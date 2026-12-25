@@ -13,7 +13,7 @@ static POPUPS: Template = html!(
     "system_menu.connect_popups",
     r#"
 <form id="connect.certificate">
-  <dialog id="popup" title="Certificate" depth="2" hidden>
+  <dialog id="popup" title="Certificate" depth="12" hidden>
     <div width="480">
       <p class="medium">
         Paste in the server's certificate, from its Server Options or its
@@ -31,7 +31,7 @@ static POPUPS: Template = html!(
   </dialog>
 </form>
 <form id="connect.forget">
-  <dialog id="popup" title="Forget server" depth="2" hidden>
+  <dialog id="popup" title="Forget server" depth="12" hidden>
     <p id="words"/>
     <footer>
       <button id="forget" class="main">Yes, forget it</button>

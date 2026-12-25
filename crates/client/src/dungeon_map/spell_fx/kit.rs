@@ -51,6 +51,16 @@ impl FxKit {
     }
 }
 
+/// A cloud's material of `colour`, laid over what is behind it by its alpha.
+pub(super) fn mist_material(colour: LinearRgba) -> StandardMaterial {
+    StandardMaterial {
+        base_color: Color::LinearRgba(colour),
+        unlit: true,
+        alpha_mode: AlphaMode::Blend,
+        ..default()
+    }
+}
+
 /// A glowing material of `colour`, added onto what is behind it and seen from
 /// both sides: its own, for one shape to fade.
 pub(super) fn glow_material(colour: LinearRgba) -> StandardMaterial {

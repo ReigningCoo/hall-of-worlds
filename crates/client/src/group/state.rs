@@ -37,3 +37,9 @@ impl GroupPanel {
 /// name.
 #[derive(Resource, Default)]
 pub(super) struct Asked(pub(super) Option<(Id, String)>);
+
+/// The connection has gone since the last welcome: the group may have ended
+/// meanwhile, so the next one starts it again. (A welcome to another world
+/// doesn't: the server tells nothing of the group again then.)
+#[derive(Resource, Default)]
+pub(super) struct MayHaveEnded(pub(super) bool);

@@ -8,11 +8,12 @@
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use shared::ability::Ability;
-use shared::protocol::{Landed, ServerMessage};
+use shared::protocol::{ClientMessage, Landed, ServerMessage};
 
 use super::Running;
 use super::made_plan::Plan;
-use crate::connection::FromServer;
+use crate::common::TimeFree;
+use crate::connection::{FromServer, ToServer};
 use crate::notices::Notify;
 
 /// What a notice says when a run ends without the player asking.
@@ -24,6 +25,8 @@ pub struct RunNews<'w, 's> {
     from_server: MessageReader<'w, 's, FromServer>,
     time: Res<'w, Time>,
     notify: MessageWriter<'w, Notify>,
+    free: Res<'w, TimeFree>,
+    to_server: MessageWriter<'w, ToServer>,
 }
 
 impl RunNews<'_, '_> {
@@ -53,7 +56,9 @@ impl RunNews<'_, '_> {
                 Step::Stopped => return Some(self.stopped()),
             }
         }
-        if run.given_up(now) {
+        if run.given_up(now, self.free.0) {
+            // Nor may it begin later, unseen.
+            (self.to_server).write(ToServer(ClientMessage::WithdrawAbility));
             return Some(self.stopped());
         }
         changed.then_some(Some(run))

@@ -64,4 +64,8 @@ pub struct CompanionSave {
     /// its owner gave it, read in (`companions::given`). Empty for the rest.
     #[serde(default)]
     pub recipes: shared::recipe::RecipeBook,
+    /// A pet's stage of life, the furthest it has reached: it grows up and
+    /// then stays grown (owner). `None` until first kept, and for the rest.
+    #[serde(default)]
+    pub stage: Option<shared::livestock::Stage>,
 }

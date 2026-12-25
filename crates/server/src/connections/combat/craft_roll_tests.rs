@@ -9,7 +9,6 @@ use shared::cask::Toast;
 use shared::craft::Draft;
 use shared::crafting_bench::{Craft, new_tool};
 use shared::creature::Size;
-use shared::energy::Energy;
 use shared::glass::GlassColour;
 use shared::glassblowing::{GlassJob, GlassblowingOrder, Tool as GlassTool, glass_piece};
 use shared::id::Id;
@@ -57,7 +56,7 @@ fn tries(
         let grams = least + (most - least) * n / 199;
         let id = 1000 + u128::from(n);
         test.client.inventory = carried.clone();
-        test.client.energy = Energy::default();
+        test.client.energy = Default::default();
         glass_pottery_tests::give(test, piece(grams, id));
         test.send(&[ask(Id::for_test(id))]);
         received(test);

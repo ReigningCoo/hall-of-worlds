@@ -1,17 +1,19 @@
 //! What the server tells of the player's group into `common::OwnGroup`: its
 //! members and invites, members' Health and Mana (`Vitals` with a `who`),
 //! effects and places on the map, an invite for the player (the requester)
-//! and its going, the group ending, the companions shown down the left. Forgotten on logging out, losing the connection (the server tells
-//! it again on logging in) or playing another character.
+//! and its going, the group ending, the companions shown down the left.
+//! Forgotten on logging out, playing another character, or the first welcome
+//! after losing the connection (the server tells it again, if it hasn't
+//! ended).
 
 use bevy::prelude::*;
 use shared::companion::CompanionNews;
 use shared::group::GroupNews;
 use shared::protocol::ServerMessage;
 
-use super::state::Asked;
+use super::state::{Asked, MayHaveEnded};
 use crate::common::{GameView, OwnGroup, Session, ToldVitals};
-use crate::connection::FromServer;
+use crate::connection::{ConnectionGone, FromServer};
 
 /// Puts one piece of news into the group and the invite waiting.
 pub(super) fn apply(group: &mut OwnGroup, asked: &mut Asked, news: &GroupNews) {
@@ -61,12 +63,13 @@ pub(super) fn read_server(
     time: Res<Time>,
     mut group: ResMut<OwnGroup>,
     mut asked: ResMut<Asked>,
+    mut may_have_ended: ResMut<MayHaveEnded>,
 ) {
     for FromServer(message) in from_server.read() {
         match message {
             ServerMessage::Welcome { character, .. } => {
                 let me = character.map(|character| character.0);
-                if group.me != me {
+                if std::mem::take(&mut may_have_ended.0) || group.me != me {
                     *group = OwnGroup { me, ..default() };
                     asked.0 = None;
                 }
@@ -92,7 +95,18 @@ pub(super) fn read_server(
     }
 }
 
-/// Forgets the group on logging out or losing the connection.
+/// The connection has gone: an invite can't be answered any more, and the
+/// group, still shown, is told again after the next welcome if it is there.
+pub(super) fn doubt_when_gone(
+    _: On<ConnectionGone>,
+    mut asked: ResMut<Asked>,
+    mut may_have_ended: ResMut<MayHaveEnded>,
+) {
+    asked.0 = None;
+    may_have_ended.0 = true;
+}
+
+/// Forgets the group on logging out.
 pub(super) fn forget_when_gone(
     session: Res<Session>,
     view: Res<State<GameView>>,

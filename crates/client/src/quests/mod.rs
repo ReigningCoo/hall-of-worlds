@@ -19,18 +19,20 @@ mod poi_marks;
 mod read;
 mod sign_mesh;
 mod signs;
+mod way_to_inn;
 mod words;
 
 pub use book::{
     BossMarks, DoorMarkers, FindMarks, GateQuests, QuestBook, QuestPlanets, done_steps,
 };
 pub use dots::{LevelDots, OpenQuestLog, TrackedDots};
-pub use inn::{InnBook, InnDots, InnMarks, followed_quest};
+pub use inn::{InnBook, InnDots, InnMarks, InnWayBack, followed_quest};
 pub use inn_words::{
-    inn_objective, inn_reward_line, inn_said, inn_step_lines, inn_step_text, inn_title,
+    inn_objective, inn_reward_line, inn_said, inn_step_lines, inn_step_text, inn_title, inn_told,
 };
 pub use look::MarkLook;
 pub use poi_marks::QuestPois;
+pub use way_to_inn::{Whereabouts, way_to_garrick};
 pub use words::{giver_title, occupation_id, or_partly, plain, reward_line, step_lines};
 
 pub struct QuestsPlugin;
@@ -48,6 +50,7 @@ impl Plugin for QuestsPlugin {
             .init_resource::<InnBook>()
             .init_resource::<InnMarks>()
             .init_resource::<InnDots>()
+            .init_resource::<InnWayBack>()
             .init_resource::<FindMarks>()
             .init_resource::<LevelDots>()
             .init_resource::<TrackedDots>()

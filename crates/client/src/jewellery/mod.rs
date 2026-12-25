@@ -40,6 +40,7 @@ mod words;
 use bevy::prelude::*;
 
 use crate::common::PointerSystems;
+use crate::connection::{ForgetOn, OtherCharacter};
 use crate::dom::{DomInput, HoldObjects};
 
 /// Opens the Jewellery panel, or closes it if it is open (the Jewellery
@@ -52,11 +53,13 @@ pub struct JewelleryPlugin;
 impl Plugin for JewelleryPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<bench::Bench>()
+            .forget_panel::<bench::Bench>()
             .init_resource::<drag::BenchDrag>()
             .init_resource::<drag::BenchAim>()
             .init_resource::<spaces::SpaceIcons>()
             .init_resource::<here::Shop>()
             .init_resource::<designs::Designs>()
+            .forget_on::<OtherCharacter, designs::Designs>()
             .add_message::<OpenJewellery>()
             .add_systems(
                 PreUpdate,

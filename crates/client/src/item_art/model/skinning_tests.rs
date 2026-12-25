@@ -147,9 +147,10 @@ fn what_is_held_moves_with_the_hand_alone() {
         let held = &model.0.parts[bare.0.0.parts.len()..];
         assert!(!held.is_empty(), "{kind:?}");
         for (mesh, _) in held {
-            let mesh = meshes.get(mesh).expect("built");
-            let real = skinning(mesh).len() - 9;
-            for (_, joints, weights) in skinning(mesh).into_iter().take(real) {
+            // Corner by corner, its bounds' last.
+            let mesh = (meshes.get(mesh).expect("built").clone()).with_duplicated_vertices();
+            let real = skinning(&mesh).len() - 9;
+            for (_, joints, weights) in skinning(&mesh).into_iter().take(real) {
                 assert_eq!(usize::from(joints[0]), hand, "{kind:?}");
                 assert_eq!(weights[0], 1.0, "{kind:?}");
             }

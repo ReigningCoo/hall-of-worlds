@@ -3,13 +3,14 @@
 use super::sized_path::move_cost;
 use crate::clearance::{Other, RoomMap};
 use crate::movement::LevelWay;
-use crate::spot::Spot;
+use crate::spot::{FINE, Spot};
 
 /// The same route with corners cut: from each spot, straight on to the
 /// furthest later one that a single legal walk (no jump) reaches for no more
 /// than going through the spots between, priced along `way` for `rooms`'s
 /// size, so squeezes and slopes are never made worse. Jumps stay as they are.
-/// The first and last spots are kept.
+/// The first and last spots are kept. Costs are compared to the nearest unit
+/// up, as each piece of a leg rounds by itself.
 pub fn straighten_spots(way: &LevelWay, rooms: &RoomMap, spots: &[Spot]) -> Vec<Spot> {
     straighten_among(way, rooms, &[], spots)
 }
@@ -36,7 +37,7 @@ pub(super) fn straighten_among(
         while j + 1 < spots.len() {
             through = through.saturating_add(cost(spots[j], spots[j + 1]));
             match move_cost(way, rooms, others, (spots[i], spots[j + 1]), false) {
-                Some(direct) if direct <= through => j += 1,
+                Some(direct) if direct <= through.div_ceil(FINE).saturating_mul(FINE) => j += 1,
                 _ => break,
             }
         }

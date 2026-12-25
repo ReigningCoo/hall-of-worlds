@@ -6,11 +6,12 @@ use shared::protocol::{AnyQuest, InnEntry, LogEntry, QuestState};
 use shared::quest::QuestKind;
 
 use super::lines::{objectives, return_line};
-use crate::common::{GameView, Wording};
+use crate::common::{CurrentDungeon, GameView, Wording};
 use crate::dom::Dom;
 use crate::minimap::MinimapArea;
 use crate::quests::{
-    InnBook, MarkLook, QuestBook, followed_quest, inn_objective, inn_title, or_partly, plain,
+    InnBook, MarkLook, QuestBook, Whereabouts, followed_quest, inn_objective, inn_title, or_partly,
+    plain, way_to_garrick,
 };
 
 /// The gap between the minimap's picture and the box.
@@ -24,18 +25,21 @@ pub(super) struct Shown {
     inn: Option<InnEntry>,
     area: MinimapArea,
     playing: bool,
+    /// How far from Garrick, for the way back to him.
+    whereabouts: Whereabouts,
 }
 
 pub(super) fn show_tracked(
     (book, inn): (Res<QuestBook>, Res<InnBook>),
     wording: Res<Wording>,
     area: Res<MinimapArea>,
-    view: Res<State<GameView>>,
+    (view, dungeon): (Res<State<GameView>>, Res<CurrentDungeon>),
     mut dom: Dom,
     mut was: Local<Option<Shown>>,
 ) {
     let books = book.is_changed() || inn.is_changed();
-    if !(books || wording.is_changed() || area.is_changed() || view.is_changed()) && was.is_some() {
+    let moved = view.is_changed() || dungeon.is_changed();
+    if !(books || moved || wording.is_changed() || area.is_changed()) && was.is_some() {
         return;
     }
     let (entry, inn_entry) = match followed_quest(&book, &inn) {
@@ -48,6 +52,7 @@ pub(super) fn show_tracked(
         inn: inn_entry,
         area: *area,
         playing: *view.get() != GameView::Connecting,
+        whereabouts: Whereabouts::of(*view.get(), &dungeon),
     };
     if was.as_ref() == Some(&now) {
         return;
@@ -63,7 +68,7 @@ pub(super) fn show_tracked(
         write_out(entry, &wording.0, &mut dom);
     }
     if let Some(entry) = &now.inn {
-        write_out_inn(entry, &wording.0, &mut dom);
+        write_out_inn(entry, now.whereabouts, &wording.0, &mut dom);
     }
     *was = Some(now);
 }
@@ -91,19 +96,25 @@ fn write_out(entry: &LogEntry, lang: &shared::lang::Lang, dom: &mut Dom) {
 }
 
 /// Garrick's quest: its marker and name, the step to do now, and "Return to
-/// Garrick Tailor" with "?" once it is ready.
-fn write_out_inn(entry: &InnEntry, lang: &shared::lang::Lang, dom: &mut Dom) {
+/// Garrick Tailor" with "?" once it is ready. The story's quest: the way to
+/// him from here.
+fn write_out_inn(entry: &InnEntry, from: Whereabouts, lang: &shared::lang::Lang, dom: &mut Dom) {
     dom.empty("tracked/lines");
     let look = MarkLook::of_state(QuestKind::Normal, entry.state);
     let head = look.class().replace("mark-", "tracked/head_");
     dom.copy_template(&head, "tracked/lines", 0);
     dom.set_text("tracked/mark.0", format!(" {} ", look.glyph()));
     dom.set_text("tracked/name.0", inn_title(lang, entry.quest));
-    if let Some(line) = inn_objective(lang, entry) {
+    let story = entry.quest.is_story();
+    let line = match story {
+        true => way_to_garrick(lang, from).into_iter().next(),
+        false => inn_objective(lang, entry),
+    };
+    if let Some(line) = line {
         dom.copy_template("tracked/line", "tracked/lines", 0);
         dom.set_text("tracked/line.0", line);
     }
-    if entry.state == QuestState::Ready {
+    if entry.state == QuestState::Ready && !story {
         let ready = MarkLook::new(QuestKind::Normal, true);
         let template = ready.class().replace("mark-", "tracked/return_");
         dom.copy_template(&template, "tracked/lines", 0);

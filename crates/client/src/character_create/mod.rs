@@ -30,7 +30,15 @@ impl Plugin for CharacterCreatePlugin {
             .init_resource::<name::NameRolls>()
             .init_resource::<looks::PatternPictures>()
             .add_systems(Startup, screen::spawn_screen)
-            .add_systems(Update, (screen::bind_screen, form::show_screen).chain())
+            .add_systems(
+                Update,
+                (
+                    screen::bind_screen,
+                    form::show_screen,
+                    difficulty::close_requester,
+                )
+                    .chain(),
+            )
             .add_systems(
                 Update,
                 (

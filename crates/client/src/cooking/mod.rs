@@ -38,6 +38,7 @@ mod worker;
 use bevy::prelude::*;
 
 use crate::common::{FabSystems, PointerSystems};
+use crate::connection::{ForgetOn, OtherCharacter};
 use crate::dom::{DomInput, HoldObjects};
 
 /// Opens the Cooking panel, or closes it if it is open (the Cook ability
@@ -56,11 +57,13 @@ pub struct CookingPlugin;
 impl Plugin for CookingPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<bench::Bench>()
+            .forget_panel::<bench::Bench>()
             .init_resource::<drag::BenchDrag>()
             .init_resource::<drag::BenchAim>()
             .init_resource::<kitchen::Kitchens>()
             .init_resource::<spaces::SpaceIcons>()
             .init_resource::<recipes::Recipes>()
+            .forget_on::<OtherCharacter, recipes::Recipes>()
             .init_resource::<fab::CookAt>()
             .add_message::<OpenCooking>()
             .add_message::<ReadRecipe>()

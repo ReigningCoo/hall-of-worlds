@@ -9,6 +9,7 @@
 //! so game entities don't carry rendering components.
 
 // Split into files (`cargo xtask lint` keeps files small).
+mod aloft;
 mod assets;
 mod fade;
 mod flash;
@@ -24,6 +25,7 @@ mod turn;
 mod void_skin;
 mod xray;
 
+pub use aloft::Aloft;
 pub use assets::TokenAssets;
 use assets::base_radius;
 use assets::outline_width;

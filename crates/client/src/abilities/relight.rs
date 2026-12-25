@@ -6,9 +6,7 @@ use bevy::prelude::*;
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::protocol::{GateNews, RelightNews, ServerMessage};
 
-use crate::common::{
-    CancelledEnergy, OwnAbility, PlayerSpeed, ProgressAsk, ProgressFill, SpentEnergy,
-};
+use crate::common::{OwnAbility, PlayerSpeed, ProgressAsk, ProgressFill, WorkEnergy};
 use crate::connection::FromServer;
 
 /// The bar's key.
@@ -21,8 +19,7 @@ pub(super) fn show_relighting(
     mut own: ResMut<OwnAbility>,
     mut open: Local<bool>,
     mut asks: MessageWriter<ProgressAsk>,
-    mut spent: MessageWriter<SpentEnergy>,
-    mut cancelled: MessageWriter<CancelledEnergy>,
+    mut work: MessageWriter<WorkEnergy>,
 ) {
     let now = time.elapsed_secs_f64();
     for FromServer(message) in from_server.read() {
@@ -35,7 +32,7 @@ pub(super) fn show_relighting(
         match news {
             RelightNews::Started { ticks } => {
                 let seconds = f64::from(ticks) / ACTION_TICKS_PER_SECOND;
-                spent.write(SpentEnergy(ticks.saturating_mul(speed.0)));
+                work.write(WorkEnergy::Begun(ticks.saturating_mul(speed.0)));
                 *own = OwnAbility {
                     started: now,
                     lands: now + seconds,
@@ -58,7 +55,7 @@ pub(super) fn show_relighting(
                 // Unless the player called it off here, paying for that.
                 if own.is_winding_up(now) {
                     (own.lands, own.ready) = (now, now);
-                    cancelled.write(CancelledEnergy(0));
+                    work.write(WorkEnergy::CalledOff { penalty: 0 });
                 }
             }
             _ => {}

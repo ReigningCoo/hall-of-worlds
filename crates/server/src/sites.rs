@@ -24,6 +24,7 @@ mod generator;
 pub(crate) mod inn;
 mod keepers;
 mod key_place;
+mod killed;
 mod leave;
 mod levels;
 mod moves;
@@ -75,12 +76,14 @@ pub(crate) use inn::{
     InnMove, InnState, Litter, Restocked, clear_litter, close_empty_inns, close_own_room,
     dev_to_inn, enter_from_hall, follow_inn, hidden_in_own_room, in_inn, in_own_room, inn_poi,
     keep_own_room, leave_inn, move_inn, moved_in, out_of_inn, refuses_harm, restock_inns,
+    wake_killed,
 };
 use keepers::{NewKeepers, keepers_in_window, keepers_of};
 pub(crate) use keepers::{ShopTerms, keeper_building, near_shop, shop_terms, traded_with};
 pub(crate) use key_place::key_place;
+pub(super) use killed::killed;
 use leave::leave_for_poi;
-pub(super) use leave::{forget_site, killed, leave, leave_dungeon, put_out, use_exit};
+pub(super) use leave::{forget_site, leave, leave_dungeon, put_out, use_exit};
 use levels::{NewVisit, arrive_again, enter_level, fall_through};
 pub(super) use moves::{moved, refused, set_cell, teleport};
 use other_floors::{OtherFloor, floors_of, see_other_floors};

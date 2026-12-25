@@ -30,8 +30,7 @@ pub(super) fn turn_in(
         );
         return true;
     }
-    let book = &client.inn.tutorial.saved.book;
-    if book.taken != Some(quest) || !book.is_ready() {
+    if !client.inn.tutorial.saved.book.can_turn_in(quest) {
         return refuse(client, quest, QuestRefusal::NotReady);
     }
     let mut inventory = client.inventory.clone();
@@ -46,7 +45,7 @@ pub(super) fn turn_in(
     client.inventory = inventory;
     let saved = &mut client.inn.tutorial.saved;
     saved.book.turn_in(quest);
-    saved.tracked = false;
+    saved.stop_following(quest);
     client.unsaved = true;
     info!("{} handed in tutorial quest {quest:?}", client.in_log());
     client.update_speed(world.action_clock.ticks());

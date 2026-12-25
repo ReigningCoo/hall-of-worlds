@@ -25,8 +25,7 @@ mod screen;
 #[cfg(any(target_arch = "wasm32", test))]
 mod stage;
 mod takes_input;
-use crate::dom::DomInput;
-use crate::dom::{BuildLater, Dom, DrawObjects};
+use crate::dom::{BuildLater, ClosePopups, Dom, DomInput, DrawObjects};
 pub use bevy_pieces::{BevySettings, bevy_steps};
 pub use build_steps::{Step, build_in_steps};
 use frames::keep_frame_rate;
@@ -34,6 +33,7 @@ pub use marks::StartupMarks;
 #[cfg(target_arch = "wasm32")]
 pub use page::starting as page_starting;
 use screen::{bind_screen, spawn_screen, title_node};
+pub use takes_input::{TakesAllInput, takes_input};
 
 /// Built into the program, rather than loaded, to be there on the first frame.
 /// Cinzel Decorative Bold cut down to the letters of [`TITLE`] (see `ATTRIBUTION.md`).
@@ -83,9 +83,11 @@ impl Plugin for LoadingScreenPlugin {
                 // At the startup menu, the menu over the screen takes what it
                 // wants, as making a character does.
                 take_all_input
-                    .run_if(takes_input::takes_input)
+                    .run_if(takes_input)
+                    .in_set(TakesAllInput)
                     .after(InputSystems)
                     .after(PointerSystems)
+                    .before(ClosePopups)
                     .before(DomInput::Presses),
             )
             .add_systems(

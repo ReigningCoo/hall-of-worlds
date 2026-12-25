@@ -75,7 +75,8 @@ fn spawn_cell<'a>(grid: &'a mut ChildSpawnerCommands, cell: Cell, id: UiId) -> E
 
 fn spawn_character(grid: &mut ChildSpawnerCommands, listed: &ListedCharacter, index: usize) {
     let summary = &listed.summary;
-    let picture = portrait_look(listed.kind, &listed.appearance, &listed.worn);
+    let gender = listed.sheet.gender;
+    let picture = portrait_look(listed.kind, gender, &listed.appearance, &listed.worn);
     let id = UiId::new(FORM, "character").at(index);
     let mut cell = spawn_cell(grid, Cell::Character(summary.id), id);
     cell.with_children(|cell| {

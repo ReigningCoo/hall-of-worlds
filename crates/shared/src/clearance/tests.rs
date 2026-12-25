@@ -50,7 +50,8 @@ fn open_floor_is_free_for_everyone_who_fits() {
             passage,
             Passage {
                 squeeze_per_mille: 1000,
-                jumped: None
+                jumped: None,
+                flounders: false
             }
         );
     }
@@ -229,7 +230,8 @@ fn fences_are_thin_and_jumped() {
         gate,
         Passage {
             squeeze_per_mille: 1000,
-            jumped: None
+            jumped: None,
+            flounders: false
         }
     );
     // Standing in a fence's cell, beside the bar.
@@ -377,4 +379,68 @@ fn blockers_of_cells() {
             bar(middle, (-48, -120), (48, 60))
         ]
     );
+}
+
+#[test]
+fn a_line_between_two_gaps_goes_over_them() {
+    let mut level = room(4);
+    for (x, y) in [(0, 1), (1, 1), (0, 2), (1, 2)] {
+        level.set(x, y, Cell::Lava);
+    }
+    // Along the edge between two columns of lava, or all but along it.
+    let along = |to: Spot| check_segment(&level, Size::Tiny, Spot::new(120, 119), to);
+    assert_eq!(along(Spot::new(120, 600)), None);
+    assert_eq!(along(Spot::new(121, 600)), None);
+    assert_eq!(along(Spot::new(119, 600)), None);
+    // Beside a column of floor it is still a walk, and over one row a jump.
+    level.set(0, 1, Cell::Floor);
+    level.set(0, 2, Cell::Floor);
+    let beside = check_segment(&level, Size::Tiny, Spot::new(119, 119), Spot::new(119, 600));
+    assert_eq!(beside.unwrap().jumped, None);
+    for x in [0, 1] {
+        level.set(x, 1, Cell::Lava);
+        level.set(x, 2, Cell::Floor);
+    }
+    let over = check_segment(&level, Size::Tiny, Spot::new(120, 119), Spot::new(120, 480));
+    assert_eq!(over.unwrap().jumped, Some((1, 1)));
+}
+
+#[test]
+fn anyone_out_of_their_depth_gets_along_slowly() {
+    let mut level = room(4);
+    for x in -2..=2 {
+        for y in -4..=4 {
+            level.set(x, y, Cell::Water);
+        }
+    }
+    let go = |from, to| check_segment(&level, Size::Medium, from, to);
+    // From the middle of the water, on through it and out.
+    let on = go(m(0, 0), m(1, 0)).unwrap();
+    assert!(on.flounders && on.jumped.is_none());
+    assert!(go(m(0, 0), m(0, 0).offset(3, -2)).unwrap().flounders);
+    assert!(go(m(1, 0), m(3, 0)).unwrap().flounders);
+    // Never in from the side, nor any room to stand there.
+    assert_eq!(go(m(3, 0), m(2, 0)), None);
+    assert_eq!(go(m(0, 0), m(0, 0)), None);
+    // Nor on into lava or a hole.
+    for other in [Cell::Lava, Cell::Hole] {
+        level.set(1, 0, other);
+        assert_eq!(check_segment(&level, Size::Medium, m(0, 0), m(1, 0)), None);
+    }
+}
+
+#[test]
+fn walks_pass_through_the_cells_between() {
+    let passed = |from, to| {
+        let cells = cells_passed(from, to).into_iter().map(Spot::cell);
+        cells.collect::<Vec<_>>()
+    };
+    assert_eq!(passed(m(0, 0), m(2, 0)), [(1, 0)]);
+    assert_eq!(passed(m(2, 0), m(0, 0)), [(1, 0)]);
+    assert!(passed(m(0, 0), m(1, 0)).is_empty());
+    // A diagonal through a corner only touches the cells beside it.
+    assert!(passed(m(0, 0), m(1, 1)).is_empty());
+    assert!(passed(m(0, 1), m(1, 0)).is_empty());
+    // Going well through one on the way.
+    assert_eq!(passed(m(0, 0).offset(60, 0), m(1, 1)), [(1, 0)]);
 }

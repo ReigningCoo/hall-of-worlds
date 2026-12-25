@@ -11,9 +11,14 @@ use super::markup::TRADE;
 use super::state::TradeWindow;
 use crate::common::{Action, GameView, Preferences, Session, Trading};
 use crate::connection::ToServer;
-use crate::dom::{UiEvent, UiValue, document, top_strip};
+use crate::dom::{Dom, UiEvent, UiValue, document, top_strip};
 use crate::inventory::OpenCharacter;
 use crate::widgets::{ButtonPressed, UiId};
+
+/// How many frames after opening it comes in front of the inventory, which is
+/// asked for with it and opens in front of what is open already: by then it
+/// has been built.
+const FRONT_AFTER: u8 = 3;
 
 /// Spawns the window's document.
 pub(super) fn open_window(window: &mut TradeWindow, commands: &mut Commands) {
@@ -24,7 +29,20 @@ pub(super) fn open_window(window: &mut TradeWindow, commands: &mut Commands) {
     window.own_holder = None;
     window.shops.clear();
     window.just_opened = true;
+    window.front_in = FRONT_AFTER;
     window.dirty = true;
+}
+
+/// Brings the window in front of the inventory opened with it, so that its
+/// Selling box can be dragged to where the two overlap.
+pub(super) fn come_in_front(mut window: ResMut<TradeWindow>, mut dom: Dom) {
+    if window.document.is_none() || window.front_in == 0 {
+        return;
+    }
+    window.front_in -= 1;
+    if window.front_in == 0 {
+        dom.raise("trade/panel");
+    }
 }
 
 /// Despawns it, closing any trade open.

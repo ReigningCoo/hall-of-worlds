@@ -62,6 +62,8 @@ impl InnQuest {
         };
         match self {
             Self::Welcome => {}
+            // Nothing to do but ask him, so it is ready from the start.
+            Self::BrokenGates => {}
             Self::Room => {
                 chapter.chest = vec![
                     Gift::Item(crate::item::ItemKind::Belt),

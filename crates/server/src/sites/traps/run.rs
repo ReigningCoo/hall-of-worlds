@@ -1,8 +1,9 @@
-//! Traps every tick (traps plan PR 4): sequences' traps going off when due
+//! Traps every tick (traps plan PR 4): traps gone off since the last for one
+//! player reaching the others (`catches.rs`), sequences' traps going off when due
 //! (each checked again: one gone, spent or made safe since does nothing),
 //! the held struggling (`holds.rs`), and each site level's mobs' moves into
 //! a trap's cell (`stepped.rs`), fire reaching flaming traps and burning
-//! (`fire.rs`), snares in the wilderness hunting (`hunt.rs`). The
+//! (`fire.rs`), bursts told to those who see them (`burst.rs`), snares in the wilderness hunting (`hunt.rs`). The
 //! wilderness's mobs set off nothing yet.
 
 use std::collections::BTreeMap;
@@ -16,11 +17,23 @@ use crate::storage::SiteId;
 /// Every tick: what traps do.
 pub(crate) fn run_traps(clients: &mut [Client], world: &mut ServerWorld) {
     let now = TrapNow::of(world);
+    reach_others(world, clients, now);
     go_on(world, clients, now);
     super::fire::run_fire(world, clients, now);
     struggle(world, clients, now);
     watch_mobs(world, clients, now);
     super::hunt::hunt(world, now);
+    super::burst::tell_bursts(world, clients, now);
+    // Whatever went off here was tried on every player at once.
+    world.traps.reaching.clear();
+}
+
+/// Traps that went off for one player, as their message was answered, reach
+/// everyone else there.
+fn reach_others(world: &mut ServerWorld, clients: &mut [Client], now: TrapNow) {
+    for one in std::mem::take(&mut world.traps.reaching) {
+        super::catches::catch_others(world, clients, &one, now);
+    }
 }
 
 /// Sequences' traps due by `now` go off.

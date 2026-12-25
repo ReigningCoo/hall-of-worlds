@@ -3,7 +3,7 @@ use crate::dungeon::{Cell, Level};
 use crate::noise::{Loudness, Noise, Source};
 use crate::spot::{CELL_SPAN, Spot};
 
-use super::{LISTEN_CELLS, Listener, MOST_KEY, SoundClass, best_share, gather};
+use super::{LISTEN_CELLS, Listener, MOST_KEY, SoundClass, WORK_KEY, best_share, gather};
 
 /// An open room 60 × 3 cells, its middle row y = 1.
 fn room() -> Level {
@@ -52,6 +52,9 @@ fn only_those_near_the_player_listen() {
 fn a_noise_has_its_class_and_a_blow_its_loudness() {
     let door = Noise::new(Source::Door, at(0));
     assert_eq!(SoundClass::of(&door), SoundClass::Door);
+    let work = SoundClass::of(&Noise::new(Source::Work, at(0)));
+    assert_eq!(work, SoundClass::Key(WORK_KEY.into()));
+    assert!(work.is_fit());
     for loudness in [
         Loudness::Silent,
         Loudness::Quiet,

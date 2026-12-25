@@ -55,6 +55,6 @@ pub(super) fn land_moromi(client: &mut Client, world: &mut ServerWorld) -> bool 
         return false;
     }
     let (stayed, cost) = start_press(client, world);
-    client.energy.spend(tick, client.speed, cost);
+    client.energy.work(tick, client.speed, cost);
     stayed
 }

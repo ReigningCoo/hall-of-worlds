@@ -146,6 +146,7 @@ Every creature is a 3D model made in code from its body in the shared rules, so 
 - **The same count of rings on every body** (10 a trunk, 8 a head) so that a shapeshifter can pass smoothly from any body to any other.
 - **Smooth bodies, hard gear:** skins are one blended surface, shaded smoothly. What is worn is soft or hard by its make and not by where it is worn: cloth, leather, padding and mail are smooth, while plate, scales and fittings keep their edges.
 - **Limits:** an animal's skin takes at most about three times the triangles plain tubes would, and a model is built in milliseconds, so crowds are cheap.
+- **Memory:** a model's meshes are kept only on the graphics card, and a model nothing has shown for a minute is dropped, so a phone or tablet can hold a room full of people.
 - **Turning:** a creature turns to its new heading at two turns a second, at once under Reduce Motion.
 
 ### Animals

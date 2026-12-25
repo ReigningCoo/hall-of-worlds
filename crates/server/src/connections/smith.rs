@@ -29,6 +29,9 @@ mod smithy;
 /// `ClientMessage::Smith`: the order kept for when it begins, and Smith
 /// asked for like any ability, one at a time. Always stays.
 pub(super) fn ask_smith(client: &mut Client, mut order: SmithingOrder) -> bool {
+    if client.is_at(&Act::Smith) {
+        return true;
+    }
     order.count = order.count.max(1);
     client.smithing = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {

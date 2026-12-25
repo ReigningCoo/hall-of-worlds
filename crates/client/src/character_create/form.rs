@@ -126,17 +126,20 @@ pub(super) fn read_choices(
 }
 
 /// The kind's own looks to choose from, again whenever the kind or gender
-/// changes.
+/// changes, or the screen opens afresh: the last draft's choices are gone.
 pub(super) fn fill_looks(
     mut commands: Commands,
     draft: Res<Draft>,
+    (making, refused): (Res<MakingCharacter>, Res<CharacterRefused>),
     looks_box: Single<Entity, With<LooksBox>>,
     mut pictures: ResMut<PatternPictures>,
     mut images: ResMut<Assets<Image>>,
     mut shown_for: Local<Option<(shared::creature::CreatureKind, shared::gender::Gender)>>,
 ) {
     let now = (draft.kind, draft.gender);
-    if *shown_for == Some(now) {
+    // (Runs only while making one.)
+    let afresh = making.is_changed() && refused.0.is_none();
+    if *shown_for == Some(now) && !afresh {
         return;
     }
     *shown_for = Some(now);

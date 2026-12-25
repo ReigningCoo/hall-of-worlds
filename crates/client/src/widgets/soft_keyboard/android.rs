@@ -10,10 +10,15 @@ use bevy::android::android_activity::input::{
     ImeOptions, InputType, TextInputAction, TextInputState, TextSpan,
 };
 
+use super::asked::Asked;
 use super::{Key, Rect, chars_before, utf16};
 
 /// Keys pressed on the keyboard, which the game's own keys don't see.
 static KEYS: Mutex<Vec<Key>> = Mutex::new(Vec::new());
+
+/// What it was last told to hold: it does so on Java's own thread, a while
+/// after.
+static ASKED: Mutex<Asked> = Mutex::new(Asked::nothing());
 
 /// The keyboard is raised by focus (`raise`), not by where boxes are.
 pub fn set_boxes(_places: Vec<Rect>) {}
@@ -40,6 +45,9 @@ pub fn raise(wanted: bool) {
     }
 }
 
+/// The game's own keys always reach it.
+pub fn keep_keys(_wanted: bool) {}
+
 /// What the box says, with its selection from `anchor` to `caret` (in
 /// characters). Left alone when the keyboard already has it, as setting it
 /// again would interrupt a word being typed.
@@ -49,9 +57,12 @@ pub fn show_text(text: &str, anchor: usize, caret: usize) {
     };
     let (start, end) = (utf16(text, anchor) as usize, utf16(text, caret) as usize);
     let now = app.text_input_state();
-    if now.text == text && (now.selection.start, now.selection.end) == (start, end) {
+    let mut asked = ASKED.lock().expect("never poisoned");
+    let same = now.text == text && (now.selection.start, now.selection.end) == (start, end);
+    if same && !asked.waiting() {
         return;
     }
+    asked.ask(text, &now.text);
     app.set_text_input_state(TextInputState {
         text: text.to_owned(),
         selection: TextSpan { start, end },
@@ -61,10 +72,11 @@ pub fn show_text(text: &str, anchor: usize, caret: usize) {
 
 /// What has been typed there, if it differs from `current`, and where the
 /// caret is now, in characters (Java counts in UTF-16 units). A new line break
-/// is Return.
+/// is Return. Nothing while it hasn't yet taken what the box says.
 pub fn typed(current: &str) -> Option<(String, usize)> {
     let state = ANDROID_APP.get()?.text_input_state();
-    if state.text == current {
+    let done = ASKED.lock().expect("never poisoned").done(&state.text);
+    if !done || state.text == current {
         return None;
     }
     if state.text.matches('\n').count() > current.matches('\n').count() {

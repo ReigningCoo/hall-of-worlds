@@ -7,6 +7,7 @@ use bevy::prelude::*;
 use super::edit::{Edited, Motion};
 use super::layout::Labels;
 use super::lines::by_line;
+use super::soft::Told;
 use super::{Cursor, PressedThisFrame, SoftKeyPressed, TextBox, TextEdited, TextFocus, allowed};
 use crate::common::{Action, Preferences};
 use crate::widgets::{ButtonPressed, clipboard, soft_keyboard};
@@ -173,7 +174,7 @@ pub(in crate::widgets) fn take_text(
     mut keys: ResMut<ButtonInput<KeyCode>>,
     mut edited_boxes: MessageWriter<TextEdited>,
     mut soft_keys: MessageWriter<SoftKeyPressed>,
-    mut told_soft_keyboard: Local<(Option<Entity>, Edited)>,
+    mut told: Local<Told>,
     mut held: ResMut<Held>,
     (preferences, labels): (Res<Preferences>, Labels),
     time: Res<Time<Real>>,
@@ -206,11 +207,13 @@ pub(in crate::widgets) fn take_text(
     }
     let pasted = clipboard::arrived();
     let Some(entity) = focus.0 else {
+        told.forget();
         typed.iter().for_each(|key| held.follow(key));
         return;
     };
     let Ok((mut text_box, mut cursor)) = boxes.get_mut(entity) else {
         focus.0 = None;
+        told.forget();
         return;
     };
 
@@ -243,26 +246,11 @@ pub(in crate::widgets) fn take_text(
     {
         edited.insert(&allowed(&pasted, rules.digits_only, rules.multiline));
     }
-    if edited == before
-        && !rules.read_only
-        && let Some((typed, caret)) = soft_keyboard::typed(&edited.text)
-    {
-        // The browser's hidden input, typed into on a device without keys.
-        // It counts characters, not places. What the box doesn't keep is put
-        // right there too.
-        edited.text = text_box.keeps(&typed);
-        if edited.text != typed {
-            told_soft_keyboard.0 = None;
-        }
-        let byte = edited.text.char_indices().nth(caret);
-        edited.caret = edited.place_of_byte(byte.map_or(edited.text.len(), |(at, _)| at));
-        edited.anchor = edited.caret;
+    // Typed on a phone's own keyboard, or in the browser's hidden input.
+    if edited == before {
+        told.take(entity, &mut edited, rules, soft_keyboard::typed);
     }
-    if told_soft_keyboard.0 != Some(entity) || told_soft_keyboard.1 != edited {
-        let chars = |place| edited.text[..edited.byte(place)].chars().count();
-        soft_keyboard::show_text(&edited.text, chars(edited.anchor), chars(edited.caret));
-        *told_soft_keyboard = (Some(entity), edited.clone());
-    }
+    told.tell(entity, &edited);
     if keep(edited, &mut text_box, &mut cursor, now) {
         edited_boxes.write(TextEdited(entity));
     }

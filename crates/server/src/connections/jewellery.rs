@@ -33,6 +33,9 @@ mod shop;
 /// `ClientMessage::Jewellery`: the order kept for when it begins, and
 /// Jewellery asked for like any ability, one at a time. Always stays.
 pub(super) fn ask_jewellery(client: &mut Client, mut order: JewelleryOrder) -> bool {
+    if client.is_at(&Act::Jewellery) {
+        return true;
+    }
     order.count = order.count.max(1);
     client.jewellery = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {

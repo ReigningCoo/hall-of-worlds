@@ -25,9 +25,7 @@ pub(crate) fn stagger_mob(
         return false;
     };
     one.energy.spend(tick, one.speed, energy);
-    if let Some(pending) = one.fight.pending.as_mut() {
-        pending.lands_at += ticks_for(energy, one.speed);
-    }
+    one.fight.put_off(ticks_for(energy, one.speed));
     // One that was due acts when it now can; one at rest stays at rest.
     let due = one.next_due(tick);
     if population.due.iter().any(|&(_, id)| id == mob) {

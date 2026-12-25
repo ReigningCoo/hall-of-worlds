@@ -3,7 +3,7 @@
 
 group-not-online = { $name } is not online.
 group-not-leader = Only the group's leader can do that.
-group-full = The group is full: { $size } at most, invites counted.
+group-full = The group is full: { $size } at most, invites and hirelings counted.
 group-in-group = { $name } is in a group already.
 group-invited-already = { $name } has an invite waiting already.
 group-yourself = You can't do that to yourself.

@@ -1,4 +1,5 @@
 use super::*;
+use crate::body::{Feet, Layout};
 use crate::creature::CreatureKind;
 use crate::hit_location::Striker;
 use crate::rng::Seed;
@@ -46,6 +47,18 @@ fn every_kind_strikes_with_something_and_people_with_fists() {
         assert_eq!(kind.kick_with(), Natural::Foot);
     }
     assert_eq!(CreatureKind::Horse.kick_with(), Natural::Hooves);
+}
+
+#[test]
+fn everything_hoofed_kicks_with_its_hooves() {
+    for kind in CreatureKind::ALL {
+        let hoofed = Layout::of(kind).is_some_and(|body| body.parts.feet == Feet::Hooves);
+        let kicks = kind.kick_with() == Natural::Hooves;
+        assert_eq!(kicks, hoofed, "{kind:?}");
+        if kind.natural_weapons().contains(&Natural::Hooves) {
+            assert!(kicks, "{kind:?}");
+        }
+    }
 }
 
 #[test]

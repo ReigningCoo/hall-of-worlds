@@ -2,7 +2,9 @@
 //! `TALK_CELLS` of them in the player's own instance. Garrick tells what he
 //! has to offer; any of the staff counts for a step that waits to talk to
 //! their job (`Deed::TalkedTo`), and hands over what the quest gives then
-//! (the cook's eggs and scroll).
+//! (the cook's eggs and scroll). The story's quest is only to ask Garrick, so
+//! talking to him hands it in: he walks off, and shouldn't have to be caught
+//! again once he has been heard.
 
 use shared::id::Id;
 use shared::mob::Occupation;
@@ -12,6 +14,7 @@ use shared::tutorial::{Deed, Gift, TutorialStage};
 
 use super::gifts::gift_items;
 use super::news::tell;
+use super::turn_in::turn_in;
 use crate::ServerWorld;
 use crate::connections::Client;
 
@@ -62,15 +65,16 @@ pub(super) fn talk(client: &mut Client, world: &mut ServerWorld, id: Id) -> bool
     {
         hand_out(client, world, quest, occupation);
     }
-    let offer = (occupation == Occupation::Innkeeper)
-        .then(|| offer(client.inn.tutorial.saved.book.stage()))
-        .flatten();
+    let garrick = occupation == Occupation::Innkeeper;
+    let mut book = client.inn.tutorial.saved.book.clone();
+    let asked = book.story.filter(|&quest| garrick && book.turn_in(quest));
+    let offer = garrick.then(|| offer(book.stage())).flatten();
     let news = InnNews::Talk {
         mob: id,
         occupation,
         offer,
     };
-    tell(client, news)
+    tell(client, news) && asked.is_none_or(|quest| turn_in(client, world, quest, false))
 }
 
 /// What Garrick says of where the player stands.

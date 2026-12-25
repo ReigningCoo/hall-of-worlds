@@ -52,6 +52,8 @@ mod display;
 mod door_signs;
 mod drawn_ground;
 mod dungeon;
+#[cfg(test)]
+pub mod esc_for_test;
 mod fab;
 mod facing;
 mod footfall;
@@ -116,10 +118,10 @@ pub use clock::{CropGrowthShift, GameClock, HerbGrowthShift, NIGHT_LIGHT, Server
 pub use coins::Metal;
 pub use coins::{CoinPiece, coin_pieces, coins_words, show_coins};
 pub use creatures::{
-    AbilitiesPage, AtStage, Attacked, CancelledEnergy, CarryLimit, CharacterRefused, Companioned,
-    Dressing, EscortGait, Flies, MakesCharacters, MakingCharacter, Occupied, Other, PlayerGait,
+    AbilitiesPage, AtStage, Attacked, CarryLimit, CharacterRefused, Companioned, Dressing,
+    EscortGait, Flies, MakesCharacters, MakingCharacter, Occupied, Other, PlayerGait,
     PlayerMoveCost, PlayerSize, PlayerSpeed, Rummaging, SkillsPage, Sneaks, SpellsPage,
-    SpentEnergy,
+    SpentEnergy, TimeFree, WorkEnergy,
 };
 pub use debug::{
     CreateMobOrder, DebugInfo, DebugTools, DetectMonsters, FreezeMobs, FurnitureClicked, GodMode,
@@ -152,7 +154,7 @@ pub use kind_words::kinds_words;
 pub use lightning::{BoltStruck, Lightning, LightningStrike};
 pub use local_time::{local_date_time, local_hour_minute, unix_now};
 pub use login::{AccountDiscord, AccountEmail, LoggingIn, LoginChoice, LoginProvider};
-pub use lying::{Fallen, KnockedOut, Lying, Vanishing};
+pub use lying::{Abed, BED_TOP_SHARE, Fallen, KnockedOut, Lying, Vanishing};
 #[cfg(not(target_arch = "wasm32"))]
 pub use map::in_map_measure;
 pub use map::{

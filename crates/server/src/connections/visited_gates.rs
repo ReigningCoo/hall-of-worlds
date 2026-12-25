@@ -7,6 +7,11 @@ use shared::protocol::ServerMessage;
 use super::Client;
 
 impl Client {
+    /// Whether the player has gone through this Hall gate, either way.
+    pub(crate) fn has_been_through(&self, place: shared::hall::GatePlace) -> bool {
+        self.gates.contains(&place.number())
+    }
+
     /// The player has gone through the gates of Hall gate `place` (a
     /// `GatePlace::number`): remembered, and the client told if it is new.
     /// `false` if the client has gone.

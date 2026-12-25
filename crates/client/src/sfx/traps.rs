@@ -55,6 +55,10 @@ pub(super) fn trap_sounds(message: &ServerMessage) -> Vec<TrapSound> {
     let here = |key: &str| vec![TrapSound::Here(key.to_owned())];
     match message {
         ServerMessage::Spell(SpellNews::TrapBurst(burst)) => {
+            if burst.seconds < burst.burst.seconds() {
+                // Come upon after it went off: seen, not heard again.
+                return Vec::new();
+            }
             let Some(&(x, y)) = burst.cells.get(burst.cells.len() / 2) else {
                 return Vec::new();
             };

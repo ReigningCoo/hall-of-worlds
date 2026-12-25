@@ -547,8 +547,12 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
                 state: super::QuestState::Taken,
                 counts: vec![1, 0, 0],
             }],
-            tracked: true,
+            tracked: Some(crate::tutorial::InnQuest::Hall),
         })),
+        ServerMessage::Quest(super::QuestNews::Inn(super::InnNews::Began(
+            crate::tutorial::InnQuest::BrokenGates,
+        ))),
+        ServerMessage::Quest(super::QuestNews::Inn(super::InnNews::WayBack(Some((7, 9))))),
         ServerMessage::Quest(super::QuestNews::Inn(super::InnNews::Markers(vec![(
             Id::for_test(6),
             super::Marker::Ready(crate::quest::QuestKind::Normal),

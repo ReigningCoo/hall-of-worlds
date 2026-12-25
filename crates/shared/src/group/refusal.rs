@@ -9,7 +9,7 @@ pub enum GroupRefusal {
     NotOnline { name: String },
     /// Only the leader may do that.
     NotLeader,
-    /// The group is full, pending invites counted.
+    /// The group is full, pending invites and members' hirelings counted.
     Full { size: u8 },
     /// They are in a group already.
     InGroup { name: String },

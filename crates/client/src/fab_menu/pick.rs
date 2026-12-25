@@ -9,7 +9,7 @@ use super::also_here;
 use super::geometry::Zone;
 use super::layout::is_group;
 use super::state::{Mode, Using};
-use crate::common::{FabChosen, FabMenu, FabState, TouchGesture, UiPointer};
+use crate::common::{FabChosen, FabMenu, FabState, TouchGesture, UiPointer, in_interface};
 
 /// How long the pointer rests on a group item before its submenu opens.
 const SUBMENU_REST: f32 = 0.2;
@@ -33,6 +33,7 @@ const DIGITS: [KeyCode; 10] = [
 ];
 
 /// What a frame of using the menu came to.
+#[derive(Debug, PartialEq, Eq)]
 enum Outcome {
     Stay,
     Close,
@@ -46,7 +47,7 @@ pub fn use_menu(
     mut mouse: ResMut<ButtonInput<MouseButton>>,
     mut keys: ResMut<ButtonInput<KeyCode>>,
     gesture: Res<TouchGesture>,
-    pointer: Res<UiPointer>,
+    (pointer, scale): (Res<UiPointer>, Res<UiScale>),
     mut menu: ResMut<FabMenu>,
     mut using: ResMut<Using>,
     mut chosen: MessageWriter<FabChosen>,
@@ -57,7 +58,17 @@ pub fn use_menu(
     let dt = time.delta_secs();
     using.open_for += dt;
     let items = menu.items.clone();
-    let under = pointer.0.map(|at| using.under(&items, at));
+    let holding = using.finger && using.mode == Mode::Held;
+    let at = match holding {
+        true => {
+            if let Some(finger) = gesture.first_finger {
+                using.finger_at = in_interface(finger, &scale);
+            }
+            Some(using.finger_at)
+        }
+        false => pointer.0,
+    };
+    let under = at.map(|at| using.under(&items, at));
     follow_pointer(
         &mut using,
         &items,
@@ -89,7 +100,7 @@ pub fn use_menu(
                 false => !mouse.pressed(MouseButton::Right),
             };
             if let_go {
-                outcome = let_go_at(&mut using, under.as_ref(), pointer.0);
+                outcome = let_go_at(&mut using, under.as_ref(), at);
             }
         }
         Mode::Clicked if right => outcome = Outcome::Close,
@@ -134,23 +145,25 @@ fn follow_pointer(
     }
 }
 
-/// A held press or finger let go: on an item picks it; where it was pressed
-/// (or the centre) leaves the menu open for a click; anywhere else closes it.
+/// A held press or finger let go: where it was pressed (or the centre) leaves
+/// the menu open for a click, even if an item is there, as one is when the
+/// menu is pushed in from the window's edge; on an item picks it; anywhere
+/// else closes it.
 fn let_go_at(
     using: &mut Using,
     under: Option<&(Zone, Option<String>)>,
     at: Option<Vec2>,
 ) -> Outcome {
-    if let Some((_, Some(key))) = under {
-        return Outcome::Pick(key.clone());
-    }
     let near = at.is_none_or(|at| at.distance(using.point) <= STAY_SLOP);
     let centre = matches!(under, Some((Zone::Centre, _)));
     if near || centre {
         using.mode = Mode::Clicked;
         return Outcome::Stay;
     }
-    Outcome::Close
+    match under {
+        Some((_, Some(key))) => Outcome::Pick(key.clone()),
+        _ => Outcome::Close,
+    }
 }
 
 /// Picks an item: a group opens its submenu, "Also here" switches the menu,
@@ -195,3 +208,6 @@ pub fn close(menu: &mut FabMenu, using: &mut Using) {
     menu.items.clear();
     *using = Using::default();
 }
+
+#[cfg(test)]
+mod tests;

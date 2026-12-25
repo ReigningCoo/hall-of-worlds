@@ -28,6 +28,9 @@ impl Client {
             account: kept.1,
             world: kept.2,
             makes_characters: kept.3,
+            // Goes on: the client counts the maps it has been told of over
+            // the whole connection, and its moves say which they are on.
+            map: self.map,
             // The player's default for a new one, never Ironman.
             difficulty: self.difficulty.map(Difficulty::for_existing),
             ..fresh
@@ -36,7 +39,7 @@ impl Client {
 
     /// Disconnects it: the player leaves their level, and the character is
     /// saved.
-    pub(super) fn disconnect(&mut self, world: &mut ServerWorld) {
+    pub(crate) fn disconnect(&mut self, world: &mut ServerWorld) {
         self.gone = true;
         // Saved at this tick even if nothing else has changed, for a deadly
         // poison to wait from (`wait_poisons`).

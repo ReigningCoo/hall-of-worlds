@@ -117,8 +117,8 @@ fn a_blow_wound_up_is_as_loud_as_its_weapon() {
     let mob_at = population.mobs[0].spot;
     let made = super::noise::made_here(
         Vec::new(),
-        &[(at, Loudness::Loud)],
-        &population.mobs,
+        [Noise::blow(at, Loudness::Loud)].into_iter(),
+        &mut population.mobs,
         Vec::new(),
     );
     let noises: Vec<Noise> = made.iter().map(|made| made.noise).collect();
@@ -129,4 +129,8 @@ fn a_blow_wound_up_is_as_loud_as_its_weapon() {
             Noise::blow(mob_at, Loudness::Silent)
         ]
     );
+    // Once, not every tick until it lands.
+    let mobs = &mut population.mobs;
+    let again = super::noise::made_here(Vec::new(), [].into_iter(), mobs, Vec::new());
+    assert!(again.is_empty());
 }

@@ -17,7 +17,7 @@ static LOGIN: Template = html!(
     "login",
     r#"
 <form id="login">
-  <dialog id="layer" title="Log in" depth="0" hidden>
+  <dialog id="layer" title="Log in" depth="10" hidden>
     <div class="rows" width="420">
       <p id="words" class="medium"/>
       <p id="failed" class="refused" hidden/>

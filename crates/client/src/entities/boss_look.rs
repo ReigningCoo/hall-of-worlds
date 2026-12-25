@@ -11,9 +11,10 @@ use crate::common::{HoverName, TokenGlow, Wording, quality_colour};
 #[derive(Component)]
 pub(super) struct SeenBoss(pub(super) BossLook);
 
-/// Names each newly seen boss in the player's language and sets its glow.
+/// Names each boss in the player's language and sets its glow, as it is seen
+/// and whenever it is told of again (which names it by its kind).
 pub(super) fn show_bosses(
-    seen: Query<(Entity, &SeenBoss), Added<SeenBoss>>,
+    seen: Query<(Entity, &SeenBoss), Changed<SeenBoss>>,
     wording: Res<Wording>,
     mut commands: Commands,
 ) {

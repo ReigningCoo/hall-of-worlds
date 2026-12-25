@@ -20,6 +20,7 @@ use crate::inventory::Carried;
 use crate::player::Player;
 
 use super::combat_keys::{Met, hit_keys, landed_keys, loose_key, start_key};
+use super::in_sight::InSight;
 use super::own_steps::cells_of;
 
 /// Those in sight: where each stands and what they hold.
@@ -77,17 +78,26 @@ fn met_on_player(carried: &Carried, struck: Option<shared::combat::Struck>) -> M
 pub(super) fn take_combat(
     mut from_server: MessageReader<FromServer>,
     fighters: Fighters,
+    in_sight: InSight,
     carried: Res<Carried>,
     mut cues: MessageWriter<SoundCue>,
 ) {
     for FromServer(message) in from_server.read() {
+        if let ServerMessage::Shot(news) = message {
+            if let Some((key, source, at)) = shot_sound(news, &fighters)
+                && in_sight.has(at)
+            {
+                cues.write(noise_cue(key, source, at));
+            }
+            continue;
+        }
         for cue in combat_cues(message, &fighters, &carried) {
             cues.write(cue);
         }
     }
 }
 
-/// The cues one message makes.
+/// The cues one message makes, but a shot's (`shot_sound`).
 fn combat_cues(message: &ServerMessage, fighters: &Fighters, carried: &Carried) -> Vec<SoundCue> {
     let blow = |key: String, at: Spot| noise_cue(key, Source::Blow, at);
     match message {
@@ -128,21 +138,20 @@ fn combat_cues(message: &ServerMessage, fighters: &Fighters, carried: &Carried) 
             .into_iter()
             .collect(),
         ServerMessage::Killed { .. } => vec![SoundCue::plain("combat.killed")],
-        ServerMessage::Shot(news) => shot_cues(news, fighters),
         _ => Vec::new(),
     }
 }
 
-/// A shot's sounds: loosed where the shooter stands (by what they hold),
+/// A shot's sound, and where: loosed where the shooter stands (by what they hold),
 /// landing on the ground (`combat.shot.land`, `.shatter` with nothing left),
 /// a net or lasso catching someone. Meeting someone sounds as their hit.
-fn shot_cues(news: &ShotNews, fighters: &Fighters) -> Vec<SoundCue> {
-    let cue = match news {
+fn shot_sound(news: &ShotNews, fighters: &Fighters) -> Option<(String, Source, Spot)> {
+    match news {
         ShotNews::Flying { flight, .. } => {
             // The shooter stands where it left (the player's own id isn't
             // kept): what the nearest within a cell holds.
             let held = shooter_at(flight.from, fighters).unwrap_or_default();
-            noise_cue(loose_key(&held), Source::Shot, flight.from)
+            Some((loose_key(&held), Source::Shot, flight.from))
         }
         ShotNews::Landed {
             at, on: None, left, ..
@@ -152,15 +161,14 @@ fn shot_cues(news: &ShotNews, fighters: &Fighters) -> Vec<SoundCue> {
             } else {
                 "combat.shot.land.shatter"
             };
-            noise_cue(key, Source::Impact, *at)
+            Some((key.to_owned(), Source::Impact, *at))
         }
-        ShotNews::Landed { .. } => return Vec::new(),
-        ShotNews::Holds { on, .. } => match fighter(Some(*on), fighters) {
-            Some((at, _)) => noise_cue("combat.shot.holds", Source::Impact, at),
-            None => return Vec::new(),
-        },
-    };
-    vec![cue]
+        ShotNews::Landed { .. } => None,
+        ShotNews::Holds { on, .. } => {
+            let (at, _) = fighter(Some(*on), fighters)?;
+            Some(("combat.shot.holds".to_owned(), Source::Impact, at))
+        }
+    }
 }
 
 /// What the one standing nearest `at`, within a cell, holds.

@@ -83,7 +83,9 @@ pub(super) fn show_panel(
         dom.set_options(&stance, stance_options());
         dom.set(&stance, "value", &stance_value(one.companion.stance));
         show_script(&mut dom, at, one);
-        dom.set_text(&format!("companions/pay.{at}"), pay_words(one));
+        let pay = pay_words(one);
+        dom.set_flag(&format!("companions/pay.{at}"), "hidden", pay.is_empty());
+        dom.set_text(&format!("companions/pay.{at}"), pay);
         show_tricks(&mut dom, at, one);
         let allowed = may_place(one, at_inn);
         for (button, shown) in [("leave", one.with_you), ("call", !one.with_you)] {
@@ -101,6 +103,7 @@ fn show_script(dom: &mut Dom, at: usize, one: &Owned) {
     let hireling = one.companion.kind == CompanionKind::Hireling;
     let script = format!("companions/script.{at}");
     dom.set_flag(&script, "hidden", !hireling);
+    dom.set_flag(&format!("companions/toggles.{at}"), "hidden", !hireling);
     for (name, _) in super::script::TOGGLES {
         let id = format!("companions/{name}.{at}");
         dom.set_flag(&id, "hidden", !hireling);

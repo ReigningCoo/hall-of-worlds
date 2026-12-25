@@ -20,8 +20,10 @@ mod foes;
 mod follow;
 mod gear;
 mod gear_trade;
+mod grown;
 mod kept;
 mod knocked;
+mod leash;
 mod made;
 mod magic;
 mod morale;
@@ -38,6 +40,7 @@ mod work;
 
 use shared::companion::{CompanionKind, CompanionLook, Job, Kit, Script, Stance, Toggles, Trick};
 use shared::id::Id;
+use shared::livestock::Stage;
 
 use super::Mob;
 
@@ -45,6 +48,7 @@ pub(in crate::entities) use fed::{fed_restore, feeds};
 pub(in crate::entities) use feeling::companion_wants;
 pub(in crate::entities) use follow::mind_follow;
 pub(crate) use gear::gear_kinds;
+pub(crate) use grown::furthest;
 pub(crate) use kept::Orders;
 pub(crate) use made::{CompanionBody, companion_mob, spawn_as};
 pub(crate) use magic::magic_of;
@@ -127,6 +131,9 @@ pub(crate) struct Tie {
     pub(crate) sneaking: bool,
     /// Where it was sent to work for its owner (`work.rs`): never saved.
     pub(crate) work: Option<WorkSpot>,
+    /// A pet's stage of life, from its orders (`grown.rs`); `None` until
+    /// then, and for the rest.
+    pub(crate) stage: Option<Stage>,
 }
 
 impl Tie {
@@ -164,6 +171,7 @@ impl Tie {
             practice: Default::default(),
             sneaking: false,
             work: None,
+            stage: None,
         }
     }
 

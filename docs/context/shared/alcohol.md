@@ -8,6 +8,7 @@ Drinking alcohol (drinks plan PR 7, `docs/context/design/food-gathering.md`): un
 - `alcohol/drinker.rs`: `Drinker { grams, tolerance }` (`of(sheet, kind)`, `new`, `threshold`, `worn_off`, `ticks_to_wear`), `TOLERANCE` (`survival/tolerance`), `AVERAGE_GRAMS` (70 kg), `UNIT_TICKS` (10 real minutes).
 - `alcohol/state.rs`: `Alcohol { milli, at, peak, collapsed_until }` (`milli_at`, `sober_at`, `drink`, `collapsed`, `by_units`).
 - `alcohol/stage.rs`: `Stage::{Tipsy, Drunk, VeryDrunk, Collapsed, Poisoned, Hangover}` (`speed_percent`, `stumble_one_in`, `bonuses`, `by_units`), the thresholds (`TIPSY_MILLI` 3, `DRUNK_MILLI` 7, `VERY_DRUNK_MILLI` 12, `POISONED_MILLI` 20 units), `COLLAPSE_TICKS` (a minute), `HANGOVER_TICKS` (half an hour); `Alcohol::stage(now, drinker)`, `next_change(now, drinker)`.
+- `Alcohol::revived()` (`alcohol/state.rs`): on dying, a collapse is over; the drink stays.
 - `alcohol/effect.rs`: `stage_effect`; on `Sheet`: `alcohol_stage`, `drink_alcohol`, `keep_alcohol`.
 - `alcohol/drinking.rs`: `units_in(liquid, ml)`, `tolerance_practice`, `TOLERANCE_PRACTICE_PER_UNIT`.
 - `alcohol/stumble.rs`: `Veer { clockwise, eighths }` (`step`, `turned`), `Sheet::stumble_one_in` (drinking's stage or a confusing fungus poison, `CONFUSED_ONE_IN` 8: the likelier), `stumble(character, map, number, one_in)`, `veered_move(level, size, gait, from, to, veer)`, `veered_step`.

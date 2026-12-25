@@ -110,7 +110,7 @@ pub(super) fn land_press(client: &mut Client, world: &mut ServerWorld) -> bool {
     }
     // The next bottle, at once.
     let (stayed, cost) = start_press(client, world);
-    client.energy.spend(tick, client.speed, cost);
+    client.energy.work(tick, client.speed, cost);
     stayed
 }
 

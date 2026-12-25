@@ -91,8 +91,9 @@ pub(super) fn receive(
                     continue;
                 }
                 info!("Joined world {:?}", info.id);
-                // Moved to another while playing: the maps forget the last one.
-                if world.as_ref().is_some_and(|world| world.id != info.id) {
+                // Another than was shown last, or perhaps so (it was forgotten on
+                // logging out): the maps forget the last one.
+                if world.as_ref().is_none_or(|world| world.id != info.id) {
                     world_changed.write(WorldChanged);
                 }
                 *status = ServerStatus::Connected;

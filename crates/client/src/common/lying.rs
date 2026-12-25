@@ -1,10 +1,14 @@
 //! A model lying on its side rather than standing: a body (`butcher`), set
 //! by its owner and drawn by `view3d`; the token of someone who has just
 //! died (`Fallen`, from `entities`, which `butcher` takes over); and things
-//! going away gently (`Vanishing`).
+//! going away gently (`Vanishing`). Lying in a bed is `lying/abed.rs`.
 
 use bevy::prelude::*;
 use shared::id::Id;
+
+mod abed;
+
+pub use abed::{Abed, BED_TOP_SHARE};
 
 /// Its owner's `TokenModel` is drawn lying on its right side, its back
 /// towards the way it faces' right, its length along its heading. In the
@@ -48,8 +52,8 @@ pub struct Fallen {
 
 /// On the token of a companion knocked out (`EntityLook::companion`'s `out`):
 /// laid down by `butcher` as a body is, collapsing from `fell` (the app's
-/// time) when it was seen standing first. Seen up again, its token is told
-/// afresh, standing.
+/// time) when it was seen standing first. Taken off when it is
+/// seen up again.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub struct KnockedOut {
     pub fell: Option<f32>,

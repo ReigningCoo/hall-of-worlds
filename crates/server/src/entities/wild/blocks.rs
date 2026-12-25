@@ -141,14 +141,17 @@ pub(super) fn close(world: &mut ServerWorld, area: u32) {
     }
 }
 
-/// Mobs let go of by an area, kept with the block each stands in, from now.
+/// Mobs let go of by an area, kept with the block each stands in, from now;
+/// companions for their owners to take up this tick (`parted.rs`).
 fn keep(world: &mut ServerWorld, mobs: Vec<Mob>) {
     let now = Instant::now();
     let maps = &mut world.wilderness;
     // Someone escorted isn't kept: it comes back by its quester (`escortee`);
-    // nor is a companion, kept with its owner (`companion`), nor a quest's
-    // extras.
-    let stays = |mob: &Mob| mob.escort.is_none() && mob.companion.is_none() && !mob.is_extra();
+    // nor are a quest's extras.
+    let stays = |mob: &Mob| mob.escort.is_none() && !mob.is_extra();
+    let (companions, mobs): (Vec<Mob>, Vec<Mob>) =
+        (mobs.into_iter()).partition(|mob| mob.companion.is_some());
+    maps.areas.part(companions);
     for mut mob in mobs.into_iter().filter(stays) {
         mob.stand_down();
         let block = maps.wild.block_of(mob.position.0, mob.position.1);

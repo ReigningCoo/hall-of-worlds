@@ -39,6 +39,12 @@ pub(super) fn counted(client: &Client) -> (WithYou, WithYou) {
     (WithYou::of(kinds(false)), WithYou::of(kinds(true)))
 }
 
+/// How many hirelings the client has with them (escortees too): each takes a
+/// place in their group.
+pub(crate) fn hirelings_with(client: &Client) -> u8 {
+    counted(client).0.hirelings
+}
+
 /// Whether one more of `kind` may be with the client, in a group of `size`
 /// at most.
 pub(super) fn may_come(
@@ -58,10 +64,11 @@ pub(super) fn may_come_with(
     with_you: WithYou,
     size: u8,
 ) -> Result<(), CompanionRefusal> {
+    let others = client.others_slots();
     let slots = GroupSlots {
-        players: 1 + client.mates().len() as u8,
-        invites: 0,
-        hirelings: with_you.hirelings,
+        players: others.players.saturating_add(1),
+        invites: others.invites,
+        hirelings: others.hirelings.saturating_add(with_you.hirelings),
     };
     may_bring(
         kind,

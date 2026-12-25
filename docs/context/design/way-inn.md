@@ -119,13 +119,22 @@ A fixed chain teaches the game a step at a time. It is always optional, and it i
 - Steps count only while their quest is under way, and in order. Each quest is handed in beside any Garrick, in any instance.
 - The cook hands over four eggs, five bottles of water and the scroll, once. Taking the quest again after giving it up, the character is only taught the recipe. The dish is Egg Drop Soup and not Boiled Egg, because a boiled egg needs 10 ml of water and water comes by the 100 ml bottle.
 - Talking is done by clicking or tapping the person, within two cells. Their panel holds their quests and, for those who sell rooms, a Rooms tab. This is unlike towns, where the door stands for the person.
+- **"The Broken Gates"** stands beside the chain, at any point of it: the first sight of a dark gate begins it (owner), once for each character, and asking him is all there is to do: the talk itself completes it. He talks of it first, then goes on with his own. What it is for is in the [endgame](../endgame.md).
 - "!" and "?" stand over Garrick, and over the cook or a barkeep when a step needs them. The minimap shows them as dots, as they move about.
 - The rewards are Claude's suggestions (first guess). A lantern is left out of the starting things: it is worth finding for oneself.
+
+## Waking after dying
+
+- **A character who dies wakes in their own bed** (owner), wherever and however they died, the inn and the Hall included. Others in the inn are implied to have carried them in. Ironman stays final: no bed, and none of Garrick's lines.
+- It is the room they have now, whatever its tier, and its widest bed. Until they get up only their own client draws them in it, as nobody else sees into an own room; the server has them on the floor beside it.
+- The front door then leads into the Hall by the nearest gate of the planet they died on that isn't dark to them, one they have been through before if there is any. Dying in the Hall or the inn, it leads back to where they were in the Hall.
+- **Garrick half remembers** (owner). On first arrival he could swear he knows them. After the first death he starts the same speech and catches himself; after the second he is sure he has said it; after the third he says they know it all already, and next time to just come downstairs. From then on he leaves them be. He explains nothing of the loop.
+- Each line is said once: the count, and whether he still owes a line, are saved with the character. If they go downstairs before he reaches them, he lets it go.
+- Players can't otherwise lie in a bed.
 
 ## Decided, not built
 
 - **The Astrolabe** in the foyer, choosing where one steps out onto the Hall: part of the [endgame](../endgame.md).
-- **Death returns you to your own bed** at the inn, with Garrick's growing sense of having seen it before. Ironman stays final. Today the dead wake on the world map. See [characters](characters.md) and the [endgame](../endgame.md).
 - **A successor to Garrick**, seen only by characters who have finished the main story: see the [endgame](../endgame.md).
 - **Real food and drink** served to patrons, once cooking by mobs exists.
 - **Varied floors**, such as flagstones in the kitchen and inlay in the suites. This needs a floor kept per cell and not per level.

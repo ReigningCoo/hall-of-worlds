@@ -1,7 +1,8 @@
 //! Being killed: a requester saying so, which blocks the game until its OK
-//! is pressed (owner, 2026-11-07, for now; nothing else of the game behind
-//! it can be used, 2026-12-15). The server has already put the player on the
-//! world map, whole again; on Ironman it has deleted the character, and the
+//! is pressed (owner, 2026-11-07; nothing else of the game behind
+//! it can be used, 2026-12-15). The server has already put the player in
+//! their own bed at The Way Inn, whole again, and they get up once it is
+//! closed (`waking.rs`); on Ironman it has deleted the character, and the
 //! creation screen follows.
 
 use bevy::prelude::*;
@@ -13,8 +14,10 @@ use crate::html;
 use crate::widgets::{ButtonPressed, UiId};
 
 mod input;
+mod waking;
 
 pub(super) use input::take_input;
+pub(super) use waking::{get_up, put_to_bed};
 
 /// Written as markup, so its darkening is an element: the pointer is on it,
 /// and no press goes past it to the game. With the system menu's own layer

@@ -11,7 +11,7 @@ use shared::hit_location::PartKind;
 use shared::noise::Loudness;
 use shared::protocol::Busy;
 use shared::ranged::Family;
-use shared::sound::SoundClass;
+use shared::sound::{SoundClass, WORK_KEY};
 use shared::spell::{Effect, Part, Where};
 use shared::trap::Device;
 
@@ -289,6 +289,7 @@ fn heard_keys() -> Vec<String> {
         SoundClass::Shot,
         SoundClass::Impact,
         SoundClass::Trap,
+        SoundClass::Key(WORK_KEY.to_owned()),
     ];
     (classes.into_iter().chain(loudness.map(SoundClass::Blow)))
         .map(|class| heard_key(&class))

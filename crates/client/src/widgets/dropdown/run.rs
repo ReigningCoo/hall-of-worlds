@@ -118,6 +118,9 @@ pub(in crate::widgets) fn run_dropdowns(
     }
     keys.reset_all();
     mouse.reset(MouseButton::Right);
+    // Its buttons have had their presses: one between its rows, or beside it,
+    // isn't one on what is behind it. (A drag in its search box goes on.)
+    mouse.clear_just_pressed(MouseButton::Left);
     scroll.delta = Vec2::ZERO;
     *gesture = TouchGesture::default();
     if closing {

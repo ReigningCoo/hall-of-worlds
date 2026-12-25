@@ -22,6 +22,9 @@ pub(super) struct TradeWindow {
     pub(super) document: Option<Entity>,
     /// It was opened this frame or since: choose the nearest shop.
     pub(super) just_opened: bool,
+    /// Frames until it is brought in front of the inventory opened with it
+    /// (`open::come_in_front`); 0 once it has been.
+    pub(super) front_in: u8,
     /// Who keeps each shop on this level, by building.
     pub(super) keepers: BTreeMap<u16, Keeper>,
     /// Who the dropdown lists: players, shops, NPCs, each nearest first.
@@ -59,6 +62,7 @@ impl Default for TradeWindow {
         Self {
             document: None,
             just_opened: false,
+            front_in: 0,
             keepers: BTreeMap::new(),
             shops: Vec::new(),
             stock: Vec::new(),

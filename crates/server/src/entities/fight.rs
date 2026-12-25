@@ -82,7 +82,7 @@ pub(super) fn mob_turn(
     if let Some(pending) = mob.fight.pending.take() {
         let swing = match pending.act {
             Act::Strike(swing) => swing,
-            Act::Shoot => {
+            Act::Shoot(_) => {
                 let aim = (spots, pending.target, tick);
                 loose_shot(mob, (level, relief), aim, shots, blows);
                 return Some(0);

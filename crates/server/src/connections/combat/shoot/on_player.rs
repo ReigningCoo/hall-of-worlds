@@ -39,7 +39,7 @@ pub(super) fn shot_player(
     (shot, (mob, kind, attributes, skills)): (&InFlight, Shooter),
     tick: u64,
 ) -> Stop {
-    let Some(body) = client.body(world) else {
+    let Some(body) = client.body(world).filter(|_| !client.died_on(tick)) else {
         return Stop::Flesh;
     };
     let wielded = Wielded::of(&Inventory::default());

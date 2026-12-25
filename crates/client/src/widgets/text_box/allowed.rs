@@ -4,6 +4,7 @@
 
 use shared::chat::turns_text;
 
+#[cfg(any(test, all(feature = "debug-api", not(target_arch = "wasm32"))))]
 use super::{TextBox, units};
 
 /// What of `typed` a box keeps: line breaks only in a box of several lines
@@ -20,8 +21,10 @@ pub(in crate::widgets) fn allowed(typed: &str, digits_only: bool, multiline: boo
     typed.chars().filter(|&c| keeps(c)).collect()
 }
 
+#[cfg(any(test, all(feature = "debug-api", not(target_arch = "wasm32"))))]
 impl TextBox {
-    /// What of `typed` this box keeps, to the most it may hold.
+    /// What of `typed` this box keeps, to the most it may hold (the debug
+    /// API's setting it).
     pub(in crate::widgets) fn keeps(&self, typed: &str) -> String {
         let kept = allowed(typed, self.digits_only, self.multiline);
         match self.max_length {

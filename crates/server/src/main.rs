@@ -58,8 +58,8 @@
 //!   by a page opened with `?memlog`) as `memlog` lines.
 //! - `HOW_SERVER_NAME`: what the server calls itself (default `Hall of Worlds`).
 //! - `HOW_PLAYER_LIMIT`: the most players at once (default 0, no limit).
-//! - `HOW_GROUP_SIZE`: the most players in a group, pending invites counted
-//!   (default 6, at least 2).
+//! - `HOW_GROUP_SIZE`: the most in a group, its players' hirelings and
+//!   pending invites counted (default 6, at least 2).
 //! - `HOW_ALL_POIS_KNOWN`: `true` lets every character know of every place on
 //!   the world map, for a more relaxed game; by default all but towns are
 //!   hidden until found.

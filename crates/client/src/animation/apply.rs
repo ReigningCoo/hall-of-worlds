@@ -7,13 +7,16 @@
 //! action (`action`, from the owner's `common::Acting`) taking the arms and
 //! trunk while the legs keep walking, what the server says they are busy at
 //! (`Doing`), a swan's own poses (`swan`), a flyer's
-//! height and wing beats (`flight`), and a flinch when harmed.
+//! height and wing beats (`flight`), a flinch when harmed, and lying in bed or
+//! getting up from it instead of all of them (`abed`). What nothing draws isn't
+//! written into its joints (`off_screen`).
 
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
 
 use super::Frozen;
+use super::abed::abed;
 use super::action::{
     Doing, Flinching, Shaking, Sitting, SpellCast, act, casting, doing, flinch_pose, on_seat,
     seated, shake_pose,
@@ -23,13 +26,14 @@ use super::flight::{Beat, fly};
 use super::footfall::came_down;
 use super::gait::{Body, sneak, walk};
 use super::idle::idle;
+use super::off_screen::OffScreen;
 use super::posture::carry;
 use super::stride::Walker;
 use super::swan::{Swan, swan, wing_beating};
 use super::wobble::wobble;
 use crate::common::{
-    Acting, CurrentDungeon, Flies, Footfall, GameView, Lying, MapPosition, Other, Preferences,
-    Sneaking, Sneaks,
+    Abed, Acting, CurrentDungeon, Flies, Footfall, GameView, Lying, MapPosition, Other,
+    Preferences, Sneaking, Sneaks,
 };
 use crate::player::Player;
 use crate::view3d::{MODEL_SCALE, ModelAnchor, ModelJoint, TokenView};
@@ -59,6 +63,7 @@ type Owners<'w, 's> = Query<
             Option<&'static Shaking>,
             Option<&'static Flies>,
             Has<Busking>,
+            Option<&'static Abed>,
         ),
         Option<&'static Doing>,
         Option<&'static MapPosition>,
@@ -100,6 +105,7 @@ pub(super) fn animate(
     frozen: Res<Frozen>,
     (dungeon, view_state): Seats,
     (sneaking, players, sneakers): Sneakers,
+    off_screen: OffScreen,
     views: Query<(&TokenView, &Transform), Without<ModelAnchor>>,
     lying: Query<(), With<Lying>>,
     owners: Owners,
@@ -167,6 +173,7 @@ pub(super) fn animate(
             let weight = 1.0 - 0.8 * walker.moving;
             pose = pose.and(&idle(&body, count, now, walker.seed, weight));
         }
+        let mut flying = false;
         // How little its limbs are taken by anything but walking.
         let mut free = 1.0 - walker.sneak;
         // An ooze's or a slime's wobble, on its root joint's scale.
@@ -174,7 +181,7 @@ pub(super) fn animate(
             true => wobble(&walker, now, frozen.phase.is_none()),
             false => Vec3::ONE,
         };
-        if let Ok((acting, cast, other, (flinching, shaking, flies, busking), busy, at)) =
+        if let Ok((acting, cast, other, (flinching, shaking, flies, busking, _), busy, at)) =
             owners.get(view.owner)
         {
             let kind = other.map(|other| other.kind);
@@ -239,6 +246,7 @@ pub(super) fn animate(
                 swan(&mut pose, rig, &mut walker, on);
             }
             fly(&mut pose, rig, flies.map(|f| f.0), &mut walker.aloft, beat);
+            flying = flies.is_some();
             if let Some(&Flinching(since)) = flinching
                 && let Some((flinch, weight)) = flinch_pose(&body, count, now - since)
             {
@@ -252,7 +260,17 @@ pub(super) fn animate(
                 shake.over(&mut pose, rig, weight);
             }
         }
+        // A flyer's joints say how high it is (`view3d::Aloft`), and so whether
+        // it is in view.
+        if !flying && off_screen.has(entity) {
+            continue;
+        }
         carry(&mut pose, &body, rig, free.clamp(0.0, 1.0));
+        if let Ok((.., (.., Some(bed)), _, Some(at))) = owners.get(view.owner)
+            && let Some(lying) = abed(&pose, (rig, &body), bed, (angle, (at.x, at.y)))
+        {
+            pose = lying;
+        }
         for &joint in anchor.joints() {
             let Ok((ModelJoint(at), mut transform)) = joints.get_mut(joint) else {
                 continue;

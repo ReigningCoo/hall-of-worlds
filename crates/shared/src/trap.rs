@@ -51,7 +51,9 @@ mod trigger;
 mod went_off;
 mod work;
 
-pub use arrows::{ARROW_SPREAD, ARROW_TRAP_MJ, ARROW_VOLLEY, arrow_from, arrow_shot, volley};
+pub use arrows::{
+    ARROW_SPREAD, ARROW_TRAP_MJ, ARROW_VOLLEY, arrow_ahead, arrow_from, arrow_shot, volley,
+};
 pub use ask::{ByHand, TrapAsk};
 pub use burst::{Burst, CLOUD_SECONDS, DUST_SECONDS, SPREAD_MS, TrapBurst, area_cells, in_area};
 pub use carried::CarriedTrap;

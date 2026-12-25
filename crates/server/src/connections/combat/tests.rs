@@ -180,7 +180,7 @@ fn an_unfriendly_mob_attacks_and_a_player_killed_is_put_out_whole() {
     let harm = Points(left.milli().saturating_sub(1));
     test.client.sheet.vitals.hurt(harm, limits, tick, 0);
     run(&mut test, 40, true);
-    assert!(test.client.visit.is_none(), "on the world map");
+    assert!(test.client.visit.is_none(), "on the way to bed");
     let tick = test.world.action_clock.ticks();
     let health = test.client.sheet.vitals.at(Vital::Health, limits, tick);
     assert_eq!(health, Points::whole(limits.health));

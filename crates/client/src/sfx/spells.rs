@@ -15,6 +15,7 @@ use crate::common::SoundCue;
 use crate::connection::FromServer;
 
 use super::combat::{Fighters, fighter, noise_cue};
+use super::in_sight::InSight;
 
 /// The sounds a spell's news makes, by key and where, and who cast it when
 /// it is where they stand (`Some(None)` the player): what can be worked out
@@ -70,10 +71,11 @@ fn middle(on: &[Spot]) -> Option<Spot> {
     Some(Spot { x, y })
 }
 
-/// Plays each spell's sounds.
+/// Plays each spell's sounds made in sight.
 pub(super) fn take_spells(
     mut from_server: MessageReader<FromServer>,
     fighters: Fighters,
+    in_sight: InSight,
     mut cues: MessageWriter<SoundCue>,
 ) {
     for FromServer(message) in from_server.read() {
@@ -83,7 +85,8 @@ pub(super) fn take_spells(
                     Some((at, _)) => (at, key),
                     None => continue,
                 },
-                SpellSound::At(at, key) => (at, key),
+                SpellSound::At(at, key) if in_sight.has(at) => (at, key),
+                SpellSound::At(..) => continue,
             };
             cues.write(noise_cue(key, Source::Spell, at));
         }

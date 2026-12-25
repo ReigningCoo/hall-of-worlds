@@ -1,6 +1,7 @@
 //! Bodies collapsing (combat feedback plan PR 6): a model lying down that
 //! fell (`common::Lying::fell`, a creature seen to die) is posed in its
-//! collapse (`action::collapse_pose`) each frame, and then lies limp in it.
+//! collapse (`action::collapse_pose`) each frame, and then lies limp in it, posed
+//! no more (`LiesStill`).
 //! `apply::animate` leaves every lying model alone; one that never fell
 //! (a body first seen lying) keeps its rest pose. A snake turns over onto its back in
 //! the bends it lies in (`gait::lie`), seen to die or not; an insect, a spider
@@ -28,16 +29,41 @@ type Joints<'w, 's> = Query<
     (Without<ModelAnchor>, Without<TokenView>),
 >;
 
-/// Poses every fallen body's model in its collapse.
+/// On a body's anchor once it has been posed at the end of its collapse: the
+/// root joint of the model posed, as a model changed has new joints.
+#[derive(Component)]
+pub(super) struct LiesStill(Entity);
+
+/// Whether a body `fallen` this far through its collapse is posed for good
+/// already, its model's root joint being `root`.
+fn lies_still(still: Option<&LiesStill>, root: Option<Entity>, fallen: f32) -> bool {
+    fallen >= 1.0 && still.is_some_and(|still| Some(still.0) == root)
+}
+
+/// Every model's anchor, with its walk and whether it lies still.
+type Anchors<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Entity,
+        &'static ModelAnchor,
+        &'static ChildOf,
+        Option<&'static Walker>,
+        Option<&'static LiesStill>,
+    ),
+>;
+
+/// Poses every fallen body's model in its collapse, until it lies still.
 pub(super) fn collapse(
+    mut commands: Commands,
     time: Res<Time>,
     views: Query<&TokenView>,
     lying: Query<&Lying>,
-    anchors: Query<(&ModelAnchor, &ChildOf, Option<&Walker>)>,
+    anchors: Anchors,
     mut joints: Joints,
 ) {
     let now = time.elapsed_secs();
-    for (anchor, child_of, walker) in &anchors {
+    for (entity, anchor, child_of, walker, still) in &anchors {
         let Some(model) = anchor.model() else {
             continue;
         };
@@ -45,25 +71,32 @@ pub(super) fn collapse(
             continue;
         };
         let Ok(lies) = lying.get(view.owner) else {
+            // Up again (a companion): `animate` moves it from now on.
+            if still.is_some() {
+                commands.entity(entity).remove::<LiesStill>();
+            }
             continue;
         };
         let rig = &model.0.rig;
         if lies.fell.is_none() && !rig.lies_flat() {
             continue;
         }
+        let (root, fallen) = (anchor.joints().first().copied(), lies.fallen(now));
+        if lies_still(still, root, fallen) {
+            continue;
+        }
         let body = Body::of(rig);
         let count = rig.joints.len();
         let mut pose = Pose::rest(count);
         if rig.slither && rig.lies_flat() {
-            let fallen = lies.fallen(now);
             let over = PI * fallen * fallen * (3.0 - 2.0 * fallen);
-            let still = Walker::new(0.0);
-            lie(&mut pose, &body, walker.unwrap_or(&still), over);
+            let standing = Walker::new(0.0);
+            lie(&mut pose, &body, walker.unwrap_or(&standing), over);
         }
         if let Some(back) = rig.on_its_back {
-            belly_up(&mut pose, rig, back, lies.fallen(now));
+            belly_up(&mut pose, rig, back, fallen);
         } else if !rig.jelly {
-            collapse_pose(&body, count, lies.fallen(now)).over(&mut pose, rig, 1.0);
+            collapse_pose(&body, count, fallen).over(&mut pose, rig, 1.0);
         }
         for &joint in anchor.joints() {
             let Ok((ModelJoint(at), mut transform)) = joints.get_mut(joint) else {
@@ -76,11 +109,16 @@ pub(super) fn collapse(
             if rig.joints[*at].parent.is_none() {
                 place += pose.lift;
                 if rig.jelly {
-                    transform.scale = sagged(lies.fallen(now));
+                    transform.scale = sagged(fallen);
                 }
             }
             transform.translation = place;
             transform.rotation = turn;
+        }
+        if fallen >= 1.0
+            && let Some(root) = root
+        {
+            commands.entity(entity).insert(LiesStill(root));
         }
     }
 }

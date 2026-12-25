@@ -94,7 +94,7 @@ fn track(client: &mut Client, id: Option<QuestId>) -> bool {
     if id.is_none_or(|id| book.taken.contains_key(&id)) {
         book.tracked = id;
         // One quest followed: a town quest in place of Garrick's.
-        if id.is_some() && std::mem::take(&mut client.inn.tutorial.saved.tracked) {
+        if id.is_some() && client.inn.tutorial.saved.followed.take().is_some() {
             client.unsaved = true;
         }
     }

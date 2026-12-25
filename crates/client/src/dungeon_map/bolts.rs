@@ -4,7 +4,7 @@
 
 use bevy::prelude::*;
 
-use super::parts::{DungeonScene, Shown};
+use super::parts::{ScenePiece, Shown};
 use super::{CELL_SIZE, cell_centre};
 use crate::common::{BoltStruck, CurrentDungeon, DrawnGround};
 use crate::lightning::spawn_bolt;
@@ -43,6 +43,6 @@ pub(super) fn strike(
             BOLT_HEIGHT,
             BOLT_WIDTH,
         );
-        commands.entity(bolt).insert(DungeonScene);
+        commands.entity(bolt).insert(ScenePiece);
     }
 }

@@ -3,7 +3,7 @@
 //! paying for the spell if it is the first.
 
 use shared::dungeon::Level;
-use shared::protocol::{CastNews, ServerMessage, SpellNews};
+use shared::protocol::CastNews;
 use shared::spell::{
     Look, Step, Where, WhereStep, acts_on_place, beat_of, spell_cost, step_millis,
 };
@@ -13,9 +13,10 @@ use super::Cast;
 use super::caster::Caster;
 use super::creatures::Present;
 use super::effects::{Landing, land};
-use super::flight::{launch_missiles, missile_paths, tell_level};
+use super::flight::{launch_missiles, missile_paths};
 use super::pay::{fizzle, pay, practise};
 use super::run::{finish_where, next_step};
+use super::seen::{tell_landed, tell_where};
 use super::step::{away_headings, effect_targets, landing_cells, where_step};
 use crate::{ServerWorld, TICKS_PER_SECOND};
 
@@ -58,11 +59,7 @@ pub(super) fn run_step(
         .collect();
     let look = Look::of_effects(effects);
     if cast.place.is_some() {
-        tell_level(
-            clients,
-            present,
-            &ServerMessage::Spell(SpellNews::Landed { on, look }),
-        );
+        tell_landed(clients, present, on, look);
     }
     let at = Landing {
         present,
@@ -84,7 +81,7 @@ pub(super) fn run_step(
 }
 
 /// The cast's where now due (`Cast::part`) of `place`: what it hits, drawn
-/// for everyone there, or its missiles launched.
+/// for everyone who sees it, or its missiles launched.
 fn where_part(
     clients: &mut [Client],
     world: &mut ServerWorld,
@@ -106,8 +103,7 @@ fn where_part(
         if !first || !last || hit || on_place {
             cast.shown += looks.len();
             for shown in looks {
-                let news = ServerMessage::Spell(SpellNews::Where(shown));
-                tell_level(clients, present, &news);
+                tell_where(clients, present, shown);
             }
         }
         return finish_where(clients, world, caster, cast, aimed, tick);
