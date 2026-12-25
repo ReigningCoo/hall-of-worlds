@@ -11,6 +11,7 @@ use shared::skill::Skills;
 use super::bench::{Bench, Kind};
 use super::here::WorksNow;
 use super::limits::to_hand;
+use crate::craft_panel::{runs_in_a_row, take_grams};
 
 /// The most runs one Start asks for.
 pub(super) const MOST_RUNS: u32 = 99;
@@ -102,19 +103,31 @@ impl Bench {
 
     /// How many runs what is carried is enough for, 1 to `MOST_RUNS`: a
     /// melt as often as the carried Sand gives its batch (the server stops
-    /// when the flux or anything else runs out); a blowing as often as the
-    /// piece of glass gives what one takes.
-    pub(super) fn most_runs(&self, carried: &Inventory, checked: Option<&GlassChecked>) -> u32 {
+    /// when the flux or anything else runs out); as many blowings as the
+    /// piece of glass gives, each by its own roll
+    /// (`craft_panel::runs_in_a_row`).
+    pub(super) fn most_runs(
+        &self,
+        (carried, works, skills): (&Inventory, &WorksNow, &Skills),
+        checked: Option<&GlassChecked>,
+    ) -> u32 {
         let runs = match checked {
             None => 1,
             Some(GlassChecked::Melt { parts, .. }) if parts.sand > 0 => {
                 carried.count_of(ItemKind::Sand) / parts.sand
             }
             Some(GlassChecked::Melt { .. }) => 1,
-            Some(GlassChecked::Blow { parts, used, .. }) => {
-                let grams = parts.glass.stock().map_or(0, |stock| stock.grams);
-                grams / used.taken().max(1)
-            }
+            Some(first @ GlassChecked::Blow { .. }) => runs_in_a_row(
+                carried.clone(),
+                first,
+                MOST_RUNS,
+                |left| self.check(left, works, skills).ok(),
+                |left, run| {
+                    if let GlassChecked::Blow { parts, used, .. } = run {
+                        take_grams(left, &parts.glass, *used);
+                    }
+                },
+            ),
         };
         runs.clamp(1, MOST_RUNS)
     }

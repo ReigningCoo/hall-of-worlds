@@ -135,6 +135,7 @@ fn given(hands: &mut impl Hands, world: &mut ServerWorld, made: Vec<Item>) -> Je
         count: made.len() as u32,
         quality: first.quality.unwrap_or(Quality::Common),
     };
+    hands.show_made(first);
     for item in made {
         hands.give(world, item);
     }

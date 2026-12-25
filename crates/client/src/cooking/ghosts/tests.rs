@@ -1,4 +1,5 @@
 use shared::cooking::{Recipe, RecipeInput, RecipeStep, Source, Tool, Wanted};
+use shared::food::Rest;
 use shared::id::{Id, stand_ins};
 use shared::item::{Inventory, Item, ItemKind, StackLimits};
 use shared::item_form::ItemForm;
@@ -160,7 +161,7 @@ fn a_cut_gives_a_recipe_only_what_it_asks() {
     let cut = big.items[0].item.id;
     assert_eq!(bench.steps[0].put(Kind::Weighed), [(cut, 700)]);
     assert!(!bench.missing_any(&big));
-    assert_eq!(bench.most_runs(&big), 46);
+    assert_eq!(bench.most_runs(&big, None), 46);
     // Too little of it leaves the rest a ghost.
     let small = carrying(vec![beef(450)]);
     bench.load(&recipe, &small, &kitchen);
@@ -189,4 +190,17 @@ fn a_dropped_cut_goes_in_by_the_half_kilogram() {
         );
         assert_eq!(bench.steps[0].put(Kind::Weighed), [(cut, grams)]);
     }
+}
+
+#[test]
+fn a_row_taken_out_asks_for_no_source() {
+    let mut recipe = recipe();
+    recipe.sources = vec![Some(Rest::Dough)];
+    let carried = carrying(vec![eggs(3), water_bottles(3)]);
+    let mut bench = Bench::default();
+    bench.load(&recipe, &carried, &KitchenNow::default());
+    assert_eq!(bench.source_missing(0), Some(Rest::Dough));
+    bench.remove(0);
+    assert_eq!(bench.source_missing(0), None);
+    assert!(!bench.missing_any(&carried), "nothing asks for it any more");
 }

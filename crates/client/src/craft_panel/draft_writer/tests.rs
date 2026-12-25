@@ -71,3 +71,19 @@ fn only_keeps_an_option_to_a_crafts_values() {
         "none listed: all"
     );
 }
+
+#[test]
+fn another_kind_lets_go_only_of_what_it_cant_be() {
+    use shared::armour::Construction;
+    let mut request = RollRequest {
+        construction: Some(Construction::Scale),
+        material: Some(Material::Iron),
+        ..RollRequest::default()
+    };
+    let asked = request;
+    let_go(ItemKind::Gauntlets, &mut request, &[]);
+    assert_eq!(request, asked, "gauntlets may be of iron scales");
+    let_go(ItemKind::DemiGauntlets, &mut request, &[]);
+    assert_eq!(request.construction, None, "never of scales");
+    assert_eq!(request.material, Some(Material::Iron), "still of iron");
+}

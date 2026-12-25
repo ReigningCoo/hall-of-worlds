@@ -8,7 +8,7 @@ use shared::item::Inventory;
 use shared::item_text::KindToken;
 
 use super::bench::{Bench, Kind};
-use super::reading::{foods_named, input_token};
+use super::reading::{Naming, foods_named, input_token};
 use super::spaces::{ML_STEP, Place, SpaceIcons, shown_count};
 use crate::craft_panel;
 use crate::dom::SlotShown;
@@ -19,7 +19,7 @@ pub(super) fn ghost_shown(
     (bench, carried): (&Bench, &Inventory),
     (step, n): (usize, usize),
     aimed: Option<bool>,
-    icons: &SpaceIcons,
+    (icons, naming): (&SpaceIcons, Naming),
 ) -> Option<(SlotShown, String)> {
     let station = bench.steps.get(step)?;
     let ghost = station.ghosts(carried).get(n).copied()?;
@@ -28,15 +28,15 @@ pub(super) fn ghost_shown(
     let (count, words) = match wanted {
         RecipeInput::Food { foods, .. } => (
             ghost.missing,
-            format!("{} × {}", ghost.missing, foods_named(foods)),
+            format!("{} × {}", ghost.missing, foods_named(foods, naming)),
         ),
         RecipeInput::Liquid { foods, .. } => (
             ghost.missing.div_ceil(ML_STEP),
-            format!("{} ml of {}", ghost.missing, foods_named(foods)),
+            format!("{} ml of {}", ghost.missing, foods_named(foods, naming)),
         ),
         RecipeInput::Weighed { foods, .. } => (
             shown_count(Kind::Weighed, ghost.missing),
-            format!("{} g of {}", ghost.missing, foods_named(foods)),
+            format!("{} g of {}", ghost.missing, foods_named(foods, naming)),
         ),
         RecipeInput::Water { .. } => (
             ghost.missing.div_ceil(ML_STEP),

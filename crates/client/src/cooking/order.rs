@@ -6,6 +6,7 @@ use shared::cooking::{
     Checked, CookOrder, CookingSkills, Dishes, Ingredients, MOST_REPEATS, OrderInput, OrderRefused,
     OrderStep,
 };
+use shared::food::Rest;
 use shared::item::{Inventory, ItemKind};
 use shared::pour::{BOTTLE_ML, Held};
 
@@ -70,8 +71,9 @@ impl Bench {
 
     /// How many runs what is carried is enough for: each stack's count (or
     /// what a vessel or cask holds, or butchered pieces weigh) over what one run uses of it, at most
-    /// `MOST_REPEATS`, at least 1. Sources in a hearth's storage allow one.
-    pub(super) fn most_runs(&self, carried: &Inventory) -> u32 {
+    /// `MOST_REPEATS`, at least 1. Sources in a hearth's storage allow one,
+    /// and a culture one a run when what one run makes (`checked`) ferments.
+    pub(super) fn most_runs(&self, carried: &Inventory, checked: Option<&Checked>) -> u32 {
         let runs = self.uses().into_iter().map(|(id, count, much)| {
             let Some(stack) = carried.find(id) else {
                 return 1;
@@ -83,6 +85,21 @@ impl Bench {
                 _ => stack.count() / (count + much / BOTTLE_ML).max(1),
             }
         });
-        runs.min().unwrap_or(1).clamp(1, MOST_REPEATS)
+        let cultures = (self.culture)
+            .filter(|_| checked.is_some_and(ferments))
+            .map(|id| carried.find(id).map_or(1, |stack| stack.count()));
+        runs.chain(cultures)
+            .min()
+            .unwrap_or(1)
+            .clamp(1, MOST_REPEATS)
     }
+}
+
+/// Whether anything one run makes takes a culture in to ferment: only then
+/// is one used.
+fn ferments(checked: &Checked) -> bool {
+    let ingredients = Ingredients::built_in();
+    (checked.planned.outputs.iter())
+        .filter_map(|output| Rest::of(output, ingredients))
+        .any(|rest| rest.culture().is_some())
 }

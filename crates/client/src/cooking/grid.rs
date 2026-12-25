@@ -3,8 +3,7 @@
 //! quality of the one used: the kitchen's first, else the best carried);
 //! under it, the grid of places, each an empty place (`PlaceNode`) or a
 //! step's tool (`StepNode`, a join stretched over both rows, outlined as its
-//! tool) with its drop
-//! spaces under it (`SpaceNode`; a row's first step's start with the row's
+//! tool) with its drop spaces under it (`SpaceNode`; a row's first step's start with the row's
 //! source); and the culture's space. Drawn again whenever the process,
 //! what is carried, the skills, the kitchen or a drag's aim changes.
 
@@ -20,6 +19,7 @@ use super::drag::{BenchAim, Dragging};
 use super::ghost_space::{ghost_shown, source_missing_tip};
 use super::grid_nodes::{at, place_id, row_node, spaces_node, water_shown};
 use super::kitchen::{KitchenNow, Kitchens};
+use super::reading::Naming;
 use super::spaces::{ML_STEP, Place, SpaceIcons, in_place, places, shown_count, tip};
 use crate::character::CharacterSheet;
 use crate::common::Wording;
@@ -105,7 +105,7 @@ pub(super) fn draw_grid(
         kitchen,
         aim: &aim,
         icons: &icons,
-        lang: &wording.0,
+        naming: (&sheet.0.fungi, &wording.0),
     };
     for (canvas, tools, grid) in &canvases {
         commands.entity(canvas).despawn_related::<Children>();
@@ -128,7 +128,7 @@ struct Draw<'a> {
     kitchen: &'a KitchenNow,
     aim: &'a BenchAim,
     icons: &'a SpaceIcons,
-    lang: &'a shared::lang::Lang,
+    naming: Naming<'a>,
 }
 
 impl Draw<'_> {
@@ -137,7 +137,7 @@ impl Draw<'_> {
         parent.spawn(row_node()).with_children(|row| {
             for tool in Tool::ALL {
                 let to_hand = self.carried.has_cooking_tool(tool, self.kitchen.kitchen());
-                let tip = top_tip(tool, to_hand, self.lang);
+                let tip = top_tip(tool, to_hand, self.naming.1);
                 let marks = (ToolNode(tool), id("tool", tool.index()));
                 let edge = ToolEdge::of(self.kitchen.used_quality(tool, self.carried));
                 spawn_tool(row, tool_look(tool, edge, tip, self.icons), false, marks);
@@ -265,8 +265,12 @@ impl Draw<'_> {
         }
         let aimed = aimed.map(|ok| ok.is_ok());
         if let Place::Ghost(step, n) = place
-            && let Some(ghost) =
-                ghost_shown((self.bench, self.carried), (step, n), aimed, self.icons)
+            && let Some(ghost) = ghost_shown(
+                (self.bench, self.carried),
+                (step, n),
+                aimed,
+                (self.icons, self.naming),
+            )
         {
             (shown, words) = ghost;
         }

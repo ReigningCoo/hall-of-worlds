@@ -8,13 +8,14 @@
 
 use shared::craft::Draft;
 use shared::creature::Size;
-use shared::item::{ItemKind, Quality};
-use shared::item_form::{Field, RollRequest, choices, fields};
+use shared::item::ItemKind;
+use shared::item_form::{Field, RollRequest, fields};
 use shared::protocol::{ClientMessage, RecipeAsk};
 use shared::recipe::{Craft, MOST_NAME_CHARS, fitting_name};
 
 use super::draft_extras::{extra_press, show_extras};
 use super::extra_options::ExtraOption;
+use super::letting_go::{kept_to, let_go};
 use super::option_asking::asking;
 use super::option_value::{FIELDS, OptionValue, any, asked, ui_name, values, words};
 use crate::dom::{Dom, UiEvent, UiValue};
@@ -140,7 +141,7 @@ fn show_options(dom: &mut Dom, form: &str, writer: &mut DraftWriter) {
     }
     let found = writer
         .kind
-        .map(|kind| choices(kind, Quality::Common, &writer.request));
+        .map(|kind| let_go(kind, &mut writer.request, &writer.only));
     for field in FIELDS {
         let id = format!("{form}/draft_{}", ui_name(field));
         let shown = takes.contains(&field);
@@ -149,9 +150,6 @@ fn show_options(dom: &mut Dom, form: &str, writer: &mut DraftWriter) {
             (Some(found), true) => kept_to(values(field, found), &writer.only),
             _ => Vec::new(),
         };
-        if (asked(&writer.request, field)).is_some_and(|value| !now.contains(&value)) {
-            writer.request = writer.request.without(field);
-        }
         let was = writer.offered.iter().find(|(f, _)| *f == field);
         if was.is_none_or(|(_, values)| *values != now) {
             let names = now.iter().map(|&value| words(value));
@@ -172,14 +170,6 @@ fn show_options(dom: &mut Dom, form: &str, writer: &mut DraftWriter) {
         &mut writer.request,
         &mut writer.extras,
     );
-}
-
-/// `values` kept to those in `only` when any of them are there.
-fn kept_to(mut values: Vec<OptionValue>, only: &[OptionValue]) -> Vec<OptionValue> {
-    if values.iter().any(|value| only.contains(value)) {
-        values.retain(|value| only.contains(value));
-    }
-    values
 }
 
 /// What this event did on the writer in `form`, if anything.

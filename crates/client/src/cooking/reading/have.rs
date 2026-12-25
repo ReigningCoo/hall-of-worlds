@@ -5,10 +5,13 @@
 //! in the grid and in the written steps.
 
 use shared::cooking::{Ingredients, Recipe, RecipeInput, Wanted};
+use shared::fungus::FungusKnowledge;
 use shared::item::{Inventory, Quality};
 use shared::item_text::KindToken;
+use shared::lang::Lang;
 
 use super::super::kitchen::KitchenNow;
+use crate::common::kind_name;
 use crate::widgets::ToolEdge;
 
 /// Whether each part of a recipe is to hand.
@@ -93,10 +96,18 @@ pub(in crate::cooking) fn input_token(input: &RecipeInput) -> Option<KindToken> 
     }
 }
 
-/// An input's foods, by name: "Carrot", "Carrot or Parsnip".
-pub(in crate::cooking) fn foods_named(foods: &[Wanted]) -> String {
-    let names: Vec<String> = (foods.iter())
-        .map(|food| KindToken::Food(food.clone()).name())
-        .collect();
+/// What foods are named by: the fungi the reader knows, and their language.
+pub(in crate::cooking) type Naming<'a> = (&'a FungusKnowledge, &'a Lang);
+
+/// An input's foods, by name: "Carrot", "Carrot or Parsnip", a fungus as far
+/// as the reader knows it (`common::kind_name`), each name said once.
+pub(in crate::cooking) fn foods_named(foods: &[Wanted], (known, lang): Naming) -> String {
+    let mut names: Vec<String> = Vec::new();
+    for food in foods {
+        let name = kind_name(&KindToken::Food(food.clone()), known, lang);
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
     names.join(" or ")
 }

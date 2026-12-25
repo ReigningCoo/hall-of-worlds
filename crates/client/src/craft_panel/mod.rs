@@ -23,6 +23,8 @@ mod garment_options;
 mod ghost;
 mod inputs;
 mod jewel_value;
+mod letting_go;
+mod made_plan;
 mod markup;
 mod name_box;
 mod octagon;
@@ -31,6 +33,7 @@ mod option_value;
 mod picture;
 mod press;
 mod run;
+mod runs;
 mod side;
 mod tabs;
 mod tool;
@@ -54,6 +57,7 @@ pub use option_value::{FIELDS, OptionValue, any, asked, ui_name, values, words};
 pub use picture::{EMPTY_TINT, space_shown, spawn_picture, spawn_place};
 pub use press::{Press, Presser, pick_up_input, pick_up_tool};
 pub use run::{Fill, Running, Wash, paint_fill, run_done, spawn_running};
+pub use runs::{no_waste, runs_in_a_row, take_count, take_grams, take_kind};
 pub use side::{fit_side, press_count, show_buttons};
 pub use tabs::{BOOK, DESIGN, chosen_tab, show_tab};
 pub use tool::{
@@ -62,9 +66,9 @@ pub use tool::{
 pub use trap_only::trap_only;
 // A work piece's box: for the crafts that keep work pieces between runs
 // (Smithing's blanks); Woodwork's parts are wood stock.
+pub use work_space::draft_shown;
 #[allow(unused_imports)]
 pub use work_space::work_refusal;
-pub use work_space::{draft_shown, output_item};
 pub use worker::{Workers, work_ask};
 
 pub struct CraftPanelPlugin;

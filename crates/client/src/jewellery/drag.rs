@@ -188,15 +188,9 @@ pub(super) fn drop_on_bench(
             let to = object
                 .at
                 .and_then(|at| places.insert_at(at, moving(aim.dragging)));
-            now.end = to.and_then(|(row, n)| {
-                let except = usize::from(moving(aim.dragging).is_some_and(|at| {
-                    bench
-                        .steps
-                        .get(at)
-                        .is_some_and(|s| s.row == row || s.row == Row::Join)
-                }));
-                (n + except >= bench.drawn_in(row)).then_some(row)
-            });
+            now.end = to
+                .filter(|&to| bench.at_end(to, moving(aim.dragging)))
+                .map(|(row, _)| row);
         }
         let over = object.over.front.and_then(|f| spots.of(f));
         if let Some(Spot::Space(place)) = over {

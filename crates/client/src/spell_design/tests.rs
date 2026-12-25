@@ -280,3 +280,42 @@ fn a_locked_where_says_when_it_unlocks() {
     // Missile, the second: Magic 2³ ÷ 6 = 1.34%.
     assert!(words.contains("1.34%"), "{words}");
 }
+
+#[test]
+fn an_effect_moved_to_a_full_row_goes_back_where_it_was() {
+    let mut draft = Draft::default();
+    for at in 0..shared::spell::MAX_STEPS - 1 {
+        let place = match at % 2 {
+            0 => Where::Touch,
+            _ => Where::Missile,
+        };
+        draft.append(Unit::Where(place));
+    }
+    let last = draft.steps.len();
+    draft.append(Unit::Effect(Effect::Fire));
+    draft.append(Unit::Effect(Effect::Water));
+    assert_eq!(draft.steps.len(), shared::spell::MAX_STEPS);
+    let was = draft.steps.clone();
+    draft.move_unit((last, 0), Goes::Gap(0));
+    assert_eq!(draft.steps, was);
+}
+
+#[test]
+fn an_effect_between_two_full_runs_stays() {
+    let most = MOST_REPEATS as u8;
+    let runs = [(Effect::Fire, most), (Effect::Water, 1), (Effect::Fire, 1)];
+    let mut draft = Draft {
+        steps: vec![Step::effects(&runs)],
+        ..Draft::default()
+    };
+    let was = draft.steps.clone();
+    let water = MOST_REPEATS;
+    assert_eq!(draft.remove_unit(0, water), None);
+    assert_eq!(draft.steps, was);
+    // The last Fire out, the Water comes out too.
+    assert!(draft.remove_unit(0, water + 1).is_some());
+    assert_eq!(
+        draft.remove_unit(0, water),
+        Some(Unit::Effect(Effect::Water))
+    );
+}

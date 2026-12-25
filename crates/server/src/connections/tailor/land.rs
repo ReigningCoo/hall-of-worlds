@@ -75,6 +75,9 @@ pub(super) fn land_process(
         quality,
     };
     let tow = (processed.tow.iter()).flat_map(|tow| new_pieces(tow, quality, made_at, &mut new_id));
+    if let Some(first) = made.first() {
+        hands.show_made(first);
+    }
     for piece in made.into_iter().chain(tow) {
         hands.give(world, piece);
     }
@@ -149,6 +152,7 @@ pub(super) fn land_make(
         grams: None,
         quality: made.quality.unwrap_or(Quality::Common),
     };
+    hands.show_made(&made);
     hands.give(world, made);
     if let Some(offcut) = offcut {
         hands.give(world, offcut);

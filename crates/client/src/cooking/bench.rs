@@ -159,11 +159,13 @@ impl Bench {
             .map(|(at, _)| at)
     }
 
-    /// Forgets the source of a row left without steps, as it shows nowhere.
+    /// Forgets the source of a row left without steps, and any a recipe still
+    /// misses there, as it shows nowhere.
     fn forget_stepless_sources(&mut self) {
         for row in 0..ROWS as u8 {
             if self.first_in_row(row).is_none() {
                 self.sources[usize::from(row)] = None;
+                self.wanted_sources[usize::from(row)] = None;
             }
         }
     }

@@ -3,8 +3,11 @@
 //! from its own stacks (`recipe_stacks`, its own grid first), water from
 //! what it faces first, each row's intermediate from what it carries or the
 //! hearth's storage, and a yeast it carries as the culture if asked for.
+//! What one input takes of a stack isn't there for the next (`Given`).
 //! `None` if anything is missing, or a step would take more stacks than it
 //! may (`size`).
+
+use std::collections::BTreeMap;
 
 use super::{CookOrder, Kitchen, OrderInput, OrderStep, Recipe, RecipeInput};
 use crate::id::Id;
@@ -24,6 +27,9 @@ pub struct RecipeFill<'a> {
     /// Whether to put a carried yeast in as the culture.
     pub culture: bool,
 }
+
+/// What each stack has already given the order: items, grams or millilitres.
+type Given = BTreeMap<Id, u32>;
 
 impl Inventory {
     /// `recipe` as an order filled from what is carried.
@@ -48,10 +54,15 @@ impl Inventory {
             sources.push(found);
         }
         let mut steps = Vec::new();
+        let mut given = Given::new();
         for step in &recipe.steps {
             let mut inputs = Vec::new();
             for input in &step.inputs {
-                inputs.extend(self.fill_input(input, fill.kitchen.water_faced, ingredients)?);
+                inputs.extend(self.fill_input(
+                    (input, ingredients),
+                    fill.kitchen.water_faced,
+                    &mut given,
+                )?);
             }
             let inputs = joined_inputs(inputs);
             if !inputs_fit(&inputs) {
@@ -81,12 +92,13 @@ impl Inventory {
         })
     }
 
-    /// One input as what goes in, from as many stacks as it takes.
+    /// One input as what goes in, from as many stacks as it takes, of what
+    /// they have not `given` yet.
     fn fill_input(
         &self,
-        input: &RecipeInput,
+        (input, ingredients): (&RecipeInput, &Ingredients),
         water_faced: bool,
-        ingredients: &Ingredients,
+        given: &mut Given,
     ) -> Option<Vec<OrderInput>> {
         if let (RecipeInput::Water { ml }, true) = (input, water_faced) {
             return Some(vec![OrderInput::WaterFaced { ml: *ml }]);
@@ -97,9 +109,10 @@ impl Inventory {
             if left == 0 {
                 break;
             }
+            let gone = given.get(&stack.id).copied().unwrap_or(0);
             let (taken, put) = match input {
                 RecipeInput::Food { .. } => {
-                    let count = stack.count().min(left);
+                    let count = stack.count().saturating_sub(gone).min(left);
                     (
                         count,
                         OrderInput::Food {
@@ -109,7 +122,7 @@ impl Inventory {
                     )
                 }
                 RecipeInput::Weighed { .. } => {
-                    let grams = stack.total_weight().min(left);
+                    let grams = stack.total_weight().saturating_sub(gone).min(left);
                     (
                         grams,
                         OrderInput::Weighed {
@@ -119,7 +132,7 @@ impl Inventory {
                     )
                 }
                 RecipeInput::Liquid { .. } | RecipeInput::Water { .. } => {
-                    let ml = liquid_from(stack, left)?;
+                    let ml = liquid_from(stack, left, gone)?;
                     (
                         ml,
                         OrderInput::Liquid {
@@ -132,6 +145,7 @@ impl Inventory {
             if taken == 0 {
                 continue;
             }
+            given.insert(stack.id, gone.saturating_add(taken));
             left = left.saturating_sub(taken);
             out.push(put);
         }
@@ -139,15 +153,16 @@ impl Inventory {
     }
 }
 
-/// How much of `left` ml one stack gives: whole bottles, else what a vessel
-/// or cask holds.
-fn liquid_from(stack: &Item, left: u32) -> Option<u32> {
+/// How much of `left` ml one stack gives, `gone` ml of it given already:
+/// whole bottles, else what a vessel or cask holds.
+fn liquid_from(stack: &Item, left: u32, gone: u32) -> Option<u32> {
     let held = Held::of(stack.top())?;
     if stack.top().kind == ItemKind::Bottle {
-        let bottles = left.div_ceil(BOTTLE_ML).min(stack.count());
+        let there = stack.count().saturating_sub(gone / BOTTLE_ML);
+        let bottles = left.div_ceil(BOTTLE_ML).min(there);
         return Some(bottles * BOTTLE_ML);
     }
-    Some(held.ml.min(left))
+    Some(held.ml.saturating_sub(gone).min(left))
 }
 
 /// A step's inputs with the water faced added up into one.

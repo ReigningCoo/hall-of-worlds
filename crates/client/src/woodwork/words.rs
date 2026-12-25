@@ -1,18 +1,18 @@
 //! The panel's words, and what one run makes as an item to show: the
 //! pieces a log or piece is processed into, or the finished item a plan
-//! makes at its least quality (`craft_panel::output_item`, rolled as the
-//! server rolls it), its chance, and why a row can't be run.
+//! makes at its least quality (`woodwork::make`, as the server makes it: in
+//! its wood, with its metal parts, finish and toast), its chance, and why a
+//! row can't be run.
 
 use bevy::prelude::*;
 use shared::craft::CERTAIN;
 use shared::id::stand_ins;
 use shared::item::{Inventory, Item, ItemKind};
 use shared::woodwork::{
-    Fit, MakeRefused, ProcessRefused, Product, WoodChecked, WoodRefused, process, wood_of,
+    Fit, MakeRefused, ProcessRefused, Product, WoodChecked, WoodRefused, make, part_uses, process,
 };
 
 use super::order::Unready;
-use crate::craft_panel::output_item;
 
 /// What one run makes, to show: an item and how many.
 pub(super) fn product_item(
@@ -35,15 +35,26 @@ pub(super) fn product_item(
             made.pieces.into_iter().next().map(|piece| (piece, count))
         }
         WoodChecked::Make(checked) => {
-            let wood = checked.parts.first().and_then(wood_of);
-            let quality = checked.planned.quality;
-            let item = output_item(
-                (None, wood),
-                &checked.draft,
-                (true, quality),
-                (carried.creature, checked.rolls),
-            )?;
-            Some((item, checked.product.batch))
+            let (product, rolls) = (checked.product, checked.rolls);
+            let made = checked.with_making(|making| {
+                let uses = part_uses(making, product, rolls).ok()?;
+                let planned = &checked.planned;
+                let history = planned.history.clone();
+                let (wearer, ids) = (carried.creature, &mut stand_ins());
+                make(
+                    making,
+                    product,
+                    &uses,
+                    history,
+                    planned.quality,
+                    wearer,
+                    rolls,
+                    None,
+                    ids,
+                )
+                .ok()
+            })?;
+            Some((made.item, product.batch))
         }
     }
 }

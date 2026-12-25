@@ -165,7 +165,7 @@ fn tailoring(
         "carried": takes,
         "makes": makes,
         "chance": checked.as_ref().ok().map(|checked| planned(checked).chance),
-        "most_runs": bench.most_runs(carried, checked.as_ref().ok()),
+        "most_runs": checker.most_runs(&bench, checked.as_ref().ok()),
         "running": bench.running.as_ref().map(|running| running.started),
         "made": bench.made.as_ref().map(|item| format!("{:?} {}", item.quality, item.name())),
     }))

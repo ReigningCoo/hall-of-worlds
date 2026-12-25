@@ -106,3 +106,12 @@ A blank worked further without finishing it takes only tools it hasn't had, each
 - **A hireling is hired from the day's board they were seen on.** Once the day has changed they have gone.
 - **Quest items can't be put in chests or other furniture.**
 - **In The Way Inn the Quest Log is that of the world the character came from**, and quests can be given up from there.
+
+## 2026-12-25: Crafting panels (Claude's choices, for the owner to check)
+
+- **The count's most is worked out run by run**, each rolled from the pieces then left as the server will, where it was guessed from the first run alone.
+- **A run shows what it really made.** Each run of several is rolled anew, so a later one may be another make than Start showed.
+- **An effect stays in a spell when taking it out would join the ones either side past nine**, as nothing holds more than nine in a row.
+- **Another kind in a design's dropdowns keeps every option it can still have.**
+- **Recipes name a fungus only as far as the reader knows it**, on the grid, in the written steps and as a ghost on the panel.
+- **A hireling is asked for a Dye once**, however many stacks of it are on the row: any of its own bottles of it will do.

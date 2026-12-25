@@ -98,12 +98,18 @@ fn makes(feet: HoseFeet, height: HoseHeight) -> [(HoseMake, u64); 3] {
     ]
 }
 
-fn helds(height: HoseHeight) -> &'static [(Held, u64)] {
-    match height {
-        HoseHeight::Knee => &[(Held::Garters, 1)],
-        HoseHeight::Thigh => &[(Held::Ties, 80), (Held::Garters, 20)],
-        HoseHeight::Waist => &[(Held::Points, 1)],
-    }
+/// Every one always in its place, as a design asks for one by its place.
+fn helds(height: HoseHeight) -> [(Held, u64); 3] {
+    let (ties, points, garters) = match height {
+        HoseHeight::Knee => (0, 0, 1),
+        HoseHeight::Thigh => (80, 0, 20),
+        HoseHeight::Waist => (0, 1, 0),
+    };
+    [
+        (Held::Ties, ties),
+        (Held::Points, points),
+        (Held::Garters, garters),
+    ]
 }
 
 fn colourings(make: HoseMake, height: HoseHeight) -> [(Colours, u64); 3] {
@@ -140,7 +146,7 @@ impl Hose {
             height,
             make,
             sole: false,
-            held: pick.one(GarmentOpt::Held, helds(height)),
+            held: pick.one(GarmentOpt::Held, &helds(height)),
             colours: pick.one(GarmentOpt::Colours, &colourings(make, height)),
             codpiece: height == HoseHeight::Waist && pick.rng.range_u64(0, 2) == 0,
         };
@@ -153,7 +159,7 @@ impl Hose {
             && has(&heights(self.feet), self.height)
             && has(&makes(self.feet, self.height), self.make)
             && (!self.sole || self.may_be_soled())
-            && has(helds(self.height), self.held)
+            && has(&helds(self.height), self.held)
             && has(&colourings(self.make, self.height), self.colours)
             && (!self.codpiece || self.height == HoseHeight::Waist)
     }

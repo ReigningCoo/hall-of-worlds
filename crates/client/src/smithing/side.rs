@@ -56,7 +56,13 @@ pub(super) fn answer_panel(
             _ => continue,
         }
         let checked = bench.check(&carried.0, &forge.0, &sheet.0.skills);
-        let most = workers.most(FORM, bench.most_runs(&carried.0, checked.as_ref().ok()));
+        let most = workers.most(
+            FORM,
+            bench.most_runs(
+                (&carried.0, &forge.0, &sheet.0.skills),
+                checked.as_ref().ok(),
+            ),
+        );
         if press_count(name, &mut bench.count, most) {
             continue;
         }
@@ -117,7 +123,13 @@ pub(super) fn show_side(
     dom.set_text("smithing/words", WORDS);
     dom.set_text("smithing/where", where_words(&forge.0));
     let checked = bench.check(&carried.0, &forge.0, &sheet.0.skills);
-    let most = workers.most(FORM, bench.most_runs(&carried.0, checked.as_ref().ok()));
+    let most = workers.most(
+        FORM,
+        bench.most_runs(
+            (&carried.0, &forge.0, &sheet.0.skills),
+            checked.as_ref().ok(),
+        ),
+    );
     let theirs = bench.order(1, None).is_ok();
     let running = (
         bench.is_running(),

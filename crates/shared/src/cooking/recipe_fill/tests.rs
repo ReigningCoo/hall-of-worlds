@@ -197,3 +197,38 @@ fn a_stew_takes_what_it_needs_of_a_whole_side_of_beef() {
     assert!(carried.has_recipe_input(weighed, ingredients));
     assert!(!little.has_recipe_input(weighed, ingredients));
 }
+
+#[test]
+fn what_one_step_takes_of_a_stack_isnt_there_for_the_next() {
+    let ingredients = Ingredients::built_in();
+    let mut recipe = whisked();
+    recipe.steps[0].inputs = vec![RecipeInput::Food {
+        foods: vec![Wanted::Any(Source::Egg)],
+        count: 1,
+    }];
+    let mut after = recipe.steps[0].clone();
+    after.column = 1;
+    recipe.steps.push(after);
+    let stacks = |order: &CookOrder| {
+        let inputs = order.steps.iter().flat_map(|step| &step.inputs);
+        (inputs.map(|input| match input {
+            OrderInput::Food { stack, count: 1 } => *stack,
+            _ => panic!("one egg"),
+        }))
+        .collect::<Vec<_>>()
+    };
+    // Two eggs that don't stack, as one is finer.
+    let mut fine = eggs(1);
+    fine.id = Id::for_test(2);
+    fine.quality = Some(crate::item::Quality::Epic);
+    let two = carrying(vec![eggs(1), fine]);
+    assert_eq!(two.items.len(), 2, "two stacks");
+    let order = (two.order_for_recipe(&recipe, fill(false), ingredients)).expect("both there");
+    let used = stacks(&order);
+    assert_ne!(used[0], used[1]);
+    // One stack of two gives both; a single egg isn't enough.
+    let pair = carrying(vec![eggs(2)]);
+    assert!((pair.order_for_recipe(&recipe, fill(false), ingredients)).is_some());
+    let one = carrying(vec![eggs(1)]);
+    assert!((one.order_for_recipe(&recipe, fill(false), ingredients)).is_none());
+}

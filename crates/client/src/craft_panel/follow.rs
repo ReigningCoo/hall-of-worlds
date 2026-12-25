@@ -11,6 +11,7 @@ use shared::ability::Ability;
 use shared::protocol::{Landed, ServerMessage};
 
 use super::Running;
+use super::made_plan::Plan;
 use crate::connection::FromServer;
 use crate::notices::Notify;
 
@@ -28,9 +29,10 @@ pub struct RunNews<'w, 's> {
 impl RunNews<'_, '_> {
     /// `running`, a run of `ability`, after what the server has said since:
     /// `None` if nothing changed, else what it is now (nothing once over).
-    /// `landed` is given each run that lands with what one makes, and says
-    /// how many are left if it was this craft's.
-    pub fn follow<P: Clone>(
+    /// `landed` is given each run that lands with what it made (what one
+    /// makes, where the server doesn't say), and says how many are left if it
+    /// was this craft's.
+    pub fn follow<P: Clone + Plan>(
         &mut self,
         running: Option<&Running<P>>,
         ability: Ability,
@@ -74,7 +76,7 @@ pub(super) enum Step {
     Stopped,
 }
 
-pub(super) fn step<P>(
+pub(super) fn step<P: Plan>(
     run: &mut Running<P>,
     message: &ServerMessage,
     (ability, now): (Ability, f64),
@@ -90,6 +92,14 @@ pub(super) fn step<P>(
             run.started = true;
             Step::On
         }
+        // Said just before its run lands.
+        ServerMessage::Made(item) => match P::made(item) {
+            Some(made) => {
+                run.planned = Some(made);
+                Step::On
+            }
+            None => Step::Nothing,
+        },
         ServerMessage::AbilityLanded {
             who: None,
             landed: how,

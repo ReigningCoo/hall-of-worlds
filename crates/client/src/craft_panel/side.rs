@@ -10,11 +10,12 @@ use crate::dom::Dom;
 use crate::widgets::SideBelow;
 
 /// A count button pressed: `name` changes `count` (1 to `most`), saying
-/// whether it was one.
+/// whether it was one. One fewer is fewer than shown (`show_buttons`), when
+/// `most` has dropped below what was asked.
 pub fn press_count(name: &str, count: &mut u32, most: u32) -> bool {
     *count = match name {
         "fewest" => 1,
-        "fewer" => count.saturating_sub(1).max(1),
+        "fewer" => (*count).min(most).saturating_sub(1).max(1),
         "more" => (*count + 1).min(most),
         "most" => most,
         _ => return false,

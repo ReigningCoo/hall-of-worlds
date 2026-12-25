@@ -175,7 +175,8 @@ impl Draft {
     }
 
     /// Takes the `n`th where or effect out of a step, and the step once
-    /// empty; returns it.
+    /// empty; returns it. One whose going would join two runs of the same
+    /// into more than a run may be stays.
     pub(super) fn remove_unit(&mut self, at: usize, n: usize) -> Option<Unit> {
         let step = self.steps.get(at)?;
         let mut left = units(step);
@@ -183,12 +184,11 @@ impl Draft {
             return None;
         }
         let taken = left.remove(n);
-        match step_of(&left, filters_of(step)) {
-            Some(fewer) => self.steps[at] = fewer,
-            None => {
-                self.steps.remove(at);
-                self.forget_filters_when_empty();
-            }
+        if left.is_empty() {
+            self.steps.remove(at);
+            self.forget_filters_when_empty();
+        } else {
+            self.steps[at] = step_of(&left, filters_of(step))?;
         }
         Some(taken)
     }
@@ -197,7 +197,8 @@ impl Draft {
     /// it (`Goes::Step`) or a new step at a place in the row (`Goes::Gap`).
     /// Places are counted before it was taken out; put back if it doesn't fit.
     pub(super) fn move_unit(&mut self, (step, n): (usize, usize), into: Goes) {
-        let before = self.steps.len();
+        let (was, filters) = (self.steps.clone(), self.filters);
+        let before = was.len();
         let Some(unit) = self.remove_unit(step, n) else {
             return;
         };
@@ -215,6 +216,10 @@ impl Draft {
             Goes::Step(to) if self.takes(after(to), unit) => self.add_to(after(to), unit),
             Goes::Step(_) if gone => self.add_step(step, unit),
             Goes::Step(_) => self.add_to(step, unit),
+            // The row is full: put back as it was.
+            Goes::Gap(_) if self.steps.len() >= MAX_STEPS => {
+                (self.steps, self.filters) = (was, filters);
+            }
             Goes::Gap(to) => self.add_step(after(to), unit),
         }
     }

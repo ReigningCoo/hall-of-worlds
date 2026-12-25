@@ -7,7 +7,7 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 use server::debug_api::{AddDebugMethod, BrpResult, Value, json, params, refused};
-use shared::cooking::Tool;
+use shared::cooking::{CookingSkills, Tool};
 use shared::id::Id;
 
 use super::OpenCooking;
@@ -15,6 +15,7 @@ use super::bench::{Bench, Kind, Station};
 use super::kitchen::Kitchens;
 use super::limits::{fits, put, swap_boxes, swap_fits};
 use super::spaces::{Place, more_faced};
+use crate::character::CharacterSheet;
 use crate::inventory::Carried;
 
 pub(super) fn add(app: &mut App) {
@@ -59,7 +60,7 @@ struct PutParams {
 fn cooking(
     In(request): In<Option<Value>>,
     mut bench: ResMut<Bench>,
-    (carried, kitchens): (Res<Carried>, Res<Kitchens>),
+    (carried, sheet, kitchens): (Res<Carried>, Res<CharacterSheet>, Res<Kitchens>),
     mut open: MessageWriter<OpenCooking>,
 ) -> BrpResult {
     let asked: CookingParams = params(request)?;
@@ -120,6 +121,8 @@ fn cooking(
             })
         })
         .collect();
+    let skills = CookingSkills::of(&sheet.0.skills);
+    let checked = bench.check(&carried.0, &kitchens.0, skills);
     Ok(json!({
         "open": bench.is_open(),
         "sources": bench.sources,
@@ -128,7 +131,7 @@ fn cooking(
         "steps": steps,
         "culture": bench.culture,
         "count": bench.count,
-        "most_runs": bench.most_runs(&carried.0),
+        "most_runs": bench.most_runs(&carried.0, checked.as_ref().ok()),
         "kitchen": format!("{:?} {:?}", kitchens.0.place, kitchens.0.heat),
         "running": bench.running.as_ref().map(|running| running.started),
         "made": bench.made.as_ref().map(|item| format!("{:?} {:?} ×{}", item.quality, item.kind, item.count)),
