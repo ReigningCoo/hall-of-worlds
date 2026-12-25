@@ -120,7 +120,7 @@ pub(super) fn begin(
     action: &GroundAction,
 ) -> Option<(bool, u32)> {
     let shield = shield_move(client, world, action)?;
-    if client.winding_up().is_some() {
+    if client.is_winding_up() {
         warn!("Refused {action:?}: already winding up");
         return Some((true, 0));
     }

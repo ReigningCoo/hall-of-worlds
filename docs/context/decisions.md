@@ -109,3 +109,12 @@ The burning from the mithril outwards is the owner's.
 
 - A creature's model is dropped once nothing has shown it for a minute, so coming back after longer builds it again. Item pictures are still kept for good, as they would blink when a panel opens.
 - A smooth body's corners are shared between its triangles, which changes nothing seen.
+
+## 2026-12-25: Creatures on screen, and fights heard out of sight (Claude's choices, to check)
+
+- A blow is heard once, as its wind-up begins, by mobs and by players who can't see it. Mobs have one chance to hear each blow rather than one every moment it is wound up.
+- Felling, splitting kindling, smithing, woodwork and repairing are heard once each time they are begun, about as far as a blow, with no marker, as for all crafting. Other crafts, and drawing a bow, make no noise; a shot is heard as it leaves.
+- Shots are told to whoever sees some of their way, as spells are, and to the shooter.
+- A creature off the screen, its shadow too, isn't posed, but its stride and actions go on, so it is right the moment it is seen. Bodies lie as they fell without being posed again.
+- A castrated or young animal's horns and coat are the nearer adult's kind, at a length between the two.
+- Antelope, bison and elk kick with their hooves.

@@ -1,4 +1,5 @@
 use super::super::super::Layout;
+use super::super::super::parts::{Coat, Horns};
 use super::super::castrates::has_castrate;
 use crate::creature::CreatureKind;
 use crate::gender::Gender;
@@ -86,5 +87,47 @@ fn kinds_without_a_castrate_look_keep_the_neutral_body() {
             Layout::of_stage(kind, Gender::Neutral, Stage::Adult),
             Layout::of(kind)
         );
+    }
+}
+
+/// The kinds whose grown males and females have different kinds of horns.
+const TWO_KINDS_OF_HORNS: [CreatureKind; 3] =
+    [CreatureKind::Cattle, CreatureKind::Coo, CreatureKind::Yak];
+
+#[test]
+fn horned_castrates_have_horns_as_long_as_between_the_sexes() {
+    for kind in TWO_KINDS_OF_HORNS {
+        let length = |gender| body(kind, gender, Stage::Adult).parts.horn_length;
+        let (bull, cow) = (length(Gender::Male), length(Gender::Female));
+        let steer = body(kind, Gender::Neutral, Stage::Adult).parts;
+        assert_ne!(steer.horns, Horns::None, "{kind:?}");
+        // A little either way for the steer's own size.
+        assert!(steer.horn_length > bull.min(cow) * 9 / 10, "{kind:?}");
+        assert!(steer.horn_length < bull.max(cow) * 11 / 10, "{kind:?}");
+    }
+}
+
+#[test]
+fn juveniles_have_the_horns_and_coat_they_will_grow_up_with() {
+    for kind in CreatureKind::ALL {
+        for gender in [Gender::Neutral, Gender::Male, Gender::Female] {
+            let (Some(half), Some(grown)) = (
+                Layout::of_stage(kind, gender, Stage::Juvenile),
+                Layout::of_stage(kind, gender, Stage::Adult),
+            ) else {
+                continue;
+            };
+            let (half, grown) = (half.parts, grown.parts);
+            assert_eq!(half.horns, grown.horns, "{kind:?} {gender:?}");
+            if grown.horns != Horns::None {
+                let least = grown.horn_length * 2 / 5;
+                assert!(half.horn_length >= least, "{kind:?} {gender:?}");
+            }
+            assert_eq!(half.coat_shape, grown.coat_shape, "{kind:?} {gender:?}");
+            if matches!(grown.coat_shape, Coat::Skirt | Coat::Ruff) {
+                let least = grown.coat_length * 2 / 5;
+                assert!(half.coat_length >= least, "{kind:?} {gender:?}");
+            }
+        }
     }
 }

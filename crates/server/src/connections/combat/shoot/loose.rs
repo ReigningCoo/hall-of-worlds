@@ -118,6 +118,7 @@ pub(in crate::connections) fn land_shot(
         launched: tick,
         along: 0,
         told: false,
+        watching: Vec::new(),
         way: Way::Out,
     });
     crate::entities::make_noise(world, place, shared::noise::Source::Shot, body.at);

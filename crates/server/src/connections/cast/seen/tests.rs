@@ -18,7 +18,7 @@ fn a_way_is_looked_at_every_half_cell_from_end_to_end() {
 }
 
 /// A player in a castle, where they stand, and a spot they can't see.
-fn in_a_castle() -> (TestClient, Spot, Spot) {
+pub(in crate::connections) fn in_a_castle() -> (TestClient, Spot, Spot) {
     let mut test = TestClient::new();
     test.enter_a_castle();
     let visit = test.client.visit.as_mut().unwrap();

@@ -65,6 +65,9 @@ impl Drawing<'_> {
     }
 }
 
+/// What the player's own token is drawn from.
+type OwnLook = (CreatureKind, Gender, Appearance, Vec<WornLook>);
+
 /// The player's own token shows them as they are dressed, whenever that changes, and
 /// changing into their new body when their kind changes.
 #[allow(clippy::too_many_arguments)]
@@ -73,7 +76,7 @@ pub(super) fn show_own_dress(
     sheet: Res<CharacterSheet>,
     time: Res<Time>,
     mut drawing: Drawing,
-    mut drawn: Local<Option<(CreatureKind, Appearance, Vec<WornLook>)>>,
+    mut drawn: Local<Option<OwnLook>>,
     player: Single<(Entity, Option<&mut Morphing>), With<Player>>,
     mut commands: Commands,
 ) {
@@ -83,18 +86,19 @@ pub(super) fn show_own_dress(
     let kind = carried.0.creature;
     let appearance = sheet.0.appearance.clone();
     let worn = carried.0.shown();
-    let now = (kind, appearance, worn);
+    // Their gender too: the next character played may differ only by that.
+    let now = (kind, sheet.0.gender, appearance, worn);
     if drawn.as_ref() == Some(&now) {
         return;
     }
-    let picture = drawing.dressed(now.0, sheet.0.gender, Stage::Adult, &now.1, &now.2);
+    let picture = drawing.dressed(now.0, now.1, Stage::Adult, &now.2, &now.3);
     let (entity, morphing) = player.into_inner();
     let changed = drawn.as_ref().filter(|(kind, ..)| *kind != now.0);
-    let started = changed.and_then(|(kind, appearance, _)| {
+    let started = changed.and_then(|(kind, _, appearance, _)| {
         let now_seconds = time.elapsed_secs_f64();
         drawing.morph(
             (*kind, appearance),
-            (now.0, &now.1),
+            (now.0, &now.2),
             picture.clone(),
             now_seconds,
         )

@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use shared::noise::Loudness;
-use shared::sound::{MOST_KEY, SoundClass, SoundNews};
+use shared::sound::{MOST_KEY, SoundClass, SoundNews, WORK_KEY};
 use shared::spot::Spot;
 
 use super::heard::{heard_cue, heard_key};
@@ -32,6 +32,13 @@ fn a_sound_heard_plays_where_it_was_made_as_loud_as_heard_and_marked() {
     assert_eq!(cue.at, Some(Vec3::new(4.0, 6.0, 0.0)));
     assert_eq!(cue.heard, Some(400));
     assert!(cue.mark);
+}
+
+#[test]
+fn work_heard_has_no_marker() {
+    let cue = heard_cue(&news(SoundClass::Key(WORK_KEY.into()))).unwrap();
+    assert_eq!(cue.key, "heard.work");
+    assert!(!cue.mark);
 }
 
 #[test]

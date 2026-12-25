@@ -5,10 +5,11 @@
 use shared::combat::{Critical, Swing};
 use shared::creature::CreatureKind;
 use shared::id::Id;
-use shared::noise::Loudness;
 use shared::rng::{Rng, Seed};
 use shared::skill::{SkillId, Windows};
 use shared::vitals::{Limits, Vital, Vitals};
+
+mod sounds;
 
 /// What an ability winding up will do when it lands.
 #[derive(Clone, Copy, Debug)]
@@ -96,17 +97,6 @@ pub(crate) enum Act {
     Tame(u8),
 }
 
-impl Act {
-    /// How loud winding it up is (`noise::Noise::blow`): a strike by its
-    /// weapon's loudness, anything else a fight's usual.
-    pub(crate) fn loudness(&self) -> Loudness {
-        match self {
-            Self::Strike(swing) => swing.weapon.loudness,
-            _ => Loudness::Ordinary,
-        }
-    }
-}
-
 /// An ability begun and not landed yet.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Pending {
@@ -125,6 +115,8 @@ pub(crate) struct Pending {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Fight {
     pub pending: Option<Pending>,
+    /// The `lands_at` of the last wind-up heard to begin (`begins`).
+    pub heard: Option<u64>,
     pub attacks: u64,
     pub out_of_position: shared::combat::OutOfPosition,
     pub revealed: shared::combat::Revealed,

@@ -6,7 +6,8 @@
 //! thing thrown leaves the inventory, turned off its aim by the spread
 //! (`ranged::deviate`), and flies a stretch every tick (`shoot/fly.rs`) as a
 //! spell's missiles do, until it meets someone, a wall or the floor
-//! (`shoot/stop.rs`). Every player on the level is told (`ShotNews`).
+//! (`shoot/stop.rs`). Every player who sees some of its way is told
+//! (`ShotNews`, `shoot/seen.rs`).
 //! PR 7: a boomerang meeting nobody comes back to be caught, and nets,
 //! lassos and harpoons are pulled back on their lines (`shoot/back.rs`);
 //! bolas trip or slow a mob, and nets and lassos hold it (`shoot/hold.rs`).
@@ -20,6 +21,7 @@ mod hold;
 mod loose;
 mod mob;
 mod on_player;
+mod seen;
 mod stop;
 mod trap;
 
@@ -73,9 +75,11 @@ struct InFlight {
     /// The action tick it left on, and units flown so far.
     launched: u64,
     along: u64,
-    /// Whether the level has been told it is flying (once every client has
-    /// had its turn, `fly_shots`).
+    /// Whether those who see it have been told it is flying (once every
+    /// client has had its turn, `fly_shots`).
     told: bool,
+    /// The players told of it (`seen.rs`), who are told what becomes of it.
+    watching: Vec<Id>,
     /// Out from its thrower, or coming back to them.
     way: Way,
 }

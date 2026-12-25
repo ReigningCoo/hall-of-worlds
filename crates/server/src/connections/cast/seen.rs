@@ -13,13 +13,13 @@ use super::creatures::Present;
 
 /// Whether the player sees `spot` (off levels, only the caster is told, who
 /// is asked nothing).
-fn sees(client: &mut Client, spot: Spot) -> bool {
+pub(in crate::connections) fn sees(client: &mut Client, spot: Spot) -> bool {
     let (x, y) = spot.cell();
     (client.visit.as_mut()).is_some_and(|visit| visit.can_see(x, y))
 }
 
 /// Points along the way from `from` to `to`, half a cell apart or less.
-pub(super) fn along(from: Spot, to: Spot) -> impl Iterator<Item = Spot> {
+pub(in crate::connections) fn along(from: Spot, to: Spot) -> impl Iterator<Item = Spot> {
     let (dx, dy) = (to.x - from.x, to.y - from.y);
     let steps = dx.abs().max(dy.abs()) / (CELL_SPAN / 2) + 1;
     (0..=steps).map(move |n| from.offset(dx * n / steps, dy * n / steps))
@@ -105,4 +105,4 @@ pub(super) fn tell_landed(clients: &mut [Client], present: &Present, on: Vec<Spo
 }
 
 #[cfg(test)]
-mod tests;
+pub(in crate::connections) mod tests;

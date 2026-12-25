@@ -17,6 +17,7 @@ mod gait;
 #[cfg(feature = "debug-api")]
 mod gesture_api;
 mod idle;
+mod off_screen;
 mod pose;
 mod posture;
 mod stride;

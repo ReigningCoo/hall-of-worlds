@@ -431,5 +431,6 @@ Sounds heard but not seen, as the server tells them, by what made them.
 | `heard.spell` | None yet |
 | `heard.step` | Its own |
 | `heard.trap` | Its own |
+| `heard.work` | Its own |
 
 <!-- end of sound keys -->
