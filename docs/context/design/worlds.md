@@ -109,7 +109,9 @@ All the numbers in this section are first guesses, to be tuned by eye.
 
 ## Decided, not built
 
-- **An 8-rune address beyond the Hall** (owner): in [the endgame](../endgame.md), with its open questions.
+- **What runes are for** (owner): a circle under [the Way Inn](way-inn.md) that opens the way to the end once all 32 are known there, in place of the 8-rune address beyond the Hall; and rune magic ([magic](magic.md)). The rules are in [the endgame](../endgame.md).
+- **More ways to learn them** (owner): each becomes a hidden skill, known from 50%. A relit gate also gives a little of every other rune in its address, and rune stones, quests, magical traps and writing teach them too.
+- **Rune gates** (owner): two identical addresses marked on the ground join as a pair, even between planets, as each World Gate's two ends already are.
 - **Tides in the wilderness:** water there should follow the clock as it does on the world map.
 - **Lakes** where a river ends in a low point, instead of the river just stopping.
 - **Each world its own hue** for living land, green the most likely. The colours can already be turned, but every world has a turn of 0.
