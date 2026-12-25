@@ -121,7 +121,11 @@ pub fn pour(from: &Item, into: &Item, tap: bool) -> Result<Poured, PourRefused> 
         return Err(PourRefused::TooLittle);
     }
     let sealed = from_cask && target.ml == 0;
-    let into_after = holding(into, &made, target.ml + ml, sealed);
+    let mut into_after = holding(into, &made, target.ml + ml, sealed);
+    if from.kind == ItemKind::Bottle && into.kind == ItemKind::Bottle {
+        // How good what is in it is goes with it, not the bottle's own.
+        into_after.quality = from.quality;
+    }
     Ok(Poured {
         from: holding(from, &liquid, source.ml - ml, false),
         into: kept_clock(from, into_after),

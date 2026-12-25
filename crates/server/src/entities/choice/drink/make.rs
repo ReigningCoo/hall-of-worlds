@@ -6,7 +6,6 @@
 
 use shared::id::Id;
 use shared::item::{Inventory, Item, StackLimits};
-use shared::item_form::ItemForm;
 use shared::protocol::Busy;
 
 use super::super::super::gear::record_of;
@@ -95,10 +94,7 @@ fn empty_bottles(gear: &mut Inventory, stacks: &[Id]) -> Vec<Item> {
         let Some(mut bottle) = gear.take_one(stack, &mut new_id) else {
             continue;
         };
-        if let Some(ItemForm::Bottle(form)) = &bottle.form {
-            bottle.form = Some(ItemForm::Bottle(form.refilled(None)));
-        }
-        bottle.quality = None;
+        bottle.refill_bottle(None);
         if let Err(bottle) = gear.give(bottle, StackLimits::default(), &mut new_id) {
             dropped.push(bottle);
         }

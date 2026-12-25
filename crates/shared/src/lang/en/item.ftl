@@ -152,6 +152,8 @@ item-holds = Holds { $amount } of { $most }
 item-sealed = sealed
 item-opened = opened
 item-sealed-bottle = Sealed
+# How good the bottle itself is, apart from what is in it.
+item-in-bottle = In { A($quality) } bottle
 
 ## A drink in a cask (drinks plan PR 6): its strength ("5.8%"), sweetness
 ## ("dry", "off-dry", "medium", "sweet") and quality; game days until it is

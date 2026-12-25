@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{Contents, Liquid};
 use crate::ferment::GlassTime;
-use crate::item::Item;
+use crate::item::{Item, Quality};
 use crate::item_form::ItemForm;
 use crate::material::{Category, Material};
 use crate::ware::Finish;
@@ -33,6 +33,10 @@ pub struct BottleForm {
     /// Its glass's colour, when blown from coloured glass (glass and pottery
     /// plan PR 5). None in older saves.
     pub finish: Option<Finish>,
+    /// How good the bottle itself is, apart from what is in it (owner,
+    /// 2026-12-24): what it is worth, and what an emptied one is again.
+    /// Older saves' are Common.
+    pub quality: Quality,
 }
 
 /// What bottles usually are: glass.
@@ -49,15 +53,17 @@ impl BottleForm {
             glass: GlassTime::default(),
             material: None,
             finish: None,
+            quality: Quality::Common,
         }
     }
 
-    /// This bottle holding `liquid` (or emptied) instead, unsealed, its look
-    /// and material kept.
+    /// This bottle holding `liquid` (or emptied) instead, unsealed, its look,
+    /// material and own quality kept.
     pub fn refilled(&self, liquid: Option<Liquid>) -> Self {
         Self {
             material: self.material,
             finish: self.finish,
+            quality: self.quality,
             ..Self::new(liquid, self.look)
         }
     }
@@ -67,6 +73,15 @@ impl BottleForm {
         Self {
             material: (material != BOTTLE_MATERIAL).then_some(material),
             ..self
+        }
+    }
+
+    /// A new one as rolled at `quality`: an empty one's is its own; a full
+    /// one's is what is in it, in a Common bottle.
+    pub fn rolled_at(self, quality: Quality) -> Self {
+        match self.is_empty() {
+            true => Self { quality, ..self },
+            false => self,
         }
     }
 
@@ -142,6 +157,7 @@ impl<'de> Deserialize<'de> for BottleForm {
                 glass: wire.glass,
                 material: wire.material,
                 finish: wire.finish,
+                quality: wire.quality,
                 ..bottle
             });
         }
@@ -152,6 +168,7 @@ impl<'de> Deserialize<'de> for BottleForm {
             glass: saved.glass,
             material: saved.material,
             finish: saved.finish,
+            quality: saved.quality,
             ..bottle
         })
     }
@@ -167,6 +184,7 @@ struct Wire {
     glass: GlassTime,
     material: Option<Material>,
     finish: Option<Finish>,
+    quality: Quality,
 }
 
 /// A bottle as saved, now or before liquids.
@@ -186,16 +204,25 @@ struct Saved {
     material: Option<Material>,
     #[serde(default)]
     finish: Option<Finish>,
+    #[serde(default)]
+    quality: Quality,
 }
 
 impl Item {
-    /// Its bottle holding `liquid` instead (or emptied), its look and
-    /// material kept; a new glass one if it isn't a bottle.
-    pub fn bottle_refilled(&self, liquid: Option<Liquid>) -> BottleForm {
-        match self.bottle() {
+    /// Its bottle made to hold `liquid` instead (or emptied), its look,
+    /// material and own quality kept; a new glass one if it isn't a bottle.
+    /// `Item::quality` is then the bottle's own when empty, else none: what
+    /// made the liquid says how good that is. Fresh again, as only what is in
+    /// a bottle decays.
+    pub fn refill_bottle(&mut self, liquid: Option<Liquid>) {
+        let bottle = match self.bottle() {
             Some(bottle) => bottle.refilled(liquid),
             None => BottleForm::new(liquid, 0),
-        }
+        };
+        self.quality = bottle.is_empty().then_some(bottle.quality);
+        self.condition = Default::default();
+        self.decay = Default::default();
+        self.form = Some(ItemForm::Bottle(bottle));
     }
 
     /// Its bottle, if it is one.

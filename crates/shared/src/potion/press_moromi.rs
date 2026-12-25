@@ -7,7 +7,6 @@ use super::{BottleForm, Liquid};
 use crate::food::soy_sauce_bottles;
 use crate::id::Id;
 use crate::item::{Inventory, Item};
-use crate::item_form::ItemForm;
 
 impl Inventory {
     /// The empty bottles carried.
@@ -39,6 +38,6 @@ impl Inventory {
 
 /// The bottle `item` holding `liquid`, keeping its look.
 pub fn pressed_into(mut item: Item, liquid: Liquid) -> Item {
-    item.form = Some(ItemForm::Bottle(item.bottle_refilled(Some(liquid))));
+    item.refill_bottle(Some(liquid));
     item
 }

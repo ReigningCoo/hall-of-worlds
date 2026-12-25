@@ -134,7 +134,7 @@ Each process that works teaches you one effect of one herb in it, so you learn m
 
 ## Drinking a potion
 
-Drink a potion as you eat food: let go of it on yourself in the Character panel, or put it on the action bar and press its key. The bottle comes back empty, into your bags, or onto the ground if there is no room.
+Drink a potion as you eat food: let go of it on yourself in the Character panel, or put it on the action bar and press its key. The bottle comes back empty, into your bags, or onto the ground if there is no room. A bottle has a quality and a price of its own, apart from the potion in it: the popup says which, and it is the same bottle once emptied.
 
 Health and Mana come at once. Other effects last a while, by the potion's quality:
 
