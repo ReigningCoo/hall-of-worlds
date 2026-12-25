@@ -130,16 +130,17 @@ fn servings_share_the_labour_of_their_cooking() {
     };
     let (one, many) = (fried(55), fried(1_100));
     assert!(one.count == 1 && many.count > 1);
-    // An hour's labour either way: only the eggs' own worth is added.
+    // One cooking's labour either way: only the eggs' own worth is added.
     let labour = |item: &Item| {
         let grams = u64::from(item.food().unwrap().grams());
         let share = crate::value::each(item) - 2 * (grams * 3_000 / 1_000);
         share * u64::from(item.count)
     };
-    let hour = 2 * crate::value::BASE_MINUTES * crate::value::LABOUR_PER_MINUTE;
-    assert_eq!(labour(&one), hour);
+    let minutes = crate::value::BASE_MINUTES * ItemKind::Dish.def().make_percent / 100;
+    let cooking = 2 * minutes * crate::value::LABOUR_PER_MINUTE;
+    assert_eq!(labour(&one), cooking);
     let shared = labour(&many);
-    assert!(shared <= hour && shared + 2 * u64::from(many.count) > hour);
+    assert!(shared <= cooking && shared + 2 * u64::from(many.count) > cooking);
 }
 
 #[test]

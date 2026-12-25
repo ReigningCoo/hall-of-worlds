@@ -394,7 +394,7 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 
 ## 2026-12-25: Crafts' leftovers (Claude's choices, to check)
 
-- The servings of a dish share the labour of the cooking that made them, so a big pot is no longer worth an hour's labour a bowl. A dish cooked before this keeps its old worth, and doesn't stack with new ones.
+- The servings of a dish share the labour of the cooking that made them, which is six minutes' (a tenth of the usual hour, as for all food). Each bowl of a big pot used to count the whole of it. A dish cooked before this keeps its old worth, and doesn't stack with new ones.
 - Stations' settings are part of the chain's metal. A chain cast on its own for stations, with no number asked, is cast for seven, so any number of gems can be set later. A chain cast before this is a few grams short for stations, but can be finished as anything lighter.
 
 ## 2026-12-25: Fighting, spells and quests (Claude's choices, to check)
