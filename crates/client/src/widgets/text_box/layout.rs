@@ -52,21 +52,20 @@ fn runs<'a>(
     writing.chain(items)
 }
 
+/// What is read of a label.
+type Label = (
+    &'static TextBoxLabel,
+    Ref<'static, TextLayoutInfo>,
+    &'static ComputedTextBlock,
+    &'static ComputedNode,
+    &'static UiGlobalTransform,
+    &'static InlineHeight,
+);
+
 /// The boxes' labels as last laid out, to find places in them.
 #[derive(SystemParam)]
 pub(in crate::widgets) struct Labels<'w, 's> {
-    labels: Query<
-        'w,
-        's,
-        (
-            &'static TextBoxLabel,
-            Ref<'static, TextLayoutInfo>,
-            &'static ComputedTextBlock,
-            &'static ComputedNode,
-            &'static UiGlobalTransform,
-            &'static InlineHeight,
-        ),
-    >,
+    labels: Query<'w, 's, Label>,
     chars: Query<'w, 's, &'static TextBoxChar>,
 }
 

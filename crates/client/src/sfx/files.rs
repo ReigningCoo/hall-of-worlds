@@ -68,6 +68,9 @@ impl Sounds {
     }
 }
 
+/// Whatever plays a sound.
+type Playing = Or<(With<Voice>, With<LoopVoice>)>;
+
 /// Checks each file as it comes in, before Bevy starts anything with it (in
 /// `PostUpdate`).
 pub(super) fn check_files(
@@ -75,7 +78,7 @@ pub(super) fn check_files(
     asset_server: Res<AssetServer>,
     audio: Option<Res<Assets<AudioSource>>>,
     mut sounds: ResMut<Sounds>,
-    voices: Query<(Entity, &AudioPlayer), Or<(With<Voice>, With<LoopVoice>)>>,
+    voices: Query<(Entity, &AudioPlayer), Playing>,
 ) {
     let Some(audio) = audio.filter(|_| !sounds.files.coming.is_empty()) else {
         return;

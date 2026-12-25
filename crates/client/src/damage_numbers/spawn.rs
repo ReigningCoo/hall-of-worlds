@@ -35,6 +35,12 @@ pub(super) struct Number {
 #[derive(Component)]
 pub(super) struct NumberText;
 
+/// The other players, and the bodies of the dead, among the tokens.
+type Bodies<'w, 's> = (
+    Query<'w, 's, (Entity, &'static Other)>,
+    Query<'w, 's, (Entity, &'static Fallen)>,
+);
+
 /// Starts a number for each harm or healing told, over a token in sight.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn spawn_numbers(
@@ -42,7 +48,7 @@ pub(super) fn spawn_numbers(
     preferences: Res<Preferences>,
     time: Res<Time>,
     player: Query<Entity, With<Player>>,
-    (others, fallen): (Query<(Entity, &Other)>, Query<(Entity, &Fallen)>),
+    (others, fallen): Bodies,
     tokens: Query<(Entity, &TokenView)>,
     models: Query<&ModelAnchor>,
     numbers: Query<&Number>,
