@@ -4,6 +4,9 @@
 
 use std::collections::BTreeMap;
 
+use super::cuts::cut_portions;
+use super::order_foods::food_portions;
+use super::size::MOST_FACED_ML;
 use super::{
     CookOrder, CookingSkills, Dishes, Ingredients, Kitchen, OrderInput, OrderRefused, Planned,
     Portion, Process, Source, Step, Tool, plan,
@@ -34,16 +37,14 @@ pub struct Checked {
     pub culture: Option<Culture>,
 }
 
-/// The most water one run draws from the water faced, in all: a cubic metre,
-/// more than the largest cask holds.
-const MOST_FACED_ML: u64 = 1_000_000;
-
-/// What one run takes of a stack: items, or millilitres of a container. Added
+/// What one run takes of a stack: items, millilitres of a container, or grams
+/// of butchered pieces (never whole ones of the same stack too). Added
 /// up wider than an order names them, so no sum can wrap.
 #[derive(Default)]
 struct Uses {
     count: u64,
     ml: u64,
+    grams: u64,
 }
 
 impl Inventory {
@@ -74,21 +75,15 @@ impl Inventory {
                     let stored = || kitchen.storage.iter().find(|item| item.id == *id);
                     let item = carried.map(Item::top).or_else(stored);
                     let item = item.filter(|item| item.kind == ItemKind::Intermediate);
-                    let form = item.and_then(Item::food).ok_or(OrderRefused::Source)?;
+                    let food = item.and_then(Item::carried_food);
+                    let food = food.ok_or(OrderRefused::Source)?;
                     if carried.is_some() {
                         uses.entry(*id).or_default().count += 1;
                     }
-                    Some(form.carried())
+                    Some(food)
                 }
                 None => None,
             });
-        }
-        let faced = (order.steps.iter().flat_map(|step| &step.inputs)).map(|input| match input {
-            OrderInput::WaterFaced { ml } => u64::from(*ml),
-            _ => 0,
-        });
-        if faced.sum::<u64>() > MOST_FACED_ML {
-            return Err(OrderRefused::Liquid);
         }
         let mut steps = Vec::new();
         let mut fungi = Vec::new();
@@ -98,12 +93,14 @@ impl Inventory {
             }
             let mut portions = Vec::new();
             for input in &step.inputs {
-                portions.push(self.portion(input, kitchen, ingredients, &mut uses)?);
-                if let Some(Portion::Food {
+                portions.extend(self.portions(input, kitchen, ingredients, &mut uses)?);
+            }
+            for portion in &portions {
+                if let Portion::Food {
                     source: Source::Fungus,
                     key,
                     ..
-                }) = portions.last()
+                } = portion
                 {
                     fungi.push(key.clone());
                 }
@@ -131,6 +128,9 @@ impl Inventory {
             let stack = self.find(*id).ok_or(OrderRefused::TooFew)?;
             let held = Held::of(stack.top());
             let enough = match held {
+                _ if used.grams > 0 => {
+                    u64::from(stack.total_weight()) >= used.grams && used.count == 0
+                }
                 Some(held) if used.ml > 0 && stack.top().kind != ItemKind::Bottle => {
                     u64::from(held.ml) >= used.ml && used.count == 0
                 }
@@ -167,29 +167,25 @@ impl Inventory {
                 .is_some()
     }
 
-    /// One input as a portion, noting what it takes of its stack.
-    fn portion(
+    /// One input as portions (several for a stack of unlike ones), noting
+    /// what it takes of its stack.
+    fn portions(
         &self,
         input: &OrderInput,
         kitchen: Kitchen,
         ingredients: &Ingredients,
         uses: &mut BTreeMap<Id, Uses>,
-    ) -> Result<Portion, OrderRefused> {
-        match *input {
+    ) -> Result<Vec<Portion>, OrderRefused> {
+        let portion = match *input {
             OrderInput::Food { stack, count } => {
                 let item = self.cook_stack(stack).ok_or(OrderRefused::Food)?;
-                let top = item.top();
-                let def = ingredients.of_item(top).ok_or(OrderRefused::Food)?;
                 if count == 0 {
                     return Err(OrderRefused::Food);
                 }
-                uses.entry(stack).or_default().count += u64::from(count);
-                Ok(Portion::Food {
-                    source: def.source,
-                    key: def.key.clone(),
-                    grams: top.own_weight().saturating_mul(count),
-                    quality: top.material_quality(),
-                })
+                let used = &mut uses.entry(stack).or_default().count;
+                let foods = food_portions(item, *used, count, ingredients);
+                *used += u64::from(count);
+                return foods.ok_or(OrderRefused::Food);
             }
             OrderInput::Liquid { stack, ml } => {
                 let item = self.cook_stack(stack).ok_or(OrderRefused::Liquid)?;
@@ -215,16 +211,27 @@ impl Inventory {
                     }
                 }
             }
+            OrderInput::Weighed { stack, grams } => {
+                let item = self.cook_stack(stack).ok_or(OrderRefused::Food)?;
+                if grams == 0 {
+                    return Err(OrderRefused::Food);
+                }
+                let used = &mut uses.entry(stack).or_default().grams;
+                let foods = cut_portions(item, *used, grams, ingredients);
+                *used += u64::from(grams);
+                return foods.ok_or(OrderRefused::Food);
+            }
             OrderInput::WaterFaced { ml } => {
                 if !kitchen.water_faced {
                     return Err(OrderRefused::NoWaterFaced);
                 }
-                if ml == 0 {
+                if ml == 0 || ml > MOST_FACED_ML {
                     return Err(OrderRefused::Liquid);
                 }
                 Ok(Portion::Water { ml })
             }
-        }
+        };
+        portion.map(|portion| vec![portion])
     }
 
     /// The stack `id`, if it is in what is carried and not worn.

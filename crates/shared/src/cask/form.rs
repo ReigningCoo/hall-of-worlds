@@ -72,8 +72,8 @@ impl CaskForm {
     }
 
     /// The same holding `ml` of `liquid`, no more than it holds; nothing (or
-    /// 0 ml) leaves it empty, its clocks starting again. Whether it was opened
-    /// stays, and when it was put on the ground.
+    /// 0 ml) leaves it empty, its clocks starting again. Its toast stays, whether
+    /// it was opened, and when it was put on the ground.
     pub fn holding(self, liquid: Option<Liquid>, ml: u32) -> Self {
         let ml = ml.min(self.most_ml());
         match liquid {
@@ -83,12 +83,13 @@ impl CaskForm {
                 ..self
             },
             _ => Self {
-                opened: self.opened,
+                liquid: None,
+                ml: 0,
                 time: Box::new(CaskTime {
                     lying_since: self.time.lying_since,
                     ..CaskTime::default()
                 }),
-                ..Self::new(self.size, self.wood)
+                ..self
             },
         }
     }

@@ -79,6 +79,7 @@ pub(super) enum Action {
     /// when its turn comes.
     PutPart {
         bench: (i64, i64),
+        on_top: bool,
         item: Id,
         part: crate::ground::StackPart,
     },

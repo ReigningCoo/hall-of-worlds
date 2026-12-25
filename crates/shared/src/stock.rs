@@ -20,7 +20,7 @@ mod shop;
 pub use dev::{dev_stock, glass_colour, hide_animals};
 pub use form::StockForm;
 pub use kind::{ABRASIVES, Stock};
-pub use pieces::{joins, new_item, take_grams};
+pub use pieces::{joins, new_item, new_pieces, take_grams};
 pub use shop::{jewellers_ingot, shop_material};
 
 #[cfg(test)]

@@ -20,6 +20,7 @@ pub fn cut(whole: &Item, new_id: &mut impl FnMut() -> Id) -> Option<(Item, Optio
         let mut item = Item::new(id, whole.kind);
         item.count = count;
         item.made_at = whole.made_at;
+        item.keep_condition_of(whole);
         item.form = Some(ItemForm::Fruit(FruitForm::serving(def, id.seed())));
         item
     };

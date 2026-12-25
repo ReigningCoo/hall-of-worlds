@@ -17,8 +17,12 @@ impl SetForm {
     fn base_name(&self) -> String {
         let construction = self.construction();
         let style = self.style();
+        // Dragon scale's own name, put first, already says "Scale".
+        let dragon =
+            construction == Construction::Scale && self.material() == Material::DragonScale;
         let noun = noun(construction);
         match self.kind {
+            SetKind::Coat if dragon => "Coat".to_owned(),
             SetKind::Coat => match construction {
                 Construction::Mail => "Hauberk".to_owned(),
                 Construction::Leather if self.material() == Material::BuffLeather => {
@@ -31,6 +35,7 @@ impl SetForm {
             },
             SetKind::Corslet => "Corslet".to_owned(),
             SetKind::Half if construction == Construction::Plate => "Half Armour".to_owned(),
+            SetKind::Half if dragon => "Half Armour".to_owned(),
             SetKind::Half => format!("{noun} Half Armour"),
             SetKind::Full => match (construction, style) {
                 (_, Style::Japanese) => "Gusoku".to_owned(),
@@ -41,6 +46,7 @@ impl SetForm {
                     format!("{} Plate", style.name())
                 }
                 (Construction::Mail, _) => "Full Mail".to_owned(),
+                _ if dragon => "Full Armour".to_owned(),
                 _ => format!("Full {noun} Armour"),
             },
         }

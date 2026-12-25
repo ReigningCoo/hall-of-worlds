@@ -77,16 +77,24 @@ fn heights(make: SockMake, toe: Toe) -> [(SockHeight, u64); 4] {
     }
 }
 
-fn tops(make: SockMake, toe: Toe) -> &'static [(SockTop, u64)] {
+/// Every one always in its place, as a design asks for one by its place.
+fn tops(make: SockMake, toe: Toe) -> [(SockTop, u64); 5] {
     use SockTop::{Banded, Cuff, Hooks, Plain, Tied};
-    match (make, toe) {
-        (SockMake::Wrapped, _) => &[(Plain, 1)],
-        (SockMake::Sewn, Toe::Split) => &[(Hooks, 70), (Tied, 30)],
-        (SockMake::Sewn, _) => &[(Plain, 40), (Banded, 30), (Cuff, 15), (Tied, 15)],
-        (SockMake::Nalbound, _) => &[(Plain, 60), (Banded, 20), (Tied, 20)],
-        (SockMake::Felt, _) => &[(Plain, 70), (Cuff, 30)],
-        (SockMake::Knitted, _) => &[(Plain, 40), (Banded, 30), (Cuff, 30)],
-    }
+    let [plain, banded, cuff, hooks, tied] = match (make, toe) {
+        (SockMake::Wrapped, _) => [1, 0, 0, 0, 0],
+        (SockMake::Sewn, Toe::Split) => [0, 0, 0, 70, 30],
+        (SockMake::Sewn, _) => [40, 30, 15, 0, 15],
+        (SockMake::Nalbound, _) => [60, 20, 0, 0, 20],
+        (SockMake::Felt, _) => [70, 0, 30, 0, 0],
+        (SockMake::Knitted, _) => [40, 30, 30, 0, 0],
+    };
+    [
+        (Plain, plain),
+        (Banded, banded),
+        (Cuff, cuff),
+        (Hooks, hooks),
+        (Tied, tied),
+    ]
 }
 
 impl Socks {
@@ -97,7 +105,7 @@ impl Socks {
             make,
             toe,
             height: pick.one(GarmentOpt::Height, &heights(make, toe)),
-            top: pick.one(GarmentOpt::Top, tops(make, toe)),
+            top: pick.one(GarmentOpt::Top, &tops(make, toe)),
         }
     }
 
@@ -105,7 +113,7 @@ impl Socks {
         has(&MAKES, self.make)
             && has(&toes(self.make), self.toe)
             && has(&heights(self.make, self.toe), self.height)
-            && has(tops(self.make, self.toe), self.top)
+            && has(&tops(self.make, self.toe), self.top)
     }
 
     pub(super) fn name(&self) -> &'static str {

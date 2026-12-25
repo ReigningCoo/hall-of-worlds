@@ -60,9 +60,9 @@ pub(super) fn change_deal(
             super::deal_hireling::unask(&mut clients[i], item);
             Ok(())
         }
-        // Cancel: one's own side emptied and unlocked, never refused (and
+        // Cancel: one's own side of an open trade emptied and unlocked (and
         // nothing asked of one's own hireling any more).
-        TradeAsk::Clear => {
+        TradeAsk::Clear if open => {
             let dealing = clients[i].trade.dealing.as_mut().expect("checked above");
             dealing.side = shared::trade::Side::default();
             dealing.asked = shared::trade::Side::default();

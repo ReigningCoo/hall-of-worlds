@@ -1,5 +1,6 @@
 //! A cooking recipe (recipes plan, `docs/context/design/food-gathering.md`): a process
-//! written down as what goes where, foods by what they are and how many, not
+//! written down as what goes where, foods by what they are and how many (or how
+//! much), not
 //! by the item or its quality. A real dish's is built from its pattern
 //! (`dish_recipe`); a character's own is remembered from what they cooked
 //! (`Inventory::cooking_recipe`).
@@ -13,13 +14,18 @@ use crate::item::Quality;
 
 /// Something put into a step.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(from = "super::recipe_saved::SavedInput")]
 pub enum RecipeInput {
     /// `count` items of a food: any of `foods`, the first the usual one.
+    /// Never a butchered one, which is `Weighed`.
     Food { foods: Vec<Wanted>, count: u32 },
     /// Millilitres of a liquid food (milk, honey, soy sauce): any of `foods`.
     Liquid { foods: Vec<Wanted>, ml: u32 },
     /// Millilitres of water, from any source.
     Water { ml: u32 },
+    /// Grams of a butchered food (meat, organs, fat, bones): any of `foods`.
+    /// A new kind goes at the end, here and in `recipe_saved`.
+    Weighed { foods: Vec<Wanted>, grams: u32 },
 }
 
 /// One tool step: where it is in the grid (a height over 1 joins rows) and
@@ -109,12 +115,13 @@ impl Recipe {
                             quality,
                         }
                     }
-                    RecipeInput::Liquid { foods, ml } => {
+                    RecipeInput::Liquid { foods, ml: grams }
+                    | RecipeInput::Weighed { foods, grams } => {
                         let (source, key) = super::usual_food(foods.first()?, ingredients)?;
                         Portion::Food {
                             source,
                             key,
-                            grams: *ml,
+                            grams: *grams,
                             quality,
                         }
                     }

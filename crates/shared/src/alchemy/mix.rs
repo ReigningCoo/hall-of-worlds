@@ -31,6 +31,14 @@ impl Mix {
         self.0.iter().all(|&dose| dose == 0)
     }
 
+    /// Every dose held to `cap` whole steps, either way.
+    pub fn hold_to(&mut self, cap: i32) {
+        let most = cap * HUNDREDTHS;
+        for dose in &mut self.0 {
+            *dose = (*dose).clamp(-most, most);
+        }
+    }
+
     /// Every dose made `percent`% of what it is, towards 0 (a tincture's 105:
     /// exact on whole steps).
     pub fn scale(&mut self, percent: i32) {

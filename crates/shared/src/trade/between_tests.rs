@@ -190,3 +190,42 @@ fn a_locked_item_or_what_holds_one_cant_be_offered() {
     carried.set_locked(Id::for_test(1), false);
     assert_eq!(side.offer(offer(1, 0, 0), &carried), Ok(()));
 }
+
+/// A bag (1) holding a stack of two stones (2 and 3).
+fn bag_of_stones() -> Inventory {
+    let mut bag = item(ItemKind::Bag, 1);
+    let mut stones = item(ItemKind::Stone, 2);
+    stones.put_on(item(ItemKind::Stone, 3));
+    bag.contents.push(crate::item::Placed {
+        item: stones,
+        x: 0,
+        y: 0,
+        rotation: Rotation::None,
+    });
+    carrying(vec![bag])
+}
+
+#[test]
+fn any_of_a_stack_inside_something_offered_goes_with_it() {
+    let carried = bag_of_stones();
+    let mut side = Side::default();
+    side.offer(offer(1, 0, 0), &carried).unwrap();
+    for stone in [2, 3] {
+        let tried = side.offer(offer(stone, 4, 4), &carried);
+        assert_eq!(tried, Err(Refusal::AlreadyIn), "{stone}");
+    }
+}
+
+#[test]
+fn what_is_put_inside_something_offered_drops_out() {
+    let mut side = Side {
+        offers: vec![offer(1, 0, 0), offer(3, 4, 4)],
+        locked: true,
+    };
+    let carried = bag_of_stones();
+    assert!(side.follow(&carried, &carried), "it changed");
+    assert!(!side.locked);
+    let left: Vec<Id> = side.offers.iter().map(|offer| offer.item).collect();
+    assert_eq!(left, [Id::for_test(1)]);
+    assert!(!side.follow(&carried, &carried), "nothing more");
+}

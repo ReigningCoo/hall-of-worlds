@@ -26,8 +26,10 @@ impl Inventory {
         }
         let mut part = item.clone();
         if count < part.count() {
-            // Only to weigh it: its id is never kept.
+            // Only to weigh it, as part of what it comes from: a bag it lies in
+            // already gains nothing.
             part = part.split_top(count, &mut || Id::NOBODY);
+            part.id = item.id;
         }
         self.may_hold(holder, &part)?;
         Ok(count)

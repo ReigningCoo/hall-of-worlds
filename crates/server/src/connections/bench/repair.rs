@@ -148,6 +148,7 @@ pub(in crate::connections) fn land_repair(
         practise(client, path, REPAIR_PRACTICE, tick);
     }
     client.unsaved = true;
+    client.update_speed(tick);
     client.send_inventory()
         && client.send_sheet(tick)
         && client.link.send(&ServerMessage::AbilityLanded {

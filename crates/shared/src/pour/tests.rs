@@ -144,3 +144,68 @@ fn a_carried_container_changes_in_place() {
     assert_eq!(inventory.find(Id::for_test(2)), Some(&full));
     assert!(!inventory.replace_carried(vessel(9, VesselForm::new(VesselKind::Cup))));
 }
+
+fn cider() -> Liquid {
+    use crate::fermentation::{Base, Drink, Sweetness};
+    Liquid::Drink(Box::new(Drink {
+        base: Base::Fruit("apple".into()),
+        strength: 60,
+        sweetness: Sweetness::Dry,
+        quality: crate::item::Quality::Common,
+        vinegar: 0,
+    }))
+}
+
+/// A cask of cider opened `secs` ago.
+fn opened_cask(id: u128, secs: u64) -> Item {
+    let mut form = CaskForm::new(CaskSize::Pin, Material::Oak)
+        .holding(Some(cider()), 1000)
+        .opened();
+    form.time.opened_for = secs;
+    cask(id, form)
+}
+
+#[test]
+fn how_long_a_drink_has_been_open_goes_with_it() {
+    let empty = cask(2, CaskForm::new(CaskSize::Pin, Material::Oak));
+    let jug = vessel(3, VesselForm::new(VesselKind::Jug));
+    for through in [jug, bottle(3, None)] {
+        let drawn = pour(&opened_cask(1, 500), &through, true).unwrap();
+        let back = pour(&drawn.into, &empty, false).unwrap();
+        assert_eq!(back.into.cask().unwrap().time.opened_for, 500);
+        // Into one opened earlier, or later: the older of the two.
+        for (there, kept) in [(200, 500), (900, 900)] {
+            let mixed = pour(&drawn.into, &opened_cask(4, there), false).unwrap();
+            assert_eq!(mixed.into.cask().unwrap().time.opened_for, kept);
+        }
+        // Emptied, the next thing in it starts again.
+        let refilled = pour(&opened_cask(5, 0), &back.from, true).unwrap();
+        let again = pour(&refilled.into, &empty, false).unwrap();
+        assert_eq!(again.into.cask().unwrap().time.opened_for, 0);
+    }
+}
+
+#[test]
+fn water_brings_no_clock() {
+    let mut old = CaskForm::new(CaskSize::Pin, Material::Oak).full_of(WATER);
+    old.time.opened_for = 500;
+    let jug = vessel(3, VesselForm::new(VesselKind::Jug));
+    let drawn = pour(&cask(1, old), &jug, true).unwrap();
+    assert_eq!(drawn.into.vessel().unwrap().glass.opened_for, 0);
+}
+
+#[test]
+fn bottles_stacked_are_as_open_as_the_longest_open() {
+    let opened = |id, secs| {
+        pour(&opened_cask(1, secs), &bottle(id, None), true)
+            .unwrap()
+            .into
+    };
+    for (first, second) in [(100, 500), (500, 100)] {
+        let mut stack = opened(2, first);
+        assert!(stack.looks_like(&opened(3, second)));
+        stack.put_on(opened(3, second));
+        assert_eq!(stack.count(), 2);
+        assert_eq!(stack.bottle().unwrap().glass.opened_for, 500);
+    }
+}

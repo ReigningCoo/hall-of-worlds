@@ -117,6 +117,7 @@ fn receive(client: &mut Client, world: &ServerWorld, item: Item) -> Option<Item>
     };
     if item.is_none() {
         client.unsaved = true;
+        client.update_speed(world.action_clock.ticks());
         client.send_inventory();
     }
     item

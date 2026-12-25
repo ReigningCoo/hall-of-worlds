@@ -21,6 +21,14 @@ pub fn as_material(quality: Quality, condition: Condition) -> Quality {
 }
 
 impl Item {
+    /// In the condition of `whole`, which it was cut from, and decaying on
+    /// from there; not lying anywhere yet.
+    pub(crate) fn keep_condition_of(&mut self, whole: &Item) {
+        self.condition = whole.condition;
+        self.decay = whole.decay.clone();
+        self.decay.lying_since = None;
+    }
+
     /// Its quality as a material in a craft, worse as it has decayed: its own
     /// (none stays none while it is fresh enough to lose nothing).
     pub fn material_quality(&self) -> Option<Quality> {

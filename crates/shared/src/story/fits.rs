@@ -20,6 +20,26 @@ impl Draft<'_> {
         self.request.item.is_some_and(ItemCategory::is_keepsake)
     }
 
+    /// Whether the quest is to walk the relative home, so they are alive.
+    fn relative_fetched(&self) -> bool {
+        self.request.fetches_relative()
+    }
+
+    /// Whether an earlier quest of the chain told of the relative alive and
+    /// well (or brought them home), and this one doesn't fetch them: no story
+    /// of them never having come back.
+    fn relative_is_home(&self) -> bool {
+        let carried = self.request.carried.member(Role::Relative);
+        carried.is_some_and(|m| m.state == State::Alive) && !self.relative_fetched()
+    }
+
+    /// Whether an earlier quest of the chain left the pet at home, and this
+    /// one doesn't fetch it: it hasn't strayed again.
+    fn pet_is_home(&self) -> bool {
+        let carried = self.request.carried.pet.as_ref();
+        carried.is_some_and(|pet| pet.state == State::Alive) && !self.has_goal(Goal::Escort)
+    }
+
     /// The state the relative goes to by going somewhere and not returning.
     pub(super) fn went_state(&self) -> State {
         let relative = self.member(Role::Relative);
@@ -31,7 +51,9 @@ impl Draft<'_> {
     }
 
     fn relative_can_become(&self, state: State) -> bool {
-        self.member(Role::Relative).state.can_become(state)
+        // Whoever is to be walked home hasn't died or left for good.
+        let lost = matches!(state, State::Dead | State::Gone);
+        !(lost && self.relative_fetched()) && self.member(Role::Relative).state.can_become(state)
     }
 
     pub(super) fn relative_used(&self) -> bool {
@@ -46,6 +68,12 @@ impl Draft<'_> {
         self.used.pet && self.pet.state == State::Missing
     }
 
+    /// Whether the giver has the item and hands it over to be delivered, so
+    /// isn't waiting for it.
+    fn giver_has_item(&self) -> bool {
+        self.has_goal(Goal::Deliver) && !self.has_goal(Goal::Find)
+    }
+
     /// Whether the beat may be told here, not counting reasons, darkness or
     /// twists (`plot` checks those).
     pub(super) fn fits(&self, beat: Beat) -> bool {
@@ -56,7 +84,11 @@ impl Draft<'_> {
         let creatures = request.creatures.is_some();
         let later = request.later_step;
         match beat {
-            RelativeWent => self.errand.is_some() && self.relative_can_become(self.went_state()),
+            RelativeWent => {
+                self.errand.is_some()
+                    && !self.relative_is_home()
+                    && self.relative_can_become(self.went_state())
+            }
             HeirloomLost => at_place && self.keepsake() && self.has_goal(Goal::Find),
             DrivenOff => {
                 creatures
@@ -65,32 +97,37 @@ impl Draft<'_> {
                         matches!(p, Farm | Dwelling | Settlement | Store)
                     })
             }
-            PetStrayed => at_place && self.pet.state.can_become(State::Missing),
+            PetStrayed => {
+                at_place && !self.pet_is_home() && self.pet.state.can_become(State::Missing)
+            }
             RumourHeard | GiverWasThere => at_place,
             NeighbourWrong => true,
             Accused => self.used.roles.contains(&Role::Rival),
             DebtOwed => request.destination.is_some(),
             OrderPending => {
-                // Not one the giver has, handing it over to be delivered.
-                let has_it = self.has_goal(Goal::Deliver) && !self.has_goal(Goal::Find);
                 self.has_goal(Goal::Gather)
-                    || !has_it
+                    || !self.giver_has_item()
                         && request.item.is_some_and(|item| {
                             use ItemCategory::*;
                             matches!(item, Goods | Herb | Tool | Remedy | Book)
                         })
             }
             ThreatSeen => creatures,
-            DiedThere => self.errand.is_some() && self.relative_can_become(State::Dead),
+            DiedThere => {
+                self.errand.is_some()
+                    && !self.relative_is_home()
+                    && self.relative_can_become(State::Dead)
+            }
             DyingWish | Murdered => self.relative_can_become(State::Dead),
             PlaceHistory => place.is_some_and(|p| p != PlaceKind::Wilds),
             BossNamed => self.boss.is_some(),
             SickAtHome => {
                 (self.has_goal(Goal::Gather)
-                    || matches!(
-                        request.item,
-                        Some(ItemCategory::Remedy | ItemCategory::Herb)
-                    ))
+                    || !self.giver_has_item()
+                        && matches!(
+                            request.item,
+                            Some(ItemCategory::Remedy | ItemCategory::Herb)
+                        ))
                     && self.relative_can_become(State::Sick)
             }
             Eloped => {
@@ -124,6 +161,7 @@ impl Draft<'_> {
             NotGuilty => later && request.carried.member(Role::Rival).is_some(),
             LeftOnPurpose => {
                 later
+                    && self.relative_can_become(State::Gone)
                     && (request.carried.member(Role::Relative))
                         .is_some_and(|m| m.state == State::Missing)
             }

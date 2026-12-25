@@ -13,7 +13,7 @@ mod pack;
 mod put_on;
 
 pub use fits::{SADDLED, may_wear, refused_for};
-pub use form::{TackForm, roll_form, roll_size, tack_form};
+pub use form::{TACK_LEATHERS, TackForm, roll_form, roll_size, tack_form};
 pub use pack::{PACK_LIMITS, pack_grid};
 
 use serde::{Deserialize, Serialize};

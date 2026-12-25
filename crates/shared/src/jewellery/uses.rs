@@ -7,7 +7,6 @@ use super::rows::split;
 use super::work::Lane;
 use super::{Blank, JewelJob, JewelRefused, JewelWork, Parts, request_for, waste_percent};
 use crate::craft::{Draft, MaterialUse, finish_seed};
-use crate::creature::CreatureKind;
 use crate::id::{Id, stand_ins};
 use crate::item::{Item, ItemKind, Quality};
 use crate::item_form::{ItemForm, ItemOrder, try_make_item};
@@ -44,15 +43,8 @@ pub fn usual(
     };
     let seed = finish_seed(seed_id);
     let mut ids = stand_ins();
-    try_make_item(
-        &order,
-        CreatureKind::Human,
-        Id::stand_in(0),
-        seed,
-        None,
-        &mut ids,
-    )
-    .map_err(JewelRefused::Request)
+    try_make_item(&order, work.wearer, Id::stand_in(0), seed, None, &mut ids)
+        .map_err(JewelRefused::Request)
 }
 
 /// A blank's grams in `item`: a ring's band all of it; a necklace's strand
@@ -73,7 +65,8 @@ pub fn blank_grams(blank: Blank, item: &Item) -> u32 {
 
 /// What a checked making takes, `seed_id` the id its first output will have
 /// (the finished item's seed): refused for a design that can't be kept to,
-/// more gems than settings, or an ingot too small.
+/// more gems than settings, an ingot too small, or a blank finished into
+/// something heavier than it is.
 pub fn uses(work: &JewelWork, job: &JewelJob, seed_id: Id) -> Result<JewelUses, JewelRefused> {
     let JewelJob::Make {
         parts,
@@ -93,8 +86,16 @@ pub fn uses(work: &JewelWork, job: &JewelJob, seed_id: Id) -> Result<JewelUses, 
     }
     let rows = split(work.steps)?;
     let row_use = |lane: &Lane, tools: &[super::Tool], piece: Option<&Item>, row| {
-        let Lane::Cast(blank) = *lane else {
-            return Ok(None);
+        let blank = match *lane {
+            Lane::Cast(blank) => blank,
+            Lane::Blank(blank) if *finishing => {
+                let have = piece.and_then(Item::work).map_or(0, |work| work.grams);
+                return match have >= blank_grams(blank, &item) {
+                    true => Ok(None),
+                    false => Err(row),
+                };
+            }
+            _ => return Ok(None),
         };
         let used = MaterialUse {
             grams: blank_grams(blank, &item),

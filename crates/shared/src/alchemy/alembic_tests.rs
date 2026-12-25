@@ -182,3 +182,20 @@ fn salt_is_a_counted_item() {
     assert_eq!(salt.count, 3);
     assert_eq!(salt.quality, None);
 }
+
+#[test]
+fn pure_alcohol_put_back_in_never_makes_more() {
+    for bottles in 1..=5 {
+        let mut liquids = vec![Liquid::Alcohol; bottles];
+        liquids.resize(5, Liquid::Water(Water::Plain));
+        let made = planned(vec![retort(liquids), alembic(Some(drink(120)))]).unwrap();
+        let Product::Alcohol { bottles: out } = made.product else {
+            panic!("{:?}", made.product);
+        };
+        assert!(out as usize <= bottles, "{bottles} in, {out} out");
+    }
+    // Added to a drink it still counts, as much as making it took.
+    let mixed = vec![drink(60), Liquid::Alcohol, drink(10), drink(10), drink(10)];
+    let made = planned(vec![retort(mixed), alembic(Some(drink(120)))]).unwrap();
+    assert_eq!(made.product, Product::Alcohol { bottles: 1 });
+}

@@ -10,7 +10,8 @@ use crate::potion::Contents;
 
 /// Millilitres of alcohol in the batch each bottle of pure alcohol takes
 /// (Claude's first guess, for the owner to tune): 500 ml of 6% cider holds
-/// 30 ml, enough for 3 bottles once reduced.
+/// 30 ml, enough for 3 bottles once reduced. Put back in, a bottle counts as
+/// this much too (owner): distilling it again never makes more.
 pub const ALCOHOL_A_BOTTLE: u32 = 10;
 
 /// What a process holds between steps.
@@ -21,7 +22,8 @@ pub(super) struct Batch {
     pub form: Option<Form>,
     /// Its volume in 100 ml units: none for a Paste or an Ointment.
     pub units: u32,
-    /// Millilitres of pure alcohol in it.
+    /// Millilitres of pure alcohol in it, a bottle of it put back counting
+    /// as `ALCOHOL_A_BOTTLE`.
     pub alcohol: u32,
     /// 100 ml units of Salt Water in it, their salt not yet distilled out.
     pub salt: u32,

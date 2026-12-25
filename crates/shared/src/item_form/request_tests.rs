@@ -341,6 +341,39 @@ fn blades_keep_their_metal_and_limits() {
     );
 }
 
+/// A size asked for with limits is kept: a weapon that can't be both is refused,
+/// never made at another size or of another kind.
+#[test]
+fn a_weapon_keeps_the_size_asked_for_within_limits() {
+    let long = |cells| RollRequest {
+        limits: Some(Limits {
+            at_least_long: Some(cells),
+            ..Limits::NONE
+        }),
+        ..RollRequest::NONE
+    };
+    let sized = |kind, seed, size, request: &RollRequest| {
+        let mut item = Item::new(Id::for_test(1), kind);
+        item.quality = Some(Quality::Common);
+        let mut new_id = || Id::for_test(2);
+        give_form_to(&mut item, Some(size), Seed::new(seed), request, &mut new_id).map(|()| item)
+    };
+    for kind in [ItemKind::Longsword, ItemKind::Hammer] {
+        for size in [Size::Medium, Size::Giant] {
+            for seed in 0..SEEDS {
+                let item = sized(kind, seed, size, &long(2)).unwrap();
+                assert_eq!((item.kind, item.made.size), (kind, size));
+                let shape = item.shape();
+                assert!(shape.width.max(shape.height) >= 2, "{shape:?}");
+            }
+        }
+    }
+    for seed in 0..SEEDS {
+        let dagger = sized(ItemKind::Dagger, seed, Size::Medium, &long(8));
+        assert_eq!(dagger, Err(Refused(Field::Limits)));
+    }
+}
+
 /// Every value `choices` lists for armour and footwear can be made, with no other
 /// option asked for, and is what the item turns out to have.
 #[test]
@@ -534,4 +567,26 @@ fn make_item_rolls_as_usual_when_a_request_cant_be_met() {
         &mut new_id,
     );
     assert_eq!(made, usual);
+}
+
+#[test]
+fn laces_and_tack_offer_leathers_that_can_all_be_made() {
+    for kind in [
+        ItemKind::Strap,
+        ItemKind::LeatherCord,
+        ItemKind::PetCollar,
+        ItemKind::PackBelt,
+        ItemKind::Saddle,
+    ] {
+        let listed = choices(kind, Quality::Common, &RollRequest::NONE).materials;
+        assert!(listed.len() > 1 && listed.is_sorted(), "{kind:?}");
+        for material in listed {
+            let request = RollRequest {
+                material: Some(material),
+                ..RollRequest::NONE
+            };
+            let item = made(kind, Quality::Common, &request);
+            assert!(item.is_some(), "{kind:?} of {material:?}");
+        }
+    }
 }

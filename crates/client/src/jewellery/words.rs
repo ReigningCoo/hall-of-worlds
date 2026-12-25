@@ -46,8 +46,16 @@ pub(super) fn products(checked: &JewelChecked, wearer: CreatureKind) -> Vec<Item
         }
         JewelJob::Make { .. } => {
             let mut ids = stand_ins();
-            let done = (&planned.history, quality);
-            made_blanks(work, &checked.job, &checked.uses, done, None, &mut ids)
+            let done = (&checked.histories, quality);
+            made_blanks(
+                work,
+                &checked.job,
+                &checked.uses,
+                done,
+                checked.rolls,
+                None,
+                &mut ids,
+            )
         }
     })
 }

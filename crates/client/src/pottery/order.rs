@@ -10,7 +10,7 @@ use shared::skill::Skills;
 
 use super::bench::{Bench, Kind};
 use super::here::ShopNow;
-use super::limits::to_hand;
+use crate::craft_panel::{runs_in_a_row, take_grams, take_kind};
 
 /// The most runs one Start asks for.
 pub(super) const MOST_RUNS: u32 = 99;
@@ -99,26 +99,28 @@ impl Bench {
     }
 
     /// How many runs what is carried is enough for, 1 to `MOST_RUNS`: a
-    /// Greenware pot fires once; a forming as many times as its clay and
-    /// temper last.
-    pub(super) fn most_runs(&self, carried: &Inventory, checked: Option<&PotChecked>) -> u32 {
-        let runs = match checked {
-            Some(PotChecked::Form { used, .. }) => {
-                let clay = (self.all(Kind::Clay).first())
-                    .and_then(|&id| to_hand(carried, id))
-                    .and_then(|item| item.stock())
-                    .map_or(0, |stock| stock.grams);
-                let by_clay = clay / used.clay.taken().max(1);
-                let temper = match (self.all(Kind::Sand).is_empty(), used.temper) {
-                    (_, 0) => MOST_RUNS,
-                    (false, each) => carried.count_of(ItemKind::Sand) / each,
-                    (true, each) => carried.count_of(ItemKind::Grog) / each,
-                };
-                by_clay.min(temper)
-            }
-            Some(PotChecked::Fire { .. }) | None => 1,
+    /// Greenware pot fires once; as many formings as the clay and temper
+    /// give, each by its own roll (`craft_panel::runs_in_a_row`).
+    pub(super) fn most_runs(
+        &self,
+        (carried, shop, skills): (&Inventory, &ShopNow, &Skills),
+        checked: Option<&PotChecked>,
+    ) -> u32 {
+        let Some(first @ PotChecked::Form { .. }) = checked else {
+            return 1;
         };
-        runs.clamp(1, MOST_RUNS)
+        let temper = match self.all(Kind::Sand).is_empty() {
+            true => ItemKind::Grog,
+            false => ItemKind::Sand,
+        };
+        let check = |left: &Inventory| self.check(left, shop, skills).ok();
+        let take = |left: &mut Inventory, run: &PotChecked| {
+            if let PotChecked::Form { parts, used, .. } = run {
+                take_grams(left, &parts.piece, used.clay);
+                take_kind(left, temper, used.temper);
+            }
+        };
+        runs_in_a_row(carried.clone(), first, MOST_RUNS, check, take)
     }
 }
 

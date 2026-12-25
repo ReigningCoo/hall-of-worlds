@@ -58,3 +58,26 @@ fn a_quests_items_go_from_wherever_they_are_carried() {
     assert_eq!(inventory.quest_items(quest(1)), 0);
     assert_eq!(inventory.quest_items(quest(2)), 1, "another quest's stay");
 }
+
+#[test]
+fn a_quests_items_go_from_what_is_tied_to_the_belt() {
+    let mut inventory = Inventory::default();
+    let mut keyring = Item::new(Id::for_test(1), ItemKind::Keyring);
+    for (n, of) in [(2, quest(1)), (3, quest(2))] {
+        keyring.contents.push(crate::item::Placed {
+            item: Item {
+                quest: Some(of),
+                ..Item::new(Id::for_test(n), ItemKind::Key)
+            },
+            x: n as u8 - 2,
+            y: 0,
+            rotation: Rotation::None,
+        });
+    }
+    inventory.bag_slots.push(keyring);
+    assert_eq!(inventory.quest_items(quest(1)), 1);
+    assert_eq!(inventory.remove_quest_items(quest(1)), 1);
+    assert_eq!(inventory.quest_items(quest(1)), 0);
+    assert_eq!(inventory.quest_items(quest(2)), 1, "another quest's stay");
+    assert_eq!(inventory.bag_slots.len(), 1, "the keyring stays");
+}

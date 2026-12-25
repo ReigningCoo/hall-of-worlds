@@ -131,6 +131,12 @@ impl Request {
         }
     }
 
+    /// Whether the quest is to walk the giver's relative home (an escort of
+    /// no pet).
+    pub fn fetches_relative(&self) -> bool {
+        self.pet.is_none() && self.asks.iter().any(|ask| ask.goal == Goal::Escort)
+    }
+
     /// The first thing asked: what the plot is chosen for.
     pub fn main_goal(&self) -> Goal {
         self.asks.first().map_or(Goal::Visit, |ask| ask.goal)

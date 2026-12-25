@@ -21,7 +21,7 @@ use crate::ServerWorld;
 use crate::connections::Client;
 use crate::connections::give::give;
 use crate::ids::new_id;
-use crate::sites::keep_held;
+use crate::sites::{keep_held, lay_down_held, take_up_held};
 use crate::storage::SiteId;
 
 mod places;
@@ -120,9 +120,10 @@ fn take(
         taken.set_locked(false);
         Ok::<_, CompanionRefusal>(taken)
     });
-    let taken = taken.unwrap_or(Err(CompanionRefusal::NotInRoom))?;
+    let mut taken = taken.unwrap_or(Err(CompanionRefusal::NotInRoom))?;
     match (to, chest) {
         (_, Some((here, mut stored))) => {
+            lay_down_held(&mut taken);
             let _ = stored.put(taken);
             keep_held(world, here.key, Held::Store(stored));
         }
@@ -159,7 +160,9 @@ fn give_them(
     let worth = copper_worth(&given);
     let given = match chest {
         Some((here, mut stored)) => {
-            let taken = stored.take(item).ok_or(CompanionRefusal::NotYours)?;
+            let mut taken = stored.take(item).ok_or(CompanionRefusal::NotYours)?;
+            let celsius = world.habitat_at(client.world_position()).celsius;
+            take_up_held(&mut taken, celsius);
             keep_held(world, here.key, Held::Store(stored));
             taken
         }

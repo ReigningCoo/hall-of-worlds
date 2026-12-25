@@ -72,7 +72,15 @@ fn assemble(root: &Path, debug: &Path, latest: &Path) -> io::Result<()> {
         fs::remove_dir_all(&assets)?;
     }
     copy_dir(&root.join("crates/client/assets"), &assets)?;
-    fs::write(latest.join(PLAY), starter())
+    let play = latest.join(PLAY);
+    fs::write(&play, starter())?;
+    // A new file can't be run elsewhere until it is marked so.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&play, fs::Permissions::from_mode(0o755))?;
+    }
+    Ok(())
 }
 
 /// The starter's text: the debug API on, at its own port, and the game started

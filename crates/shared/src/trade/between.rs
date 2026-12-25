@@ -171,6 +171,21 @@ impl Side {
             })
     }
 
+    /// Takes off whatever now lies inside something else on this side (moved
+    /// there since, of what is `carried`): it goes with that already.
+    /// Whether anything did, which unlocks the side.
+    pub fn drop_inside(&mut self, carried: &Inventory) -> bool {
+        let outers: Vec<Item> = (self.offers.iter())
+            .filter_map(|offer| carried.share_of(offer.share()))
+            .collect();
+        let before = self.offers.len();
+        self.offers
+            .retain(|offer| !outers.iter().any(|outer| holds(outer, offer.item)));
+        let dropped = self.offers.len() < before;
+        self.locked &= !dropped;
+        dropped
+    }
+
     /// `item` taken back off this side, unlocking it if it was there.
     pub fn take_back(&mut self, item: Id) {
         if self.has(item) {
@@ -216,9 +231,12 @@ pub fn for_trade(item: &Item) -> bool {
     !item.holds_quest_item() && !item.holds_locked()
 }
 
-/// Whether `outer` has `id` inside it, at any depth.
+/// Whether `outer` has `id` inside it, at any depth, also stacked on
+/// something there.
 fn holds(outer: &Item, id: Id) -> bool {
-    (outer.contents.iter()).any(|placed| placed.item.id == id || holds(&placed.item, id))
+    (outer.contents.iter())
+        .flat_map(|placed| placed.item.members())
+        .any(|one| one.id == id || holds(one, id))
 }
 
 /// The side's cells a shape as it lies takes up, from (`left`, `top`).

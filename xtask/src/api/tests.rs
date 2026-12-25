@@ -107,3 +107,31 @@ fn fractions_are_read_from_answers() {
     assert_eq!(float_field(r#"{"x": 2}"#, "x"), Some(2.0));
     assert_eq!(float_field(answer, "missing"), None);
 }
+
+#[test]
+fn only_an_answers_own_error_is_one() {
+    let boxes = r#"{"jsonrpc":"2.0","id":1,"result":[{"id":"a/b","error":false}]}"#;
+    assert!(!is_error(boxes));
+    assert!(!is_error(r#"{"result":{"words":"\"error\":"}}"#));
+    assert!(is_error(
+        r#"{"id":1,"error":{"code":-23402,"message":"no"}}"#
+    ));
+    assert!(is_error("not JSON"));
+}
+
+#[test]
+fn the_process_answering_is_read() {
+    assert_eq!(pid_in(r#"{"result":{"pid":4120}}"#), Some(4120));
+    assert_eq!(pid_in(r#"{"error":{"pid":4120}}"#), None);
+    assert_eq!(pid_in("no"), None);
+}
+
+#[test]
+fn values_that_are_not_json_are_strings() {
+    for value in ["inf", "nan", "+5", "007", ".5", "{half", "a b"] {
+        assert_eq!(request::json_value(value), quote(value), "{value}");
+    }
+    for value in ["3", "-0.5", "1e3", "true", "null", "[1, 2]", r#""007""#] {
+        assert_eq!(request::json_value(value), value);
+    }
+}

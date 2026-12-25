@@ -57,6 +57,10 @@ pub enum OrderInput {
     Liquid { stack: Id, ml: u32 },
     /// `ml` of water drawn from the water the cook faces.
     WaterFaced { ml: u32 },
+    /// `grams` of a carried stack of butchered pieces (meat, organs, fat),
+    /// from its top one down: what is left of a piece stays carried. New
+    /// kinds go at the end: messages carry one by its place in this list.
+    Weighed { stack: Id, grams: u32 },
 }
 
 /// Where the cook is working, as the server finds it (and the client's
@@ -96,7 +100,8 @@ pub enum OrderRefused {
     NoWaterFaced,
     /// The culture isn't a carried Yeast item.
     Culture,
-    /// A stack holds fewer than one run uses (or a container less liquid).
+    /// A stack holds fewer, or weighs less, than one run uses (or a container
+    /// holds less liquid).
     TooFew,
     /// The rules refused the process.
     Rules(Refused),

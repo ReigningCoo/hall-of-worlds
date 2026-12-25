@@ -24,6 +24,7 @@ pub(super) fn delete_character(
     };
     info!("Deleting character {} ({why})", old.0);
     sites::leave(client, world);
+    crate::quests::forget_copies(client, world);
     world.storage.remove_character(&old);
     accounts.remove_character(&old);
     client.forget_character();

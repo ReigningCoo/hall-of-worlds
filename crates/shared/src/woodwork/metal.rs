@@ -126,7 +126,8 @@ pub fn metal_grams(product: &Product, metal: &[&Item]) -> u32 {
 }
 
 /// What the metal parts change on the finished `item` of `wood`: a head's
-/// or prod's whole weapon given its haft or stock (and the part's quench),
+/// or prod's whole weapon given its haft or stock (and the part's quench and
+/// pattern),
 /// haft fittings, a shield's boss and rim.
 pub fn fit_metal(item: &mut Item, wood: Material, metal: &[&Item]) {
     for part in metal {
@@ -137,6 +138,7 @@ pub fn fit_metal(item: &mut Item, wood: Material, metal: &[&Item]) {
                 if item.quenched.is_none() {
                     item.quenched = part.quenched;
                 }
+                item.pattern = part.pattern;
             }
             (Some(PartForm::Fittings { fitting, metal }), Some(form)) => {
                 fit_fitting(form, *fitting, *metal);

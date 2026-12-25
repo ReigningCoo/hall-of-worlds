@@ -3,9 +3,21 @@
 //! its own it comes out as Water.
 
 use super::*;
+use crate::brewing::BrewSkills;
 use crate::herb::Stat;
 use crate::item::Quality;
 use crate::potion::{Contents, Dose, Liquid, Water};
+
+/// Skilled enough (a quarter) for 24 steps of a stat.
+fn brewer() -> AlchemySkills {
+    AlchemySkills {
+        brew: BrewSkills {
+            alchemy: 2500,
+            herbalism: 0,
+        },
+        ..AlchemySkills::default()
+    }
+}
 
 fn run(source: Option<Stored>, steps: Vec<Step<'_>>) -> Result<Planned, Refused> {
     let process = Process {
@@ -13,7 +25,7 @@ fn run(source: Option<Stored>, steps: Vec<Step<'_>>) -> Result<Planned, Refused>
         steps,
         at_bench: false,
     };
-    plan(&process, AlchemySkills::default())
+    plan(&process, brewer())
 }
 
 /// A Powder making a Common potion from one unit of water.

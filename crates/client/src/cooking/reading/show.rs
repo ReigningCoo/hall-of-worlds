@@ -10,7 +10,7 @@ use shared::lang::{Args, Lang};
 
 use super::super::kitchen::Kitchens;
 use super::super::spaces::SpaceIcons;
-use super::draw::{RecipeGrid, draw_recipe};
+use super::draw::{Looks, RecipeGrid, draw_recipe};
 use super::entry::Shown;
 use super::have::Have;
 use super::open::Reading;
@@ -52,7 +52,11 @@ pub(super) fn show_reading(
     };
     let lang = &wording.0;
     let have = Have::of(&shown.recipe, &carried.0, &kitchens.0);
-    draw_recipe(&mut commands, canvas, (&shown.recipe, &have), &icons);
+    let looks = Looks {
+        icons: &icons,
+        naming: (&sheet.0.fungi, lang),
+    };
+    draw_recipe(&mut commands, canvas, (&shown.recipe, &have), looks);
     dom.set(&format!("{FORM}/panel"), "title", &shown.dish);
     show_whose(&mut dom, &shown, lang);
     let skills = CookingSkills::of(&sheet.0.skills);

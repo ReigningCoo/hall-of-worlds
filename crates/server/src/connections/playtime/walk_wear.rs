@@ -19,12 +19,13 @@ impl Client {
         (stayed, cost): (bool, u32),
     ) -> (bool, u32) {
         self.walked(from, tick);
-        (self.wear_footwear(from, map) && stayed, cost)
+        (self.wear_footwear(from, map, tick) && stayed, cost)
     }
 
     /// After a step or move from `from` on `map`: the footwear worn wears
-    /// for the cell walked into. `false` if the client has gone.
-    fn wear_footwear(&mut self, from: (i64, i64), map: u32) -> bool {
+    /// for the cell walked into, its bonuses (Speed) with it. `false` if the
+    /// client has gone.
+    fn wear_footwear(&mut self, from: (i64, i64), map: u32, tick: u64) -> bool {
         let to = self.standing();
         if to == from || map != self.map {
             return true;
@@ -40,6 +41,9 @@ impl Client {
         let owed = &mut self.activity.wear_owed;
         let worn = self.inventory.walk_wear(owed, ground, cells);
         self.unsaved |= worn.changed;
+        if worn.seen {
+            self.update_speed(tick);
+        }
         !worn.seen || self.send_inventory()
     }
 }

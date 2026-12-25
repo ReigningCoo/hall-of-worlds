@@ -10,7 +10,7 @@ use crate::crafting_bench::new_tool;
 use crate::creature::Size;
 use crate::id::Id;
 use crate::item::{Inventory, Item, ItemKind, Quality, StackLimits};
-use crate::item_form::{Cut, RollRequest};
+use crate::item_form::{Cut, Field, Refused, RollRequest};
 use crate::material::Material;
 use crate::skill::Skills;
 
@@ -199,4 +199,64 @@ fn nothing_is_named_twice() {
         (inventory.check_jewellery(&order, &town, &Skills::default())).err(),
         Some(JewelOrderRefused::NotCarried)
     );
+}
+
+#[test]
+fn something_worn_isnt_worked_on() {
+    let ring = Item::new(Id::for_test(30), ItemKind::Ring);
+    let id = ring.id;
+    let mut inventory = carrying(vec![ring]);
+    let town = Jewelshop {
+        town: true,
+        heat: HOT,
+        ..Jewelshop::default()
+    };
+    let skills = Skills::default();
+    let tried = |inventory: &Inventory| {
+        inventory
+            .check_jewellery(&ring_blank(id), &town, &skills)
+            .err()
+    };
+    let not_carried = Some(JewelOrderRefused::NotCarried);
+    assert_ne!(tried(&inventory), not_carried, "refused for what it is");
+    let ring = inventory.items.pop().expect("carried").item;
+    inventory.worn.push(ring);
+    assert_eq!(tried(&inventory), not_carried);
+}
+
+/// Poor silver holds three settings at most: five are refused before anything
+/// is used.
+#[test]
+fn a_ring_too_poor_for_its_settings_is_refused() {
+    let mut silver = ingot(Material::Silver, 1);
+    silver.quality = Some(Quality::Poor);
+    let id = silver.id;
+    let inventory = carrying(vec![silver]);
+    let town = Jewelshop {
+        town: true,
+        heat: HOT,
+        ..Jewelshop::default()
+    };
+    let asking = |settings| {
+        let tools = [
+            Tool::Crucible,
+            Tool::Hammer,
+            Tool::Blowpipe,
+            Tool::Burnisher,
+        ];
+        let request = RollRequest {
+            settings: Some(settings),
+            ..RollRequest::NONE
+        };
+        let order = JewelleryOrder {
+            steps: tools.map(|tool| (tool, Row::Top)).to_vec(),
+            draft: Some(Draft::new(ItemKind::Ring, Some(Size::Medium), request)),
+            ..ring_blank(id)
+        };
+        inventory.check_jewellery(&order, &town, &Skills::default())
+    };
+    let three = asking(3).unwrap();
+    assert_eq!(three.planned.quality, Quality::Poor);
+    let refused = JewelRefused::Request(Refused(Field::Settings));
+    assert_eq!(asking(5).err(), Some(JewelOrderRefused::Work(refused)));
 }

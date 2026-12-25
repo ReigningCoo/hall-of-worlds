@@ -462,3 +462,29 @@ fn a_taking_that_would_leave_morale_under_the_floor_is_refused() {
     let [first, _] = two.tick();
     assert_eq!(refused(&first), Some(Refusal::TooUnhappy));
 }
+
+#[test]
+fn cancel_doesnt_answer_being_asked() {
+    let mut two = Two::new();
+    two.ends[0].send(&ClientMessage::OpenTrade { with: Two::id(1) });
+    two.tick();
+    two.send(1, TradeAsk::Clear);
+    let [_, second] = two.tick();
+    assert_eq!(refused(&second), Some(Refusal::NotHere));
+    assert!(two.client(1).trade.dealing.is_some(), "still asked");
+}
+
+/// Only what a hireling has room for counts as given to it.
+#[test]
+fn a_hireling_keeps_only_what_fits() {
+    let mut two = Two::new();
+    let (hireling, place) = with_bare_hireling(&mut two);
+    let stones = (0..3_000).map(|n| Item::new(Id::for_test(1_000 + n), ItemKind::Stone));
+    let stones: Vec<Item> = stones.collect();
+    let few = stones[..2].to_vec();
+    assert_eq!(two.world.would_keep(place, hireling, few.clone()), few);
+    let kept = two.world.would_keep(place, hireling, stones.clone());
+    assert!(kept.len() < stones.len(), "{}", kept.len());
+    let gear = hireling_gear(&two, hireling, place);
+    assert!(gear.items.is_empty(), "only tried, not given");
+}

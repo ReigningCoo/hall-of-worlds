@@ -390,3 +390,113 @@ fn a_step_takes_so_many_inputs() {
     let none = OrderInput::WaterFaced { ml: 0 };
     assert_eq!(bowl(vec![egg_in(1), none]), Err(OrderRefused::Liquid));
 }
+
+#[test]
+fn a_step_takes_so_much_of_the_water_faced() {
+    let carried = carrying(vec![eggs(2)]);
+    let kitchen = Kitchen {
+        water_faced: true,
+        ..town()
+    };
+    let boil = |ml| {
+        let faced = OrderInput::WaterFaced { ml };
+        check(
+            &carried,
+            &order(Tool::Cauldron, vec![egg_in(1), faced]),
+            kitchen,
+        )
+    };
+    assert!(boil(MOST_FACED_ML).is_ok());
+    assert_eq!(boil(MOST_FACED_ML + 1), Err(OrderRefused::Liquid));
+}
+
+/// A goat's heart, in this condition.
+fn heart(grams: u32, id: u128, now: u16) -> Item {
+    use crate::butchery::{ButcheredForm, Piece};
+    use crate::durability::{Condition, FULL};
+    let mut item = Item::new(Id::for_test(id), ItemKind::AnimalPart);
+    item.quality = Some(crate::item::Quality::Epic);
+    item.condition = Condition::new(now, FULL);
+    item.form = Some(ItemForm::Butchered(ButcheredForm {
+        animal: "goat".to_owned(),
+        piece: Piece::Organ("heart".into()),
+        name: "Heart".to_owned(),
+        grams,
+        coat: None,
+    }));
+    item
+}
+
+#[test]
+fn each_of_a_stack_goes_in_at_its_own_weight_and_quality() {
+    use crate::durability::FULL;
+    let fresh = heart(200, 1, FULL);
+    let old = heart(250, 4, 1_000);
+    let (best, worst) = (fresh.material_quality(), old.material_quality());
+    assert_ne!(best, worst);
+    let mut stack = fresh.clone();
+    stack.put_on(old.clone());
+    let stack_id = stack.id;
+    let carried = carrying(vec![stack]);
+    let used = |inputs: Vec<OrderInput>| -> Vec<(u32, Option<crate::item::Quality>)> {
+        let checked = check(&carried, &order(Tool::Pan, inputs), town()).unwrap();
+        let portions = checked.planned.outputs[0].portions.iter();
+        let foods = portions.filter_map(|portion| match portion {
+            Portion::Food { grams, quality, .. } => Some((*grams, *quality)),
+            Portion::Water { .. } => None,
+        });
+        foods.collect()
+    };
+    let hearts = |count| OrderInput::Food {
+        stack: stack_id,
+        count,
+    };
+    assert_eq!(used(vec![hearts(1)]), [(250, worst)], "the oldest first");
+    let both = [(250, worst), (200, best)];
+    assert_eq!(used(vec![hearts(2)]), both);
+    assert_eq!(used(vec![hearts(1), hearts(1)]), both, "named twice");
+}
+
+#[test]
+fn a_cut_goes_in_by_weight() {
+    use crate::durability::FULL;
+    let mut stack = heart(200, 1, FULL);
+    stack.put_on(heart(250, 4, FULL));
+    let stack_id = stack.id;
+    let carried = carrying(vec![stack]);
+    let weighed = |grams| OrderInput::Weighed {
+        stack: stack_id,
+        grams,
+    };
+    let fry = |inputs| check(&carried, &order(Tool::Pan, inputs), town());
+    let grams = |inputs| -> u32 {
+        let checked = fry(inputs).unwrap();
+        let portions = checked.planned.outputs[0].portions.iter();
+        let grams = portions.map(|portion| match portion {
+            Portion::Food { grams, .. } => *grams,
+            Portion::Water { .. } => 0,
+        });
+        grams.sum()
+    };
+    assert_eq!(grams(vec![weighed(120)]), 120);
+    assert_eq!(grams(vec![weighed(300), weighed(150)]), 450);
+    let more = fry(vec![weighed(300), weighed(151)]);
+    assert_eq!(more, Err(OrderRefused::TooFew));
+    let most = fry(vec![weighed(u32::MAX), weighed(u32::MAX)]);
+    assert_eq!(most, Err(OrderRefused::TooFew));
+    assert_eq!(fry(vec![weighed(0)]), Err(OrderRefused::Food));
+    // Not by the piece and by weight at once.
+    let one = OrderInput::Food {
+        stack: stack_id,
+        count: 1,
+    };
+    assert_eq!(fry(vec![one, weighed(10)]), Err(OrderRefused::TooFew));
+    // Only what comes off an animal in pieces.
+    let eggs = carrying(vec![eggs(2)]);
+    let egg = OrderInput::Weighed {
+        stack: Id::for_test(1),
+        grams: 50,
+    };
+    let refused = check(&eggs, &order(Tool::Pan, vec![egg]), town());
+    assert_eq!(refused, Err(OrderRefused::Food));
+}

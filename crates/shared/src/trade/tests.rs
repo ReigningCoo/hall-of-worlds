@@ -43,10 +43,11 @@ fn rates_move_towards_the_value_with_standing_and_skill() {
     assert_eq!(
         full,
         Rates {
-            buys: 100,
-            sells: 100
+            buys: 95,
+            sells: 105
         }
     );
+    assert_eq!(full, Rates::BEST);
     let half = Rates::for_shop(Standing::Stranger, 50);
     assert_eq!(
         half,
@@ -80,26 +81,29 @@ fn the_player_pays_rounded_up_and_is_paid_rounded_down() {
 
 #[test]
 fn tips_and_haggles_by_the_fixed_rule() {
-    assert_eq!(judge(100, None, 0), Ok((100, Payment::Exact)));
+    assert_eq!(judge(100, 0, None, 0), Ok((100, Payment::Exact)));
     let small = Payment::Tip {
         copper: 5,
         generous: false,
     };
-    assert_eq!(judge(100, Some(105), 0), Ok((105, small)));
+    assert_eq!(judge(100, 0, Some(105), 0), Ok((105, small)));
     let big = Payment::Tip {
         copper: 6,
         generous: true,
     };
-    assert_eq!(judge(100, Some(106), 0), Ok((106, big)));
+    assert_eq!(judge(100, 0, Some(106), 0), Ok((106, big)));
     // 5% short at full skill, less with less, nothing with none.
     assert_eq!(haggle_room(100, 100), 5);
     assert_eq!(haggle_room(100, 40), 2);
-    assert_eq!(judge(100, Some(99), 0), Err(Refusal::TooShort));
+    assert_eq!(judge(100, 0, Some(99), 0), Err(Refusal::TooShort));
     let haggled = Payment::Haggled { copper: 5 };
-    assert_eq!(judge(100, Some(95), 100), Ok((95, haggled)));
+    assert_eq!(judge(100, 0, Some(95), 100), Ok((95, haggled)));
     // Asking the shop for more works the same way.
     let asked = Payment::Haggled { copper: 2 };
-    assert_eq!(judge(-100, Some(-102), 50), Ok((-102, asked)));
+    assert_eq!(judge(-100, -200, Some(-102), 50), Ok((-102, asked)));
+    // Never past what the best rates would come to.
+    assert_eq!(judge(100, 96, Some(95), 100), Err(Refusal::TooShort));
+    assert_eq!(judge(-100, -101, Some(-102), 100), Err(Refusal::TooShort));
 }
 
 #[test]
@@ -168,6 +172,44 @@ fn a_trade_is_all_at_once() {
 }
 
 #[test]
+fn what_a_bag_holds_is_paid_for_by_its_own_kind() {
+    let rates = Rates::default();
+    let shop = BuildingKind::Blacksmith;
+    let sword = Item::new(Id::for_test(10), ItemKind::Sword);
+    let stone = Item::new(Id::for_test(11), ItemKind::Stone);
+    let mut bag = Item::new(Id::for_test(12), ItemKind::Bag);
+    let empty = shop_pays_for(&bag, rates, shop);
+    assert_eq!(empty, total(&bag) / 4, "a smith sells no bags");
+    for item in [&sword, &stone] {
+        bag.contents.push(crate::item::Placed {
+            item: item.clone(),
+            x: 0,
+            y: 0,
+            rotation: crate::item::Rotation::None,
+        });
+    }
+    let held = total(&sword) / 2 + total(&stone) / 4;
+    assert_eq!(shop_pays_for(&bag, rates, shop), empty + held);
+}
+
+#[test]
+fn buying_and_selling_back_never_gains_however_well_haggled() {
+    let sword = Item::new(Id::for_test(10), ItemKind::Sword);
+    let shop = BuildingKind::Blacksmith;
+    let best = Rates::for_shop(Standing::Champion, 100);
+    let value = total(&sword);
+    let settled = |asks, pays| {
+        let due = due(asks, pays);
+        let offer = Some(due - haggle_room(due, 100) as i64);
+        judge(due, due, offer, 100)
+    };
+    assert_eq!(settled(shop_asks(value, best), 0), Err(Refusal::TooShort));
+    let pays = shop_pays_for(&sword, best, shop);
+    assert_eq!(settled(0, pays), Err(Refusal::TooShort));
+    assert!(shop_asks(value, best) > value && pays < value);
+}
+
+#[test]
 fn an_empty_trade_is_nothing_but_a_gift_is_a_tip() {
     let carried = carrying(vec![coins(ItemKind::CopperCoin, 5, 1)]);
     let mut trade = ShopTrade::new(Id::for_test(99));
@@ -226,4 +268,22 @@ fn a_locked_item_is_not_for_sale() {
     trade.selling.push(Share::one(Id::for_test(1)));
     let refused = trade.totals(&[], &carried, Rates::default(), BuildingKind::Blacksmith);
     assert_eq!(refused, Err(Refusal::Locked));
+}
+
+#[test]
+fn any_offer_at_all_is_judged() {
+    let most = judge(100, 0, Some(i64::MAX), 0);
+    let copper = i64::MAX.unsigned_abs() - 100;
+    let tip = Payment::Tip {
+        copper,
+        generous: true,
+    };
+    assert_eq!(most, Ok((i64::MAX, tip)));
+    let from_sale = judge(i64::MIN, i64::MIN, Some(i64::MAX), 0);
+    assert!(matches!(from_sale, Ok((_, Payment::Tip { .. }))));
+    let least = judge(100, 0, Some(i64::MIN), 100);
+    assert_eq!(least, Err(Refusal::TooShort));
+    let totals = Totals::default();
+    assert!(!totals.affordable(100, Some(i64::MAX)));
+    assert!(totals.affordable(u64::MAX, Some(i64::MAX)));
 }

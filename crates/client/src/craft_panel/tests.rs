@@ -52,6 +52,13 @@ fn the_shared_pieces_are_good_markup() {
 }
 
 #[test]
+fn one_fewer_is_fewer_than_the_count_shown() {
+    let mut count = 10;
+    assert!(super::press_count("fewer", &mut count, 3));
+    assert_eq!(count, 2);
+}
+
+#[test]
 fn count_buttons_stay_between_once_and_the_most() {
     let mut count = 3;
     assert!(super::press_count("more", &mut count, 4));

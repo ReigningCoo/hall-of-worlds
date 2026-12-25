@@ -7,7 +7,7 @@ use super::TanChecked;
 use crate::id::Id;
 use crate::item::{Item, MadeAt, Quality};
 use crate::material::Material;
-use crate::stock::{Stock, StockForm, new_item};
+use crate::stock::{Stock, StockForm, new_pieces};
 
 /// A hide soaking, as the server keeps it in a Vat.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -54,24 +54,16 @@ impl Soaking {
         let Some(quality) = self.quality else {
             return Vec::new();
         };
-        let most = Stock::Leather.most_grams();
-        let mut left = self.grams;
-        let mut pieces = Vec::new();
-        while left > 0 {
-            let grams = left.min(most);
-            left -= grams;
-            let form = StockForm {
-                stock: Stock::Leather,
-                material: self.tannage,
-                source: Some(self.animal.clone()),
-                weave: None,
-                grams,
-                wood: None,
-                pattern: None,
-                textile: None,
-            };
-            pieces.push(new_item(form, quality, new_id(), made_at));
-        }
-        pieces
+        let form = StockForm {
+            stock: Stock::Leather,
+            material: self.tannage,
+            source: Some(self.animal.clone()),
+            weave: None,
+            grams: self.grams,
+            wood: None,
+            pattern: None,
+            textile: None,
+        };
+        new_pieces(&form, quality, made_at, &mut new_id)
     }
 }

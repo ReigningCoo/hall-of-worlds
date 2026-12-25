@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 
 use super::cast::{Cast, CastPet, Member, Role};
-use super::facts::{Errand, Occasion, Passerby, Reason, Stake, TimeAgo};
+use super::facts::{Errand, Occasion, Passerby, Reason, Stake, State, TimeAgo};
 use super::request::Request;
 use super::told::{Facts, Lie};
 use super::{Beat, Boss, Pet, roll};
@@ -46,11 +46,25 @@ impl<'a> Draft<'a> {
     pub fn new(request: &'a Request, reason: Reason) -> Self {
         let seed = request.text_seed.derive("cast");
         let carried = &request.carried;
+        // Told as dead or gone for good: whoever is to be walked home is
+        // someone else, with an errand of their own.
+        let lost = (carried.member(Role::Relative)).filter(|relative| {
+            request.fetches_relative() && matches!(relative.state, State::Dead | State::Gone)
+        });
+        let kept = |role: Role| {
+            let member = carried.member(role);
+            member.filter(|_| role != Role::Relative || lost.is_none())
+        };
         let kind = request.household.kind;
         let rolled = |role: Role| -> Member {
             match role {
                 Role::Giver => roll::giver(&request.household, request.giver_index, seed),
-                Role::Relative => roll::relative(&request.household, request.giver_index, seed),
+                Role::Relative => match lost {
+                    Some(lost) => {
+                        roll::another_relative(&request.household, request.giver_index, seed, lost)
+                    }
+                    None => roll::relative(&request.household, request.giver_index, seed),
+                },
                 Role::Rival => {
                     roll::outsider(kind, role, Some(super::facts::Relation::Neighbour), seed)
                 }
@@ -62,12 +76,7 @@ impl<'a> Draft<'a> {
             }
         };
         let members = (Role::ALL.iter())
-            .map(|&role| {
-                carried
-                    .member(role)
-                    .cloned()
-                    .unwrap_or_else(|| rolled(role))
-            })
+            .map(|&role| kept(role).cloned().unwrap_or_else(|| rolled(role)))
             .collect();
         let pet = (carried.pet.clone()).unwrap_or_else(|| {
             let pet = request
@@ -77,7 +86,7 @@ impl<'a> Draft<'a> {
             roll::pet(pet, seed)
         });
         let colour = request.text_seed.derive("facts");
-        let relative = carried.member(Role::Relative);
+        let relative = kept(Role::Relative);
         let elder = relative
             .and_then(|m| m.relation)
             .is_some_and(|r| r.is_elder());
@@ -90,7 +99,7 @@ impl<'a> Draft<'a> {
             passerby: roll::passerby(colour),
             pet,
             boss: (request.boss.clone()).or_else(|| carried.boss.clone()),
-            errand: (carried.errand)
+            errand: (carried.errand.filter(|_| lost.is_none()))
                 .filter(|e| {
                     (request.place.as_ref()).is_some_and(|p| e.allowed_at(p.description.kind))
                 })
@@ -141,6 +150,7 @@ impl<'a> Draft<'a> {
             asks: request.asks.clone(),
             place: request.place.clone(),
             creatures: request.creatures,
+            boss: request.boss.clone(),
             item: request.item,
             herb: None,
             remains: request.remains,

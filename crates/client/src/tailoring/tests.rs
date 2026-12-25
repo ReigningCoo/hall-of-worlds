@@ -131,7 +131,10 @@ fn fibre_is_spun_into_thread_with_no_design() {
     assert!(matches!(checked, TailorChecked::Process(_)));
     let made = product_item(&checked, carried.creature).unwrap();
     assert_eq!(made.stock().unwrap().stock, Stock::Thread);
-    assert_eq!(bench.most_runs(&carried, Some(&checked)), 1);
+    assert_eq!(
+        bench.most_runs((&carried, &town(), &skills()), Some(&checked)),
+        1
+    );
     let (order, _) = bench
         .checked_order(1, (&carried, &town(), &skills()))
         .unwrap();
@@ -228,12 +231,14 @@ fn more_runs_name_every_bottle_of_the_same_dye() {
     let (one, checked) = named(1);
     assert!(one < held, "{one} of {held}");
     assert_eq!(named(3).0, held);
-    let most = bench.most_runs(&carried, Some(&checked));
-    assert_eq!(most, held / one);
+    let most = bench.most_runs((&carried, &town(), &skills()), Some(&checked));
+    // Each run's bath by its own roll: all from the bottles named.
+    assert!((2..=held).contains(&most), "{most} of {held}");
     // A hireling uses its own, so no count of the player's is sent.
     let order = bench.hireling_order(3, (&carried, &town())).unwrap();
     let TailorJob::Make { dyes, .. } = order.job else {
         panic!("a making");
     };
-    assert!(dyes.iter().all(|&(_, count)| count == u32::MAX));
+    // The two stacks are one Dye, named once.
+    assert_eq!(dyes, [(stacks[0], u32::MAX)]);
 }

@@ -20,8 +20,9 @@ impl ShopTrade {
 
 impl Side {
     /// What is offered kept on what it was after what is carried changed
-    /// from `before` to `after`: whether anything changed, which unlocks the
-    /// side.
+    /// from `before` to `after`, and what was put inside something else
+    /// offered dropped (`drop_inside`): whether anything changed, which
+    /// unlocks the side.
     pub fn follow(&mut self, before: &Inventory, after: &Inventory) -> bool {
         let shares: Vec<Share> = self.offers.iter().map(Offer::share).collect();
         let followed = follow_shares(&shares, before, after);
@@ -34,11 +35,11 @@ impl Side {
                 })
             })
             .collect();
-        if offers == self.offers {
-            return false;
+        let changed = offers != self.offers;
+        if changed {
+            self.offers = offers;
+            self.locked = false;
         }
-        self.offers = offers;
-        self.locked = false;
-        true
+        self.drop_inside(after) || changed
     }
 }

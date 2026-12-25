@@ -73,6 +73,13 @@ fn smith_words(why: SmithRefused) -> String {
         SmithRefused::NotIngot => "That isn't a plain ingot of a metal.".to_owned(),
         SmithRefused::WrongMetal => "It isn't made of that metal.".to_owned(),
         SmithRefused::WrongPiece => "The blank isn't one this pattern finishes.".to_owned(),
+        SmithRefused::BlankTooSmall => {
+            "The blank holds too little metal for this: it was shaped for something lighter."
+                .to_owned()
+        }
+        SmithRefused::TooLittleStronger => {
+            "At least a quarter of a weld must be the stronger metal.".to_owned()
+        }
         SmithRefused::MissingStep(step) => format!("This needs a {} step.", step.name()),
         SmithRefused::StepNotHere(step) => format!("{} has no place here.", step.name()),
         SmithRefused::NeedsForge(step) => {

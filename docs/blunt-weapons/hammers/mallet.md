@@ -11,7 +11,7 @@ grand_parent: Blunt weapons
 
 ![Mallet]({{ '/assets/blunt-weapons/mallet.png' | relative_url }})
 
-A block of wood or rawhide on a short haft. A work tool, for now only used to fight. One of the [hammers and picks](./). No two are quite alike: this is what one usually is.
+A block of wood or rawhide on a short haft. A work tool: joinery in [Woodwork](../../woodwork) needs one, and it can be fought with. One of the [hammers and picks](./). No two are quite alike: this is what one usually is.
 
 | | |
 | - | - |

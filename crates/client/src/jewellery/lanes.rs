@@ -101,6 +101,24 @@ impl Bench {
         }
     }
 
+    /// Whether a step let go `n`th in `row`'s drawn steps, counted without
+    /// `moving` (the step dragged, if it is one of these), goes at the
+    /// row's end: in the bottom row, after its own steps and before the
+    /// join, which nothing there goes past.
+    pub(super) fn at_end(&self, (row, n): (Row, usize), moving: Option<usize>) -> bool {
+        let moved = moving.and_then(|at| self.steps.get(at)).map(|s| s.row);
+        match row {
+            Row::Bottom => {
+                let (_, bottom, _) = self.counts();
+                n + usize::from(moved == Some(Row::Bottom)) == bottom
+            }
+            _ => {
+                let without = matches!(moved, Some(Row::Top | Row::Join));
+                n + usize::from(without) >= self.drawn_in(row)
+            }
+        }
+    }
+
     /// Moves the step at `from` to be `n`th in `row`'s drawn steps (counted
     /// without it); a join moved becomes a plain step. Whether it moved.
     pub(super) fn shift(&mut self, from: usize, to: (Row, usize)) -> bool {

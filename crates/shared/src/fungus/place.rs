@@ -31,6 +31,14 @@ pub struct Spot {
     pub deepest: bool,
 }
 
+impl Spot {
+    /// How many levels down it is (from 0), for `weight`: none in daylight,
+    /// above ground or near a cave's mouth.
+    pub fn levels_down(&self) -> Option<u32> {
+        (self.underground && !self.dim).then_some(self.depth)
+    }
+}
+
 impl FungusDef {
     /// Whether it may grow on `spot` at `celsius` (the land's yearly average),
     /// in `biome` above ground.
@@ -61,15 +69,18 @@ impl FungusDef {
 }
 
 /// How often a fungus this common is chosen against others for the same spot
-/// `depth` levels down: commoner ones more often, rarer ones gaining a step a
-/// level (very rare ones never on the top level).
-pub fn weight(abundance: Abundance, depth: u32) -> u64 {
-    let depth = u64::from(depth);
+/// `depth` levels down (`Spot::levels_down`): commoner ones more often, rarer
+/// ones gaining a step a level. Very rare ones never grow in the dark of the
+/// top level, but do now and then in daylight, a third as often as rare ones
+/// (first guess), as some grow nowhere else.
+pub fn weight(abundance: Abundance, depth: Option<u32>) -> u64 {
+    let down = u64::from(depth.unwrap_or(0));
     match abundance {
-        Abundance::Common => 9,
-        Abundance::Uncommon => 3 + depth,
-        Abundance::Rare => 1 + depth,
-        Abundance::VeryRare => depth,
+        Abundance::Common => 27,
+        Abundance::Uncommon => 9 + 3 * down,
+        Abundance::Rare => 3 + 3 * down,
+        Abundance::VeryRare if depth.is_none() => 1,
+        Abundance::VeryRare => 3 * down,
     }
 }
 
@@ -83,7 +94,11 @@ pub fn suited<'a>(fungi: &'a Fungi, spot: &Spot, habitat: &Habitat) -> Vec<&'a F
 
 /// One of `fungi`, more often the more common it is `depth` levels down
 /// (`weight`); `None` if none can be.
-pub fn choose<'a>(fungi: &[&'a FungusDef], depth: u32, rng: &mut Rng) -> Option<&'a FungusDef> {
+pub fn choose<'a>(
+    fungi: &[&'a FungusDef],
+    depth: Option<u32>,
+    rng: &mut Rng,
+) -> Option<&'a FungusDef> {
     let options: Vec<(usize, u64)> = (fungi.iter().enumerate())
         .map(|(i, def)| (i, weight(def.abundance, depth)))
         .filter(|&(_, weight)| weight > 0)

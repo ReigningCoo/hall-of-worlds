@@ -192,6 +192,17 @@ impl Visit {
         self.level.level.fungus_at(x, y)
     }
 
+    /// When the plant at `(x, y)` on its level was last harvested, as this
+    /// copy of the level has it.
+    fn harvested_at(&self, x: i64, y: i64) -> Option<u64> {
+        let level = &self.level.level;
+        (level.herb_at(x, y).map(|patch| patch.picked))
+            .or_else(|| level.fruit_at(x, y).map(|plant| plant.picked))
+            .or_else(|| level.vegetable_at(x, y).map(|plant| plant.picked))
+            .or_else(|| level.kept_fungus_at(x, y).map(|patch| patch.picked))
+            .flatten()
+    }
+
     /// Where the plant (or the piece with places) at `(x, y)` on its level
     /// is kept: in the inn's own rooms, in the player's own copy.
     pub(crate) fn plant_key(&self, x: i64, y: i64) -> PlantKey {
@@ -207,6 +218,15 @@ impl Visit {
         set_picked(&mut self.level.level, x, y, when);
         changed_at(self, x, y);
     }
+}
+
+/// Whether someone else has harvested the plant at `(x, y)` since the visit's
+/// own copy of its level was last told (`share_plants`, at the tick's end):
+/// what it shows ripe has gone.
+pub(crate) fn picked_by_another(visit: &Visit, world: &ServerWorld, x: i64, y: i64) -> bool {
+    let key = visit.plant_key(x, y);
+    (world.plant_changes.iter())
+        .any(|change| change.key == key && Some(change.picked) > visit.harvested_at(x, y))
 }
 
 /// Keeps a harvest of the plant at `key` (at game minute `when`) in its
@@ -230,18 +250,11 @@ pub(crate) fn share_plants(clients: &mut [Client], world: &mut ServerWorld) {
             continue;
         };
         let level = &visit.level.level;
-        let picked_at = |x: i64, y: i64| {
-            (level.herb_at(x, y).map(|patch| patch.picked))
-                .or_else(|| level.fruit_at(x, y).map(|plant| plant.picked))
-                .or_else(|| level.vegetable_at(x, y).map(|plant| plant.picked))
-                .or_else(|| level.kept_fungus_at(x, y).map(|patch| patch.picked))
-                .flatten()
-        };
         let here: Vec<((i64, i64), u64)> = plant_cells(level)
             .filter_map(|(x, y)| {
                 let key = visit.plant_key(x, y);
                 let change = changes.iter().find(|change| change.key == key)?;
-                (picked_at(x, y) != Some(change.picked)).then_some(((x, y), change.picked))
+                (visit.harvested_at(x, y) != Some(change.picked)).then_some(((x, y), change.picked))
             })
             .collect();
         for &((x, y), when) in &here {

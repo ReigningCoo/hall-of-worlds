@@ -1,5 +1,6 @@
-//! What a recipe counts its foods in: one item of a food (`unit_grams`), or
-//! millilitres of a liquid one (`is_liquid_food`); and the usual food a
+//! What a recipe counts its foods in: one item of a food (`unit_grams`),
+//! millilitres of a liquid one (`is_liquid_food`) or grams of a butchered one
+//! (`weighed_unit`); and the usual food a
 //! recipe means by "any egg" or "any milk" (`usual_food`).
 
 use super::{Ingredients, Source, Usage, Wanted};
@@ -21,8 +22,7 @@ const USUAL: [(Source, &str); 5] = [
     (Source::Fruit, "apple"),
 ];
 
-/// What a recipe counts as one of a butchered part (an organ, fat, bones),
-/// until parts are items.
+/// The grams of a butchered part (an organ, fat, bones) a recipe goes up by.
 pub const PART_GRAMS: u32 = 100;
 
 /// Whether a food is measured by the millilitre (milk, honey, soy sauce),
@@ -35,9 +35,20 @@ pub fn is_liquid_food(source: Source, key: &str) -> bool {
     }
 }
 
+/// The grams a recipe, or a drop on the Cooking panel, goes up by for a food
+/// taken by weight as it comes off an animal in pieces of any size: meat and
+/// other parts. `None` for foods counted by the item or the millilitre.
+pub fn weighed_unit(source: Source) -> Option<u32> {
+    match source {
+        Source::Meat => Some(ItemKind::RawMeat.def().weight),
+        Source::Part => Some(PART_GRAMS),
+        _ => None,
+    }
+}
+
 /// What one item of a food weighs, in grams: a herb, fruit, vegetable or
 /// fungus by its table, a grain as a sack of its flour, an egg by its animal,
-/// meat as Raw Meat, other parts as `PART_GRAMS`, salt as Salt. `None` for a liquid food
+/// meat and other parts by `weighed_unit`, salt as Salt. `None` for a liquid food
 /// or one no table knows.
 pub fn unit_grams(source: Source, key: &str) -> Option<u32> {
     if is_liquid_food(source, key) {
@@ -55,8 +66,7 @@ pub fn unit_grams(source: Source, key: &str) -> Option<u32> {
         }
         Source::Fungus => Fungi::built_in().get(key)?.grams,
         Source::Egg => Livestock::built_in().get(key)?.egg_grams(),
-        Source::Meat => ItemKind::RawMeat.def().weight,
-        Source::Part => PART_GRAMS,
+        Source::Meat | Source::Part => weighed_unit(source)?,
         Source::Pantry => ItemKind::Salt.def().weight,
         Source::Milk | Source::Honey => return None,
     };

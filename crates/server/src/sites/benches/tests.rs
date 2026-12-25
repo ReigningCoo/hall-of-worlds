@@ -79,7 +79,7 @@ fn a_made_bench_is_kept_with_its_tools_and_told_once_seen() {
     let (id, index) = (visit.id, visit.index);
     assert!(visit.bench_at(7, 10).is_some(), "on the level");
     assert!(
-        visit.benches_sent.contains_key(&(6, 10)),
+        visit.benches_sent.contains_key(&((6, 10), false)),
         "told with its cells"
     );
     let saved = &test.world.site(id).levels[&index];
@@ -96,6 +96,7 @@ fn tools_go_on_swap_and_come_off_and_everything_else_is_refused() {
     give(&mut test, 1, ItemKind::Retort);
     let answers = test.send(&[ClientMessage::Bench(BenchAsk::Put {
         bench: (7, 10),
+        on_top: false,
         item: Id::for_test(1),
     })]);
     assert!(
@@ -112,6 +113,7 @@ fn tools_go_on_swap_and_come_off_and_everything_else_is_refused() {
     give(&mut test, 2, ItemKind::MortarAndPestle);
     test.send(&[ClientMessage::Bench(BenchAsk::Put {
         bench: (6, 10),
+        on_top: false,
         item: Id::for_test(2),
     })]);
     let mortar = test.client.inventory.count_of(ItemKind::MortarAndPestle);
@@ -123,6 +125,7 @@ fn tools_go_on_swap_and_come_off_and_everything_else_is_refused() {
     give(&mut test, 3, ItemKind::CopperCoin);
     let answers = test.send(&[ClientMessage::Bench(BenchAsk::Put {
         bench: (6, 10),
+        on_top: false,
         item: Id::for_test(3),
     })]);
     assert!(answers.contains(&ServerMessage::Bench(BenchNews::Refused)));
@@ -130,6 +133,7 @@ fn tools_go_on_swap_and_come_off_and_everything_else_is_refused() {
 
     test.send(&[ClientMessage::Bench(BenchAsk::Take {
         bench: (6, 10),
+        on_top: false,
         item: Id::for_test(1),
     })]);
     assert_eq!(test.client.inventory.count_of(ItemKind::Retort), 1);
@@ -147,6 +151,7 @@ fn a_bench_out_of_reach_is_left_alone() {
     give(&mut test, 1, ItemKind::Retort);
     let answers = test.send(&[ClientMessage::Bench(BenchAsk::Put {
         bench: (6, 10),
+        on_top: false,
         item: Id::for_test(1),
     })]);
     assert!(!answers.contains(&ServerMessage::Bench(BenchNews::Refused)));

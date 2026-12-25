@@ -58,6 +58,7 @@ pub(super) fn take_on(
     let Hire {
         town,
         building,
+        day,
         slot,
         share,
     } = hire;
@@ -66,6 +67,10 @@ pub(super) fn take_on(
     }
     let board = crate::quests::board_today(world, town, building);
     let board = board.ok_or(CompanionRefusal::NotAtBoard)?;
+    // Chosen from another day's board, whose people have gone.
+    if board.day != day {
+        return Err(CompanionRefusal::HirelingGone);
+    }
     let found = board
         .hirelings
         .iter()

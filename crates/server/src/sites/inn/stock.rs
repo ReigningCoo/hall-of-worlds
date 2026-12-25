@@ -208,6 +208,7 @@ fn refill(
             let drained: Vec<_> = (bottles.items())
                 .filter(|item| match &item.form {
                     Some(ItemForm::Vessel(vessel)) => vessel.is_empty(),
+                    Some(ItemForm::Bottle(bottle)) => bottle.liquid.is_none(),
                     _ => true,
                 })
                 .map(|item| item.id)

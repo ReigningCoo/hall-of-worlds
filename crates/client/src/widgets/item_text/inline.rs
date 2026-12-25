@@ -4,7 +4,7 @@
 use bevy::prelude::*;
 use bevy::text::{InlineBox, InlineBoxKind};
 use shared::id::Id;
-use shared::item_text::Token;
+use shared::item_text::{KindToken, Token};
 
 use super::look::Shows;
 use crate::common::KnownItems;
@@ -19,11 +19,12 @@ pub(super) const GAP: f32 = 2.0;
 pub(in crate::widgets) struct InlineHeight(pub f32);
 
 /// What is written: one item, asked after, or a kind of item, drawn from a
-/// stand-in made here once (`KindToken::stand_in`) and named by its kind.
+/// stand-in made here once (`KindToken::stand_in`) and named by its kind as
+/// far as the character knows it (`common::kind_name`).
 #[derive(Clone, Debug, PartialEq)]
 pub(super) enum Inline {
     Item(Id),
-    Kind { shows: Box<Shows>, name: String },
+    Kind { shows: Box<Shows>, kind: KindToken },
 }
 
 /// An item in writing: a child of its text, in among its spans. `index`
@@ -40,7 +41,7 @@ pub(super) fn inline_item(token: &Token, index: usize, side: f32) -> impl Bundle
         Token::Item(id) => Inline::Item(*id),
         Token::Kind(kind) => Inline::Kind {
             shows: Box::new(Shows::of_kind(kind)),
-            name: kind.name(),
+            kind: kind.clone(),
         },
     };
     (

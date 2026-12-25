@@ -1,15 +1,17 @@
 //! The two processes of a smithed item checked (smithing plan PR 3): an
 //! ingot shaped into a draft's blank (its weight rolled from the ingot, and
 //! kept with the blank so it is finished as it was weighed), and a blank
-//! finished into its item with any quench.
+//! finished into its item with any quench, refused when that would weigh
+//! more than the blank holds (`weigh.rs`).
 
 use super::trap::{check_trap_finishing, smith_draft};
 use super::{
     Blank, Hardware, Hilt, OrderRefused, SmithChecked, SmithInputs, SmithRefused, SmithStep,
-    Smithy, Work, blank_grams, check_finishing, check_metal, check_shaping, check_work, ingot_of,
-    ingot_use, key_lock, plan_smithing, product_grams, run_seconds, steps_of,
+    Smithy, Work, blank_grams, check_finishing, check_metal, check_shaping, check_work,
+    grams_to_shape, holds_enough, ingot_of, ingot_use, key_lock, plan_smithing, run_seconds,
+    steps_of,
 };
-use crate::craft::{Draft, Quench, WorkHistory, finish_seed, first_roll, roll_id};
+use crate::craft::{Draft, Quench, WorkHistory, first_roll, roll_id};
 use crate::id::Id;
 use crate::item::{Inventory, ItemKind, Quality};
 use crate::skill::Skills;
@@ -35,8 +37,9 @@ impl Inventory {
         check_shaping(blank, &kinds)?;
         check_metal(draft.kind, metal)?;
         let (rolls, (grams, used)) = first_roll(roll_id([item]), |rolls| {
-            let seed = finish_seed(rolls);
-            let grams = product_grams(draft, metal, seed).ok_or(SmithRefused::DraftUnfit)?;
+            let making = (blank, &kinds[..]);
+            let grams = grams_to_shape(draft, making, metal, rolls, self.creature)
+                .ok_or(SmithRefused::DraftUnfit)?;
             let used = ingot_use(blank, grams, &kinds);
             match used.taken() > have {
                 true => Err(OrderRefused::TooLittle),
@@ -115,6 +118,11 @@ impl Inventory {
         check_trap_finishing(draft, &kinds)?;
         let lock = self.key_to_copy(draft.kind, piece, copy)?;
         let hilt = self.check_hilt(hilt, item, draft, &kinds)?;
+        match holds_enough((blank, item), draft, &kinds, self.creature) {
+            Some(true) => {}
+            Some(false) => return Err(SmithRefused::BlankTooSmall.into()),
+            None => return Err(SmithRefused::DraftUnfit.into()),
+        }
         check_work(&steps, metal, work_form.grams, smithy.heat)?;
         let product = blank.product_skill();
         let work = Work {

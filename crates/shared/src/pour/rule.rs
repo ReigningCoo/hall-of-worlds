@@ -98,10 +98,11 @@ pub fn pour(from: &Item, into: &Item, tap: bool) -> Result<Poured, PourRefused> 
                 return Err(PourRefused::TooWatery);
             }
             Some(Mixed::JuiceIntoWater(cordial)) => made = cordial,
-            // Vinegar added to a drink speeds its turning (drinks decision 13).
+            // Vinegar added to a drink speeds its turning (drinks decision 13),
+            // and enough of it makes the drink poorer, then vinegar.
             None => match (&liquid, held) {
                 (Liquid::Vinegar(_), Liquid::Drink(drink)) => {
-                    made = Liquid::Drink(Box::new((**drink).clone().with_vinegar(target.ml, ml)));
+                    made = (**drink).clone().with_vinegar(target.ml, ml);
                 }
                 // Dyes blend their colours by the millilitre (owner, 2026-12-01).
                 (Liquid::Dye(poured), Liquid::Dye(there)) => {
@@ -128,7 +129,7 @@ pub fn pour(from: &Item, into: &Item, tap: bool) -> Result<Poured, PourRefused> 
     }
     Ok(Poured {
         from: holding(from, &liquid, source.ml - ml, false),
-        into: kept_clock(from, into_after),
+        into: kept_clock(from, into, into_after),
         ml,
     })
 }
@@ -138,14 +139,33 @@ fn fermenting(item: &Item) -> bool {
     item.cask().is_some_and(|cask| cask.time.is_fermenting())
 }
 
-/// A cask poured into from another keeps the older opened clock of the two,
-/// so pouring from cask to cask never sets a drink's turning back.
-fn kept_clock(from: &Item, mut into: Item) -> Item {
-    let older = from.cask().map(|cask| cask.time.opened_for);
-    if let (Some(older), Some(ItemForm::Cask(cask))) = (older, &mut into.form) {
-        cask.time.opened_for = cask.time.opened_for.max(older);
+/// `after`, what `into` became, with the older opened clock of the two
+/// (owner): how long a drink has been open goes with it from container to
+/// container, so pouring never sets its turning back.
+fn kept_clock(from: &Item, into: &Item, mut after: Item) -> Item {
+    let older = opened_for(from).max(opened_for(into));
+    match &mut after.form {
+        Some(ItemForm::Cask(cask)) => cask.time.opened_for = older,
+        Some(ItemForm::Vessel(vessel)) => vessel.glass.opened_for = older,
+        Some(ItemForm::Bottle(bottle)) => bottle.glass.opened_for = older,
+        _ => {}
     }
-    into
+    after
+}
+
+/// How many seconds the drink in `item` has been open: none for what never
+/// turns, such as water, or an empty one.
+fn opened_for(item: &Item) -> u64 {
+    let (liquid, secs) = match &item.form {
+        Some(ItemForm::Cask(cask)) => (&cask.liquid, cask.time.opened_for),
+        Some(ItemForm::Vessel(vessel)) => (&vessel.liquid, vessel.glass.opened_for),
+        Some(ItemForm::Bottle(bottle)) => (&bottle.liquid, bottle.glass.opened_for),
+        _ => return 0,
+    };
+    match liquid {
+        Some(Liquid::Drink(_) | Liquid::Juice(_) | Liquid::Cordial(_)) => secs,
+        _ => 0,
+    }
 }
 
 /// What pouring this many millilitres costs: handling their weight, a gram

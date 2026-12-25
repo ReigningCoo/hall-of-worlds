@@ -1,5 +1,6 @@
 //! Yeast's clock (owner, 2026-11-18): it goes by playtime while carried
-//! (paused while logged out) and by real time while on the ground. The server
+//! (paused while logged out) and by real time while on the ground or in a
+//! chest. The server
 //! adds playtime to what is carried as it counts it, stamps yeast put on the
 //! ground with the time, and counts the time it lay there once it is carried
 //! again.
@@ -94,11 +95,15 @@ impl Item {
     }
 
     /// Yeast in it put on the ground at `now` (seconds since 1970): its clock
-    /// runs in real time from then. One already lying keeps its time.
-    pub fn lay_yeast_down(&mut self, now: u64) {
+    /// runs in real time from then. One already lying keeps its time. Whether
+    /// any was laid down now.
+    pub fn lay_yeast_down(&mut self, now: u64) -> bool {
+        let mut laid = false;
         self.each_yeast(&mut |_, yeast| {
+            laid |= yeast.lying_since.is_none();
             yeast.lying_since.get_or_insert(now);
         });
+        laid
     }
 
     /// Yeast in it lying on the ground lets the real time pass until `now`

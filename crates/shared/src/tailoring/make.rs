@@ -3,20 +3,21 @@
 //! the thread's (about 2% of the garment), the dye's, padding's layers,
 //! and the finished item (through a work piece and `craft::finish`, so its
 //! options are the draft's its tools decided), dressed in its cloth and
-//! bathed in a potion if the last step was one.
+//! bathed in a potion if the last step was one. A garment is always cut as
+//! the usual make its cloth was weighed for, however fine it comes out.
 
 use super::dress::dress;
 use super::dye_bath::{bath, ml_for};
 use super::making::cloth_of;
 use super::{MakeRefused, Making, Product, SEWING, Tool, padding_layers, request_for};
 use crate::craft::{
-    Draft, FinishRefused, MaterialUse, WorkForm, WorkHistory, finish, finish_seed, new_work_piece,
-    sub_root,
+    Draft, FinishRefused, MaterialUse, WorkForm, WorkHistory, finish, finish_seed,
+    least_material_quality, new_work_piece, sub_root,
 };
 use crate::creature::CreatureKind;
 use crate::id::{Id, stand_ins};
 use crate::item::{Item, MadeAt, Quality};
-use crate::item_form::{Field, ItemOrder, fields, try_make_item};
+use crate::item_form::{Field, ItemForm, ItemOrder, Refused, fields, try_make_item};
 use crate::rng::Seed;
 use crate::skill::Skills;
 use crate::stock::{StockForm, new_item};
@@ -155,15 +156,15 @@ fn check_trim(making: &Making, fur: u32, gold: u32) -> Result<(), MakeRefused> {
     Ok(())
 }
 
-/// The offcuts given back: a piece of the first cloth weighing
-/// `uses.offcuts`, at its quality; none for none.
+/// The offcuts given back: a piece of the cloth weighing `uses.offcuts`, at
+/// the least quality of the pieces cut; none for none.
 pub fn offcuts(making: &Making, uses: &TailorUses, id: Id) -> Option<Item> {
     let first = making.cloth.first()?;
     let form: StockForm = StockForm {
         grams: uses.offcuts,
         ..cloth_of(first)?.clone()
     };
-    let quality = first.quality.unwrap_or(Quality::Common);
+    let quality = least_material_quality(making.cloth.iter().copied());
     (uses.offcuts > 0).then(|| new_item(form, quality, id, first.made_at))
 }
 
@@ -201,8 +202,18 @@ pub fn make(
     };
     let piece = new_work_piece(form, quality, work_piece, made_at);
     let mut item = finish(&piece, &draft, quality, wearer, new_id(), made_at, new_id)?;
+    // A finer garment would roll from longer lists than its cloth was weighed
+    // for: another form, or gold thread nobody gave.
+    let not_so = FinishRefused::Request(Refused(Field::Material));
+    if matches!(item.form, Some(ItemForm::Clothing(_) | ItemForm::Under(_))) {
+        item.form = usual(making, product, finish_seed(work_piece))
+            .ok_or(not_so)?
+            .form;
+    }
     let dyed = bath(making.dyes).map(|(tint, _)| tint.colour);
-    dress(&mut item, cloth, dyed);
+    if !dress(&mut item, cloth, dyed) {
+        return Err(not_so);
+    }
     if making.tools().last() == Some(&Tool::Vat)
         && let Some(potion) = &making.potion
     {

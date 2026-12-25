@@ -20,7 +20,9 @@ use crate::stock::Stock;
 type Have = Option<(Material, u32, Stock)>;
 
 impl Inventory {
-    /// What `hilt` gives `piece` finished into `draft` by `steps`.
+    /// What `hilt` gives `piece` finished into `draft` by `steps`; armour's
+    /// fitting goes by its blank's construction, whatever the draft leaves
+    /// open.
     pub(super) fn check_hilt(
         &self,
         hilt: Hilt,
@@ -28,7 +30,10 @@ impl Inventory {
         draft: &Draft,
         steps: &[Step],
     ) -> Result<HiltTaken, OrderRefused> {
-        let fitting = Fitting::of(draft);
+        let mut built = *draft;
+        let own = piece.work().and_then(|work| work.construction);
+        built.request.construction = own.or(draft.request.construction);
+        let fitting = Fitting::of(&built);
         if hilt.is_empty() && fitting.is_none() {
             return Ok(HiltTaken::default());
         }

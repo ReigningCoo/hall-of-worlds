@@ -29,8 +29,8 @@ pub(crate) fn share_benches(clients: &mut [Client], world: &mut ServerWorld) {
         };
         // The client lets go of cells the wilderness's window moves off.
         let kept: Vec<_> = (visit.benches_sent.iter())
-            .map(|(&at, &lit)| (at, lit))
-            .filter(|&(at, _)| sent(visit, at))
+            .map(|(&place, &lit)| (place, lit))
+            .filter(|&((at, _), _)| sent(visit, at))
             .collect();
         visit.benches_sent = kept.into_iter().collect();
         let mut seen = Vec::new();
@@ -40,10 +40,11 @@ pub(crate) fn share_benches(clients: &mut [Client], world: &mut ServerWorld) {
             if !sent(visit, piece.at) {
                 continue;
             }
-            let Some(bench) = visit.held_at(piece.at.0, piece.at.1) else {
+            let Some(bench) = visit.held_by(piece) else {
                 continue;
             };
-            let told = visit.benches_sent.get(&piece.at).copied();
+            let place = (piece.at, piece.furniture.stands_on_furniture());
+            let told = visit.benches_sent.get(&place).copied();
             let lit = match bench.holder {
                 Holder::Bench(craft) => {
                     craft.is_fired() && bench_tools(world, bench.key, craft).is_lit(now)
@@ -52,19 +53,24 @@ pub(crate) fn share_benches(clients: &mut [Client], world: &mut ServerWorld) {
                 Holder::Casks(_) | Holder::Bottles(_) | Holder::Bar(_) | Holder::Store(_) => false,
             };
             if told != Some(lit) || changes.contains(&bench.key) {
-                seen.push((piece.at, bench));
+                seen.push((place, bench));
             }
         }
         if seen.is_empty() {
             continue;
         }
         let mut told = Vec::with_capacity(seen.len());
-        for (at, bench) in seen {
+        for ((at, on_top), bench) in seen {
             let mut held = settle_held(world, bench.key, bench.holder, celsius);
             held.hide_secrets();
             let lit = held.is_lit(now);
-            visit.benches_sent.insert(at, lit);
-            told.push(SeenBench { at, held, lit });
+            visit.benches_sent.insert((at, on_top), lit);
+            told.push(SeenBench {
+                at,
+                on_top,
+                held,
+                lit,
+            });
         }
         // Gone: noticed when its messages are next read.
         let _ = client

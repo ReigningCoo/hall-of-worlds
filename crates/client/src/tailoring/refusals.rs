@@ -71,6 +71,7 @@ fn make_words(why: MakeRefused) -> &'static str {
             "The Cards, Spindle and Band Loom work fibre and thread, not a design."
         }
         MakeRefused::NoCloth => "Put cloth in a box.",
+        MakeRefused::TooManyPieces => "Four pieces of cloth at most.",
         MakeRefused::NotCloth(_) => "Only cloth goes in as what it is made of.",
         MakeRefused::MixedCloth => "The pieces must all be of one cloth.",
         MakeRefused::NeedsWideCloth => "A narrow band won't do: it needs wide cloth.",

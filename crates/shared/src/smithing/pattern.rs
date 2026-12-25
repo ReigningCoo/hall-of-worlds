@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use super::is_copper_family;
 use crate::combat::metal_factor;
 use crate::material::Material;
+use crate::value::per_kg;
 
 /// Folds past this help no more (owner's "up to 20 folds").
 pub const HELPFUL_FOLDS: u8 = 20;
@@ -20,8 +21,11 @@ pub const MOST_FOLDS: u8 = 30;
 pub const FOLD_PER_MILLE: u32 = 5;
 /// Strength lost when a copper alloy is in the pair, per mille.
 pub const POOR_WELD_PER_MILLE: u32 = 150;
+/// The least of a weld that may be the stronger metal, which names it, in
+/// percent of its weight (Claude's first guess).
+pub const LEAST_STRONGER_PERCENT: u32 = 25;
 /// What a pattern-welded ingot is worth, in percent of a plain one of its
-/// metal (Claude's first guess).
+/// metals (Claude's first guess).
 pub const PATTERN_VALUE_PERCENT: u64 = 150;
 /// The same for a pair with a copper alloy: weaker, but prized for its looks
 /// (mokume-gane).
@@ -32,7 +36,7 @@ pub const POOR_WELD_VALUE_PERCENT: u64 = 250;
 pub struct Pattern {
     /// The weaker metal welded into the ingot's own.
     pub with: Material,
-    /// Its share of the weight, in percent (1 to 99).
+    /// Its share of the weight, in percent (1 to 99), rounded up.
     pub with_percent: u8,
     /// How often it was folded.
     pub folds: u8,
@@ -52,13 +56,19 @@ pub fn stronger(a: (Material, u32), b: (Material, u32)) -> (Material, u32, Mater
 pub fn welded(a: (Material, u32), b: (Material, u32), folds: u8) -> (Material, Pattern) {
     let (own, own_grams, with, with_grams) = stronger(a, b);
     let total = (own_grams + with_grams).max(1);
-    let share = (with_grams * 100 / total).clamp(1, 99) as u8;
+    let share = (with_grams * 100).div_ceil(total).clamp(1, 99) as u8;
     let pattern = Pattern {
         with,
         with_percent: share,
         folds,
     };
     (own, pattern)
+}
+
+/// Whether enough of a weld of two pieces is the stronger metal.
+pub fn enough_stronger(a: (Material, u32), b: (Material, u32)) -> bool {
+    let (_, own_grams, _, with_grams) = stronger(a, b);
+    own_grams * 100 >= (own_grams + with_grams) * LEAST_STRONGER_PERCENT
 }
 
 impl Pattern {
@@ -82,7 +92,14 @@ impl Pattern {
         }
     }
 
-    /// What it is worth, in percent of a plain ingot.
+    /// What a kilogram of it is worth in fine units, `own` its own metal: the
+    /// two metals' by weight (`value::per_kg`).
+    pub fn per_kg(&self, own: Material) -> u64 {
+        let with = u64::from(self.with_percent.min(100));
+        (per_kg(own) * (100 - with) + per_kg(self.with) * with) / 100
+    }
+
+    /// What it is worth, in percent of a plain ingot of the same metals.
     pub fn value_percent(&self, own: Material) -> u64 {
         match self.poor_weld(own) {
             true => POOR_WELD_VALUE_PERCENT,

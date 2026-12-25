@@ -7,6 +7,7 @@ use shared::debug_report::DevPlace;
 use shared::poi::PoiKind;
 use shared::protocol::{ClientMessage, ServerMessage};
 
+use crate::common::ServerStatus;
 use crate::connection::{FromServer, ToServer};
 
 #[derive(Resource, Default)]
@@ -36,8 +37,17 @@ pub(super) fn note_sent(mut sent: MessageReader<ToServer>, mut known: ResMut<Kno
     }
 }
 
-/// Keeps up with what the server tells.
-pub(super) fn note_told(mut told: MessageReader<FromServer>, mut known: ResMut<Known>) {
+/// Keeps up with what the server tells. A site asked for is forgotten once the
+/// server has answered, or the connection is lost; not on `Welcome`, as Load
+/// into another world is welcomed there before it enters the site.
+pub(super) fn note_told(
+    mut told: MessageReader<FromServer>,
+    status: Res<ServerStatus>,
+    mut known: ResMut<Known>,
+) {
+    if known.asked.is_some() && !status.is_connected() {
+        known.asked = None;
+    }
     for FromServer(message) in told.read() {
         match message {
             ServerMessage::Welcome { .. } => {
@@ -49,8 +59,13 @@ pub(super) fn note_told(mut told: MessageReader<FromServer>, mut known: ResMut<K
                 known.dev = info.kind.poi().and(known.asked.take());
                 known.in_poi = None;
             }
+            // Load's answer: there already, or refused.
+            ServerMessage::DevPlace(_) => known.asked = None,
             ServerMessage::InPoi { kind, .. } => known.in_poi = *kind,
             _ => {}
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

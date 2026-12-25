@@ -33,7 +33,7 @@ pub fn felled_patch(
                 && def.temperature.suits(celsius)
         })
         .collect();
-    let def = choose(&suited, 0, &mut rng)?;
+    let def = choose(&suited, None, &mut rng)?;
     Some(FungusPatch {
         fungus: def.key.clone(),
         phase: seed.derive("felled fungus phases").at(&[x, y]) as u32,

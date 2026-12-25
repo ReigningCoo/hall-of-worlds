@@ -131,7 +131,13 @@ fn an_iron_longsword_is_shaped_then_finished() {
     let shaping = [Step::Forge, Step::Swage];
     assert_eq!(check_shaping(blank, &shaping), Ok(()));
     let piece_id = Id::for_test(50);
-    let grams = product_grams(&draft, Material::Iron, finish_seed(piece_id)).unwrap();
+    let grams = product_grams(
+        &draft,
+        Material::Iron,
+        finish_seed(piece_id),
+        CreatureKind::Human,
+    )
+    .unwrap();
     let used = ingot_use(blank, grams, &shaping);
     assert_eq!(used.grams, blank_grams(blank, grams));
     assert!(used.taken() > grams);

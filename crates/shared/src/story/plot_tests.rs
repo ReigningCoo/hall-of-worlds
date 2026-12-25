@@ -120,6 +120,35 @@ fn every_story_renders_in_every_language() {
 }
 
 #[test]
+fn a_boss_is_slain_by_name_and_kind() {
+    let lang = Lang::new(Language::English);
+    let mut slay = request(12, Goal::Slay);
+    let boss = slay.boss.clone().expect("an even seed has a boss");
+    let guards = Creatures {
+        kind: CreatureKind::Wolf,
+        count: CountBand::ALL[1],
+    };
+    let ask = |count| Ask {
+        goal: Goal::Slay,
+        count,
+    };
+    slay.asks = vec![ask(Some(6)), ask(None)];
+    let name = boss.full_name(&lang).unwrap();
+    for creatures in [Some(guards), None] {
+        slay.creatures = creatures;
+        let story = tell(&slay).story;
+        let slain = story.step_text(&lang, 1, 0).unwrap();
+        assert_eq!(slain, format!("Slay the kobold {name}"));
+    }
+    slay.creatures = Some(guards);
+    let counted = tell(&slay).story.step_text(&lang, 0, 2).unwrap();
+    assert!(
+        counted.ends_with("2/6") && !counted.contains(&name),
+        "{counted}"
+    );
+}
+
+#[test]
 fn the_same_request_tells_the_same_story_and_it_travels() {
     for request in all_requests().take(50) {
         let telling = tell(&request);

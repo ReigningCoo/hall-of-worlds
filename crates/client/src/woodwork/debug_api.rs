@@ -162,7 +162,7 @@ fn woodwork(
             shared::woodwork::WoodChecked::Make(made) => Some(made.planned.chance),
             shared::woodwork::WoodChecked::Process(_) => None,
         }),
-        "most_runs": bench.most_runs(&carried.0, &shop.0, checked.as_ref().ok()),
+        "most_runs": bench.most_runs((&carried.0, &shop.0, &sheet.0.skills), checked.as_ref().ok()),
         "running": bench.running.as_ref().map(|running| running.started),
         "made": bench.made.as_ref().map(|item| format!("{:?} {}", item.quality, item.name())),
     }))

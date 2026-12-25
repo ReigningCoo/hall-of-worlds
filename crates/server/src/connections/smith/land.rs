@@ -250,6 +250,7 @@ fn told(hands: &mut impl Hands, world: &mut ServerWorld, made: Item) -> Smithed 
         kind: made.kind,
         quality: made.quality.unwrap_or(Quality::Common),
     };
+    hands.show_made(&made);
     hands.give(world, made);
     told
 }

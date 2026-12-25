@@ -29,7 +29,8 @@ pub(super) struct Start {
 }
 
 /// The inputs merged: all stock tailoring works, alike but for their grams
-/// (and, going to a loom, their colour).
+/// (and, going to a loom, their colour). A piece nothing was done to
+/// (bought) is alike one whose textile says as much.
 pub(super) fn merged(process: &Process) -> Result<Start, ProcessRefused> {
     if process.inputs.is_empty() {
         return Err(ProcessRefused::NoInput);
@@ -43,9 +44,11 @@ pub(super) fn merged(process: &Process) -> Result<Start, ProcessRefused> {
     let key = |form: &StockForm| {
         let mut form = form.clone();
         form.grams = 0;
-        if weaving && let Some(textile) = &mut form.textile {
+        let mut textile = textile_of(&form);
+        if weaving {
             textile.colour = None;
         }
+        form.textile = Some(textile);
         form
     };
     if forms.iter().any(|form| key(form) != key(forms[0])) {

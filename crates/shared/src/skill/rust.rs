@@ -58,12 +58,7 @@ impl Skills {
     /// known push their clocks on, and the nodes they oppose take a step of rust
     /// if their clocks have passed. Whether anything rusted.
     pub fn used(&mut self, id: SkillId, played: u64) -> bool {
-        for node in id.upwards() {
-            if let Some(learned) = self.0.get_mut(&node) {
-                learned.used = played;
-                learned.clock = learned.clock.max(played + STEP_EVERY);
-            }
-        }
+        self.push_clocks(id, played);
         let mut rusted = false;
         for target in opposed_by(id) {
             let Some(learned) = self.0.get_mut(&target) else {
@@ -77,6 +72,18 @@ impl Skills {
             }
         }
         rusted
+    }
+
+    /// It and every node above it that is known count as used at this playtime,
+    /// with nothing it opposes rusting: `used`'s first half, and what the
+    /// developer tools' changes need (`dev.rs`).
+    pub fn push_clocks(&mut self, id: SkillId, played: u64) {
+        for node in id.upwards() {
+            if let Some(learned) = self.0.get_mut(&node) {
+                learned.used = played;
+                learned.clock = learned.clock.max(played + STEP_EVERY);
+            }
+        }
     }
 
     /// Disuse up to this playtime: each node whose rust says so takes a step for

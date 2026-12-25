@@ -124,7 +124,9 @@ fn every_recipe_food_can_be_written() {
             assert_eq!(kind_at(&tool.token()).unwrap().0, tool);
             for input in &step.inputs {
                 let foods = match input {
-                    RecipeInput::Food { foods, .. } | RecipeInput::Liquid { foods, .. } => foods,
+                    RecipeInput::Food { foods, .. }
+                    | RecipeInput::Liquid { foods, .. }
+                    | RecipeInput::Weighed { foods, .. } => foods,
                     RecipeInput::Water { .. } => continue,
                 };
                 for wanted in foods {

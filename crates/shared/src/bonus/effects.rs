@@ -16,8 +16,16 @@ impl Effects {
     /// at a time (owner, 2026-11-15): eating anything takes the place of
     /// whatever was eaten before, of any kind. Poison and Dev stay apart. A
     /// spell's cast again adds its time to what was left, keeping the
-    /// stronger bonuses (`Effect::stacked_on`, owner, 2026-12-09).
+    /// stronger bonuses (`Effect::stacked_on`, owner, 2026-12-09). A poison's
+    /// deadly drain stays until it ends: a milder phase of the same poison,
+    /// from eating more of it, doesn't take its place.
     pub fn add(&mut self, mut effect: Effect) {
+        let deadlier = |old: &Effect| {
+            old.source == effect.source && old.lasts(effect.start) && old.is_deadly()
+        };
+        if !effect.is_deadly() && self.0.iter().any(deadlier) {
+            return;
+        }
         if let Some(old) = self.0.iter().find(|old| old.source == effect.source) {
             effect = effect.stacked_on(old);
         }

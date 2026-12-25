@@ -48,8 +48,9 @@ pub(crate) fn shoot_mob(
     by: Shooter,
     tick: u64,
 ) -> Option<ShotOnMob> {
-    // A shield standing on the ground in its way first (shields plan PR 8).
-    let placed = crate::ground::placed_on(world, place);
+    // A shield standing on the ground in its way first (shields plan PR 8): the
+    // ground is kept by the level, not by the wilderness's live area.
+    let placed = crate::ground::placed_on(world, (place.0, here_index));
     let population = world.populations.0.get(&place)?;
     let one = population.mobs.iter().find(|one| one.id == mob)?;
     let mut rng = luck(tick, by.id, mob);

@@ -526,3 +526,47 @@ fn a_save_is_due_at_once_when_a_player_leaves() {
     assert!(!app.resource::<Connections>().clients[0].unsaved);
     assert!(!app.run_system_once(save_due).unwrap(), "only once");
 }
+
+#[test]
+fn in_the_inn_quests_are_still_those_of_the_world_they_came_from() {
+    use crate::storage::{Progress, SiteId};
+    use shared::protocol::{QuestAsk, QuestNews};
+    let folder = TestFolder::new();
+    let (mut app, [_first, second]) = both_in_the_inn(&folder);
+    let quest = shared::quest::QuestId {
+        town: shared::poi::ChunkPos { x: 3, y: 3 },
+        slot: shared::quest::Slot::Feeder,
+    };
+    let copy = SiteId::Quest {
+        character: character(2),
+        quest,
+    };
+    let mut connections = app.resource_mut::<Connections>();
+    let book = &mut connections.clients[1].character.quests;
+    book.taken.insert(quest, Progress::default());
+    book.dungeons.entry(quest).or_default();
+    let mut worlds = app.resource_mut::<ServerWorlds>();
+    for seed in [HOME, OTHER] {
+        worlds.get_mut(seed.id()).unwrap().site_mut(copy);
+    }
+    answers(&second);
+    for ask in [QuestAsk::Planets, QuestAsk::Abandon(quest), QuestAsk::Log] {
+        second.send(&ClientMessage::Quest(ask));
+    }
+    app.run_system_once(handle_messages).unwrap();
+    let told = answers(&second);
+    let here = told.iter().find_map(|message| match message {
+        ServerMessage::Quest(QuestNews::Planets(planets)) => planets.iter().find(|p| p.here),
+        _ => None,
+    });
+    assert_eq!(here.map(|planet| planet.world), Some(OTHER.id()));
+    let log =
+        |message: &ServerMessage| matches!(message, ServerMessage::Quest(QuestNews::Log { .. }));
+    assert!(told.iter().any(log));
+    // Given up, and its dungeon forgotten where it was.
+    let book = &app.resource::<Connections>().clients[1].character.quests;
+    assert!(!book.taken.contains_key(&quest) && book.ended.contains_key(&quest));
+    let worlds = app.resource::<ServerWorlds>();
+    let kept = |seed: WorldSeed| worlds.get(seed.id()).unwrap().sites.contains_key(&copy);
+    assert!(kept(HOME) && !kept(OTHER));
+}

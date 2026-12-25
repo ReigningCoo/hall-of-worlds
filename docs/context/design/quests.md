@@ -87,7 +87,7 @@ Alignment itself is in [characters](characters.md). For quests:
 ## Quest items and bosses
 
 - **Items are per character, mobs are shared by everyone** (owner). Nobody can take a quest item from anyone, and anyone can help with a fight.
-- A quest item is an ordinary item with a tag naming its quest. It is worth nothing and can't be sold, traded or given. Dropping one destroys it, after asking. It vanishes when its quest ends.
+- A quest item is an ordinary item with a tag naming its quest. It is worth nothing and can't be sold, traded, given or put in furniture. Dropping one destroys it, after asking. It vanishes when its quest ends.
 - A delivery's parcel is handed over on accepting, which is refused without room for it.
 - A **unique item** lies in its site for each character separately, always in the same place. It isn't among the shared things on the ground.
 - **Collected parts** go straight into the pack of each quester who shared in the kill. Nobody else's loot changes. A part with no room for it is lost and doesn't count.
@@ -97,8 +97,8 @@ Alignment itself is in [characters](characters.md). For quests:
 
 ## Quest dungeons
 
-- Some quests make a dungeon of their own. Cellars lie under the giver's building and are entered from the talk panel: 10% of normal quests and 60% of dailies. Hidden ways down are for 8% of normal quests in towns and cities. They have at least two levels, lie within 3 chunks in a chunk with no poi of its own, and are shown to the quester alone.
-- Each character has their own copy. Group mates share one: going in while a mate is inside joins theirs, a kill there counts for every mate on that level with the quest, and it is kept until all have left.
+- Some quests make a dungeon of their own. Cellars lie under the giver's building and are entered from the talk panel: 10% of normal quests and 60% of dailies. Hidden ways down are for 8% of normal quests in towns and cities. They have at least two levels, lie within 3 chunks in a chunk with no poi of its own (each of a town's in a different one, where there is land for it), and are shown to the quester alone.
+- Each character has their own copy. Group mates share one: going in while a mate is inside joins theirs, a kill there counts for every mate on that level with the quest, and it is kept until all have left. Copies go with their quest or their character: any left behind is removed when its world next opens.
 - A copy resets an hour after leaving. That wipes partial counts and quest items found inside, and keeps finished steps. Logging out inside keeps it with no timer running (owner).
 - On every level but the deepest, the door that cuts off the way down is locked, if there is one. One of the creatures on the near side carries the key.
 

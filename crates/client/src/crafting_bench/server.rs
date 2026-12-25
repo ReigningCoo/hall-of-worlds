@@ -26,18 +26,14 @@ pub(super) fn read_server(
             | ServerMessage::EnterLevel(_)
             | ServerMessage::EnterHall { .. }
             | ServerMessage::OnWorldMap { .. } => {
-                benches.0.clear();
-                benches.1.clear();
+                benches.clear();
                 close_panel(&mut panel, &mut commands);
             }
             ServerMessage::Bench(BenchNews::Tools(told)) => {
                 for seen in told {
-                    benches.0.insert(seen.at, seen.held.clone());
-                    match seen.lit {
-                        true => benches.1.insert(seen.at),
-                        false => benches.1.remove(&seen.at),
-                    };
-                    let open = panel.0.as_mut().filter(|open| open.piece.at == seen.at);
+                    benches.hear(seen);
+                    let with = Benches::id_of(seen.at, seen.on_top);
+                    let open = panel.0.as_mut().filter(|open| open.grid.with == with);
                     if let Some(open) = open {
                         open.grid.heard(&shown(&seen.held));
                         dom.set_flag("bench/refused", "hidden", true);
@@ -47,7 +43,7 @@ pub(super) fn read_server(
             ServerMessage::Bench(BenchNews::Refused) => {
                 // What was let go on the grid goes back to what it was.
                 if let Some(open) = &mut panel.0 {
-                    let tools = benches.0.get(&open.piece.at);
+                    let tools = benches.held(&open.piece);
                     open.grid.heard(&tools.map(shown).unwrap_or_default());
                     dom.set_text("bench/refused", REFUSED);
                     dom.set_flag("bench/refused", "hidden", false);

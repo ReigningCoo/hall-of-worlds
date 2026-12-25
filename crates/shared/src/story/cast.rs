@@ -110,9 +110,9 @@ impl Cast {
     }
 }
 
-/// What a later step takes from an earlier story. The server rebuilds the
-/// earlier story from its request (so its seed) and applies the states its
-/// finished steps set (`Member::moved_to`).
+/// What a later step takes from an earlier story. The quest is only offered
+/// once the earlier one is done, so what that one did is applied
+/// (`Story::carry_finished`).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Carried {
     pub members: Vec<Member>,

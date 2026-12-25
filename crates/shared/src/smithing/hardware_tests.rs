@@ -90,7 +90,7 @@ fn blank(kind: ItemKind, metal: Material) -> Item {
     shaped(
         &draft(kind),
         metal,
-        1000,
+        3000,
         (Default::default(), Quality::Common, Quality::Common),
         Id::for_test(7),
         None,

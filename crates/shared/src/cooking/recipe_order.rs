@@ -1,6 +1,7 @@
 //! A cooked order written down as a recipe (`Inventory::cooking_recipe`),
 //! for the cook's recipe book (`recipe::RecipeBook::remember_cooking`): each
-//! food by what it is and how many, liquids by the millilitre, and the kind
+//! food by what it is and how many, butchered ones by the gram, liquids by
+//! the millilitre, and the kind
 //! of intermediate starting each row. Read before the order takes anything.
 
 use super::{CookOrder, Ingredients, OrderInput, Recipe, RecipeInput, RecipeStep, Wanted};
@@ -54,12 +55,20 @@ impl Inventory {
     fn recipe_input(&self, input: &OrderInput, ingredients: &Ingredients) -> Option<RecipeInput> {
         Some(match *input {
             OrderInput::Food { stack, count } => {
-                let def = ingredients.of_item(self.cook_stack(stack)?.top())?;
-                RecipeInput::Food {
-                    foods: vec![Wanted::One(def.source, def.key.clone())],
-                    count,
+                let item = self.cook_stack(stack)?;
+                let foods = food_wanted(item, ingredients)?;
+                if item.top().butchered().is_some() {
+                    // Whole pieces, whatever each weighs.
+                    let taken = item.members().rev().take(count as usize);
+                    let grams: u32 = taken.map(Item::own_weight).sum();
+                    return Some(RecipeInput::Weighed { foods, grams });
                 }
+                RecipeInput::Food { foods, count }
             }
+            OrderInput::Weighed { stack, grams } => RecipeInput::Weighed {
+                foods: food_wanted(self.cook_stack(stack)?, ingredients)?,
+                grams,
+            },
             OrderInput::Liquid { stack, ml } => {
                 let top = self.cook_stack(stack)?.top();
                 match Held::of(top)?.liquid? {
@@ -77,4 +86,10 @@ impl Inventory {
             OrderInput::WaterFaced { ml } => RecipeInput::Water { ml },
         })
     }
+}
+
+/// The food a stack holds, as a recipe asks for it.
+fn food_wanted(stack: &Item, ingredients: &Ingredients) -> Option<Vec<Wanted>> {
+    let def = ingredients.of_item(stack.top())?;
+    Some(vec![Wanted::One(def.source, def.key.clone())])
 }

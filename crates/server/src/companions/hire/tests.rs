@@ -11,6 +11,9 @@ use crate::connections::tests::TestClient;
 
 const SIZE: u8 = shared::group::DEFAULT_GROUP_SIZE;
 
+/// The world-time day a new world starts on.
+const TODAY: u64 = 0;
+
 /// A town near the start with a board of three or more, its building and
 /// today's board.
 fn a_board(test: &mut TestClient) -> (ChunkPos, u16, Vec<Hireling>) {
@@ -29,6 +32,7 @@ fn a_board(test: &mut TestClient) -> (ChunkPos, u16, Vec<Hireling>) {
         for building in 0..200 {
             let board = crate::quests::board_today(&mut test.world, town, building);
             if let Some(board) = board.filter(|board| board.hirelings.len() >= 4) {
+                assert_eq!(board.day, TODAY);
                 return (town, building, board.hirelings);
             }
         }
@@ -50,6 +54,7 @@ fn hire(town: ChunkPos, building: u16, slot: u8, share: u8) -> Hire {
     Hire {
         town,
         building,
+        day: TODAY,
         slot,
         share,
     }
@@ -117,6 +122,21 @@ fn only_offered_shares_and_slots() {
     let missing = hire(town, building, board.len() as u8 + 3, 0);
     let refused = take_on(&mut test.client, &mut test.world, missing, SIZE);
     assert_eq!(refused, Err(CompanionRefusal::HirelingGone));
+}
+
+#[test]
+fn someone_from_another_days_board_has_gone() {
+    let mut test = with_coins();
+    let (town, building, board) = a_board(&mut test);
+    let before = test.client.inventory.coins_carried();
+    let asked = Hire {
+        day: TODAY + 1,
+        ..hire(town, building, board[0].slot, 0)
+    };
+    let refused = take_on(&mut test.client, &mut test.world, asked, SIZE);
+    assert_eq!(refused, Err(CompanionRefusal::HirelingGone));
+    assert_eq!(test.client.inventory.coins_carried(), before);
+    assert!(test.client.companions.kept.is_empty());
 }
 
 #[test]

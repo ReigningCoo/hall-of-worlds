@@ -66,13 +66,10 @@ impl Request {
     }
 }
 
-/// A value from the command line: as it is if it looks like JSON (numbers,
-/// `true`, `false`, `null`, objects, lists, strings), otherwise as a string.
+/// A value from the command line: as it is if it is JSON (numbers, `true`,
+/// `false`, `null`, objects, lists, strings), otherwise as a string.
 pub(super) fn json_value(value: &str) -> String {
-    let looks_like_json = value.parse::<f64>().is_ok()
-        || matches!(value, "true" | "false" | "null")
-        || value.starts_with(['{', '[', '"']);
-    if looks_like_json {
+    if serde_json::from_str::<serde_json::Value>(value).is_ok() {
         value.to_owned()
     } else {
         quote(value)

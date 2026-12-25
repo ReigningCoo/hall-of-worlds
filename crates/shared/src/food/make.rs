@@ -2,7 +2,7 @@
 //! else a Dish in servings.
 
 use super::serving::one_serving;
-use super::{Culture, FoodForm, Rest, RestClock, servings};
+use super::{Culture, FoodForm, Rest, RestClock, servings_of};
 use crate::cooking::{Ingredients, Output};
 use crate::id::Id;
 use crate::item::{Item, ItemKind, MadeAt, Quality};
@@ -32,7 +32,7 @@ pub fn food_item(
             Item::new(id, ItemKind::Intermediate)
         }
         None => {
-            let count = servings(form.grams());
+            let count = servings_of(&form.portions);
             form.portions = one_serving(&form.portions, count);
             let mut item = Item::new(id, ItemKind::Dish);
             item.count = count;

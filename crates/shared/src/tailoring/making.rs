@@ -33,6 +33,9 @@ pub struct Making<'a> {
     pub bench: bool,
 }
 
+/// The most pieces of cloth one making takes.
+pub const MOST_CLOTH: usize = 4;
+
 /// Why a making can't go ahead.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MakeRefused {
@@ -45,6 +48,8 @@ pub enum MakeRefused {
     /// A tool that belongs in a process (Cards, Spindle, Band Loom).
     NotInMaking(Tool),
     NoCloth,
+    /// More pieces of cloth than `MOST_CLOTH`.
+    TooManyPieces,
     /// The input box at this place holds something other than cloth.
     NotCloth(usize),
     /// The pieces of cloth aren't alike.
@@ -120,6 +125,9 @@ impl Making<'_> {
 
     fn check_cloth(&self, product: &Product) -> Result<(), MakeRefused> {
         let first = self.cloth.first().ok_or(MakeRefused::NoCloth)?;
+        if self.cloth.len() > MOST_CLOTH {
+            return Err(MakeRefused::TooManyPieces);
+        }
         if let Some(wrong) = self.cloth.iter().position(|item| cloth_of(item).is_none()) {
             return Err(MakeRefused::NotCloth(wrong));
         }

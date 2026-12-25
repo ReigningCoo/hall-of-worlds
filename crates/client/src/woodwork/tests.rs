@@ -15,7 +15,11 @@ use super::plans::use_plan;
 use super::spaces::{Place, drop_in, fits, swap_boxes};
 
 fn carrying(items: Vec<Item>) -> Inventory {
-    let mut inventory = Inventory::default();
+    // Room for whole planks.
+    let mut inventory = Inventory {
+        size: (10, 6),
+        ..Inventory::default()
+    };
     let stand_ins = &mut shared::id::stand_ins();
     for item in items {
         (inventory.give(item, StackLimits::default(), stand_ins)).unwrap();
@@ -214,4 +218,37 @@ fn a_casks_toast_stays_with_the_cask() {
     };
     assert_eq!(toasted(ItemKind::Cask), Toast::Heavy);
     assert_eq!(toasted(ItemKind::Bowl), Toast::Untoasted);
+}
+
+#[test]
+fn what_a_plan_makes_is_shown_in_its_wood() {
+    let stave = |n, grams| {
+        let cut = WoodCut {
+            blank: Blank::Stave,
+            green_day: None,
+        };
+        let id = Id::for_test(n);
+        new_wood_piece(Material::Oak, cut, grams, Quality::Common, id, None)
+    };
+    let carried = carrying(vec![stave(1, 20_000), stave(2, 19_000)]);
+    let shop = ShopNow {
+        town: true,
+        fire: true,
+        ..ShopNow::default()
+    };
+    let mut bench = bench_of(&[Tool::Drawknife, Tool::Mallet]);
+    bench.toast = Toast::Heavy;
+    let draft = Draft::new(ItemKind::Cask, None, RollRequest::NONE);
+    bench.draft = Some((draft, "Cask".to_owned()));
+    for (place, n) in [(0, 1), (1, 2)] {
+        let box_at = Place::Input(0, place);
+        drop_in(&mut bench, (&carried, &shop), box_at, Id::for_test(n));
+    }
+    let skills = shared::skill::Skills::default();
+    let checked = bench.check(&carried, &shop, &skills).unwrap();
+    let (cask, _) = super::words::product_item(&checked, &carried, shop.today).unwrap();
+    let Some(ItemForm::Cask(form)) = &cask.form else {
+        panic!("a cask");
+    };
+    assert_eq!((form.wood, form.toast), (Material::Oak, Toast::Heavy));
 }

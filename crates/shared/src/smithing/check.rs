@@ -44,6 +44,11 @@ pub enum SmithRefused {
     WrongMetal,
     /// Not a work piece of this draft's blank.
     WrongPiece,
+    /// The blank holds less metal than what it would be finished into.
+    BlankTooSmall,
+    /// Too little of the stronger metal in a weld
+    /// (`LEAST_STRONGER_PERCENT`).
+    TooLittleStronger,
     /// The route lacks a step it must have.
     MissingStep(Step),
     /// A step that has no place in this process.

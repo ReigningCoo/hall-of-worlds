@@ -19,7 +19,7 @@ use crate::world_map::{self};
 /// (`wild::poi_arrival`).
 pub(crate) fn enter_poi(client: &mut Client, world: &mut ServerWorld, chunk: ChunkPos) -> bool {
     // A hidden way into a quest's dungeon, which only its quester has.
-    if let Some((quest, _)) = crate::quests::entrance_in(client, chunk) {
+    if let Some(quest) = crate::quests::entrance_wanted(client, chunk, world.width) {
         return crate::quests::enter_dungeon(client, world, quest, true);
     }
     let Some(poi) = world_map::known_poi(client, world, chunk) else {

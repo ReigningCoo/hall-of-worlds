@@ -2,7 +2,7 @@
 //! `craft_panel`'s octagons (in the quality of the one found, or a red
 //! edge when none is to hand), what it uses, the time, how much comes back
 //! and how well it will work then, why it can't be done now, and Repair or
-//! Clean (greyed while it can't, or while a repair is under way). Drawn
+//! Clean (greyed by `worker.rs`). Drawn
 //! again only when any of that changes.
 
 use bevy::prelude::*;
@@ -103,7 +103,8 @@ pub(super) fn show_details(
     panel.details = details;
 }
 
-/// The words and the button.
+/// The words, the button's too (`show_workers` says whether it can be
+/// pressed).
 fn write_details(dom: &mut Dom, details: &Details) {
     let cleaning = details.method == Method::Clean;
     dom.set_text(
@@ -129,8 +130,6 @@ fn write_details(dom: &mut Dom, details: &Details) {
     dom.set_flag("repair/refused", "hidden", refused.is_none());
     dom.set_text("repair/refused", refused.unwrap_or_default());
     dom.set_text("repair/go", if cleaning { "Clean" } else { "Repair" });
-    let can = details.refused.is_none() && !details.waiting;
-    dom.set_flag("repair/go", "disabled", !can);
 }
 
 /// A needed tool's octagon: its item's picture (the hammer's icon), edged

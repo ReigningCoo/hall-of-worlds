@@ -33,6 +33,13 @@ pub(super) static SOUND_CUES: Template = html!(
 #[derive(Resource, Default)]
 pub(in crate::debug_menu) struct ChosenKey(Option<usize>);
 
+impl ChosenKey {
+    /// Its place in the list: the first until one is chosen.
+    fn at(&self) -> usize {
+        self.0.unwrap_or_default()
+    }
+}
+
 /// Choosing a key remembers it; Play sends it as a cue.
 fn take_events(
     mut events: MessageReader<UiEvent>,
@@ -44,8 +51,7 @@ fn take_events(
         match (event.id.parts(), &event.value) {
             ((FORM, "key"), UiValue::Choice { index, .. }) => chosen.0 = Some(*index),
             ((FORM, "play"), UiValue::Pressed) => {
-                let key = chosen.0.unwrap_or_default();
-                if let Some(key) = keys.0.get(key) {
+                if let Some(key) = keys.0.get(chosen.at()) {
                     cues.write(SoundCue::plain(key.clone()));
                 }
             }
@@ -58,6 +64,7 @@ fn take_events(
 /// last cue resolved to.
 fn show_sound_cues(
     open: Res<OpenPanels>,
+    chosen: Res<ChosenKey>,
     keys: Res<SoundKeys>,
     log: Res<SoundLog>,
     mut was: Local<Option<(usize, String)>>,
@@ -93,6 +100,8 @@ fn show_sound_cues(
             &format!("{FORM}/key"),
             options.map(|(at, key)| (at.to_string(), key.clone())),
         );
+        // The list starts at its first key: back to the one Play would play.
+        dom.set(&format!("{FORM}/key"), "value", &chosen.at().to_string());
     }
     if before.as_ref().is_none_or(|(_, words)| *words != last) {
         dom.set_text(&format!("{FORM}/last"), last.clone());

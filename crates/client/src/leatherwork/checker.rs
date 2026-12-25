@@ -26,19 +26,28 @@ pub(super) struct Checker<'w> {
 }
 
 impl Checker<'_> {
-    /// What one run of the row does here, or why not.
-    pub(super) fn check(&self, bench: &Bench) -> Result<LeatherChecked, Unready> {
+    /// What the check needs besides the row and what is carried.
+    fn checking(&self) -> Checking<'_> {
         let now = (self.world.as_ref()).map(|world| MadeAt {
             world: world.id,
             minute: self.clock.minutes as u64,
         });
-        let checking = Checking {
+        Checking {
             shop: &self.shop.0,
             skills: &self.sheet.0.skills,
             now,
             vat_room: self.vat.has_room(),
-        };
-        bench.check(&self.carried.0, &checking)
+        }
+    }
+
+    /// What one run of the row does here, or why not.
+    pub(super) fn check(&self, bench: &Bench) -> Result<LeatherChecked, Unready> {
+        bench.check(&self.carried.0, &self.checking())
+    }
+
+    /// How many runs what is carried is enough for (`Bench::most_runs`).
+    pub(super) fn most_runs(&self, bench: &Bench, checked: Option<&LeatherChecked>) -> u32 {
+        bench.most_runs(&self.carried.0, &self.checking(), checked)
     }
 
     /// Whether what the check reads has changed (not the clock, which moves

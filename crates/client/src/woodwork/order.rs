@@ -3,15 +3,18 @@
 //! working, and how many runs what is to hand allows.
 
 use shared::cask::Toast;
-use shared::craft::MaterialUse;
+use shared::craft::{Taken, take_material};
 use shared::id::Id;
-use shared::item::{Inventory, ItemKind};
+use shared::item::{Inventory, Item, ItemKind};
 use shared::skill::Skills;
-use shared::woodwork::{Fit, WoodChecked, WoodRefused, WoodworkOrder, Work, part_uses};
+use shared::woodwork::{
+    Fit, MakeChecked, WoodChecked, WoodRefused, WoodworkOrder, Work, part_uses,
+};
 
 use super::bench::{Bench, Kind};
 use super::here::ShopNow;
 use super::limits::to_hand;
+use crate::craft_panel::{no_waste, runs_in_a_row, take_count, take_grams};
 
 /// The most runs one Start asks for.
 pub(super) const MOST_RUNS: u32 = 99;
@@ -77,38 +80,67 @@ impl Bench {
     }
 
     /// How many runs what is to hand is enough for, 1 to `MOST_RUNS`: a
-    /// log or piece processed a run, each part's grams over what a run
-    /// takes of it, a bottle of finish a run.
+    /// log or piece processed a run; as many makings as the wood, metal
+    /// parts and finish give, each by its own roll
+    /// (`craft_panel::runs_in_a_row`).
     pub(super) fn most_runs(
         &self,
-        carried: &Inventory,
-        shop: &ShopNow,
+        (carried, shop, skills): (&Inventory, &ShopNow, &Skills),
         checked: Option<&WoodChecked>,
     ) -> u32 {
-        let count = |id: Id| to_hand(carried, shop, id).map_or(0, |item| item.count());
-        let mut runs: Vec<u32> = self.all(Kind::Finish).into_iter().map(count).collect();
         match checked {
-            Some(WoodChecked::Process(checked)) => runs.push(count(checked.input.id)),
-            Some(WoodChecked::Make(checked)) => {
-                let uses =
-                    checked.with_making(|making| part_uses(making, checked.product, checked.rolls));
-                let have = |at: usize| {
-                    checked
-                        .parts
-                        .get(at)
-                        .and_then(|part| part.stock())
-                        .map_or(0, |s| s.grams)
-                };
-                for (at, used) in uses.unwrap_or_default().iter().enumerate() {
-                    runs.push(have(at) / MaterialUse::taken(*used).max(1));
-                }
-                for part in &checked.metal {
-                    let uses = Fit::of(part).map_or(1, |fit| checked.product.uses_of(fit));
-                    runs.push(part.count() / uses.max(1));
-                }
+            None => 1,
+            Some(WoodChecked::Process(checked)) => {
+                let pieces = to_hand(carried, shop, checked.input.id);
+                pieces.map_or(1, |item| item.count().clamp(1, MOST_RUNS))
             }
-            None => {}
+            Some(first @ WoodChecked::Make(_)) => runs_in_a_row(
+                (carried.clone(), shop.clone()),
+                first,
+                MOST_RUNS,
+                |(carried, shop)| self.check(carried, shop, skills).ok(),
+                |(carried, shop), run| {
+                    if let WoodChecked::Make(run) = run {
+                        use_up(carried, &mut shop.lying, run);
+                    }
+                },
+            ),
         }
-        runs.into_iter().min().unwrap_or(1).clamp(1, MOST_RUNS)
+    }
+}
+
+/// Takes what one making uses from what is carried and `lying` in reach, as
+/// the server does.
+fn use_up(carried: &mut Inventory, lying: &mut Vec<Item>, run: &MakeChecked) {
+    let uses = run.with_making(|making| part_uses(making, run.product, run.rolls));
+    for (part, used) in run.gathered.iter().zip(&uses.unwrap_or_default()) {
+        for (piece, grams) in part.taking(used.taken()) {
+            if carried.carried_piece(piece.id).is_some() {
+                take_grams(carried, piece, no_waste(grams));
+            } else {
+                take_lying(lying, piece, grams);
+            }
+        }
+    }
+    for part in &run.metal {
+        let count = Fit::of(part).map_or(1, |fit| run.product.uses_of(fit));
+        take_count(carried, part.id, count);
+    }
+    if let Some((_, bottle)) = &run.finish {
+        take_count(carried, *bottle, 1);
+    }
+}
+
+/// Takes `grams` of `piece` where it lies.
+fn take_lying(lying: &mut Vec<Item>, piece: &Item, grams: u32) {
+    let mut left = piece.clone();
+    let taken = take_material(&mut left, no_waste(grams), Id::stand_in(0));
+    let Some(at) = lying.iter().position(|item| item.id == piece.id) else {
+        return;
+    };
+    match taken {
+        Some(Taken::Whole) => drop(lying.remove(at)),
+        Some(Taken::Cut(_)) => lying[at] = left,
+        None => {}
     }
 }
