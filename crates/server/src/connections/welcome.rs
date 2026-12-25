@@ -179,7 +179,14 @@ pub(super) fn welcome(
         return false;
     }
     match (client.character.visit.take(), client.character.hall) {
-        (Some(visit), _) => sites::resume(client, world, visit),
+        (Some(visit), _) => {
+            let back = sites::resume(client, world, visit);
+            if !back {
+                // Never in the game, so not saved: their save keeps their place.
+                client.phase = Phase::Joining;
+            }
+            back
+        }
         (None, Some(at)) => crate::hall::enter(client, world, at),
         // New characters start in The Way Inn (`move_inn` takes them in).
         (None, None) if new => sites::inn::start_in_inn(client),

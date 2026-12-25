@@ -50,6 +50,7 @@ fn a_hire_is_kept_on_the_same_day() {
     let mut world = saved.open();
     let day = today(&world);
     note_hired(&mut world, TOWN, 7, (day, 2));
+    assert!(world.save_soon, "whoever hired them is saved too");
     drop(world);
     let world = saved.open();
     assert_eq!(today(&world), day, "still the same day");

@@ -24,6 +24,17 @@ impl Accounts {
         Ok(Some(login.account))
     }
 
+    /// Whether there is an account by this id. An error if saves can't be reached.
+    pub(super) fn is_kept(&self, id: &AccountId) -> Result<bool, String> {
+        if self.loaded.contains_key(id) {
+            return Ok(true);
+        }
+        match &self.queue {
+            Some(queue) => Ok(queue.load(&SaveKey::Account(*id))?.is_some()),
+            None => Ok(false),
+        }
+    }
+
     /// Makes this login lead to this account, saving it. Only for a login
     /// `login_of` found none for: one already leading somewhere is moved.
     pub(crate) fn add_login(&mut self, key: &LoginKey, id: AccountId) {

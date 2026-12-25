@@ -7,8 +7,20 @@ use std::io::Write;
 use std::path::PathBuf;
 
 use bevy::log::{error, info};
+use shared::chat::clean;
 
 use super::stamp::log_stamp;
+
+/// The longest a line may be, in characters, without its time.
+const LONGEST_LINE: usize = 1000;
+
+/// The longest a reason may be, in characters.
+const LONGEST_REASON: usize = 200;
+
+/// A reason as kept and written down: on one line, and not too long.
+pub(crate) fn reason(given: &str) -> String {
+    clean(given).chars().take(LONGEST_REASON).collect()
+}
 
 #[derive(Default)]
 pub(super) struct Audit {
@@ -18,7 +30,9 @@ pub(super) struct Audit {
 }
 
 impl Audit {
+    /// Adds what happened as one line, whatever is in it.
     pub fn record(&mut self, now: u64, what: &str) {
+        let what: String = clean(what).chars().take(LONGEST_LINE).collect();
         info!("Roles: {what}");
         let line = format!("{} {what}", log_stamp(now));
         let Some(path) = &self.path else {

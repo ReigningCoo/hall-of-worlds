@@ -510,3 +510,19 @@ fn a_save_is_due_at_once_when_the_server_is_paused() {
     app.resource::<ServerWorlds>().clock().pause();
     assert!(app.run_system_once(save_due).unwrap());
 }
+
+#[test]
+fn a_save_is_due_at_once_when_a_player_leaves() {
+    let folder = TestFolder::new();
+    let (mut app, [first, _second]) = both_in_the_inn(&folder);
+    app.init_resource::<bevy::prelude::Time<bevy::prelude::Real>>();
+    app.run_system_once(save_changes).unwrap();
+    assert!(!app.run_system_once(save_due).unwrap());
+    app.resource_mut::<Connections>().clients[1].unsaved = true;
+    drop(first);
+    app.run_system_once(handle_messages).unwrap();
+    assert!(app.run_system_once(save_due).unwrap());
+    app.run_system_once(save_changes).unwrap();
+    assert!(!app.resource::<Connections>().clients[0].unsaved);
+    assert!(!app.run_system_once(save_due).unwrap(), "only once");
+}

@@ -76,6 +76,7 @@ mod kick;
 mod lantern;
 mod learn_carried;
 pub(crate) mod leatherwork;
+mod leaving;
 mod lightning;
 pub(crate) mod lockdown;
 mod login;
@@ -194,8 +195,7 @@ pub struct Client {
     pub(crate) character: CharacterWorldSave,
     /// What the character knows of other worlds, kept for saving.
     other_worlds: BTreeMap<WorldId, CharacterWorldSave>,
-    /// What the character carries.
-    pub(crate) inventory: Inventory,
+    pub(crate) inventory: Inventory, // what the character carries
     /// Dev tools: told of every mob on its level; ignored by mobs and walking through them; told items' secrets.
     pub(crate) detect_monsters: bool,
     pub(crate) god_mode: bool,

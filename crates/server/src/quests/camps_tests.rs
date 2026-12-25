@@ -172,6 +172,7 @@ fn the_clearing_is_kept_with_the_world() {
     let mut world = ServerWorld::open(seed, Storage::in_folder(&folder, seed.id())).unwrap();
     assert!(!camps::is_cleared(&world, chunk));
     camps::clear(&mut world, chunk);
+    assert!(world.save_soon, "whoever cleared it is saved too");
     drop(world);
     let world = ServerWorld::open(seed, Storage::in_folder(&folder, seed.id())).unwrap();
     assert!(camps::is_cleared(&world, chunk));

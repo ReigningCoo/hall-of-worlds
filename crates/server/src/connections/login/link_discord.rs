@@ -77,7 +77,9 @@ pub(super) fn finish_link(
             let key = LoginKey::Discord(logins.discord_key(user.id));
             match link(id, user.id, &key, accounts) {
                 Ok(DiscordLink::Linked) => {
-                    super::check_linked(client, user.id, logins);
+                    if super::check_linked(client, user.id, logins) {
+                        return true;
+                    }
                     DiscordLink::Linked
                 }
                 Ok(told) => told,

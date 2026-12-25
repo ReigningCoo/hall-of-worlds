@@ -156,3 +156,67 @@ fn a_character_made_as_the_server_fills_up_can_be_made_again() {
     tick_for_two(connections, world);
     assert!(welcomed(&answers(&third)));
 }
+
+#[test]
+fn a_place_that_cant_be_reached_is_kept_for_next_time() {
+    let (backend, queue, world) = world_in_memory();
+    let id = crate::storage::SiteId::Dev {
+        kind: shared::poi::PoiKind::Castle,
+        seed: 1,
+        ruin: 0,
+    };
+    let mut test = super::tests::TestClient::of(world);
+    test.send(&[ClientMessage::DevEnterSite {
+        kind: shared::poi::PoiKind::Castle,
+        seed: 1,
+        level: 0,
+        ruin: 0,
+    }]);
+    assert!(test.client.visit.is_some());
+    let world = test.leave();
+    assert!(queue.flush(std::time::Duration::from_secs(5)));
+    let seed = world.seed;
+    drop(world);
+
+    // After a restart, with only that site's save out of reach.
+    let reopen = || {
+        let storage = crate::storage::Storage::new(queue.clone(), seed.id());
+        ServerWorld::open(seed, storage).unwrap()
+    };
+    let key = SaveKey::Site(seed.id(), id);
+    backend.out_of_reach.lock().unwrap().insert(key);
+    let test = super::tests::TestClient::of(reopen());
+    assert!(matches!(
+        test.welcome.last(),
+        Some(ServerMessage::Refused(_))
+    ));
+    drop(test.leave());
+    assert!(queue.flush(std::time::Duration::from_secs(5)));
+
+    backend.out_of_reach.lock().unwrap().clear();
+    let test = super::tests::TestClient::of(reopen());
+    assert_eq!(test.client.visit.as_ref().map(|visit| visit.id()), Some(id));
+}
+
+#[test]
+fn deleting_a_character_stops_whoever_is_playing_it() {
+    let (_backend, queue, world) = world_in_memory();
+    let mut connections = saved_through(&queue);
+    let playing = client(&mut connections, &[MAKES, guest(1), make("Ash")]);
+    let (mut connections, world) = tick(connections, world);
+    let ash = connections.clients[0].character_id.unwrap();
+    answers(&playing);
+
+    let other = client(&mut connections, &[MAKES, guest(1)]);
+    other.send(&ClientMessage::DeleteCharacter { id: ash });
+    let (connections, _world) = tick(connections, world);
+    let told = answers(&playing);
+    assert!(
+        matches!(told.last(), Some(ServerMessage::Refused(_))),
+        "{told:?}"
+    );
+    assert_eq!(connections.clients.len(), 1);
+    assert_eq!(connections.clients[0].phase, Phase::Choosing);
+    assert!(queue.flush(std::time::Duration::from_secs(5)));
+    assert!(queue.load(&SaveKey::Character(ash)).unwrap().is_none());
+}

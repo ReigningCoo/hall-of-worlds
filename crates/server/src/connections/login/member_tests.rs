@@ -194,10 +194,16 @@ fn an_account_without_discord_must_link_it_before_playing() {
     let [ServerMessage::OpenLogin { url, .. }] = &told[..] else {
         panic!("{told:?}");
     };
-    let told = server.bring_back(&end, url, "good");
-    assert_eq!(told, [ServerMessage::DiscordLink(DiscordLink::Linked)]);
-    let told = settle(&mut server, &end);
-    assert!(matches!(told[..], [ServerMessage::Role(_)]), "{told:?}");
+    let mut told = server.bring_back(&end, url, "good");
+    // Told so once the bot has answered.
+    while told.len() < 2 {
+        told.extend(settle(&mut server, &end));
+    }
+    let linked = ServerMessage::DiscordLink(DiscordLink::Linked);
+    assert!(
+        matches!(&told[..], [first, ServerMessage::Role(_)] if *first == linked),
+        "{told:?}"
+    );
     let client = &server.connections.as_ref().unwrap().clients[0];
     let id = client.account.unwrap();
     assert!(!client.discord.must_link);
@@ -271,4 +277,70 @@ fn guests_are_not_taken_while_membership_is_required() {
     let guest = Credentials::Guest(GuestToken([5; 32]));
     let told = server.send(&end, ClientMessage::Login(guest));
     assert!(matches!(told[..], [ServerMessage::Refused(_)]), "{told:?}");
+}
+
+/// Whether the client was told to link Discord first.
+fn must_link(told: &[ServerMessage]) -> bool {
+    told.contains(&ServerMessage::DiscordLink(DiscordLink::MustLink))
+}
+
+#[test]
+fn a_demoted_account_or_one_whose_role_ran_out_must_link_too() {
+    let provider = FakeProvider::start();
+    let mut server = member_server(&provider);
+    let (end, _) = server.connect();
+    through(&mut server, &end, "fake", "good");
+    let id = server.connections.as_ref().unwrap().clients[0]
+        .account
+        .unwrap();
+    give(&mut server, id, PLAYER, Actor::Server);
+    let (end, _) = server.connect();
+    assert!(must_link(&through(&mut server, &end, "fake", "good")));
+
+    let role = RoleId::new(DEVELOPER);
+    let change = Change {
+        to: &role,
+        until: Some(1),
+        reason: "",
+    };
+    roles(&mut server)
+        .set_role(Actor::Server, id, false, change, 0)
+        .unwrap();
+    let (end, _) = server.connect();
+    assert!(must_link(&through(&mut server, &end, "fake", "good")));
+
+    // One that still holds lets them in without.
+    give(&mut server, id, DEVELOPER, Actor::Server);
+    let (end, _) = server.connect();
+    assert!(!must_link(&through(&mut server, &end, "fake", "good")));
+}
+
+#[test]
+fn linking_while_the_bot_is_refused_lets_nobody_in() {
+    let provider = FakeProvider::start();
+    let mut server = member_server(&provider);
+    let site = provider.base.clone();
+    server.logins = Some(provider.member_logins_with("secret", &site, FAKE_SERVER, "wrong"));
+    let (end, _) = server.connect();
+    assert!(must_link(&through(&mut server, &end, "fake", "good")));
+    let told = server.send(&end, ClientMessage::LinkDiscord { back: BACK });
+    let [ServerMessage::OpenLogin { url, .. }] = &told[..] else {
+        panic!("{told:?}");
+    };
+    let mut told = server.bring_back(&end, url, "good");
+    if told.is_empty() {
+        told = settle(&mut server, &end);
+    }
+    assert_eq!(told, [ServerMessage::Refused(CANT_CHECK.into())]);
+}
+
+#[test]
+fn someone_whose_character_was_deleted_is_still_checked() {
+    let provider = FakeProvider::start();
+    let mut server = member_server(&provider);
+    let (end, _) = server.connect();
+    through(&mut server, &end, DISCORD, "kit");
+    let client = &mut server.connections.as_mut().unwrap().clients[0];
+    client.forget_character();
+    assert_eq!(client.discord.user, Some(KIT));
 }
