@@ -120,10 +120,8 @@ pub(super) fn start_ability(
         return (true, 0);
     }
     // Using an ability on someone turns the player to them.
-    if let Some(at) = target.and_then(|target| client.mob_in_sight(world, target))
-        && !client.face_spot(at.at)
-    {
-        return (false, 0);
+    if let Some(at) = target.and_then(|target| client.mob_in_sight(world, target)) {
+        client.face_spot(at.at);
     }
     if let Some(started) = crafts::start_craft(ability, client, world, target) {
         return started;
@@ -335,6 +333,8 @@ mod heal_tests;
 mod hearth_fire_tests;
 #[cfg(test)]
 mod jewellery_tests;
+#[cfg(test)]
+mod kept_safe_tests;
 #[cfg(test)]
 mod kick_tests;
 #[cfg(test)]

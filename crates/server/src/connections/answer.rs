@@ -119,7 +119,10 @@ pub(crate) fn answer(
         ClientMessage::Teleport { map, number, to } => {
             client.queue_sent(map, |_| Action::Teleport { number, to })
         }
-        ClientMessage::Face(heading) => client.face(heading),
+        ClientMessage::Face(heading) => {
+            client.face(heading);
+            true
+        }
         ClientMessage::EnterSite { chunk } => client.queue(Action::EnterSite { chunk }),
         ClientMessage::EnterGate { entrance } => client.queue(Action::EnterGate { entrance }),
         ClientMessage::UseExit => client.queue(Action::UseExit),

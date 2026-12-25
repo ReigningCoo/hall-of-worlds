@@ -20,6 +20,26 @@ use super::spot_compat::SpotOrCell;
 #[serde(transparent)]
 pub struct SpotMap<V>(pub BTreeMap<Spot, V>);
 
+impl<V> SpotMap<V> {
+    /// What is kept in these cells (`(min_x, min_y, width, height)`), without
+    /// going through the rest: the ground of a whole wilderness is one map.
+    pub fn within(
+        &self,
+        (min_x, min_y, width, height): (i64, i64, i64, i64),
+    ) -> impl Iterator<Item = (&Spot, &V)> {
+        let columns = min_x..min_x + width.max(0);
+        let rows = min_y..min_y + height.max(0);
+        // Ordered from west to east, so only a strip of it.
+        let west = Spot::middle_of((columns.start - 1, 0));
+        let east = Spot::middle_of((columns.end, 0));
+        let strip = Spot::new(west.x, i64::MIN)..=Spot::new(east.x, i64::MAX);
+        self.0.range(strip).filter(move |(at, _)| {
+            let (x, y) = at.cell();
+            columns.contains(&x) && rows.contains(&y)
+        })
+    }
+}
+
 impl<V> Default for SpotMap<V> {
     fn default() -> Self {
         Self(BTreeMap::new())
@@ -70,3 +90,6 @@ impl<'de, V: Deserialize<'de>> Visitor<'de> for Entries<V> {
         Ok(SpotMap(map))
     }
 }
+
+#[cfg(test)]
+mod tests;

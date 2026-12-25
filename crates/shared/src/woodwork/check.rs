@@ -7,6 +7,7 @@ use super::{
 };
 use crate::cask::Toast;
 use crate::craft::{Draft, Planned, Quench, first_roll, roll_id, sub_root};
+use crate::creature::CreatureKind;
 use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::skill::Skills;
@@ -57,6 +58,8 @@ pub struct MakeChecked {
     pub toast: Toast,
     pub place: super::Place,
     pub today: u64,
+    /// Who works (`Making::wearer`).
+    pub wearer: CreatureKind,
     pub planned: Planned,
 }
 
@@ -74,6 +77,7 @@ impl MakeChecked {
             toast: self.toast,
             place: self.place,
             today: self.today,
+            wearer: self.wearer,
         })
     }
 }
@@ -171,6 +175,7 @@ impl Inventory {
                         toast: *toast,
                         place: shop.place(),
                         today: shop.today,
+                        wearer: self.creature,
                     };
                     let product = making.check()?;
                     let (rolls, _) = first_roll(rolls, |rolls| part_uses(&making, product, rolls))?;
@@ -204,6 +209,7 @@ impl Inventory {
                     toast: *toast,
                     place: shop.place(),
                     today: shop.today,
+                    wearer: self.creature,
                     planned,
                 };
                 Ok(WoodChecked::Make(Box::new(checked)))

@@ -69,12 +69,14 @@ fn knocked_out_falls_more_when_the_owner_held_back() {
 
 #[test]
 fn gifts_raise_morale_by_their_worth_against_the_wage_to_the_cap() {
-    assert_eq!(gift_raise(0, 40), 0);
-    assert_eq!(gift_raise(1, 40), 1);
-    assert_eq!(gift_raise(40, 40), 10);
-    assert_eq!(gift_raise(100_000, 40), GIFT_CAP);
+    assert_eq!(gift_raise(0, 0, 40), (0, 0));
+    // A quarter of what the next point needs, kept towards it.
+    assert_eq!(gift_raise(0, 1, 40), (0, 10));
+    assert_eq!(gift_raise(30, 1, 40), (1, 0));
+    assert_eq!(gift_raise(0, 40, 40), (10, 0));
+    assert_eq!(gift_raise(0, 100_000, 40).0, GIFT_CAP);
     let mut morale = Morale::new(70);
-    morale.gift(gift_raise(400, 40));
+    morale.gift(gift_raise(0, 400, 40).0);
     assert_eq!(morale.value(), GIFT_CAP);
 }
 
@@ -105,6 +107,6 @@ fn wages_and_leaving_are_worded() {
 fn gear_taken_back_costs_half_its_worth_uncapped() {
     assert_eq!(gear_taken_fall(0, 40), 0);
     assert_eq!(gear_taken_fall(1, 40), 1);
-    assert_eq!(gear_taken_fall(80, 40), gift_raise(40, 40));
+    assert_eq!(gear_taken_fall(80, 40), gift_raise(0, 40, 40).0);
     assert_eq!(gear_taken_fall(1_000_000, 40), MORALE_MOST);
 }

@@ -60,6 +60,7 @@ companion-cant-wear = They can't wear that.
 companion-cant-work-there = Only a hireling with you here, or at The Way Inn, can work for you.
 companion-lacks-things = They lack what that needs: ingredients, tools, skill or a fire.
 companion-nothing-to-repair = There is nothing they can mend there.
+companion-owed-share = They won't go until they are paid the { $copper } copper you owe them.
 
 # A hireling working at a craft (`shared::companion::Worked`, `Working`).
 

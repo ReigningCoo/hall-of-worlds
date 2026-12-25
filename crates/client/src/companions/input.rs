@@ -126,11 +126,16 @@ fn ask_dismiss(
     dom.set_flag("companions/asking", "hidden", false);
 }
 
-/// What Dismiss asks: a hireling leaves with what it was given, a pet goes
-/// free.
+/// What Dismiss asks: a hireling leaves with what it was given, and the
+/// share it is owed, a pet goes free.
 pub(super) fn dismiss_question(one: &shared::companion::Owned) -> String {
     let name = &one.companion.name;
+    let owed = one.companion.owed_share;
     match one.companion.kind.is_hireling() {
+        true if owed > 0 => format!(
+            "Dismiss {name}? You pay the {owed} copper you owe them, and they leave you, \
+             keeping what you gave them."
+        ),
         true => format!("Dismiss {name}? They leave you, keeping what you gave them."),
         false => format!("Let {name} go? They go free and won't come back."),
     }

@@ -17,6 +17,7 @@ use shared::spell::{Path, WhereStep, launch, launch_part};
 use super::super::Client;
 use super::creatures::Present;
 use super::seen::watchers;
+use super::spread::MOST_SHOWN;
 use super::step::{aimed_of, origins};
 use super::{Aimed, Cast};
 use crate::TICKS_PER_SECOND;
@@ -56,7 +57,8 @@ pub(super) fn missile_paths(
 }
 
 /// Launches these missiles for the spell of `caster` (whose next missile is
-/// numbered `missiles`), telling those who see it.
+/// numbered `missiles`), telling those who see it of `MOST_SHOWN` a step at
+/// most: the rest fly and hit all the same.
 pub(super) fn launch_missiles(
     clients: &mut [Client],
     (caster, missiles): (Id, &mut u32),
@@ -71,7 +73,11 @@ pub(super) fn launch_missiles(
             number: *missiles,
         };
         *missiles = missiles.wrapping_add(1);
-        let watchers = watchers(clients, present, (path.from, path.to));
+        let watchers = match cast.shown < MOST_SHOWN {
+            true => watchers(clients, present, (path.from, path.to)),
+            false => Vec::new(),
+        };
+        cast.shown += 1;
         let news = ServerMessage::Missile(MissileNews::Flying { id, path, look });
         for &player in &watchers {
             clients[player].link.send(&news);

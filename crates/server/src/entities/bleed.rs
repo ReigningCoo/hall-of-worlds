@@ -7,16 +7,17 @@
 use shared::combat::Bleed;
 use shared::id::Id;
 
+use super::desire::ground_index;
 use super::harmed::{Harmer, harm_mob};
 use super::spells::find;
 use crate::ServerWorld;
 use crate::storage::SiteId;
 
-/// `bleed`, if a blow by `by` left one, lies on mob `mob` on `place` (its
-/// level `index`). Whether it took (the mob still there).
+/// `bleed`, if a blow by `by` left one, lies on mob `mob` on `place`. Whether
+/// it took (the mob still there).
 pub(crate) fn bleed_mob(
     world: &mut ServerWorld,
-    (place, index): ((SiteId, u32), u32),
+    place: (SiteId, u32),
     mob: Id,
     bleed: Option<Bleed>,
     by: Harmer,
@@ -28,10 +29,10 @@ pub(crate) fn bleed_mob(
         return false;
     };
     let bleed = match one.spells.bleed {
-        Some((old, _, _)) => old.joined(bleed),
+        Some((old, _)) => old.joined(bleed),
         None => bleed,
     };
-    one.spells.bleed = Some((bleed, by, index));
+    one.spells.bleed = Some((bleed, by));
     true
 }
 
@@ -41,19 +42,21 @@ pub(crate) fn bleed_mobs(world: &mut ServerWorld, tick: u64) {
     let mut due = Vec::new();
     for (&place, population) in &mut world.populations.0 {
         for mob in &mut population.mobs {
-            let Some((bleed, by, index)) = &mut mob.spells.bleed else {
+            let Some((bleed, by)) = &mut mob.spells.bleed else {
                 continue;
             };
             if let Some(harm) = bleed.due(tick) {
-                due.push((place, *index, mob.id, harm, *by));
+                due.push((place, mob.id, harm, *by));
             }
             if bleed.stopped(tick) {
                 mob.spells.bleed = None;
             }
         }
     }
-    for (place, index, mob, harm, by) in due {
-        harm_mob(world, (place, index), mob, harm, by.bleeding(), tick);
+    for (place, mob, harm, by) in due {
+        // On the level it is on now: it may have taken stairs since.
+        let on = (place, ground_index(place));
+        harm_mob(world, on, mob, harm, by.bleeding(), tick);
     }
 }
 

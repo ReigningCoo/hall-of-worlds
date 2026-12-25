@@ -35,7 +35,7 @@ pub use blank::{Blank, WoodCut};
 pub use blunt::{BLUNT_ROLL_WOOD, blunt_in_wood};
 pub use check::{MakeChecked, ProcessChecked, WoodChecked, WoodRefused};
 pub use fitted::{FITTED, Fit, HAFTED, part_form};
-pub use gather::Gathered;
+pub use gather::{Gathered, taking_from};
 pub use make::{Made, WASTE_PERCENT, make, part_uses};
 pub use making::{MakeRefused, Making, Place, WoodStep, parts_of};
 pub use metal::{check_metal, fit_metal, fitted_draft, is_hafted, material_for, metal_grams};

@@ -143,8 +143,8 @@ pub struct Rummaging(pub u32);
 #[derive(Message, Clone, Copy, Debug, Default)]
 pub struct Attacked;
 
-/// What became of the player's work (an ability winding up), whose time can be
-/// given back, unlike `SpentEnergy`'s (`energy::TimeOwed`).
+/// What became of the player's work (an ability winding up), and anything else
+/// whose time can be given back, unlike `SpentEnergy`'s (`energy::TimeOwed`).
 #[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WorkEnergy {
     /// It began, taking this much energy.
@@ -152,6 +152,10 @@ pub enum WorkEnergy {
     /// It was called off before it was done: what is still owed for it comes
     /// back but for `penalty`. Said twice, it counts once.
     CalledOff { penalty: u32 },
+    /// Not work: a spell's paralysis was dispelled or cut short, this many
+    /// ticks before it would have ended, and the time owed for them comes
+    /// back.
+    LetGo { ticks: u64 },
     /// The player died: nothing is owed any more, for anything.
     Forgiven,
 }

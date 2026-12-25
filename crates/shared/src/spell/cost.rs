@@ -3,7 +3,8 @@
 //! step its effects added up, +1 for each after the first; a where tier ×
 //! count, +1 for each extra, less up to 50% by its Form skill, never below 1,
 //! and a step of several wheres merged their costs multiplied (PR 10);
-//! filters are free; the spell its steps multiplied together.
+//! filters are free; the spell its steps multiplied together, effect steps with
+//! no where between them counting as one (owner, `cost_factors`).
 
 use super::design::{EffectStep, Spell, Step, WherePart, WhereStep};
 use super::effect::Effect;
@@ -47,9 +48,17 @@ pub fn effect_cost(effect: Effect, skills: Option<&Skills>) -> u64 {
 /// An effect step: its effects (each as many times as stacked) added up, plus
 /// a point for each after the first. Void costs as any effect.
 pub fn effect_step_cost(step: &EffectStep, skills: Option<&Skills>) -> u64 {
+    effects_cost(&step.effects, skills)
+}
+
+/// These effects as one step.
+fn effects_cost<'a>(
+    effects: impl IntoIterator<Item = &'a (Effect, u8)>,
+    skills: Option<&Skills>,
+) -> u64 {
     let mut total = 0;
     let mut units = 0u64;
-    for &(effect, count) in &step.effects {
+    for &(effect, count) in effects {
         total += effect_cost(effect, skills) * u64::from(count);
         units += u64::from(count);
     }
@@ -76,19 +85,31 @@ pub fn where_step_cost(step: &WhereStep, skills: Option<&Skills>) -> u64 {
     total as u64
 }
 
-/// One step's cost, in thousandths.
-pub fn step_cost(step: &Step, skills: Option<&Skills>) -> u64 {
-    match step {
-        Step::Where(step) => where_step_cost(step, skills),
-        Step::Effects(step) => effect_step_cost(step, skills),
-    }
+/// What a spell's cost is multiplied together from, in thousandths: every
+/// where step's cost, and that of every run of effect steps with no where
+/// between them, which cost what they would as one step.
+pub fn cost_factors(spell: &Spell, skills: Option<&Skills>) -> Vec<u64> {
+    let both_effects = |a: &Step, b: &Step| matches!((a, b), (Step::Effects(_), Step::Effects(_)));
+    (spell.steps.chunk_by(both_effects))
+        .map(|run| match &run[0] {
+            Step::Where(step) => where_step_cost(step, skills),
+            Step::Effects(_) => {
+                let effects = run.iter().filter_map(|step| match step {
+                    Step::Effects(step) => Some(&step.effects),
+                    Step::Where(_) => None,
+                });
+                effects_cost(effects.flatten(), skills)
+            }
+        })
+        .collect()
 }
 
-/// The whole spell: its steps multiplied together, as much as Mana can hold.
+/// The whole spell: its `cost_factors` multiplied together, as much as Mana
+/// can hold.
 pub fn spell_cost(spell: &Spell, skills: Option<&Skills>) -> Points {
     let mut total: u128 = u128::from(LEAST);
-    for step in &spell.steps {
-        total = total * u128::from(step_cost(step, skills)) / u128::from(LEAST);
+    for factor in cost_factors(spell, skills) {
+        total = total * u128::from(factor) / u128::from(LEAST);
         total = total.min(u128::from(u32::MAX));
     }
     if spell.steps.is_empty() {

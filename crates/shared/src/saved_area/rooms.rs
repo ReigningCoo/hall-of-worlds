@@ -28,9 +28,14 @@ pub(super) fn rooms_of(level: &Level) -> BTreeMap<u16, Vec<(i64, i64, i64)>> {
 /// Puts each run's cells in its room; cells off the level are left out
 /// (`SavedArea::check` reports them).
 pub(super) fn set_rooms(level: &mut Level, rooms: &BTreeMap<u16, Vec<(i64, i64, i64)>>) {
+    let (min_x, min_y, width, height) = level.bounds();
     for (&room, runs) in rooms {
         for &(x, y, length) in runs {
-            for x in x..x + length {
+            if !(min_y..min_y + height).contains(&y) {
+                continue;
+            }
+            let end = x.saturating_add(length).min(min_x + width);
+            for x in x.max(min_x)..end {
                 level.set_room(x, y, Some(RoomId(room)));
             }
         }

@@ -1,17 +1,20 @@
 //! A wild animal being tamed (companions plan PR 8, `shared::companion::tame`):
 //! what the check needs of it, and what comes of it. Tamed, the mob becomes
-//! its tamer's pet where it stands, its spawn forgotten by its site as if it
-//! had died; scared, it runs from them; angered, it turns on them.
+//! its tamer's pet where it stands, what it carried laid there and its spawn
+//! forgotten by its site as if it had died; scared, it runs from them;
+//! angered, it turns on them.
 
 use shared::creature::CreatureKind;
 use shared::creature::Temper;
 use shared::gender::Gender;
 use shared::id::Id;
+use shared::item::Inventory;
 use shared::livestock::{Stage, stage_of};
 use shared::protocol::CharacterId;
 use shared::sheet::Appearance;
 use shared::sheet::Feeling;
 
+use super::super::desire::ground_index;
 use super::super::made::ESCORT_NUMBER;
 use super::super::think::Wake;
 use super::super::{Doing, forget_spawn::forget_spawn};
@@ -91,7 +94,17 @@ impl ServerWorld {
         if wild.companion.is_some() {
             return false;
         }
-        forget_spawn(self, place, &wild);
+        let record = forget_spawn(self, place, &wild);
+        // What it carried, and what was stuck in it, falls where it stands:
+        // a pet carries only in its tack.
+        let mut had = (record.gear).map_or_else(Vec::new, Inventory::spilled);
+        had.extend(record.carried);
+        if !had.is_empty() {
+            let index = ground_index(place);
+            let at = self.on_ground(place.0, wild.spot);
+            let level = self.site_mut(place.0).levels.entry(index).or_default();
+            crate::ground::drop_at(&mut level.ground, wild.size(), at, had);
+        }
         let tick = self.action_clock.ticks();
         let fearless = self.populations.1.of(wild.kind).drives.courage >= 100;
         let Some(population) = self.populations.0.get_mut(&place) else {
@@ -101,7 +114,19 @@ impl ServerWorld {
             return false;
         };
         mob.band = owners_band(tie.owner);
-        mob.companion = Some(Tie { fearless, ..tie });
+        // Nothing of its own yet, but it can wear tack (`companion_mob`).
+        let gear = Inventory {
+            creature: wild.kind,
+            outfitted: true,
+            size: (0, 0),
+            ..Inventory::default()
+        };
+        mob.companion = Some(Tie {
+            fearless,
+            gear: Some(gear),
+            gear_changed: true,
+            ..tie
+        });
         mob.number = ESCORT_NUMBER;
         mob.memory = Default::default();
         mob.doing = Doing::Idle;

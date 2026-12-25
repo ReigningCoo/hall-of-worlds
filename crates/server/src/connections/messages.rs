@@ -99,6 +99,7 @@ pub(crate) fn handle_messages(
 fn keep_going(client: &mut Client, world: &mut ServerWorld, options: &ServerOptions) -> bool {
     super::combat::land_ability(client, world)
         && act(client, world, options.group_size())
+        && client.look_round()
         && client.send_position()
         && client.may_wait(world.action_clock.ticks())
         && (client.phase != Phase::Playing || {

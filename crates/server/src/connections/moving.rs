@@ -61,12 +61,17 @@ pub(super) fn change_world(
             None => true,
         };
     }
+    crate::companions::all_coins_back(client, world);
     sites::leave(client, world);
     client.visit = None;
     // Coming back, they are on its world map, not in the Hall.
     client.character.hall = None;
     client.unsaved = true;
     client.save(world);
+    // The ground too, with what they took or put down there, and soon others
+    // who did the same (`disconnect`).
+    world.save_sites();
+    world.save_soon = true;
     // Read back with what was just saved (the queue answers first), so what
     // they know of the world they left goes in with the others.
     let world = worlds.of(Some(to));

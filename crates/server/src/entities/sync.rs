@@ -7,10 +7,9 @@ use shared::protocol::{ServerMessage, WORLD_MAP_SIGHT};
 use shared::sheet::Feeling;
 use shared::spot::{CELL_SPAN, Spot};
 use std::collections::BTreeSet;
-use std::time::Instant;
 
 use super::tell::{Seen, tell};
-use super::{KEPT_FOR, Someone, everyone_playing, one_map};
+use super::{Someone, everyone_playing, one_map};
 use crate::ServerWorld;
 use crate::combat::Harm;
 use crate::connections::{Client, Phase};
@@ -31,22 +30,11 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
     let mut everyone = everyone_playing(clients, world.action_clock.ticks());
     everyone.retain(|someone| !someone.in_hall);
 
-    let now = Instant::now();
     let in_use: BTreeSet<_> = everyone
         .iter()
         .filter_map(|someone| someone.level)
         .collect();
-    world.populations.0.retain(|level, population| {
-        // The wilderness's live areas keep their own (`wild`).
-        if level.0 == crate::storage::SiteId::Wilderness {
-            return true;
-        }
-        if in_use.contains(level) || !population.is_settled() {
-            population.empty_since = None;
-            return true;
-        }
-        now.duration_since(*population.empty_since.get_or_insert(now)) < KEPT_FOR
-    });
+    super::let_go::let_go_of_levels(world, &in_use);
 
     // Abilities players began this tick join the mobs' (`acted`).
     for client in clients.iter_mut() {

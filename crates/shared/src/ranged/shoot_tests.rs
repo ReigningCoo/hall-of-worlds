@@ -328,3 +328,15 @@ fn throwing_clubs_are_blunt_clubs_swung_and_thrown() {
 fn held_blunt(name: &str) -> Option<crate::skill::SkillId> {
     HeldLauncher::of(&blunt(name)).and_then(|held| held.skill())
 }
+
+#[test]
+fn fog_hides_a_target_but_stops_no_shot() {
+    let mut level = Level::test_room();
+    let (from, to) = (Spot::middle_of((-6, -3)), Spot::middle_of((4, -3)));
+    level.set_spell_fog(-1, -3, crate::fog::STEAM);
+    assert!(!clear_shot(&level, from, to), "nothing to aim at");
+    assert_eq!(crate::spell::line::wall_stop(&level, from, to), to);
+    // A wall still does.
+    let (from, to) = (Spot::middle_of((-6, 0)), Spot::middle_of((4, 0)));
+    assert_ne!(crate::spell::line::wall_stop(&level, from, to), to);
+}

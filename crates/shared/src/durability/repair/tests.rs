@@ -281,3 +281,31 @@ fn the_panel_lists_only_what_has_something_to_mend() {
     );
     assert_eq!(repair_seconds(Method::Clean, 5_000), CLEAN_SECONDS);
 }
+
+#[test]
+fn one_on_a_stack_is_cleaned_and_worn() {
+    let awl = |id, now| worn(ItemKind::Awl, id, now, FULL);
+    let mut stack = awl(1, 9_000);
+    stack.above = vec![awl(2, 9_000), awl(3, 9_000)];
+    let mut carried = carrying(vec![stack]);
+    let is_awl = |item: &Item| item.kind == ItemKind::Awl;
+    let now = |carried: &Inventory, id| carried.find_within(Id::for_test(id)).unwrap().condition;
+    // The top wears with use.
+    assert!(carried.wear_carried_tool(is_awl));
+    assert!(now(&carried, 3).now < 9_000);
+    assert_eq!(now(&carried, 2).now, 9_000);
+    // Each is cleaned by itself, whichever it is.
+    let place = RepairPlace::default();
+    for id in 1..=3 {
+        let plan = plan_repair(&carried, &place, Id::for_test(id), &Skills::default()).unwrap();
+        let new_id = &mut crate::id::stand_ins();
+        let done = apply_repair(&plan, &mut carried, None, None, new_id).unwrap();
+        assert!(done.carried);
+        assert_eq!(now(&carried, id).now, FULL);
+    }
+    assert!(repairable(&carried, &place).is_empty(), "none is left");
+    // A broken top leaves the rest of use.
+    carried.wear_down(Id::for_test(3), FULL);
+    let best = carried.best_carried_tool(is_awl).unwrap();
+    assert_ne!(best.id, Id::for_test(3));
+}

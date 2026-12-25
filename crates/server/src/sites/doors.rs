@@ -30,6 +30,7 @@ mod locks;
 mod looks;
 mod share;
 mod stage;
+mod ways_in;
 
 pub(super) use act::changed_at;
 use act::{close_near, dev_all, dev_key, open_door};
@@ -42,6 +43,7 @@ pub(crate) use kick::{door_to_kick, kick_door};
 pub(super) use locks::ensure_locks;
 pub(super) use looks::{door_known, door_looks, door_places, remember_doors, remember_doors_found};
 pub(crate) use share::{DoorChange, Standing, share_doors};
+use ways_in::ways_in;
 
 /// Where a door is kept: the site, level and cell it belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

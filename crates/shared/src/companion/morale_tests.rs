@@ -1,5 +1,15 @@
-use super::morale_rules::{TAKING_FLOOR, after_trade, may_take};
-use super::{HIRED_MORALE, Morale};
+use super::morale_rules::TAKING_FLOOR;
+use super::{Companion, HIRED_MORALE, Morale, Pay};
+use crate::id::Id;
+use crate::protocol::CharacterId;
+
+/// A hireling paid 40 a day at this morale.
+fn hireling(morale: u8) -> Companion {
+    let owner = CharacterId(Id::for_test(1));
+    let mut tom = Companion::hireling(Id::for_test(2), owner, "Tom".into(), Pay::new(40, 0));
+    tom.morale = Morale::new(morale);
+    tom
+}
 
 #[test]
 fn drifting_goes_towards_a_new_hirelings_and_never_past() {
@@ -13,16 +23,33 @@ fn drifting_goes_towards_a_new_hirelings_and_never_past() {
     assert_eq!(high.value(), HIRED_MORALE);
 }
 
+/// Its morale after a trade.
+fn traded(mut tom: Companion, given: u64, taken: u64) -> u8 {
+    tom.traded(given, taken);
+    tom.morale.value()
+}
+
 #[test]
 fn a_taking_may_not_leave_morale_under_the_floor_after_gifts() {
-    let morale = Morale::new(TAKING_FLOOR + 1);
-    assert!(may_take(morale, 0, 0, 40));
-    let fallen = after_trade(morale, 0, 40 * 100, 40);
-    assert!(fallen.value() < TAKING_FLOOR);
-    assert!(!may_take(morale, 0, 40 * 100, 40));
+    let tom = hireling(TAKING_FLOOR + 1);
+    assert!(tom.may_take(0, 0));
+    assert!(traded(tom.clone(), 0, 40 * 100) < TAKING_FLOOR);
+    assert!(!tom.may_take(0, 40 * 100));
     // A gift of as much first keeps it above.
-    assert!(
-        after_trade(morale, 40 * 100, 40 * 100, 40).value()
-            >= after_trade(morale, 0, 40 * 100, 40).value()
-    );
+    assert!(traded(tom.clone(), 40 * 100, 40 * 100) >= traded(tom, 0, 40 * 100));
+}
+
+#[test]
+fn many_small_gifts_do_what_one_large_one_does() {
+    // 4 copper a point at 40 a day.
+    let mut small = hireling(50);
+    small.traded(1, 0);
+    assert_eq!(small.morale.value(), 50, "not a point of its own");
+    for _ in 1..40 {
+        small.traded(1, 0);
+    }
+    assert_eq!(small.morale.value(), 60);
+    let mut large = hireling(50);
+    large.traded(40, 0);
+    assert_eq!(small, large);
 }

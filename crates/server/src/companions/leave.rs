@@ -8,6 +8,7 @@ use shared::protocol::ServerMessage;
 use super::tell::{tell_all, tell_changed};
 use crate::ServerWorld;
 use crate::connections::Client;
+use crate::entities::Mob;
 
 /// Companions `changed` (indices into the client's) are saved and told, and
 /// any whose morale is gone leave. `false` if the client has gone.
@@ -37,8 +38,13 @@ pub(super) fn settle_changes(
     }
     gone.sort_unstable();
     for &i in gone.iter().rev() {
-        let save = client.companions.kept.remove(i).save;
+        let mut kept = client.companions.kept.remove(i);
+        let save = kept.save;
         let who = save.companion.id;
+        // Coins it had fetched are its owner's.
+        let mut coins = (kept.held.as_mut()).map_or_else(Vec::new, Mob::take_fetched);
+        coins.extend(world.take_fetched(who));
+        let _ = crate::connections::hand_to_receive_box(client, coins);
         world.take_escortee(who);
         bevy::log::info!(
             "{}'s companion {who:?} left, its morale gone",

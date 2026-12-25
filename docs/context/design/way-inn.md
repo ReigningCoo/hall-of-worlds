@@ -142,6 +142,7 @@ A fixed chain teaches the game a step at a time. It is always optional, and it i
 
 - **A character who dies wakes in their own bed** (owner), wherever and however they died, the inn and the Hall included. Others in the inn are implied to have carried them in. Ironman stays final: no bed, and none of Garrick's lines.
 - It is the room they have now, whatever its tier, and its widest bed. Until they get up only their own client draws them in it, as nobody else sees into an own room; the server has them on the floor beside it.
+- What Hard drops on the world map, in the Hall or in the inn itself is in the room's chests, or in a bag by its door if they are full. Elsewhere it lies where they fell.
 - The Astrolabe is then set to the nearest gate of the planet they died on that isn't dark to them, one they have been through before if there is any. Dying in the Hall sets it to the gate across from the way in nearest to where they fell; dying in the inn leaves it as it was.
 - **Garrick half remembers** (owner). On first arrival he could swear he knows them. After the first death he starts the same speech and catches himself; after the second he is sure he has said it; after the third he says they know it all already, and next time to just come downstairs. From then on he leaves them be. He explains nothing of the loop.
 - Each line is said once: the count, and whether he still owes a line, are saved with the character. If they go downstairs before he reaches them, he lets it go.

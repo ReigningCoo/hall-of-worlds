@@ -189,7 +189,11 @@ pub(super) fn shares(land: Habitat, around: Around, roster: Roster) -> Vec<(Resi
     if others.is_empty() && roster != Roster::EVERY {
         return shares(land, around, Roster::EVERY);
     }
-    let coo = coo_percent(land);
+    // Highland cattle don't live out on the water.
+    let coo = match around.all_water {
+        true => 0,
+        false => coo_percent(land),
+    };
     let total: u64 = others.iter().map(|&(_, weight)| weight).sum();
     if coo == 0 || total == 0 {
         return others;

@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 mod area_mob;
 pub(crate) mod arena_view;
 
+use shared::dungeon::Cell;
 use shared::fog::FogDensity;
 
 use super::Population;
@@ -68,6 +69,20 @@ impl Populations {
             && population.level.spell_fog_at(x, y) != fog
         {
             population.level.set_spell_fog(x, y, fog);
+        }
+    }
+
+    /// Water a spell froze at a cell of a level, `was` before, is `wanted` for
+    /// its mobs now (`Population::set_frozen`).
+    pub(crate) fn set_frozen(
+        &mut self,
+        place: (SiteId, u32),
+        cell: (i64, i64),
+        (was, wanted): (Cell, Cell),
+        tick: u64,
+    ) {
+        if let Some(population) = self.0.get_mut(&place) {
+            population.set_frozen(cell, (was, wanted), tick);
         }
     }
 

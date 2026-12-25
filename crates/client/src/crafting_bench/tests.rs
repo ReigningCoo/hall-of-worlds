@@ -36,6 +36,8 @@ fn a_bench_is_reached_from_the_cells_round_it() {
         assert!(in_reach(Spot::middle_of(cell), &piece), "{cell:?}");
     }
     assert!(!in_reach(Spot::middle_of((3, 5)), &piece));
+    // Nor from past the cell before it, where a wall might be.
+    assert!(!in_reach(Spot::middle_of((3, 2)).offset(0, 360), &piece));
     assert_eq!(nearest_cell(Spot::middle_of((5, 3)), &piece), (4, 2));
 }
 

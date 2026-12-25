@@ -8,7 +8,7 @@ use shared::id::Id;
 use shared::item::{Inventory, Item, ItemKind};
 use shared::skill::Skills;
 use shared::woodwork::{
-    Fit, MakeChecked, WoodChecked, WoodRefused, WoodworkOrder, Work, part_uses,
+    Fit, MakeChecked, WoodChecked, WoodRefused, WoodworkOrder, Work, part_uses, taking_from,
 };
 
 use super::bench::{Bench, Kind};
@@ -113,13 +113,11 @@ impl Bench {
 /// the server does.
 fn use_up(carried: &mut Inventory, lying: &mut Vec<Item>, run: &MakeChecked) {
     let uses = run.with_making(|making| part_uses(making, run.product, run.rolls));
-    for (part, used) in run.gathered.iter().zip(&uses.unwrap_or_default()) {
-        for (piece, grams) in part.taking(used.taken()) {
-            if carried.carried_piece(piece.id).is_some() {
-                take_grams(carried, piece, no_waste(grams));
-            } else {
-                take_lying(lying, piece, grams);
-            }
+    for (piece, grams) in taking_from(&run.gathered, &uses.unwrap_or_default()) {
+        if carried.carried_piece(piece.id).is_some() {
+            take_grams(carried, piece, no_waste(grams));
+        } else {
+            take_lying(lying, piece, grams);
         }
     }
     for part in &run.metal {

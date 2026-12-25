@@ -7,7 +7,7 @@
 use bevy::prelude::*;
 use shared::lang::Lang;
 use shared::skill::{SkillId, Skills};
-use shared::spell::{Effect, Step, Where, unlocked_wheres};
+use shared::spell::{Effect, Where, unlocked_wheres};
 
 use super::draft::Draft;
 use super::drag::DesignAim;
@@ -99,11 +99,10 @@ pub(super) fn draw_rows(
             });
         });
     }
-    let first_where = matches!(draft.steps.first(), Some(Step::Where(_)));
     for row in &filters {
         commands.entity(row).despawn_related::<Children>();
         commands.entity(row).with_children(|row| {
-            draw_toggles(row, draft.filters, first_where, &assets);
+            draw_toggles(row, draft.filters, draft.filtered_where(), &assets);
         });
     }
     for row in &steps {

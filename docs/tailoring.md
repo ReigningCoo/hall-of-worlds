@@ -86,7 +86,7 @@ When the Band Loom is on the row, choose under the steps how to weave:
 
 ### Dyeing
 
-The Vat dyes with bottles of **dye**, made in [Alchemy](alchemy#dyes). Several dyes in one bath blend their colours. A dye that isn't fixed dyes a quality poorer. The Vat needs heat: face a lit fire, fireplace or hearth, have a lit campfire close to the bench, or work in a town. The bottles come back to you empty.
+The Vat dyes with bottles of **dye**, made in [Alchemy](alchemy#dyes). Several dyes in one bath blend their colours, in the proportions of the bottles you put in. A dye that isn't fixed dyes a quality poorer. The Vat needs heat: face a lit fire, fireplace or hearth, have a lit campfire close to the bench, or work in a town. The bottles come back to you empty.
 
 ## Designs
 

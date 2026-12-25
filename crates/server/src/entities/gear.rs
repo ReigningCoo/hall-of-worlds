@@ -148,6 +148,11 @@ pub(crate) fn give_within(
     {
         return Err("too far away");
     }
+    // Only its owner gives a companion things, by trade or its panel: no site
+    // keeps what it carries.
+    if mob.companion().is_some() {
+        return Err("a companion takes things only from its owner's trades");
+    }
     // It would be destroyed with it (owner).
     if mob.void {
         return Err("void creatures take nothing");

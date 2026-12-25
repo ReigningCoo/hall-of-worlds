@@ -63,7 +63,7 @@ pub use book::{
 pub use cast::{
     CAST_COST, CAST_WIND_UP, STEP_MILLIS, cast_wind_up, heal_restores, step_millis, steps_millis,
 };
-pub use check::{DesignError, check, is_unlocked, unlocked_wheres};
+pub use check::{DesignError, check, is_unlocked, misses_self, unlocked_wheres};
 pub use cloud::{
     Cloud, FOG_DENSITY, FOG_DENSITY_EACH, FOG_DENSITY_MOST, FOG_SECONDS, STEAM_SECONDS,
 };
@@ -72,7 +72,7 @@ pub use condition::{
     CHILL_SECONDS, CHILL_SPEED_PERCENT, CHILLED, WET, WET_FIRE, WET_SECONDS, chill, condition, wet,
 };
 pub use cost::{
-    EFFECT_BASE, FORM_SAVING, LEAST, effect_cost, effect_step_cost, spell_cost, step_cost,
+    EFFECT_BASE, FORM_SAVING, LEAST, cost_factors, effect_cost, effect_step_cost, spell_cost,
     where_part_cost, where_step_cost,
 };
 pub use design::{
@@ -98,9 +98,9 @@ pub use identify::has_identify;
 pub use key::SpellKey;
 pub use knock::{KNOCK_UNITS, MOST_KNOCK, knock_units, knocked_to, knocked_to_by};
 pub use lasting::{
-    CURSED, ILLUSION, LASTING_SECONDS, LESS_PERCENT, MORE_PERCENT, MOST_LESS_PERCENT, PARALYSED,
-    PARALYSIS_SECONDS, POISON_SECONDS, POISONED, STONESKIN, WARDED, lasting, poison,
-    poison_per_second, seconds_of,
+    CURSED, ILLUSION, LASTING_SECONDS, LESS_PERCENT, MORE_PERCENT, MOST_LESS_PERCENT,
+    MOST_MORE_PERCENT, PARALYSED, PARALYSIS_SECONDS, POISON_SECONDS, POISONED, STONESKIN, WARDED,
+    lasting, poison, poison_per_second, seconds_of,
 };
 pub use look::{LOOK_PARTS, Look};
 pub use mana::{MANA_GIVEN_PERCENT, mana_drained, mana_given};

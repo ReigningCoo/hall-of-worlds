@@ -1,16 +1,16 @@
 //! Locks put on a site level's doors the first time it is used, each key given
 //! to one of the level's mobs that can be reached without going through any
-//! locked door (`shared::door::place_locks`). Kept in its save, so it happens
-//! once, whoever comes first and from wherever.
+//! locked door from the way in (`shared::door::place_locks`, `ways_in`). Kept in
+//! its save, so it happens once, whoever comes first and from wherever.
 
 use shared::door::{Lock, Swing, place_locks};
 use shared::item::{Item, ItemKind, Quality};
 use shared::item_form::ItemForm;
 use shared::mob::Floor;
 use shared::poi::Poi;
-use shared::site::{Exit, SiteLevel};
+use shared::site::SiteLevel;
 
-use super::{DoorSite, set_doors};
+use super::{DoorSite, set_doors, ways_in};
 use crate::ServerWorld;
 use crate::ids::new_id;
 use crate::storage::SiteId;
@@ -34,10 +34,11 @@ pub(in crate::sites) fn ensure_locks(
         .entry(index)
         .or_default()
         .locks_placed = true;
-    let mut level = site_level.level.clone();
+    // Its doors as they hang: closed ones hold up whoever is made there.
+    let mut here = site_level.clone();
     let site = DoorSite { id, index, poi };
-    let bounds = level.bounds();
-    let doors = set_doors(world, &site, &mut level, bounds, (0, 0));
+    let bounds = here.level.bounds();
+    let doors = set_doors(world, &site, &mut here.level, bounds, (0, 0));
     // The inn: its layout's locked doors (the treasury's), with no key anywhere.
     if id.is_inn() {
         return lock_inn_doors(world, (id, index), site_level, &doors);
@@ -47,22 +48,19 @@ pub(in crate::sites) fn ensure_locks(
         return super::stage::lock_stage(world, (id, quest), index, site_level, &doors);
     }
     let stairs: Vec<(i64, i64)> = site_level.stairs.iter().map(|s| (s.x, s.y)).collect();
-    let mut starts = stairs.clone();
-    if index == 0 {
-        starts.push(site_level.arrive(Exit::WorldMap));
-    }
+    let starts = ways_in(floor, site_level);
     let plan = match id {
         SiteId::DevArea(area) => area.spawns(site_level),
         // Its locks are in its file (`locks_placed` is set on loading).
         SiteId::Saved(_) => Vec::new(),
-        _ => super::key_holders(world, poi, floor, &level, &stairs),
+        _ => super::key_holders(world, poi, floor, &here, &stairs),
     };
     let saved = world.site_mut(id).levels.entry(index).or_default();
     let holders: Vec<(u32, (i64, i64))> = (plan.iter())
         .filter(|spawn| !saved.dead.contains(&spawn.number))
         .map(|spawn| (spawn.number, spawn.position))
         .collect();
-    for (at, holder) in place_locks(poi.seed, &level, &starts, &holders) {
+    for (at, holder) in place_locks(poi.seed, &here.level, &starts, &holders) {
         let Some(mut door) = doors.get(&at).map(|door| door.door) else {
             continue;
         };

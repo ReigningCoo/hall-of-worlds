@@ -8,6 +8,7 @@ use super::choice::{CastTurn, kept_of, others_of, start_casts, with_fire};
 use super::doors::{Opened, close_behind, open_doors, way_level};
 use super::entangle::own_traps::keeping_off;
 use super::fight::{MobBlow, mob_turn};
+use super::flounder::{out_of_depth, to_the_side};
 use super::foes::with_mobs;
 use super::heard::{Here, tell_heard};
 use super::mob_blows::{sort_blows, strike_mob};
@@ -164,9 +165,11 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             let feared = keeping_off(mob, traps, (&taken, feared), &mut maps);
             let taken_now = feared.as_ref().unwrap_or(&taken);
             let ground = (&*level, relief.as_ref());
-            let fighting = match mob.peaceful() {
-                true => None,
-                false => mob_turn(
+            // One the ice thawed under makes for the side first.
+            let fighting = match to_the_side(mob, level, taken_now) {
+                Some(cost) => Some(cost),
+                None if mob.peaceful() => None,
+                None => mob_turn(
                     mob,
                     ground,
                     &creatures,
@@ -238,7 +241,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             }
             if let Some(crossing) = crossing {
                 crossings.push(crossing);
-            } else if mob.doing != Doing::Idle {
+            } else if mob.doing != Doing::Idle || out_of_depth(mob, level) {
                 // At least the next tick, so one turn can't run for ever here.
                 due.insert((mob.next_due(tick), id));
             }

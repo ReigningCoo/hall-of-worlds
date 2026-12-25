@@ -6,6 +6,7 @@
 use super::{Blank, Product, Tool, check_metal, head_allowed};
 use crate::cask::Toast;
 use crate::craft::{Draft, Quench};
+use crate::creature::CreatureKind;
 use crate::item::{Item, ItemKind, Quality};
 use crate::trap::{TrapCraft, craft_makes};
 
@@ -44,6 +45,9 @@ pub struct Making<'a> {
     pub place: Place,
     /// Today's game day, for green wood (`seasoning`).
     pub today: u64,
+    /// Who works: what is worn is made to fit them, and weighed so, unless its
+    /// size is asked.
+    pub wearer: CreatureKind,
 }
 
 /// Why a making can't go ahead.

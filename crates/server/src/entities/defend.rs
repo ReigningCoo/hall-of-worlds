@@ -56,7 +56,7 @@ fn sees(defender: &Mob, victim: &Mob, population: &Population) -> bool {
 /// Every mob on `population` that sees `victim` harmed by `by` and defends it
 /// rallies: it turns on them (or, timid, runs from them) as if harmed itself.
 /// `others`: its mobs as they stood at the start of the tick. Returns what each
-/// must keep, for saving.
+/// of those their site keeps must keep, for saving.
 pub(super) fn rally(
     population: &mut Population,
     victim: Id,
@@ -103,6 +103,10 @@ pub(super) fn rally(
             }
         }
         let one = &population.mobs[index];
+        // Only what its site keeps has a record there.
+        if one.companion().is_some() || !one.is_kept() {
+            continue;
+        }
         rallied.push(Rallied {
             memory: one.memory.clone(),
             kept_with: one.kept_with(site),

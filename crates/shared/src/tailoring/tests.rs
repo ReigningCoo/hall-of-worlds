@@ -349,3 +349,25 @@ fn bought_thread_weaves_with_dyed_thread_of_its_kind() {
     assert_eq!(textile.pattern, Some(Pattern::Striped));
     assert_eq!(textile.contrast, Some(Rgb(200, 20, 20)));
 }
+
+#[test]
+fn thread_dyed_in_the_vat_is_woven_in_its_new_colour() {
+    let green = thread(Material::Wool, Some(Rgb(20, 120, 20)), Grade::Medium);
+    let green = piece(green, 1);
+    let dyes: Vec<Item> = (2..8)
+        .map(|id| dye_bottle(id, Rgb(150, 20, 20), true))
+        .collect();
+    let dyes: Vec<&Item> = dyes.iter().collect();
+    let row = steps(&[Tool::Vat, Tool::BandLoom]);
+    let inputs = [&green];
+    let woven = Process {
+        dyes: &dyes,
+        heat: true,
+        ..process(&row, &inputs)
+    };
+    let done = woven.check(&master()).unwrap();
+    assert_eq!(done.form.stock, Stock::Cloth);
+    let textile = done.form.textile.unwrap();
+    assert_eq!(textile.colour, Some(Rgb(150, 20, 20)));
+    assert_eq!(textile.contrast, None);
+}

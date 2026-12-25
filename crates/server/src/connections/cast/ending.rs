@@ -3,8 +3,10 @@
 //! Illusion reversed ends Illusions, Warding reversed dispels every spell's
 //! effect. Never resisted: taking a spell away needs no contest. Void alone
 //! dispels, a cast's time off the spell effect ending soonest for each Void
-//! (`spell::dispel`).
+//! (`spell::dispel`). A paralysis taken off, or cut short, gives back the
+//! time still owed for it (`Client::let_go`).
 
+use shared::bonus::paralysed_for;
 use shared::item::Favour;
 use shared::spell::Ends;
 
@@ -47,9 +49,11 @@ pub(super) fn dispel_on_targets(
         changed |= match at.present.players[index] {
             Some(player) => {
                 let client = &mut clients[player];
+                let held = paralysed_for(&client.sheet.effects.0, at.tick);
                 let (sheet, situation) = client.sheet_and_situation();
                 let done = sheet.dispel_stacks(voids, situation, at.tick);
                 if done {
+                    client.let_go(held, at.tick);
                     told(client, at.tick);
                 }
                 done
@@ -65,8 +69,10 @@ pub(super) fn dispel_on_targets(
 /// Ends `ends`'s effects on a player (a chill dispelled, their speed back),
 /// and lifts curses from what they wear. Whether anything was.
 fn end_on_player(client: &mut Client, ends: Ends, tick: u64) -> bool {
+    let held = paralysed_for(&client.sheet.effects.0, tick);
     let (sheet, situation) = client.sheet_and_situation();
     let mut changed = sheet.end_effects(ends, situation, tick);
+    client.let_go(held, tick);
     if ends == Ends::Curse {
         changed |= lift_curses(client);
     }
@@ -103,3 +109,6 @@ fn lift_curses(client: &mut Client) -> bool {
     }
     lifted
 }
+
+#[cfg(test)]
+mod tests;

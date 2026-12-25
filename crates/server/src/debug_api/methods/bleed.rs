@@ -70,8 +70,8 @@ pub(super) fn bleed(
                 critical: true,
                 how: HarmKind::Blow,
             };
-            let at = (visit.population(), visit.index());
-            if !bleed_mob(world, at, id, Some(wound), by) {
+            let place = visit.population();
+            if !bleed_mob(world, place, id, Some(wound), by) {
                 return Err(refused(format!("no mob {text} here")));
             }
         }

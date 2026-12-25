@@ -121,7 +121,7 @@ Kept per character. A server allows some of the four; a character on one it stop
 - Only harm from creatures to players is scaled, so mobs fighting each other are the same for everyone.
 - Hard and Ironman also see only ahead of them: see [movement and senses](movement-senses.md).
 - **Dying is meant to be mild** (owner). The rust falls on every skill, whatever its clock says, but 8 hours of it takes a 50% skill only to 49.3%, and 24 hours to 48.1%.
-- A character who dies wakes in their own bed at [The Way Inn](way-inn.md) with full Health (owner), keeping what they carry except as above. What Hard and Ironman drop lies where they fell. Dying ends every poison, wound and harmful spell on them, and whatever was under way: a cast, work at a craft, and the time owed for either or for being held. What helps them runs on.
+- A character who dies wakes in their own bed at [The Way Inn](way-inn.md) with full Health (owner), keeping what they carry except as above. What Hard and Ironman drop, with all that is tied to the belt, lies where they fell. On Hard, where nothing left lying would last (the world map, the Hall, the inn), it is put away in their own room instead. Dying ends every poison, wound and harmful spell on them, and whatever was under way: a cast, work at a craft, and the time owed for either or for being held. What helps them runs on.
 
 ## Alignment
 

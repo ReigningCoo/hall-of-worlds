@@ -85,7 +85,7 @@ pub(crate) fn shoot_mob(
     let shot = critical_harm(hit.harm, critical);
     let bleed = shared::combat::Bleed::of(harmer.critical, hit.struck, shot, hit.skill, tick);
     let hit = harm_mob(world, (place, here_index), mob, harm, harmer, tick)?;
-    super::bleed_mob(world, (place, here_index), mob, bleed, harmer);
+    super::bleed_mob(world, place, mob, bleed, harmer);
     Some(ShotOnMob {
         hit,
         armour: armour || blocked,
@@ -116,8 +116,9 @@ pub(crate) fn lodge(
     else {
         return Some(item);
     };
-    // Nothing of a void creature is left to find it in: it falls instead.
-    if one.void {
+    // Nothing of a void creature is left to find it in, and a companion is
+    // never found dead: it falls instead.
+    if one.void || one.companion().is_some() {
         return Some(item);
     }
     let keep = (one.id, one.home_level, one.home);

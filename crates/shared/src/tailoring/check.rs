@@ -6,6 +6,7 @@ use super::{
     TailorUses, TailoringOrder, Tailorshop, plan_making, plan_process, uses,
 };
 use crate::craft::{Draft, Planned, Quench, first_roll, roll_id};
+use crate::creature::CreatureKind;
 use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::skill::Skills;
@@ -66,6 +67,8 @@ pub struct MakeChecked {
     pub potion: Option<(Quench, Id)>,
     pub heat: bool,
     pub bench: bool,
+    /// Who works (`Making::wearer`).
+    pub wearer: CreatureKind,
     /// What it is rolled from (`craft::roll_id`): the same item weighed here,
     /// shown on the panel and made.
     pub rolls: Id,
@@ -90,6 +93,7 @@ impl MakeChecked {
             potion: self.potion.as_ref().map(|(quench, _)| quench.clone()),
             heat: self.heat,
             bench: self.bench,
+            wearer: self.wearer,
         })
     }
 }
@@ -247,6 +251,7 @@ impl Inventory {
                     potion,
                     heat: shop.heat,
                     bench: shop.at_bench(),
+                    wearer: self.creature,
                     uses: TailorUses {
                         cloth: Vec::new(),
                         offcuts: 0,

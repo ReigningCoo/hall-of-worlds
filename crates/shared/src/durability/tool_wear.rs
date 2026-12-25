@@ -44,9 +44,11 @@ pub fn best_tool<'a>(
 }
 
 impl Inventory {
-    /// The best usable carried tool that `is` one (`best_tool`).
+    /// The best usable carried tool that `is` one (`best_tool`): in a stack of
+    /// alike ones the top, until it has worn to a worse quality than the rest.
     pub fn best_carried_tool(&self, is: impl Fn(&Item) -> bool) -> Option<&Item> {
-        best_tool(self.stacks_where(&is).map(|(stack, _)| stack.top()), &is)
+        let stacks = self.stacks_where(&is).map(|(stack, _)| stack);
+        best_tool(stacks.flat_map(Item::members), &is)
     }
 
     /// Wears the best usable carried tool that `is` one by a step's use.

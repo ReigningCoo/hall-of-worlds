@@ -110,7 +110,10 @@ pub(super) fn lying_by_place(world: &mut ServerWorld) -> LyingBy {
         let Some(level) = world.site(place.0).levels.get(&ground_index(place)) else {
             continue;
         };
-        let near = (level.ground.iter())
+        let Some(about) = cells_about(&mobs) else {
+            continue;
+        };
+        let near = (level.ground.within(about))
             .filter(|(at, _)| {
                 (mobs.iter()).any(|&mob| cells_apart(mob, at.cell()) <= NOTICED_WITHIN)
             })
@@ -130,6 +133,16 @@ pub(super) fn lying_by_place(world: &mut ServerWorld) -> LyingBy {
         }
     }
     lying
+}
+
+/// The cells `NOTICED_WITHIN` of all these, as `(min_x, min_y, width, height)`:
+/// every bag any of them could be told of is in them. `None` for nobody.
+fn cells_about(mobs: &[(i64, i64)]) -> Option<(i64, i64, i64, i64)> {
+    let xs = || mobs.iter().map(|at| at.0);
+    let ys = || mobs.iter().map(|at| at.1);
+    let (min_x, min_y) = (xs().min()? - NOTICED_WITHIN, ys().min()? - NOTICED_WITHIN);
+    let (max_x, max_y) = (xs().max()? + NOTICED_WITHIN, ys().max()? + NOTICED_WITHIN);
+    Some((min_x, min_y, max_x - min_x + 1, max_y - min_y + 1))
 }
 
 /// Going for a bag scores 20 to 70 by its desire drive, one less for every

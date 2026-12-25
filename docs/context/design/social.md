@@ -76,7 +76,7 @@ Rooms, beds and buying a larger room are in [way-inn](way-inn.md). For companion
 - The trade window works with your own hireling within 5 cells. They carry anything given, change into better gear, and what came off goes to your receive box.
 - **Anything they hold can be asked for** (owner). Giving raises morale by its worth and taking lowers it by half as much (owner). They refuse a taking that would leave morale under 30 (first guess). Giving and taking in one trade are weighed together.
 - A knocked-out hireling can also be looted without asking. Morale falls by the same worth, but never below 1, so they don't walk out on the spot.
-- **Locked** items can't be sold or offered in a trade, and a companion never swaps one for something it thinks better. Whatever you make a companion wear is locked on. A dismissed hireling hands back what you locked on them and keeps the rest.
+- **Locked** items can't be sold or offered in a trade, and a companion never swaps one for something it thinks better. Whatever you make a companion wear is locked on. A dismissed hireling is first paid the share of coins it is owed, and stays if you can't pay it (owner). It hands back what you locked on them and keeps the rest.
 
 ## Pets
 
@@ -112,7 +112,7 @@ Rooms, beds and buying a larger room are in [way-inn](way-inn.md). For companion
 | A missed wage | −20 |
 | Left under a quarter Health | −2 every 30 seconds |
 | Knocked out | −5, and up to −30 if their owner was holding back |
-| Gifts | +10 for a day's wage in worth, up to 75 |
+| Gifts | +10 for a day's wage in worth, up to 75; many small ones do what one large one does (owner) |
 | A deed together: a fight won, a quest boss, a trap puzzle, a quest handed in | Straight to 100 |
 
 **Scripts** say how a hireling fights, and start as their job's. A script is a row of weights over the brains mobs already have (what to cast, how brave, how far to stray, whether to keep a distance), and not an AI of its own, so a new one is a new row of data. One a hireling lacks the means for is greyed with the reason. Switches beside it allow potions, spells and picking up coins, and tell them to hold their place.

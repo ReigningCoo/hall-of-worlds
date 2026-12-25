@@ -66,6 +66,28 @@ fn searching_finds_a_secret_door_within_touching_distance() {
     assert!(found < 5 || test.client.sheet.skills.practice(observation) > 0);
 }
 
+/// Asks to walk into the door from beside it, and whether the cell it is in
+/// was sent again.
+fn sent_again(test: &mut TestClient, door: (i64, i64)) -> bool {
+    use shared::protocol::{ServerMessage, level_chunk};
+    let (chunk, bit) = level_chunk(door.0, door.1);
+    let answers = test.move_to(shared::spot::Spot::middle_of(door));
+    answers.iter().any(|answer| match answer {
+        ServerMessage::LevelCells(cells) => cells.chunk == chunk && cells.mask & (1 << bit) != 0,
+        _ => false,
+    })
+}
+
+#[test]
+fn walking_into_a_secret_door_tells_nothing_until_it_is_found() {
+    let mut test = TestClient::new();
+    let (door, _) = beside_a_secret_door(&mut test);
+    assert!(!sent_again(&mut test, door), "as any wall");
+    assert!(super::learn_secret_doors(&mut test.client, &[door]));
+    test.send(&[]);
+    assert!(sent_again(&mut test, door), "a shut door, told as it hangs");
+}
+
 #[test]
 fn a_secret_door_two_cells_off_is_never_found() {
     let mut test = TestClient::new();

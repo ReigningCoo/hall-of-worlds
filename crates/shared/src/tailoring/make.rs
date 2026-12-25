@@ -71,15 +71,8 @@ fn usual(making: &Making, product: &Product, seed: Seed) -> Option<Item> {
         ..ItemOrder::plain(draft.kind, Quality::Common)
     };
     let mut ids = stand_ins();
-    let mut item = try_make_item(
-        &order,
-        CreatureKind::Human,
-        Id::stand_in(0),
-        seed,
-        None,
-        &mut ids,
-    )
-    .ok()?;
+    let mut item =
+        try_make_item(&order, making.wearer, Id::stand_in(0), seed, None, &mut ids).ok()?;
     dress(&mut item, cloth, None).then_some(item)
 }
 

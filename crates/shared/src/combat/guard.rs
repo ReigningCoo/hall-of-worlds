@@ -6,6 +6,10 @@
 
 use crate::bonus::{Stat, Totals};
 
+/// The least of a blow's harm that is ever left, per mille, whatever spells
+/// and gear come to together: never more than 75% off (owner, 2026-12-24).
+pub const LEAST_TAKEN: u64 = 250;
+
 /// Per mille changes to a fighter's blows from what lies on it: 1000 is none.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Guard {
@@ -13,7 +17,7 @@ pub struct Guard {
     pub defence: u64,
     /// The harm its own blows do (`Stat::BlowHarm`).
     pub blows_done: u64,
-    /// The harm blows do to it (`Stat::HarmTaken`).
+    /// The harm blows do to it (`Stat::HarmTaken`), at least `LEAST_TAKEN`.
     pub blows_taken: u64,
     /// How long its attacks wind up (`Stat::WindUp`).
     pub wind_up: u64,
@@ -33,7 +37,7 @@ impl Guard {
         Self {
             defence: totals.per_mille(Stat::Defence),
             blows_done: totals.per_mille(Stat::BlowHarm),
-            blows_taken: totals.per_mille(Stat::HarmTaken),
+            blows_taken: totals.per_mille(Stat::HarmTaken).max(LEAST_TAKEN),
             wind_up: totals.per_mille(Stat::WindUp),
         }
     }

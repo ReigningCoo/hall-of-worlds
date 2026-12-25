@@ -139,6 +139,7 @@ impl TestClient {
         }
         self.let_time_pass();
         self.move_inn();
+        self.client.look_round();
         self.client.send_position();
         crate::entities::sync(std::slice::from_mut(&mut self.client), &mut self.world, &[]);
         ground::sync(std::slice::from_mut(&mut self.client), &mut self.world);

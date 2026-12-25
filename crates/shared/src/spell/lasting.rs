@@ -45,6 +45,9 @@ pub const MOST_LESS_PERCENT: i32 = 75;
 /// How much more an Illusion's Defence and Warding's resistance are, each,
 /// in percent: this at no skill, twice it at 100%.
 pub const MORE_PERCENT: i32 = 25;
+/// The most an Illusion, Warding and a Blessing add, in percent: at most
+/// double, as Haste (owner, 2026-12-24).
+pub const MOST_MORE_PERCENT: i32 = 100;
 
 /// How long `count` of `part` last, in seconds.
 pub fn seconds_of(part: Part, count: u32) -> u64 {
@@ -65,7 +68,7 @@ pub fn lasting(part: Part, count: u32, skills: Option<&Skills>, now: u64) -> Opt
     let percent = skills.map_or(0, |s| skill_percent(s.value(part.effect.skill()))) as i32;
     let by = |each: i32| each * (100 + percent) / 100 * count.min(100) as i32;
     let less = |stat| Bonus::percent(stat, -by(LESS_PERCENT).min(MOST_LESS_PERCENT) * PER_CENT);
-    let more = |stat| Bonus::percent(stat, by(MORE_PERCENT) * PER_CENT);
+    let more = |stat| Bonus::percent(stat, by(MORE_PERCENT).min(MOST_MORE_PERCENT) * PER_CENT);
     let bonuses = match part {
         PARALYSED => Vec::new(),
         STONESKIN => vec![less(Stat::HarmTaken)],

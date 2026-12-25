@@ -66,14 +66,7 @@ fn product_grams(
         ..ItemOrder::plain(draft.kind, Quality::Common)
     };
     let mut ids = stand_ins();
-    let item = try_make_item(
-        &order,
-        CreatureKind::Human,
-        Id::stand_in(0),
-        seed,
-        None,
-        &mut ids,
-    );
+    let item = try_make_item(&order, making.wearer, Id::stand_in(0), seed, None, &mut ids);
     Some(item.ok()?.own_weight() * product.batch)
 }
 

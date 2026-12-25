@@ -32,9 +32,10 @@ impl Item {
 }
 
 impl Inventory {
-    /// Wears the carried item with this id down by `amount`. Whether it
-    /// changed (it is carried, and wasn't already broken).
+    /// Wears the carried item with this id, on a stack or not, down by
+    /// `amount`. Whether it changed (it is carried, and wasn't already
+    /// broken).
     pub fn wear_down(&mut self, id: Id, amount: u16) -> bool {
-        amount > 0 && self.find_mut(id).is_some_and(|item| item.wear_down(amount))
+        amount > 0 && (self.find_stacked_mut(id)).is_some_and(|item| item.wear_down(amount))
     }
 }

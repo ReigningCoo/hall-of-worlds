@@ -78,6 +78,7 @@ fn making<'a>(
         water: false,
         finish: None,
         bench: true,
+        wearer: CreatureKind::Human,
     }
 }
 
@@ -93,14 +94,13 @@ fn made(making: &Making) -> Item {
     let uses = part_uses(making, product, Id::for_test(50)).unwrap();
     let history = plan_making(making, &skilled(0)).history;
     let (id, mut ids) = (Id::for_test(50), stand_ins());
-    let human = CreatureKind::Human;
     make(
         making,
         product,
         &uses,
         history,
         Quality::Common,
-        human,
+        making.wearer,
         id,
         None,
         &mut ids,
@@ -364,4 +364,26 @@ fn snares_and_tripwires_are_cut_from_leather() {
     let jaws = Draft::new(ItemKind::Trap, None, jaws);
     let refused = making(&jaws, &row, &pieces, None).check();
     assert_eq!(refused, Err(MakeRefused::DraftUnfit));
+}
+
+#[test]
+fn leather_is_weighed_for_the_size_of_who_wears_it() {
+    let draft = Draft::new(ItemKind::Boots, None, RollRequest::NONE);
+    let hide = leather(Material::Leather, 20_000);
+    let thread = thread();
+    let row = steps(&[Tool::RoundKnife, Tool::Awl, Tool::Last]);
+    let pieces = [&hide];
+    let kept = |wearer| {
+        let boots = Making {
+            wearer,
+            ..making(&draft, &row, &pieces, Some(&thread))
+        };
+        let uses = part_uses(&boots, boots.check().unwrap(), Id::for_test(50)).unwrap();
+        let item = made(&boots);
+        assert_eq!(uses.leather[0].grams, item.own_weight(), "{wearer:?}");
+        item.own_weight()
+    };
+    let human = kept(CreatureKind::Human);
+    assert!(kept(CreatureKind::Minotaur) > human);
+    assert!(kept(CreatureKind::Halfling) < human);
 }

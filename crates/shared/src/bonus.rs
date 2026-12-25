@@ -34,6 +34,7 @@ pub use gear::{
     SKILL_LEVEL, places_of,
 };
 pub use gear_skills::gear_skills;
+pub use holds::paralysed_for;
 pub use item::{
     AGILITY_PER_KG, HAIR_SHIRT_WILL, MANA_PER_KG, TOUGHNESS_PER_KG, armour_grams, item_bonuses,
     quality_factor,

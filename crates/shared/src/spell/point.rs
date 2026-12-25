@@ -20,7 +20,8 @@ pub const POINT_RANGE: u64 = 8 * CELL_SPAN as u64;
 /// from the origin, never the origin's own creature.
 ///
 /// With Self, the caster is hit as well ("you and"), and the count is chosen
-/// from the caster's side: Self + Point ×2 is you and two friends, Friend +
+/// from the caster's side unless Enemy says otherwise: Self + Point ×2 is you
+/// and two friends, Self + Enemy + Point ×2 you and two enemies, Friend +
 /// Point ×2 two friends. Nobody to hit is no hit at all.
 pub fn point(
     level: &Level,
@@ -35,7 +36,7 @@ pub fn point(
     let mut picking = filters;
     if filters.caster {
         hits.extend(creatures.iter().position(|c| c.side == Side::Caster));
-        picking.friend = true;
+        picking.friend |= !filters.enemy;
     }
     let reachable = |index: usize| {
         let other = &creatures[index];

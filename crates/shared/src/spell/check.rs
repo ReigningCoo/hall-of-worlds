@@ -32,6 +32,18 @@ pub enum DesignError {
     FilterNotFirst,
     /// A where the caster hasn't unlocked: only when nothing else is wrong.
     Locked(Where),
+    /// Self on a first where that can never hit the caster (`misses_self`).
+    SelfMisses(Where),
+}
+
+/// Whether this where never hits its own caster, so Self can't go on it:
+/// Touch, Missile and Beam leave from them. Surround with Self is a ring
+/// round the caster, Point the caster and others.
+pub fn misses_self(place: Where) -> bool {
+    match place {
+        Where::Touch | Where::Missile | Where::Beam => true,
+        Where::Surround | Where::Point => false,
+    }
 }
 
 /// How many wheres a caster can use, 0 to 5: ⌊∛(Magic% × 6)⌋, Magic being
@@ -84,6 +96,9 @@ pub fn check(spell: &Spell, skills: Option<&Skills>) -> Result<(), DesignError> 
                 }
                 if index > 0 && step.filters.any() {
                     return Err(DesignError::FilterNotFirst);
+                }
+                if step.filters.caster && misses_self(step.place) {
+                    return Err(DesignError::SelfMisses(step.place));
                 }
                 let first = step.parts().find(|part| part.place as usize >= unlocked);
                 locked = locked.or(first);

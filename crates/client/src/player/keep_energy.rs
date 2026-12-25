@@ -1,5 +1,6 @@
 //! Keeping the player's energy as the server does: what they spend, the work
-//! they begin and call off, and starting again with each welcome.
+//! they begin and call off, being let go of early, and starting again with
+//! each welcome.
 
 use bevy::prelude::*;
 use shared::energy::ACTION_TICKS_PER_SECOND;
@@ -43,6 +44,8 @@ pub(super) fn keep_energy(
                 energy.stopped_for += f64::from(cost) / per_second;
             }
             WorkEnergy::CalledOff { penalty } => energy.energy.call_off(tick, speed, penalty),
+            // At the speed they were held at, as on the server.
+            WorkEnergy::LetGo { ticks } => energy.energy.let_go(tick, old_speed, ticks),
             WorkEnergy::Forgiven => {
                 energy.energy.forgive(tick, speed);
                 energy.waiting.clear();

@@ -74,6 +74,15 @@ fn keep_theirs(
     let at = client.world_position();
     let room = room_cells(client, world);
     let minutes = world.minutes().max(0.0) as u64;
+    // Coins those resting were bringing reach them before they are put away.
+    let resting = client.companions.kept.iter();
+    let resting: Vec<Id> = resting
+        .filter(|kept| kept.save.at_inn || kept.save.waiting)
+        .map(|kept| kept.save.companion.id)
+        .collect();
+    for id in resting {
+        super::tricks::coins_back(client, world, id);
+    }
     let mut changed = false;
     let mut placed = Vec::new();
     for kept in &mut client.companions.kept {
@@ -207,9 +216,19 @@ fn bring(
         return;
     }
     // (Also one an area of the wilderness let go of this tick.)
-    let mob = world.take_escortee(id).or_else(|| kept.held.take());
+    let taken = world.take_escortee(id);
+    let wild = |place: (SiteId, u32)| place.0 == SiteId::Wilderness;
+    let from_wild = taken.is_some() && found.is_none_or(wild);
+    let mob = taken.or_else(|| kept.held.take());
     let cell = here.map_or((0, 0), |(_, spot)| spot.cell());
-    let mob = mob.unwrap_or_else(|| made(world, kept, at, cell));
+    let mut mob = mob.unwrap_or_else(|| made(world, kept, at, cell));
+    // The cell it was told to stay on or guard is another level's: it keeps to
+    // where it is put. The wilderness's areas share their cells.
+    if !(from_wild && here.is_some_and(|(mine, _)| wild(mine)))
+        && let Some(tie) = mob.companion_mut()
+    {
+        tie.stay = None;
+    }
     kept.held = match here {
         None => Some(mob),
         Some((mine, spot)) => {
@@ -250,6 +269,10 @@ pub(super) fn made(world: &ServerWorld, kept: &mut Kept, at: (i64, i64), cell: (
     tie.spellbook = save.spellbook.clone();
     let gear = save.gear.clone();
     let mut mob = companion_mob(world, (save.companion.id, at), body, (tie, gear), cell);
+    // One tamed keeps the looks it had.
+    if let Some(looks) = &save.looks {
+        mob.appearance = looks.clone();
+    }
     if save.out {
         mob.lay_out(world.action_clock.ticks());
     }

@@ -111,3 +111,20 @@ fn the_same_seed_makes_the_same_hut() {
     assert_eq!(site().level(0), site().level(0));
     assert_eq!(site().level(1), site().level(1));
 }
+
+/// A hut always has its basement now, and one that had it before is the same.
+#[test]
+fn a_basement_always_has_its_stairs() {
+    let Generator::Herbalist(options) = Generator::for_poi(PoiKind::HerbalistHut) else {
+        panic!("a hut is a herbalist's");
+    };
+    for n in 0..2000 {
+        let now = building::Plan::by(&options.house, Seed::new(n), Rules::Now);
+        assert!(now.has_basement(), "seed {n}");
+        let first = building::Plan::by(&options.house, Seed::new(n), Rules::First);
+        if first.has_basement() {
+            assert_eq!(now.level(0), first.level(0), "seed {n}");
+            assert_eq!(now.level(1), first.level(1), "seed {n}");
+        }
+    }
+}

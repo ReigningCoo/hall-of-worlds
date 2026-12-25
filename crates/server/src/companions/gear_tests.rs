@@ -210,3 +210,14 @@ fn its_owner_never_attacks_it() {
         Some(Id::for_test(9))
     ));
 }
+
+#[test]
+fn someone_elses_companion_takes_nothing() {
+    let (mut test, id, _) = with_bare_hireling();
+    let sword = carry_sword(&mut test, 1);
+    // Still on the level, but no longer the player's own.
+    test.client.companions.kept.clear();
+    assert!(crate::entities::give(&mut test.client, &mut test.world, sword, id).is_err());
+    let carried = test.client.inventory.clone().spilled();
+    assert!(carried.iter().any(|item| item.id == sword), "kept");
+}
