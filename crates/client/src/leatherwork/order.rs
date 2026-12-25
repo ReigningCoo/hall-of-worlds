@@ -4,7 +4,7 @@
 //! alone tans the hide in its boxes with what goes in with it; a row of
 //! tools makes the template from the leather in the boxes.
 
-use shared::item::{Inventory, Item, ItemKind, MadeAt};
+use shared::item::{Inventory, ItemKind, MadeAt};
 use shared::leatherwork::{
     LeatherChecked, LeatherJob, LeatherRefused, LeatherworkOrder, MakeChecked, part_uses,
 };
