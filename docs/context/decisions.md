@@ -275,3 +275,13 @@ The world map's water ripples at the same speed in any weather (a storm makes it
 - A campfire's light shows before the fire itself has been seen, as candles' does.
 - The whole wilderness is drawn with one stone and one floor, on every planet, so they don't change as the player walks.
 - Remembered Places on Hide and Dim also applies to what is drawn as models: beds, chests, hangings, tools, bottles, trees, fungi and known traps.
+
+## 2026-12-25: Controls and panels (Claude's choices, to check)
+
+- A text box with no limit of its own holds 1,000 characters, or 20,000 over several lines. The certificate box holds 20,000.
+- A key box waiting for a key stops waiting when the player goes to another window.
+- An open Butcher panel no longer counts as playing: with nothing else done, playtime stops and the idle are sent away as usual.
+- A finger that lands on a slider moves only that slider until it lifts, and the page doesn't scroll with it.
+- The menu of choices opened on a building's door, or the quest sign over it, is about that door and the ground in front of it.
+- Closing the trade window before the server has answered calls the trade off.
+- Identify picked while a spell is going waits for it to end; moving forgets it.

@@ -46,4 +46,9 @@ fn what_shows_activity() {
     assert!(shows_activity(&ClientMessage::UseExit));
     assert!(!shows_activity(&ClientMessage::Ping { sent: 0.0 }));
     assert!(!shows_activity(&ClientMessage::LookUpItems(Vec::new())));
+    // An open Butcher panel asks what is left by itself; taking a part doesn't.
+    let corpse = shared::id::Id::for_test(1);
+    let ask = |ask| shows_activity(&ClientMessage::Butcher(ask));
+    assert!(!ask(ButcherAsk::Look { corpse }));
+    assert!(ask(ButcherAsk::Take { corpse, slot: 0 }));
 }

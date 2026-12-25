@@ -7,9 +7,10 @@
 use bevy::prelude::*;
 use shared::id::Id;
 use shared::item::{Item, Placed};
-use shared::protocol::{ClientMessage, ServerMessage, TradeEnd, TradeNews};
+use shared::protocol::{ClientMessage, ServerMessage, TradeAsk, TradeEnd, TradeNews};
 use shared::trade::ShopTrade;
 
+use super::awaited::{Awaited, opened_with};
 use super::between::{follow_between, follow_hireling, hear_between};
 use super::open::open_window;
 use super::state::TradeWindow;
@@ -44,6 +45,7 @@ pub(super) fn read_server(
                 window.keepers.clear();
                 window.forget_trade();
                 window.asked = None;
+                window.awaited = Awaited::default();
                 *trading = Trading::default();
                 if matches!(message, ServerMessage::Welcome { .. }) {
                     window.received.clear();
@@ -54,6 +56,8 @@ pub(super) fn read_server(
             ServerMessage::Keepers(list) => {
                 window.keepers = list.iter().map(|one| (one.building, one.clone())).collect();
             }
+            // The window was closed before this came.
+            ServerMessage::TradeStock { with, .. } if window.awaited.is_called_off(*with) => {}
             ServerMessage::TradeStock { with, items } => {
                 heard_stock(&mut window, &trading, *with, items);
                 if window.document.is_none() {
@@ -66,6 +70,19 @@ pub(super) fn read_server(
                 follow(&mut window, &mut trading, &carried);
             }
             ServerMessage::Trade(news) => {
+                if let Some(with) = opened_with(news)
+                    && !window.awaited.opened(with)
+                {
+                    // Closed again, unless another asked for since, or
+                    // opened, has closed it on the server.
+                    if !window.awaited.is_asking() && trading.with.is_none() {
+                        to_server.write(ToServer(ClientMessage::Trade(TradeAsk::Close)));
+                    }
+                    continue;
+                }
+                if matches!(news, TradeNews::Refused(_)) && !window.awaited.refused() {
+                    continue;
+                }
                 // Something more in the receive box with the window closed,
                 // such as what there was no ground to put on.
                 if let TradeNews::Received(received) = news

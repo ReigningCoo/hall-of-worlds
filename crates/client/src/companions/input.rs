@@ -54,7 +54,7 @@ pub(super) fn read_events(
     mut events: MessageReader<UiEvent>,
     mut naming: ResMut<super::naming::Naming>,
     mut panel: ResMut<CompanionsPanel>,
-    owned: Res<OwnCompanions>,
+    mut owned: ResMut<OwnCompanions>,
     mut to_server: MessageWriter<ToServer>,
     (mut bars, time, mut sheets): (
         MessageWriter<crate::common::ProgressAsk>,
@@ -102,6 +102,11 @@ pub(super) fn read_events(
                 bars.write(bar);
                 // Back to "Train..." while the session runs.
                 panel.dirty = true;
+            }
+            // Held here at once, so another ticked before the answer is asked
+            // for with this one. (Quietly: the box shows it already.)
+            if let CompanionAsk::Toggles { who, toggles } = &ask {
+                (owned.bypass_change_detection()).set_toggles(*who, *toggles);
             }
             to_server.write(ToServer(ClientMessage::Companion(ask)));
         }

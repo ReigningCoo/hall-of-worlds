@@ -95,8 +95,10 @@ pub(in crate::widgets) fn take_keys(
         None if noted.0 => waiting.entity = None,
         None => {}
     }
+    // Going to another window stops it: Alt let go on the way (Alt+Tab) comes
+    // with the same news, and isn't a key chosen.
     if focus_lost.read().count() > 0 {
-        waiting.held = Mods::NONE;
+        waiting.entity = None;
     }
     let Some(entity) = waiting.entity else {
         return;

@@ -1,19 +1,22 @@
+use bevy::prelude::*;
 use shared::companion::{
     Companion, CompanionAsk, CompanionNews, CompanionRefusal, Owned, Pay, Script, Stance,
 };
 use shared::id::Id;
-use shared::protocol::CharacterId;
+use shared::protocol::{CharacterId, ServerMessage};
 
 use super::fab::{stance_items, stance_key, stance_of_key};
 use super::input::{ask_of, dismiss_question};
 use super::markup::{NAMING, PANEL};
 use super::naming::Naming;
-use super::read::take;
+use super::read::{read_server, take};
 use super::script::{script_of, script_options, script_value};
 use super::show::{may_place, what};
-use crate::common::FabState;
 use crate::common::companions::{OwnCompanions, stance_value};
+use crate::common::{FabState, ProgressAsk, Wording};
+use crate::connection::FromServer;
 use crate::dom::UiValue;
+use crate::notices::Notify;
 
 fn owned(n: u128, hireling: bool) -> Owned {
     let (id, owner) = (Id::for_test(n), CharacterId(Id::for_test(1)));
@@ -202,6 +205,15 @@ fn a_script_or_toggle_chosen_asks_the_server_once() {
         ..Default::default()
     };
     assert_eq!(ask, Some(CompanionAsk::Toggles { who, toggles }));
+    // Another ticked before the server answers keeps the first.
+    let mut held = kept.clone();
+    held.set_toggles(who, toggles);
+    let ask = ask_of(&rows, &held, "potions", Some(0), &UiValue::Flag(false));
+    let toggles = shared::companion::Toggles {
+        potions: false,
+        ..toggles
+    };
+    assert_eq!(ask, Some(CompanionAsk::Toggles { who, toggles }));
     assert_eq!(
         ask_of(&rows, &kept, "coins", Some(0), &UiValue::Flag(true)),
         None
@@ -239,4 +251,42 @@ fn a_row_is_one_narrow_column() {
     // Its controls wrap in it, so that the panel fits a small window.
     assert_eq!(PANEL.source.matches("<td").count(), 1);
     assert!(PANEL.source.contains("<div width=\"400\">"));
+}
+
+/// Whether what reads the companions would draw itself again.
+#[derive(Resource, Default)]
+struct DrawnAgain(bool);
+
+#[test]
+fn only_news_of_what_is_owned_draws_the_panel_again() {
+    let mut app = App::new();
+    app.init_resource::<OwnCompanions>()
+        .init_resource::<Naming>()
+        .init_resource::<DrawnAgain>()
+        .insert_resource(Wording(lang()))
+        .add_message::<FromServer>()
+        .add_message::<Notify>()
+        .add_message::<ProgressAsk>()
+        .add_systems(
+            Update,
+            (
+                read_server,
+                |owned: Res<OwnCompanions>, mut again: ResMut<DrawnAgain>| {
+                    again.0 = owned.is_changed();
+                },
+            )
+                .chain(),
+        );
+    app.update();
+    let mut drawn_again = |news| {
+        let message = ServerMessage::Companion(news);
+        app.world_mut().write_message(FromServer(message));
+        app.update();
+        app.world().resource::<DrawnAgain>().0
+    };
+    assert!(drawn_again(CompanionNews::All(vec![owned(5, true)])));
+    let refused = CompanionRefusal::TooManyPets { most: 1 };
+    assert!(!drawn_again(CompanionNews::Refused(refused)));
+    let changed = CompanionNews::Changed(Box::new(owned(5, true)));
+    assert!(drawn_again(changed));
 }

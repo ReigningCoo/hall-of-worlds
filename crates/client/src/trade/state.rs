@@ -10,6 +10,7 @@ use shared::protocol::Keeper;
 use shared::trade::BUYING_ROWS;
 use std::collections::BTreeMap;
 
+use super::awaited::Awaited;
 use super::markup::{OWN_COLUMNS, STOCK_COLUMNS};
 pub(super) use crate::common::TradePartner as Partner;
 use crate::common::{buying_box, own_side, receive_box};
@@ -49,6 +50,8 @@ pub(super) struct TradeWindow {
     pub(super) receive_holder: Option<Entity>,
     /// Who asks to trade, and their name, while the requester is up.
     pub(super) asked: Option<(Id, String)>,
+    /// Trades asked for that the server hasn't answered yet.
+    pub(super) awaited: Awaited,
     /// What the window says under the sides: a refusal, or how a trade ended.
     pub(super) said: Option<String>,
     /// What it says is good news, not a warning.
@@ -79,6 +82,7 @@ impl Default for TradeWindow {
             receive: receive_grid(),
             receive_holder: None,
             asked: None,
+            awaited: Awaited::default(),
             said: None,
             said_well: false,
             just_refused: false,

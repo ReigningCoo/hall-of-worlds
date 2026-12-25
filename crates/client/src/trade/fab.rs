@@ -20,10 +20,19 @@ const TRADE: &str = "trade";
 /// How much nearer than a trade's reach the player walks, in units.
 const MARGIN: u64 = 60;
 
-/// Someone walked up to for a trade, and whether they have been reached
-/// (the trade is asked for a frame later, once listed as near).
+/// Someone walked up to for a trade.
 #[derive(Resource, Default)]
-pub(super) struct WalkingToTrade(Option<(Id, bool)>);
+pub(super) struct WalkingToTrade(Option<WalkTo>);
+
+#[derive(Clone, Copy)]
+struct WalkTo {
+    id: Id,
+    /// The `Approach` walking there.
+    walk: u32,
+    /// Whether they have been reached: the trade is asked for a frame later,
+    /// once listed as near.
+    reached: bool,
+}
 
 /// A menu just opened: the creatures at the point who trade.
 pub(super) fn find_traders(mut menu: ResMut<FabMenu>, others: Query<&Other>) {
@@ -86,9 +95,13 @@ pub(super) fn take_chosen(
             continue;
         };
         if chosen.walk {
-            walking.0 = Some((id, false));
-            let reach = REACH.saturating_sub(MARGIN);
-            approach.write(Approach { target: id, reach });
+            let going = Approach::new(id, REACH.saturating_sub(MARGIN));
+            walking.0 = Some(WalkTo {
+                id,
+                walk: going.number,
+                reached: false,
+            });
+            approach.write(going);
         } else {
             walking.0 = None;
             open.write(OpenTradeWith(id));
@@ -103,13 +116,16 @@ pub(super) fn trade_when_near(
     mut walking: ResMut<WalkingToTrade>,
     mut open: MessageWriter<OpenTradeWith>,
 ) {
-    if let Some((id, true)) = walking.0 {
+    if let Some(going) = walking.0.filter(|going| going.reached) {
         walking.0 = None;
-        open.write(OpenTradeWith(id));
+        open.write(OpenTradeWith(going.id));
     }
-    for &Approached { target, reached } in approached.read() {
-        if walking.0.is_some_and(|(id, _)| id == target) {
-            walking.0 = reached.then_some((target, true));
+    for &Approached {
+        number, reached, ..
+    } in approached.read()
+    {
+        if let Some(going) = walking.0.filter(|going| going.walk == number) {
+            walking.0 = reached.then_some(WalkTo { reached, ..going });
         }
     }
 }

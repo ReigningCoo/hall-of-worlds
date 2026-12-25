@@ -128,9 +128,8 @@ pub(super) fn pick_on_click(
         safety.write(SafetyClicked { x, y, part });
         return;
     }
-    let door = (signs.hit(ray)).or_else(|| {
-        super::picking::door_clicked(ray, &dungeon.buildings, &shown.solid_faces, ground)
-    });
+    let (buildings, walls) = (&dungeon.buildings, &shown.solid_faces);
+    let door = super::picking::door_under(ray, &signs, buildings, walls, ground);
     if let Some(building) = door
         && *mode != ClickMode::Teleport
     {

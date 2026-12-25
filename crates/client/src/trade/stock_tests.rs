@@ -108,3 +108,27 @@ fn cancel_with_a_character_takes_back_the_own_side_and_unlocks_it() {
     let mine = &trading.between.as_ref().unwrap().mine;
     assert!(mine.offers.is_empty() && !mine.locked);
 }
+
+#[test]
+fn cancel_with_ones_own_hireling_takes_back_what_is_only_asked_for() {
+    let mut theirs = shared::trade::Side::default();
+    theirs.offers.push(offer(Id::for_test(5)));
+    let mut trading = Trading {
+        between: Some(shared::trade::Between {
+            with: Id::for_test(7),
+            mine: shared::trade::Side::default(),
+            theirs,
+            hireling: true,
+            version: 0,
+        }),
+        ..trading_with_shop()
+    };
+    assert!(cancellable(&trading));
+    cleared(&mut trading);
+    assert!(!cancellable(&trading));
+    // Another character's side is theirs to change.
+    let between = trading.between.as_mut().unwrap();
+    between.hireling = false;
+    between.theirs.offers.push(offer(Id::for_test(5)));
+    assert!(!cancellable(&trading));
+}

@@ -42,15 +42,14 @@ pub(in crate::talk) fn ask_folk(
         asking.0 = None;
         send(asks, to_server);
     } else {
+        let going = Approach::new(mob, APPROACH);
         asking.0 = Some(Pending {
             mob,
+            walk: going.number,
             reached: false,
             asks,
         });
-        approach.write(Approach {
-            target: mob,
-            reach: APPROACH,
-        });
+        approach.write(going);
     }
 }
 
@@ -90,8 +89,14 @@ pub(in crate::talk) fn on_approached(
     player: Single<&SpotPosition, With<Player>>,
     mut open: ResMut<InnTalks>,
 ) {
-    for &Approached { target, reached } in approached.read() {
-        let Some(pending) = asking.0.as_mut().filter(|p| p.mob == target) else {
+    for &Approached {
+        target,
+        number,
+        reached,
+    } in approached.read()
+    {
+        // (Not one that asking them again took the place of.)
+        let Some(pending) = asking.0.as_mut().filter(|p| p.walk == number) else {
             continue;
         };
         if let Some(talk) = open.of(target) {

@@ -36,6 +36,7 @@ pub(super) fn bind_hollow(new: Query<(Entity, &UiId), Added<UiId>>, mut commands
 pub(super) fn show_hollow(
     carried: Res<Carried>,
     mut grids: Query<&mut GridOwner, With<HollowGrid>>,
+    new: Query<(), Added<HollowGrid>>,
     mut dom: Dom,
     mut shown: Local<Option<Option<Id>>>,
 ) {
@@ -45,6 +46,10 @@ pub(super) fn show_hollow(
         if owner.holder != holder {
             owner.holder = holder;
         }
+    }
+    // The panel opened again starts with it hidden.
+    if !new.is_empty() {
+        *shown = None;
     }
     if *shown != Some(shield) && !grids.is_empty() {
         *shown = Some(shield);

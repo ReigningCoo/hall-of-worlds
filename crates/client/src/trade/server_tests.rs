@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use shared::id::Id;
 use shared::item::{Item, ItemKind};
-use shared::protocol::{ServerMessage, TradeNews};
+use shared::protocol::{ClientMessage, ServerMessage, TradeAsk, TradeNews};
 use shared::trade::{Received, TradingSetting};
 
 use super::server::read_server;
@@ -52,4 +52,26 @@ fn logging_in_forgets_the_last_characters_receive_box_and_setting() {
     assert!(!app.world().resource::<TradeWindow>().receiving());
     let setting = app.world().resource::<TradeSetting>().0;
     assert_eq!(setting, TradingSetting::default());
+}
+
+/// Closing the window before the server has answered calls the trade off.
+#[test]
+fn a_trade_called_off_is_closed_and_opens_no_window() {
+    let mut app = with_a_full_box();
+    let with = Id::for_test(3);
+    let mut window = app.world_mut().resource_mut::<TradeWindow>();
+    window.awaited.ask(with);
+    window.awaited.close();
+    let items = Vec::new();
+    hear(&mut app, ServerMessage::TradeStock { with, items });
+    assert!(app.world().resource::<TradeWindow>().document.is_none());
+    hear(&mut app, ServerMessage::Trade(TradeNews::Asking { with }));
+    assert_eq!(app.world().resource::<Trading>().with, None);
+    let sent = app.world().resource::<Messages<ToServer>>();
+    let mut reader = sent.get_cursor();
+    let sent: Vec<_> = reader.read(sent).map(|ToServer(m)| m.clone()).collect();
+    assert!(
+        matches!(sent[..], [ClientMessage::Trade(TradeAsk::Close)]),
+        "{sent:?}"
+    );
 }

@@ -17,6 +17,23 @@ use super::spells::spell_of;
 use crate::common::{CurrentDungeon, DrawnGround, Flies, Other, PlayerSize, SpotPosition};
 use crate::player::{Approach, Approached, Player};
 
+/// A walk into reach under way: what for, and which approach it is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Going {
+    pub(super) thing: BarThing,
+    number: u32,
+}
+
+impl Going {
+    /// `approach`, asked for so that `thing` can be done.
+    pub(super) fn of(thing: BarThing, approach: &Approach) -> Self {
+        Self {
+            thing,
+            number: approach.number,
+        }
+    }
+}
+
 /// How much nearer than the reach the player walks, in units: the server
 /// sees the target a moment later than this client did.
 pub(super) const MARGIN: u64 = 24;
@@ -112,29 +129,29 @@ impl Reaching<'_, '_> {
             None => reach_needed(thing, (sheet, &wielded), &me, &them),
         }?;
         let reached = within(&self.dungeon.level, &me, &them, reach);
-        (!reached).then_some(Approach {
-            target,
-            reach: reach.saturating_sub(MARGIN),
-        })
+        (!reached).then(|| Approach::new(target, reach.saturating_sub(MARGIN)))
     }
 }
 
 /// An approach has ended: in reach, what waited is asked for (a frame later,
 /// once the last stretch walked has gone to the server); given up, it is
-/// dropped.
+/// dropped. One that another took the place of ends too, and is no matter.
 pub(super) fn take_approached(
     mut approached: MessageReader<Approached>,
     mut manual: ResMut<Manual>,
 ) {
-    for &Approached { target, reached } in approached.read() {
-        if manual.approaching != Some(target) {
+    for &Approached {
+        number, reached, ..
+    } in approached.read()
+    {
+        let Some(going) = manual.approaching.filter(|going| going.number == number) else {
             continue;
-        }
+        };
         manual.approaching = None;
         if reached {
             manual.settle = true;
         } else {
-            manual.queued.pop_front();
+            manual.queued.retain(|&one| one != going.thing);
         }
     }
 }

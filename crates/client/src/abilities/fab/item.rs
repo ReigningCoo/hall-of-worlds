@@ -7,10 +7,13 @@
 //! it on the caster.
 
 use bevy::prelude::*;
+use shared::ability::BarThing;
 use shared::id::Id;
 use shared::spell::{BookSpell, SpellKey, auto_name, has_identify};
 
+use super::super::manual::Manual;
 use super::super::spells::{ask_cast_at_item, can_cast};
+use super::super::use_ability::ASK_WAIT;
 use super::icon_name;
 use crate::character::CharacterSheet;
 use crate::common::{
@@ -87,12 +90,10 @@ pub(in crate::abilities) fn offer_identify(
     }
 }
 
-/// A spell picked: cast at the item.
+/// A spell picked: cast at the item in its turn (`ask_at_item`).
 pub(in crate::abilities) fn identify_chosen(
     mut chosen: MessageReader<FabChosen>,
-    time: Res<Time>,
-    mut own: ResMut<OwnAbility>,
-    mut to_server: MessageWriter<ToServer>,
+    mut manual: ResMut<Manual>,
 ) {
     for chosen in chosen.read() {
         let FabThing::Item(item) = chosen.target.thing else {
@@ -104,7 +105,25 @@ pub(in crate::abilities) fn identify_chosen(
         let Ok(key) = key.parse() else {
             continue;
         };
-        let now = time.elapsed_secs_f64();
-        ask_cast_at_item(SpellKey(key), item, now, &mut own, &mut to_server);
+        manual.at_item = Some((SpellKey(key), item));
+    }
+}
+
+/// Asks for the spell to be cast at an item as soon as the player can act
+/// and none of theirs is still going: the server casts no other meanwhile.
+pub(in crate::abilities) fn ask_at_item(
+    time: Res<Time>,
+    mut manual: ResMut<Manual>,
+    mut own: ResMut<OwnAbility>,
+    mut to_server: MessageWriter<ToServer>,
+) {
+    let now = time.elapsed_secs_f64();
+    if manual.at_item.is_none() || own.casting || own.is_busy(now) {
+        return;
+    }
+    if let Some((spell, item)) = manual.at_item.take() {
+        ask_cast_at_item(spell, item, now, &mut own, &mut to_server);
+        manual.sent = Some(BarThing::Spell(spell));
+        manual.sent_until = now + ASK_WAIT;
     }
 }

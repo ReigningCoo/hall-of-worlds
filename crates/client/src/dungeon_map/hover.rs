@@ -15,7 +15,7 @@ use super::Shown;
 use super::bench_picking::bench_clicked;
 use super::fruit_picking::fruit_clicked;
 use super::ground_hit::Ground;
-use super::picking::{door_clicked, pick};
+use super::picking::{door_under, pick};
 use super::tree_picking::{tree_clicked, tree_name};
 use crate::character::CharacterSheet;
 use crate::common::{
@@ -60,8 +60,7 @@ pub(super) fn name_hovered_place(
             if trap.is_some() {
                 return trap;
             }
-            let door = (signs.hit(ray))
-                .or_else(|| door_clicked(ray, &dungeon.buildings, &shown.solid_faces, ground));
+            let door = door_under(ray, &signs, &dungeon.buildings, &shown.solid_faces, ground);
             if let Some(id) = door {
                 let building = dungeon.buildings.iter().find(|b| b.id == id)?;
                 return Some(building.kind.name().to_owned());

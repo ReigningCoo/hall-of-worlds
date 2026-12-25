@@ -5,7 +5,9 @@ use bevy::prelude::*;
 use super::super::item::{ItemTip, ItemTooltip};
 use super::super::slider::Slider;
 use super::super::text_box::{TextBox, TextFocus};
-use super::super::theme::{ERROR_EDGE, HOVER_EDGE};
+use super::super::theme::{
+    DISABLED_BACKGROUND, DISABLED_EDGE, ERROR_EDGE, HOVER_EDGE, SUNKEN_BACKGROUND,
+};
 use super::super::{ButtonState, HoldButton, INK, KeyBox, Switch, sunken_border};
 use super::{ButtonStyle, ButtonTooltip, Pointed, TOOLTIP_DELAY, TOOLTIP_OFFSET, Touch, look};
 use crate::common::UiPointer;
@@ -15,8 +17,8 @@ use crate::common::UiPointer;
 #[allow(clippy::type_complexity)]
 pub(in crate::widgets) fn show_button_looks(
     pointed: Res<Pointed>,
-    // A switch's track and thumb show its state instead (`switch`), and a key
-    // box its own (`key_box`).
+    // A switch's track and thumb show its state instead (`switch`), a key box
+    // its own (`key_box`), and text boxes and sliders their edges.
     mut buttons: Query<
         (
             Entity,
@@ -27,7 +29,12 @@ pub(in crate::widgets) fn show_button_looks(
             &Children,
             Option<&HoldButton>,
         ),
-        (Without<Switch>, Without<KeyBox>),
+        (
+            Without<Switch>,
+            Without<KeyBox>,
+            Without<TextBox>,
+            Without<Slider>,
+        ),
     >,
     mut labels: Query<&mut TextColor>,
 ) {
@@ -66,23 +73,38 @@ pub(super) fn text_box_edge(error: bool, focused: bool, hovered: bool) -> Border
     }
 }
 
-/// Text boxes and sliders have no state of their own to show: their edges change.
+/// Text boxes and sliders show the pointer, the keyboard and being disabled by
+/// their edges (and a disabled text box by its background, a slider by its mark).
 #[allow(clippy::type_complexity)]
 pub(in crate::widgets) fn show_edges(
     pointed: Res<Pointed>,
     focus: Res<TextFocus>,
-    mut boxes: Query<(Entity, &TextBox, &mut BorderColor)>,
-    mut sliders: Query<(Entity, &mut BorderColor), (With<Slider>, Without<TextBox>)>,
+    mut boxes: Query<(
+        Entity,
+        &TextBox,
+        &ButtonState,
+        &mut BorderColor,
+        &mut BackgroundColor,
+    )>,
+    mut sliders: Query<(Entity, &ButtonState, &mut BorderColor), (With<Slider>, Without<TextBox>)>,
 ) {
-    for (entity, text_box, mut border) in &mut boxes {
+    for (entity, text_box, state, mut border, mut background) in &mut boxes {
+        if state.is_disabled() {
+            border.set_if_neq(BorderColor::from(DISABLED_EDGE));
+            background.set_if_neq(BackgroundColor(DISABLED_BACKGROUND));
+            continue;
+        }
+        background.set_if_neq(BackgroundColor(SUNKEN_BACKGROUND));
         border.set_if_neq(text_box_edge(
             text_box.error,
             focus.0 == Some(entity),
             pointed.hovered == Some(entity),
         ));
     }
-    for (entity, mut border) in &mut sliders {
-        let colour = if pointed.hovered == Some(entity) {
+    for (entity, state, mut border) in &mut sliders {
+        let colour = if state.is_disabled() {
+            DISABLED_EDGE
+        } else if pointed.hovered == Some(entity) {
             HOVER_EDGE
         } else {
             INK

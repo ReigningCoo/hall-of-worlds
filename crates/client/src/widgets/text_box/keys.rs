@@ -10,7 +10,7 @@ use super::lines::by_line;
 use super::soft::Told;
 use super::{Cursor, PressedThisFrame, SoftKeyPressed, TextBox, TextEdited, TextFocus, allowed};
 use crate::common::{Action, Preferences};
-use crate::widgets::{ButtonPressed, clipboard, soft_keyboard};
+use crate::widgets::{ButtonPressed, ButtonState, clipboard, soft_keyboard};
 
 /// The modifier keys held, followed from the key events themselves, as a box
 /// with the keyboard clears the pressed keys every frame.
@@ -70,7 +70,7 @@ impl Held {
 /// changed the writing since.
 pub(super) fn current(text_box: &TextBox, cursor: &Cursor) -> Edited {
     let mut edited = Edited::at_end(&text_box.text, text_box.accepts_items);
-    edited.limit = text_box.max_length;
+    edited.limit = Some(text_box.most());
     if cursor.text != text_box.text {
         return edited;
     }
@@ -176,7 +176,7 @@ pub(in crate::widgets) fn take_text(
     mut soft_keys: MessageWriter<SoftKeyPressed>,
     mut told: Local<Told>,
     mut held: ResMut<Held>,
-    (preferences, labels): (Res<Preferences>, Labels),
+    (preferences, labels, states): (Res<Preferences>, Labels, Query<&ButtonState>),
     time: Res<Time<Real>>,
 ) {
     let now = time.elapsed_secs();
@@ -194,6 +194,11 @@ pub(in crate::widgets) fn take_text(
     if on_box.is_some() {
         focus.0 = on_box;
     } else if noted.0 && holds_keys(&focus, &boxes) {
+        focus.0 = None;
+    }
+    // A disabled box gives it up, however it came by it.
+    let disabled = |entity| states.get(entity).is_ok_and(|state| state.is_disabled());
+    if focus.0.is_some_and(disabled) {
         focus.0 = None;
     }
     let typed: Vec<KeyboardInput> = typed.read().cloned().collect();

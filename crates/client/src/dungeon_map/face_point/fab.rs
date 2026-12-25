@@ -9,11 +9,11 @@ use shared::dungeon::Cell;
 
 use super::super::Shown;
 use super::super::ground_hit::Ground;
-use super::super::picking::pick;
+use super::super::picking::{door_under, pick};
 use super::place::{Found, ground_categories, place_at};
 use crate::common::{
-    CurrentDungeon, DrawnGround, FabCategory, FabChosen, FabIcon, FabItem, FabMenu, FabOpen,
-    FabPart, FabSystems, FabTarget, FabThing, GameView, HallBend, fab_slot, words,
+    CurrentDungeon, DoorSigns, DrawnGround, FabCategory, FabChosen, FabIcon, FabItem, FabMenu,
+    FabOpen, FabPart, FabSystems, FabTarget, FabThing, GameView, HallBend, fab_slot, words,
 };
 use crate::player::TravelTo;
 use crate::traps::KnownTraps;
@@ -54,7 +54,7 @@ fn find_ground(
     mut menu: ResMut<FabMenu>,
     camera: Single<(&Camera, &GlobalTransform), With<ViewCamera>>,
     (dungeon, shown, known): (Res<CurrentDungeon>, Res<Shown>, Res<KnownTraps>),
-    (heights, bend): (Res<DrawnGround>, Res<HallBend>),
+    (heights, bend, signs): (Res<DrawnGround>, Res<HallBend>, Res<DoorSigns>),
 ) {
     if *view.get() != GameView::Dungeon {
         return;
@@ -71,15 +71,19 @@ fn find_ground(
     };
     let ray = bend.unbend_ray(ray, super::super::CELL_SIZE, 0.0);
     let (level, seen) = (&dungeon.level, &dungeon.remembered);
-    let Some((x, y)) = pick(ray, level, seen, &shown.solid_faces, Ground(Some(&heights))) else {
+    let (walls, ground) = (&shown.solid_faces, Ground(Some(&heights)));
+    // At a door or the sign over it, the ground is that in front of the
+    // door, not what is behind them.
+    let door = door_under(ray, &signs, &dungeon.buildings, walls, ground);
+    let front = door.and_then(|id| {
+        let building = dungeon.buildings.iter().find(|b| b.id == id)?;
+        let ((x, y), (dx, dy)) = (building.door, building.faces);
+        Some((x + dx, y + dy))
+    });
+    let Some((x, y)) = front.or_else(|| pick(ray, level, seen, walls, ground)) else {
         return;
     };
-    let found = place_at(
-        ray,
-        (&dungeon, &shown, &known),
-        Ground(Some(&heights)),
-        (x, y),
-    );
+    let found = place_at(ray, (&dungeon, &shown, &known), ground, (door, (x, y)));
     for thing in &mut open.things {
         thing.cell = Some((x, y));
         if thing.thing == FabThing::Ground {

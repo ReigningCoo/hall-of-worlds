@@ -14,6 +14,7 @@ use crate::player::PlayerSystems;
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod asked;
+mod awaited;
 mod between;
 mod button;
 mod cancel;
@@ -60,6 +61,7 @@ impl Plugin for TradePlugin {
             .add_systems(
                 Update,
                 (
+                    awaited::note_asked,
                     open::notice_closed,
                     open::toggle_trade,
                     server::read_server,

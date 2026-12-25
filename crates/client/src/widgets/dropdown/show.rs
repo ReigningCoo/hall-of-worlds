@@ -4,8 +4,7 @@ use bevy::prelude::*;
 
 use super::super::{BUTTON_BORDER, ButtonState, INK, Pressable, spawn_button};
 use super::{
-    Dropdown, FONT, GAP, ListOption, ListRows, OpenList, ROW, ROW_ICON, ROWS, drawn_words,
-    label_of, on_show,
+    Dropdown, FONT, GAP, ListOption, ListRows, OpenList, ROW, ROW_ICON, drawn_now, label_of,
 };
 
 /// Keeps a dropdown's words or picture and an open list's rows up to date.
@@ -48,44 +47,35 @@ pub(in crate::widgets) fn show_dropdowns(
     let (Ok(dropdown), Ok(holder)) = (dropdowns.get(list.dropdown), rows.single()) else {
         return;
     };
-    let shown = on_show(&dropdown.options, &list.filter);
-    let now = (shown, list.first, list.highlight);
+    let now = drawn_now(dropdown, list);
     if list.drawn.as_ref() == Some(&now) {
         return;
     }
     commands.entity(holder).despawn_children();
     commands.entity(holder).with_children(|holder| {
-        if now.0.is_empty() {
+        if now.count == 0 {
             holder.spawn((Text::new("No matches"), FONT.font(), TextColor(INK)));
         }
-        for (row, &at) in now.0.iter().enumerate().skip(now.1).take(ROWS) {
-            let state = if dropdown.is_greyed(at) {
-                ButtonState::Disabled
-            } else if now.2 == Some(row) {
-                ButtonState::Selected
-            } else {
-                ButtonState::Normal
+        for row in &now.rows {
+            let state = match (row.greyed, row.highlighted) {
+                (true, _) => ButtonState::Disabled,
+                (false, true) => ButtonState::Selected,
+                (false, false) => ButtonState::Normal,
             };
             let node = Node {
                 height: px(ROW),
                 ..default()
             };
-            let mut button = spawn_button(
-                holder,
-                state,
-                drawn_words(&dropdown.options[at]),
-                FONT,
-                node,
-            );
-            button.insert((ListOption(at), Pressable));
-            if let Some(icon) = dropdown.icons.get(at) {
+            let mut button = spawn_button(holder, state, row.words.clone(), FONT, node);
+            button.insert((ListOption(row.at), Pressable));
+            if let Some(icon) = &row.icon {
                 with_icon(&mut button, icon.clone());
             }
         }
-        if now.0.len() > ROWS {
-            let last = (now.1 + ROWS).min(now.0.len());
+        if now.count > list.rows {
+            let (first, last) = (now.first + 1, now.first + now.rows.len());
             holder.spawn((
-                Text::new(format!("{} to {last} of {}", now.1 + 1, now.0.len())),
+                Text::new(format!("{first} to {last} of {}", now.count)),
                 FONT.font(),
                 TextLayout::justify(Justify::Center),
                 TextColor(INK),

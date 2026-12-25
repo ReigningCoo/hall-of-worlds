@@ -83,3 +83,12 @@ fn solid_sides_block_clicks() {
         Some((1, 0))
     );
 }
+
+#[test]
+fn a_doors_sign_is_its_door() {
+    let sign = Transform::from_xyz(0.0, 1.0, 0.0).with_scale(Vec3::splat(2.0));
+    let at_sign = Ray3d::new(Vec3::new(0.0, 2.0, 10.0), Dir3::NEG_Z);
+    let under = |signs| door_under(at_sign, &DoorSigns(signs), &[], &[], Ground::FLAT);
+    assert_eq!(under(vec![(4, sign)]), Some(4));
+    assert_eq!(under(Vec::new()), None);
+}

@@ -178,6 +178,8 @@ impl Chat {
             self.chosen -= 1;
         }
         self.tabs_changed = true;
+        // Shown now, so read.
+        self.choose(self.chosen);
     }
 
     /// Adds a line to a tab, marking it unread if another is chosen.

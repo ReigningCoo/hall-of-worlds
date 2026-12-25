@@ -2,7 +2,7 @@
 //! anything: playtime only counts while they are about, and the idle are sent away.
 
 use shared::energy::ACTION_TICKS_PER_SECOND;
-use shared::protocol::{ClientMessage, ServerMessage};
+use shared::protocol::{ButcherAsk, ClientMessage, ServerMessage};
 use shared::role::Permission;
 
 use super::Client;
@@ -71,8 +71,9 @@ impl Activity {
 }
 
 /// Whether this message is the player doing something. Pings, looking items
-/// up and the like happen by themselves; so do logging in, the host's own
-/// settings and the player's difficulty.
+/// up, an open Butcher panel asking what is left and the like happen by
+/// themselves; so do logging in, the host's own settings and the player's
+/// difficulty.
 pub(super) fn shows_activity(message: &ClientMessage) -> bool {
     !matches!(
         message,
@@ -82,6 +83,7 @@ pub(super) fn shows_activity(message: &ClientMessage) -> bool {
             | ClientMessage::CreateCharacter { .. }
             | ClientMessage::Ping { .. }
             | ClientMessage::LookUpItems(_)
+            | ClientMessage::Butcher(ButcherAsk::Look { .. })
             | ClientMessage::SetOnline(_)
             | ClientMessage::SetLockdown(_)
             | ClientMessage::SetPaused(_)

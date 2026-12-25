@@ -5,6 +5,8 @@ use bevy::ui::{CalculatedClip, ComputedStackIndex, UiGlobalTransform};
 
 use super::super::item::logical_rect;
 use super::super::moveable::PanelPart;
+use super::super::slider::Slider;
+use super::super::text_box::TextBox;
 use super::super::theme::RIPPLE;
 use super::super::{BUTTON_BORDER, ButtonState, Pressable, Switch};
 use super::{Pointed, RIPPLE_SECONDS, Ripple, ripple_shape};
@@ -27,7 +29,7 @@ pub(in crate::widgets) fn track_pointer(
             &InheritedVisibility,
             Option<&CalculatedClip>,
             Option<&ButtonState>,
-            Has<Switch>,
+            (Has<Switch>, Has<Slider>, Has<TextBox>),
         ),
         Or<(
             With<Pressable>,
@@ -59,9 +61,11 @@ pub(in crate::widgets) fn track_pointer(
     if !pressing {
         return;
     }
-    // A switch's thumb slides instead.
-    let (Some(at), Some((button, _, node, transform, _, _, Some(_), false))) = (hit.at, usable)
-    else {
+    // A switch's thumb slides instead, and so does a slider's mark; a text box
+    // shows its caret.
+    let plain = (false, false, false);
+    let usable = usable.filter(|(.., kind)| *kind == plain);
+    let (Some(at), Some((button, _, node, transform, _, _, Some(_), _))) = (hit.at, usable) else {
         return;
     };
     let (corner, size) = logical_rect(node, transform);

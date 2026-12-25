@@ -14,6 +14,7 @@ fn walked_up(reached: bool) -> World {
     world.spawn((Player, SpotPosition(Spot::middle_of((20, 5)))));
     world.insert_resource(Asking(Some(Pending {
         mob: garrick,
+        walk: 7,
         reached: false,
         asks: vec![InnAsk::Talk { mob: garrick }],
     })));
@@ -33,6 +34,7 @@ fn walked_up(reached: bool) -> World {
     }]));
     world.write_message(Approached {
         target: garrick,
+        number: 7,
         reached,
     });
     world.run_system_once(on_approached).unwrap();
@@ -51,4 +53,19 @@ fn walking_up_to_them_keeps_their_panel_open_from_there() {
             reached.then_some(true)
         );
     }
+}
+
+#[test]
+fn asking_again_on_the_way_keeps_what_was_asked_last() {
+    let mut world = walked_up(true);
+    let again = |world: &World| world.resource::<Asking>().0.is_some();
+    assert!(again(&world));
+    // The walk it took the place of ends, given up.
+    world.write_message(Approached {
+        target: world.resource::<InnTalks>().0[0].mob,
+        number: 6,
+        reached: false,
+    });
+    world.run_system_once(on_approached).unwrap();
+    assert!(again(&world));
 }

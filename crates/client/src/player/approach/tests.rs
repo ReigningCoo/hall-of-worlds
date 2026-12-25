@@ -35,6 +35,7 @@ fn bare_hands() -> u64 {
 fn going(routed_to: Option<Spot>, apart: u64) -> Approaching {
     Approaching {
         target: Id::for_test(1),
+        number: 0,
         reach: bare_hands(),
         routed_to,
         apart,

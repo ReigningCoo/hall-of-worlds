@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use super::look::{brightest, colour, size, words};
 use super::place::Place;
 use super::told::{Told, Whose, told};
-use crate::common::{Other, Preferences};
+use crate::common::{Fallen, Other, Preferences};
 use crate::connection::FromServer;
 use crate::player::Player;
 use crate::view3d::{MODEL_SCALE, ModelAnchor, TokenView};
@@ -42,7 +42,7 @@ pub(super) fn spawn_numbers(
     preferences: Res<Preferences>,
     time: Res<Time>,
     player: Query<Entity, With<Player>>,
-    others: Query<(Entity, &Other)>,
+    (others, fallen): (Query<(Entity, &Other)>, Query<(Entity, &Fallen)>),
     tokens: Query<(Entity, &TokenView)>,
     models: Query<&ModelAnchor>,
     numbers: Query<&Number>,
@@ -62,7 +62,11 @@ pub(super) fn spawn_numbers(
         let owner = match told.whose {
             Whose::Player => player.single().ok(),
             Whose::Other(id) => {
-                (others.iter()).find_map(|(e, other)| (other.id == id).then_some(e))
+                let alive = (others.iter()).find_map(|(e, other)| (other.id == id).then_some(e));
+                // The blow that killed them, told with their death.
+                alive.or_else(|| {
+                    (fallen.iter()).find_map(|(e, fallen)| (fallen.id == id).then_some(e))
+                })
             }
         };
         let Some((token, view)) =
