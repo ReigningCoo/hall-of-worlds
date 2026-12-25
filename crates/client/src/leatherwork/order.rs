@@ -4,14 +4,15 @@
 //! alone tans the hide in its boxes with what goes in with it; a row of
 //! tools makes the template from the leather in the boxes.
 
-use shared::id::Id;
-use shared::item::{Inventory, MadeAt};
-use shared::leatherwork::{LeatherChecked, LeatherJob, LeatherRefused, LeatherworkOrder};
+use shared::item::{Inventory, ItemKind, MadeAt};
+use shared::leatherwork::{
+    LeatherChecked, LeatherJob, LeatherRefused, LeatherworkOrder, MakeChecked, part_uses,
+};
 use shared::skill::Skills;
 
 use super::bench::{Bench, Kind};
 use super::here::ShopNow;
-use super::limits::to_hand;
+use crate::craft_panel::{no_waste, runs_in_a_row, take_count, take_grams};
 
 /// The most runs one Start asks for.
 pub(super) const MOST_RUNS: u32 = 99;
@@ -40,6 +41,37 @@ pub(super) struct Checking<'a> {
     pub(super) skills: &'a Skills,
     pub(super) now: Option<MadeAt>,
     pub(super) vat_room: bool,
+}
+
+/// Takes what one making uses from what is carried, as the server does.
+fn use_up(carried: &mut Inventory, run: &MakeChecked) {
+    let uses = run.with_making(|making| part_uses(making, run.product, run.rolls));
+    let Ok(uses) = uses else { return };
+    for (part, used) in run.leather.iter().zip(&uses.leather) {
+        take_grams(carried, part, *used);
+    }
+    if let Some(thread) = &run.thread {
+        match thread.stock() {
+            Some(_) => take_grams(carried, thread, no_waste(uses.thread)),
+            // A sinew goes whole.
+            None => take_count(carried, thread.id, 1),
+        }
+    }
+    let metal = [
+        (ItemKind::Buckle, run.product.buckles),
+        (ItemKind::Rivets, uses.rivets),
+    ];
+    for (kind, mut wanted) in metal {
+        for part in run.metal.iter().filter(|part| part.kind == kind) {
+            let here = wanted.min(part.count());
+            take_count(carried, part.id, here);
+            wanted -= here;
+        }
+    }
+    let bottles = (run.water.iter()).chain(run.finish.as_ref().map(|(_, id)| id));
+    for &bottle in bottles {
+        take_count(carried, bottle, 1);
+    }
 }
 
 impl Bench {
@@ -103,21 +135,22 @@ impl Bench {
     }
 
     /// How many runs what is carried is enough for, 1 to `MOST_RUNS`: a
-    /// hide tans once; a making as many times as its smallest stack of
-    /// leather, thread or metal lasts (the server stops when one runs out),
-    /// a bottle a run.
-    pub(super) fn most_runs(&self, carried: &Inventory, checked: Option<&LeatherChecked>) -> u32 {
-        let count = |id: Id| to_hand(carried, id).map_or(0, |item| item.count());
-        let runs = match checked {
-            Some(LeatherChecked::Tan(_)) | None => 1,
-            Some(LeatherChecked::Make(_)) => {
-                let bottles = (self.all(Kind::Water).into_iter())
-                    .chain(self.all(Kind::Finish))
-                    .map(count)
-                    .min();
-                bottles.unwrap_or(MOST_RUNS)
-            }
+    /// hide tans once; as many makings as the leather, thread, metal and
+    /// bottles give, each by its own roll (`craft_panel::runs_in_a_row`).
+    pub(super) fn most_runs(
+        &self,
+        carried: &Inventory,
+        checking: &Checking,
+        checked: Option<&LeatherChecked>,
+    ) -> u32 {
+        let Some(first @ LeatherChecked::Make(_)) = checked else {
+            return 1;
         };
-        runs.clamp(1, MOST_RUNS)
+        let check = |left: &Inventory| self.check(left, checking).ok();
+        runs_in_a_row(carried.clone(), first, MOST_RUNS, check, |left, run| {
+            if let LeatherChecked::Make(run) = run {
+                use_up(left, run);
+            }
+        })
     }
 }

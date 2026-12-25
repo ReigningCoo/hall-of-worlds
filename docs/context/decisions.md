@@ -64,6 +64,75 @@ Going into a site makes each level it needs once, shared by everything that look
 - **Guards have no bows, slings, arrows or bottles,** as all they carry is destroyed.
 - **A shot lodged in a void creature falls to the ground** instead of being lost with it.
 
+## 2026-12-25: What stock and half-made things are worth
+
+Ingots, cloth, leather, planks and the rest of stock are valued with the few minutes of labour their own rows give, and a work piece with half an item's, as was meant: a Common kilogram of iron is 19 copper. Shops restock them a little sooner by the same figures.
+
+## 2026-12-25: A ready jewellery blank is worked again only by a new tool
+
+A blank worked further without finishing it takes only tools it hasn't had, each once, so a piece made in several goes is no better than one made in one. Finishing it may use any of them again. Blanks cast together each keep only their own row's work.
+
+## 2026-12-25: Amounts, stacks and trades (Claude's choices, for the owner to check)
+
+- **A step takes at most 5 litres of the water faced**, well over what any dish needs, and a dish's servings count its water only up to four times its food's weight: more makes larger servings, not more of them.
+- **Each of a stack goes into a dish at its own weight and quality**, where all used to count as the top one.
+- **What there is no ground for goes into the receive box**, such as something that doesn't fit on the world map or in the Hall. It used to be lost. A notice says so.
+- **A drink's open time only travels** (owner: it goes with it when poured). It doesn't grow in a vessel or bottle, water has none, and bottles stacked take the longest.
+- **Repeated tools count once for quality** (owner), in food made before too. A join keeps its extra half, once for each tool used. The chance still counts every step.
+- **Only what your own hireling would keep counts as given**, for what it lets you take in return.
+
+## 2026-12-25: Crafts and food in ordinary play (Claude's choices, for the owner to check)
+
+- **Meat, organs, fat and bones go into cooking by the gram**, in recipes and on the panel (a drop is 500 g of meat, 100 g of the rest). A recipe used to ask for whole cuts, which weigh anything. Older recipes' cuts are read as those weights.
+- **Resting raises a dish one step at most and spoiling lowers it one** (owner). A ferment that turned without a culture and food that has begun to decay count as spoiling, and both together cancel out.
+- **Curd is a fifth of its milk's weight**, the rest whey. Dough and grain keep water up to their own weight when it is drained, and a stock keeps all of it.
+- **A very rare fungus weighs a third of a rare one in daylight**, where it could never come up.
+- **A smith's weapon keeps the size asked for:** limits that size can't meet are refused before any metal is spent.
+- **A deadly poison isn't replaced by a milder dose of the same**, such as a second death cap's false recovery.
+- **An emptied cask keeps its toast.**
+
+## 2026-12-25: What things are made of (Claude's choices, for the owner to check)
+
+- **A garment is the usual make its cloth was weighed for**, however fine it comes out. Plated belts, gold thread and trailing tunics come only when the design asks for them: before, a fine roll could add them with nothing given for them.
+- **A design a poor piece can't hold is refused before anything is taken**, such as five settings on a Poor silver ring. It is judged at the least quality it could come out at, though luck might have made it better.
+- **A smith's weapon asked for within limits but at no size is Medium**, so limits never make it another kind.
+- **A coat's skirt matters more than its construction, and both more than its material,** where a style can't give all three.
+- **Mail under plate weighs as the plate's metal**, or as steel under what isn't metal.
+- **"Dragon Scale Coat", "Dragon Scale Half Armour", "Dragon Scale Full Armour":** a dragon scale set of scales says "Scale" once.
+- **Work with no tool of your own at a Loom or Spinning Wheel** wears nothing, and neither does a tool no better than the bench.
+
+## 2026-12-25: Items, armour and bonuses (Claude's choices, for the owner to check)
+
+- A weapon with its head at the side (an axe, some polearms) reaches as far as its haft, not haft and edge together, as blunt weapons already did. It also counts as shorter for how slow it is to swing. A spike on top isn't counted.
+- Footwear's and clothes' Speed, light and Darkvision fade as they wear, like their other good bonuses. What they ask of their wearer still doesn't change those three.
+- Taking less harm is a good bonus, so it shrinks on someone who doesn't meet what the item asks.
+- Yeast in a chest or wardrobe weakens by real time, as on the ground. Yeast already lying in one starts from when it is next looked at.
+
+## 2026-12-25: Quests and their words (Claude's choices, for the owner to check)
+
+- **A boss's step names it**: "Slay the orc Skarnak the Grey", not the creatures round it.
+- **The wilds round a town are "just outside town"**, not "in town".
+- **Whoever a quest brought home stays home** in the chain's later stories, pets too. Someone told of as dead or gone for good is never the one to walk home later: that is another relative.
+- **Each of a town's hidden ways down has a map chunk of its own.** Two share one only if there is no other land for it.
+- **The cook hands over the eggs, water and scroll once.** Taking the quest again teaches the recipe without another scroll.
+- **A hireling is hired from the day's board they were seen on.** Once the day has changed they have gone.
+- **Quest items can't be put in chests or other furniture.**
+- **In The Way Inn the Quest Log is that of the world the character came from**, and quests can be given up from there.
+
+## 2026-12-25: Crafting panels (Claude's choices, for the owner to check)
+
+- **The count's most is worked out run by run**, each rolled from the pieces then left as the server will, where it was guessed from the first run alone.
+- **A run shows what it really made.** Each run of several is rolled anew, so a later one may be another make than Start showed.
+- **An effect stays in a spell when taking it out would join the ones either side past nine**, as nothing holds more than nine in a row.
+- **Another kind in a design's dropdowns keeps every option it can still have.**
+- **Recipes name a fungus only as far as the reader knows it**, on the grid, in the written steps and as a ghost on the panel.
+- **A hireling is asked for a Dye once**, however many stacks of it are on the row: any of its own bottles of it will do.
+
+## 2026-12-25: Debug menu and build tools (Claude's choices, for the owner to check)
+
+- **Save Area is shown only in single player**, as no other server saves one. Dev Area is still offered where it is allowed, with no Saved Areas in its list.
+- **An arena scene with only a watcher runs until its tested mobs are all dead or time is up**, as it always has: a hunt that moves away from the watcher isn't over.
+
 ## 2026-12-25: Dark gates' look (Claude's choices, for the owner to check)
 
 The burning from the mithril outwards is the owner's.

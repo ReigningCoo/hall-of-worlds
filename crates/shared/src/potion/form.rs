@@ -225,6 +225,15 @@ impl Item {
         self.form = Some(ItemForm::Bottle(bottle));
     }
 
+    /// Bottles joined by `part`'s: the drink in them counts as open as long
+    /// as the longest open of the two (`GlassTime::opened_for`).
+    pub(crate) fn keep_older_glass(&mut self, part: &Item) {
+        let theirs = part.bottle().map_or(0, |bottle| bottle.glass.opened_for);
+        if let Some(ItemForm::Bottle(bottle)) = &mut self.form {
+            bottle.glass.opened_for = bottle.glass.opened_for.max(theirs);
+        }
+    }
+
     /// Its bottle, if it is one.
     pub fn bottle(&self) -> Option<&BottleForm> {
         match &self.form {

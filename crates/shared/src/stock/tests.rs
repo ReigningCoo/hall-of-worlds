@@ -165,3 +165,24 @@ fn glass_comes_in_a_colour_and_clay_in_a_body() {
         Err(Refused(Field::Material))
     );
 }
+
+#[test]
+fn what_is_made_comes_in_pieces_no_heavier_than_may_be() {
+    let form = StockForm {
+        stock: Stock::Thread,
+        ..piece(Material::Wool, 1805, Quality::Common, 1)
+            .stock()
+            .unwrap()
+            .clone()
+    };
+    let ids = &mut crate::id::stand_ins();
+    let made = new_pieces(&form, Quality::Rare, None, ids);
+    assert_eq!(made.iter().map(grams).collect::<Vec<_>>(), [1000, 805]);
+    assert!(
+        made.iter()
+            .all(|piece| piece.quality == Some(Quality::Rare))
+    );
+    assert_ne!(made[0].id, made[1].id);
+    let none = StockForm { grams: 0, ..form };
+    assert!(new_pieces(&none, Quality::Rare, None, ids).is_empty());
+}

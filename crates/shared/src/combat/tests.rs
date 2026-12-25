@@ -300,3 +300,32 @@ fn an_extra_natural_weapon_takes_its_turn_after_the_kinds_own() {
         Weapon::natural(Natural::Bite)
     );
 }
+
+#[test]
+fn an_axe_reaches_as_far_as_its_haft() {
+    use crate::blade::{Build, roll_blade};
+    use crate::item::{Item, ItemKind};
+    use crate::item_form::ItemForm;
+    let mut rng = Seed::new(5).rng();
+    for (family, kind) in [
+        (Family::Axe, ItemKind::Axe),
+        (Family::Sword, ItemKind::Sword),
+    ] {
+        let form = roll_blade(&mut rng, family, Quality::Common);
+        let handle = u32::from(form.handle);
+        let long = match form.build {
+            Build::Side => handle,
+            Build::Along => handle + u32::from(form.blade),
+        };
+        let item = Item {
+            form: Some(ItemForm::Blade(Box::new(form))),
+            ..Item::new(crate::id::Id::for_test(1), kind)
+        };
+        let weapon = Weapon::of(&item).expect("a weapon");
+        assert_eq!(
+            weapon.length_mm,
+            long * item.made.size.quarters() / 4,
+            "{family:?}"
+        );
+    }
+}

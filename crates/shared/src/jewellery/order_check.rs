@@ -1,13 +1,15 @@
 //! An order checked against what is carried and where (jewellery plan PR
 //! 3): both sides use it, the server before each run and when it lands.
-//! The rules themselves are `JewelWork::check`, `uses` and `plan_jewellery`.
+//! The rules themselves are `JewelWork::check`, `uses` and `plan_jewellery`,
+//! and a finished piece must be one that can be made at its planned quality.
 
 use super::{
-    JewelJob, JewelRefused, JewelStep, JewelUses, JewelWork, JewelleryOrder, Jewelshop,
-    plan_jewellery, uses,
+    JewelJob, JewelRefused, JewelStep, JewelUses, JewelWork, JewelleryOrder, Jewelshop, made_item,
+    plan_jewellery, row_histories, uses,
 };
-use crate::craft::{Draft, Planned, Quench, first_roll, roll_id};
-use crate::id::Id;
+use crate::craft::{Draft, FinishRefused, Planned, Quench, WorkHistory, first_roll, roll_id};
+use crate::creature::CreatureKind;
+use crate::id::{Id, stand_ins};
 use crate::item::{Inventory, Item};
 use crate::skill::Skills;
 
@@ -29,8 +31,8 @@ pub enum JewelOrderRefused {
 #[derive(Clone, Debug)]
 pub struct JewelChecked {
     pub draft: Option<Draft>,
-    /// What it is rolled from (`craft::roll_id`): the same item weighed here,
-    /// shown on the panel and made.
+    /// What it is rolled from (`craft::roll_id`, or a strand's own rolls): the
+    /// same item weighed here, shown on the panel and made.
     pub rolls: Id,
     pub steps: Vec<JewelStep>,
     /// The pieces in each row, the gems and the abrasive, as they are now:
@@ -51,6 +53,10 @@ pub struct JewelChecked {
     /// What it takes.
     pub uses: JewelUses,
     pub planned: Planned,
+    /// Each row's own history, for the blanks of a making not finished.
+    pub histories: [WorkHistory; 2],
+    /// Who works (`JewelWork::wearer`).
+    pub wearer: CreatureKind,
 }
 
 impl JewelChecked {
@@ -69,6 +75,7 @@ impl JewelChecked {
             heat: self.shop_heat,
             bench: self.bench,
             lapidary: self.lapidary,
+            wearer: self.wearer,
         })
     }
 
@@ -93,10 +100,37 @@ impl JewelChecked {
     }
 }
 
+/// Refuses a making whose design can't be kept to at its least quality, such
+/// as more settings than a poor ring can have; luck only makes it better,
+/// which only allows more.
+fn can_be_made(
+    work: &JewelWork,
+    job: &JewelJob,
+    used: &JewelUses,
+    planned: &Planned,
+    rolls: Id,
+) -> Result<(), JewelRefused> {
+    let JewelJob::Make {
+        finishing: true, ..
+    } = job
+    else {
+        return Ok(());
+    };
+    let done = (&planned.history, planned.quality);
+    let new_id = &mut stand_ins();
+    match made_item(work, job, used, done, work.wearer, rolls, None, new_id) {
+        Ok(_) => Ok(()),
+        Err(FinishRefused::Request(refused)) => Err(JewelRefused::Request(refused)),
+        Err(_) => Err(JewelRefused::DraftUnfit),
+    }
+}
+
 impl Inventory {
-    /// A carried piece named, if any: one of a stack, its top.
+    /// A carried piece named, if any: one of a stack, its top. Never one
+    /// worn: it is taken off first.
     fn jewel_piece(&self, id: Option<Id>) -> Result<Option<Item>, JewelOrderRefused> {
-        id.map(|id| self.carried_piece(id).map(Item::one_off))
+        let piece = |id| self.carried_piece(id).filter(|_| !self.is_worn(id));
+        id.map(|id| piece(id).map(Item::one_off))
             .map(|piece| piece.ok_or(JewelOrderRefused::NotCarried))
             .transpose()
     }
@@ -144,9 +178,12 @@ impl Inventory {
             self.jewel_piece(order.top)?,
             self.jewel_piece(order.bottom)?,
         );
+        // A strand cast before is weighed again by the rolls it was cast by.
+        let before = top.as_ref().and_then(Item::work);
+        let rolls = before.and_then(|work| work.rolls);
         let mut checked = JewelChecked {
             draft: order.draft,
-            rolls: roll_id(top.iter().chain(&bottom)),
+            rolls: rolls.unwrap_or_else(|| roll_id(top.iter().chain(&bottom))),
             steps,
             top,
             bottom,
@@ -165,15 +202,19 @@ impl Inventory {
                 history: Default::default(),
                 quality: crate::item::Quality::Common,
             },
+            histories: Default::default(),
+            wearer: self.creature,
         };
         let (job, rolls, used, planned) = checked
             .with_work(|work| {
                 let job = work.check()?;
                 let (rolls, used) = first_roll(checked.rolls, |rolls| uses(work, &job, rolls))?;
                 let planned = plan_jewellery(work, &job, skills);
+                can_be_made(work, &job, &used, &planned, rolls)?;
                 Ok((job, rolls, used, planned))
             })
             .map_err(JewelOrderRefused::Work)?;
+        checked.histories = checked.with_work(|work| row_histories(work, skills));
         checked.job = job;
         checked.rolls = rolls;
         checked.uses = used;

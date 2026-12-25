@@ -51,22 +51,20 @@ fn making<'a>(
 
 /// Makes a checked `making` at Common, with what it used.
 fn made(making: &Making) -> (Item, TailorUses) {
+    made_at(making, Quality::Common, Id::for_test(50))
+}
+
+/// Makes a checked `making` at this quality from work piece `id`, with what it
+/// used.
+fn made_at(making: &Making, quality: Quality, id: Id) -> (Item, TailorUses) {
     let product = making.check().unwrap();
     let skills = master();
-    let uses = uses(making, &product, Id::for_test(50), &skills).unwrap();
+    let uses = uses(making, &product, id, &skills).unwrap();
     let history = plan_making(making, &skills).history;
-    let (id, mut ids) = (Id::for_test(50), stand_ins());
+    let mut ids = stand_ins();
     let human = CreatureKind::Human;
     let item = make(
-        making,
-        &product,
-        &uses,
-        history,
-        Quality::Common,
-        human,
-        id,
-        None,
-        &mut ids,
+        making, &product, &uses, history, quality, human, id, None, &mut ids,
     )
     .unwrap();
     (item, uses)
@@ -250,6 +248,38 @@ fn offcuts_come_back_as_a_smaller_piece_of_the_same_cloth() {
 }
 
 #[test]
+fn offcuts_are_as_good_as_the_poorest_piece_cut() {
+    let tunic = draft(ItemKind::Tunic);
+    let quality = |quality| Item {
+        quality: Some(quality),
+        ..cloth(Material::Wool, 5_000, Textile::default())
+    };
+    let (fine, poor) = (quality(Quality::Epic), quality(Quality::Poor));
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let pieces = [&fine, &poor];
+    let making = making(&tunic, &row, &pieces, Some(&thread));
+    let (_, used) = made(&making);
+    let left = offcuts(&making, &used, Id::for_test(60)).unwrap();
+    assert_eq!(left.quality, Some(Quality::Poor));
+}
+
+#[test]
+fn a_making_takes_four_pieces_of_cloth_at_most() {
+    let tunic = draft(ItemKind::Tunic);
+    let wool = cloth(Material::Wool, 5_000, Textile::default());
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let check = |count: usize| {
+        let pieces = vec![&wool; count];
+        let making = making(&tunic, &row, &pieces, Some(&thread));
+        making.check().map(|_| ())
+    };
+    assert_eq!(check(MOST_CLOTH), Ok(()));
+    assert_eq!(check(MOST_CLOTH + 1), Err(MakeRefused::TooManyPieces));
+}
+
+#[test]
 fn every_product_finishes_from_a_plain_design() {
     for product in Product::all() {
         let fabric = match product.kind {
@@ -429,4 +459,26 @@ fn gold_thread_takes_gold() {
     assert_eq!(used.gold, GOLD_THREAD_GRAMS);
     let (item, _) = made(&golden);
     assert_eq!(gold_grams(&item), GOLD_THREAD_GRAMS);
+}
+
+/// However fine it comes out, a garment is the one its cloth was weighed for:
+/// never of more cloth than was cut, or with gold nobody gave.
+#[test]
+fn a_finer_garment_is_cut_as_its_cloth_was_weighed() {
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let thread = thread();
+    let linen = cloth(Material::Linen, 10_000, Textile::default());
+    let pieces = [&linen];
+    for kind in [ItemKind::Tunic, ItemKind::Shirt] {
+        let design = draft(kind);
+        let making = making(&design, &row, &pieces, Some(&thread));
+        for id in 50..80 {
+            let id = Id::for_test(id);
+            let (common, uses) = made_at(&making, Quality::Common, id);
+            let (fine, _) = made_at(&making, Quality::Legendary, id);
+            assert_eq!(fine.quality, Some(Quality::Legendary));
+            assert_eq!(fine.form, common.form, "{kind:?}");
+            assert_eq!((uses.gold, gold_grams(&fine)), (0, 0));
+        }
+    }
 }

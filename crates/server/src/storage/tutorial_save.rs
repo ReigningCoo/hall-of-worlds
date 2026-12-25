@@ -4,7 +4,7 @@
 //! minimap. Missing from older saves, which load it empty.
 
 use serde::{Deserialize, Serialize};
-use shared::tutorial::TutorialBook;
+use shared::tutorial::{InnQuest, TutorialBook};
 
 /// A character's tutorial as saved.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -18,6 +18,10 @@ pub struct TutorialSave {
     /// giving up the Room quest and taking it again gives nothing more.
     #[serde(default)]
     pub chest_filled: bool,
+    /// The quests whose handout (`Chapter::handout`) has been given: only ever
+    /// once each, as the chest.
+    #[serde(default)]
+    pub handed_out: Vec<InnQuest>,
 }
 
 impl TutorialSave {

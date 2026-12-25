@@ -18,7 +18,7 @@ Short notices that go by themselves (a snackbar), at the top middle of the windo
 
 ## Used by
 
-- `traps` (`Notify`).
+- `traps`, `trade` (`Notify`).
 
 ## Notes
 

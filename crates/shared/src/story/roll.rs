@@ -52,6 +52,21 @@ pub(super) fn relative(household: &Household, giver_index: u32, seed: Seed) -> M
     }
 }
 
+/// A relative other than `not`, and something else to the giver.
+pub(super) fn another_relative(
+    household: &Household,
+    giver_index: u32,
+    seed: Seed,
+    not: &Member,
+) -> Member {
+    let seed = seed.derive("another relative");
+    let tried = |n: i64| relative(household, giver_index, Seed::new(seed.at(&[n])));
+    (0..64)
+        .map(tried)
+        .find(|one| one.person != not.person && one.relation != not.relation)
+        .unwrap_or_else(|| tried(64))
+}
+
 /// Someone of `kind` from a household of their own, in `role`.
 pub(super) fn outsider(
     kind: CreatureKind,

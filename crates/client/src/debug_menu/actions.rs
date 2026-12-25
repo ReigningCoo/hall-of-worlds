@@ -77,6 +77,8 @@ pub(super) struct Facts {
     pub in_town: bool,
     pub world_time_open: bool,
     pub suns_and_moons_open: bool,
+    /// Whether the server is this game's own, the only one with Saved Areas.
+    pub own_server: bool,
     /// The debug tools this player may use: an entry needing another isn't
     /// shown.
     pub tools: DebugTools,
@@ -209,8 +211,12 @@ impl DebugAction {
     }
 
     /// Whether it is shown at all: only with permission for its tool, or for
-    /// Accounts, with something on its panel for this role.
+    /// Accounts, with something on its panel for this role. Save Area is only
+    /// for the game's own server, as nobody else's saves one.
     pub(super) fn is_permitted(self, facts: &Facts) -> bool {
+        if self == Self::SaveArea && !facts.own_server {
+            return false;
+        }
         match self.tool() {
             Some(tool) => facts.tools.may(tool),
             None => facts.accounts,

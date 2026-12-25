@@ -92,8 +92,9 @@ fn open_panel(
     dom: &mut Dom,
     commands: &mut Commands,
 ) {
+    let with = Benches::id_of(piece.at, piece.furniture.stands_on_furniture());
     if let Some(open) = &panel.0 {
-        if open.piece.at == piece.at {
+        if open.grid.with == with {
             dom.raise("bench/panel");
             return;
         }
@@ -105,13 +106,13 @@ fn open_panel(
     let entity = commands.spawn(document(&BENCH)).insert(top_strip()).id();
     dom.set("bench/panel", "title", &title(holder));
     dom.start_at("bench/panel", AT);
-    let tools = benches.0.get(&piece.at);
+    let tools = benches.held(&piece);
     let tools = tools.map(super::server::shown).unwrap_or_default();
     panel.0 = Some(OpenBench {
         piece,
         panel: entity,
         holder: None,
-        grid: StockGrid::new(Benches::id_of(piece.at), COLUMNS, &tools),
+        grid: StockGrid::new(with, COLUMNS, &tools),
     });
 }
 

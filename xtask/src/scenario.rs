@@ -110,8 +110,12 @@ pub(crate) fn words(line: &str) -> Vec<String> {
 }
 
 /// Builds the client with the debug API and starts it, as a development copy
-/// with its own data, waiting until its debug API answers.
+/// with its own data, waiting until its debug API answers. Refused while
+/// another game has the port, as every call would go to that one.
 pub(crate) fn start_game(root: &Path) -> Result<Child, String> {
+    if let Some(pid) = crate::api::answering() {
+        return Err(taken_by(pid));
+    }
     println!("==> Build: cargo build -p client --features debug-api");
     let built = Command::new(env::var("CARGO").unwrap_or_else(|_| "cargo".into()))
         .args(["build", "-p", "client", "--features", "debug-api"])
@@ -141,15 +145,38 @@ pub(crate) fn start_game(root: &Path) -> Result<Child, String> {
         .current_dir(root)
         .spawn()
         .map_err(|error| format!("Can't start {}: {error}", program.display()))?;
-    let began = Instant::now();
-    while !crate::api::answers() {
-        if began.elapsed() > START_WAIT {
+    match wait_for(&mut child) {
+        Ok(()) => Ok(child),
+        Err(error) => {
             let _ = child.kill();
+            let _ = child.wait();
+            Err(error)
+        }
+    }
+}
+
+/// Waits until `child`'s own debug API answers.
+fn wait_for(child: &mut Child) -> Result<(), String> {
+    let began = Instant::now();
+    loop {
+        match crate::api::answering() {
+            Some(pid) if pid == child.id() => return Ok(()),
+            Some(pid) => return Err(taken_by(pid)),
+            None => {}
+        }
+        if let Ok(Some(status)) = child.try_wait() {
+            return Err(format!("The game closed before it answered ({status})"));
+        }
+        if began.elapsed() > START_WAIT {
             return Err("The game's debug API never answered".into());
         }
         thread::sleep(Duration::from_millis(500));
     }
-    Ok(child)
+}
+
+/// What is said when another game has the debug API's port.
+fn taken_by(pid: u32) -> String {
+    format!("Another game (process {pid}) already answers on the debug API's port: close it first")
 }
 
 #[cfg(test)]

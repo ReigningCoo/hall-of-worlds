@@ -148,7 +148,7 @@ fn a_form_lays_out_its_steps_and_throws_greenware() {
         panic!("a forming");
     };
     assert!((1..9).contains(&sand), "a run's temper: {sand}");
-    assert!(bench.most_runs(&carried, Some(&checked)) > 1);
+    assert!(bench.most_runs((&carried, &town(), &Skills::default()), Some(&checked)) > 1);
     assert_eq!(step_seconds(&order, &Skills::default()).len(), 2);
     let away = check(&bench, &carried, &ShopNow::default());
     let refused = Unready::Refused(PotOrderRefused::NoTool(Tool::WedgingWire));
@@ -185,7 +185,10 @@ fn greenware_fires_with_a_green_lead_glaze() {
     assert_eq!(jug.kind, ItemKind::Vessel);
     let green = Glazing::Lead { green: true };
     assert_eq!(jug.finish(), Some(Finish::Glaze(green)));
-    assert_eq!(kiln.most_runs(&thrown, Some(&fired)), 1);
+    assert_eq!(
+        kiln.most_runs((&thrown, &town(), &Skills::default()), Some(&fired)),
+        1
+    );
     let order = kiln.order(1, &town(), &thrown).unwrap();
     let seconds = step_seconds(&order, &Skills::default());
     assert_eq!(seconds[0], Tool::Kiln.first_seconds() + DRYING_SECONDS);

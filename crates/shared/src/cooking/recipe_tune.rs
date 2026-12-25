@@ -7,7 +7,7 @@ use super::mix::{Foods, RoleMix};
 use super::recipe_layout::Placed;
 use super::{
     DishDef, IngredientDef, Ingredients, Portion, Role, Source, Tool, Usage, Wanted, Wetness,
-    is_liquid_food, is_seasoning, unit_grams,
+    is_liquid_food, is_seasoning, unit_grams, weighed_unit,
 };
 
 /// The millilitres of a liquid food a recipe counts as one step of it.
@@ -65,9 +65,13 @@ impl<'a> Chosen<'a> {
     /// As a recipe input waiting for its place.
     pub fn placed(&self) -> Placed {
         let starch = self.def.main == Some(Role::Starch);
+        let (foods, grams) = (self.foods.clone(), self.grams());
         match self.liquid {
-            true => Placed::liquid(self.foods.clone(), self.grams(), starch),
-            false => Placed::food(self.foods.clone(), self.count, self.grams(), starch),
+            true => Placed::liquid(foods, grams, starch),
+            false if weighed_unit(self.def.source).is_some() => {
+                Placed::weighed(foods, grams, starch)
+            }
+            false => Placed::food(foods, self.count, grams, starch),
         }
     }
 }

@@ -47,6 +47,11 @@ pub struct StockForm {
 }
 
 impl StockForm {
+    /// An ingot's metal when it is all one metal, not pattern-welded.
+    pub fn plain_ingot(&self) -> Option<Material> {
+        (self.stock == Stock::Ingot && self.pattern.is_none()).then_some(self.material)
+    }
+
     /// What it is called: "Iron Ingot", "Pattern-welded Steel Ingot", "Cow
     /// Suede", "Silk Velvet Cloth", "Wool Thread", "Oak Plank" (a Board),
     /// "Yew Stave", "Ash Shaft", "Sheep's Wool" (raw fibre).

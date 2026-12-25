@@ -314,13 +314,14 @@ fn an_old_source_loses_a_step_and_failing_makes_nothing() {
             steps: vec![retort(&[WATER])],
             at_bench: false,
         };
-        plan(&p, skills(0, 0, 0)).unwrap()
+        plan(&p, skills(4, 0, 0)).unwrap()
     };
-    // 12 ÷ 3 is 4: Common; old, Poor; a Powder is never old.
+    // Alchemy at 4% takes up to 12 steps. 12 ÷ 3 is 4: Common; old, Poor; a
+    // Powder is never old.
     assert_eq!(run(Form::Paste).quality, Some(Quality::Poor));
     assert_eq!(run(Form::Powder).quality, Some(Quality::Common));
     let planned = run(Form::Ointment);
-    assert_eq!(outcome(&planned, CERTAIN, 0), Outcome::Failed);
+    assert_eq!(outcome(&planned, planned.chance, 0), Outcome::Failed);
     let lucky = outcome(&planned, 0, 0);
     let made = Outcome::Made {
         product: planned.product.clone(),
@@ -383,4 +384,41 @@ fn moon_water_adds_an_exact_quarter() {
     // 1000 → 1250 → 13 (brewing's whole steps gave 12).
     let planned = plan(&process(steps), skills(9, 0, 0)).unwrap();
     assert_eq!(doses(planned.product.contents()), [(Stat::Strength, 13)]);
+}
+
+#[test]
+fn no_stat_passes_what_the_brewer_could_grind() {
+    let source = |form, step| {
+        let dose = Dose {
+            stat: Stat::Strength,
+            step,
+        };
+        Some(Stored {
+            form,
+            contents: Contents::new([dose]),
+        })
+    };
+    let strongest = |source, steps, skills| {
+        let process = Process {
+            source,
+            steps,
+            at_bench: false,
+        };
+        let planned = plan(&process, skills).unwrap();
+        doses(planned.product.contents())
+    };
+    // Untrained, 4 steps: a stronger Powder is read as that.
+    let made = strongest(
+        source(Form::Powder, 40),
+        vec![retort(&[WATER])],
+        skills(0, 0, 0),
+    );
+    assert_eq!(made, [(Stat::Strength, 4)]);
+    // An oil's boost after the grinding stops there too.
+    let oil = Liquid::Oil(Oil::Neutral);
+    for liquid in [oil, Liquid::Water(Water::Moon)] {
+        let steps = vec![retort(&[liquid])];
+        let made = strongest(source(Form::Powder, 4), steps, skills(0, 0, 0));
+        assert!(made.iter().all(|&(_, step)| step <= 4), "{made:?}");
+    }
 }

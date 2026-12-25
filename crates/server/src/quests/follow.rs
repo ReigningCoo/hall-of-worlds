@@ -4,6 +4,7 @@
 
 use shared::hall::GateCode;
 use shared::poi::ChunkPos;
+use shared::protocol::QuestAsk;
 use shared::quest::QuestId;
 use shared::world::WorldId;
 
@@ -30,6 +31,9 @@ pub(crate) struct Seen {
     hall: bool,
     /// A planet whose log they asked for this tick (`planet_log`).
     planet_log: Option<WorldId>,
+    /// What they asked in the inn this tick, for their own world to answer
+    /// (`from_inn`).
+    from_inn: Vec<QuestAsk>,
     /// The maps' quest dots, as last sent.
     pub(super) dots: DotsSeen,
     /// The signs over quest bosses in sight, as last sent.
@@ -59,6 +63,14 @@ impl Seen {
 
     pub(crate) fn ask_planet_log(&mut self, world: WorldId) {
         self.planet_log = Some(world);
+    }
+
+    pub(super) fn ask_from_inn(&mut self, ask: QuestAsk) {
+        self.from_inn.push(ask);
+    }
+
+    pub(super) fn take_from_inn(&mut self) -> Vec<QuestAsk> {
+        std::mem::take(&mut self.from_inn)
     }
 
     pub(crate) fn take_planet_log(&mut self) -> Option<WorldId> {

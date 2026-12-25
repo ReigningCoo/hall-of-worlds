@@ -149,7 +149,7 @@ fn smithing(
         "makes": makes,
         "chance": checked.as_ref().ok().map(|checked| checked.planned.chance),
         "seconds": checked.as_ref().ok().map(|checked| checked.seconds),
-        "most_runs": bench.most_runs(&carried.0, checked.as_ref().ok()),
+        "most_runs": bench.most_runs((&carried.0, &forge.0, &sheet.0.skills), checked.as_ref().ok()),
         "running": bench.running.as_ref().map(|running| running.started),
         "made": bench.made.as_ref().map(|item| format!("{:?} {}", item.quality, item.name())),
     }))

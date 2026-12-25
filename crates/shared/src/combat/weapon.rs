@@ -18,7 +18,8 @@ pub struct Weapon {
     pub family: Option<WeaponType>,
     /// What it weighs, in grams.
     pub grams: u32,
-    /// From the end of the handle to the tip, in millimetres, at its size.
+    /// From the end of the handle to the tip, in millimetres, at its size: an
+    /// axe's haft alone, as its edge runs down beside it (`BladeForm::length`).
     pub length_mm: u32,
     pub quality: Quality,
     /// How fine its metal is (`Material::tier`, 1 to 4).
@@ -69,12 +70,11 @@ impl Weapon {
     pub fn of(item: &Item) -> Option<Self> {
         match &item.form {
             Some(ItemForm::Blade(blade)) => {
-                let length = u32::from(blade.blade) + u32::from(blade.handle);
                 let family = WeaponType::Blade(blade.family);
                 Some(Self {
                     family: Some(family),
                     grams: item.total_weight(),
-                    length_mm: length * item.made.size.quarters() / 4,
+                    length_mm: blade.length() * item.made.size.quarters() / 4,
                     quality: item.quality.unwrap_or_default(),
                     metal_tier: blade.blade_metal.tier(),
                     pattern: patterned(item, blade.blade_metal),

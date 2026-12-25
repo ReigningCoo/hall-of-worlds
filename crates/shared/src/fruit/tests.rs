@@ -165,3 +165,17 @@ fn every_fruit_has_a_dev_choice() {
     );
     assert!(dev_fruit(None, crate::rng::Seed::new(1)).is_some_and(FruitDef::is_item));
 }
+
+#[test]
+fn what_is_cut_is_as_decayed_as_the_whole() {
+    use crate::durability::{Condition, FULL};
+    let mut whole = new_item(def("watermelon"), 1, Id::for_test(1), None);
+    whole.condition = Condition::new(4_000, FULL);
+    whole.decay.part = 7;
+    whole.decay.lying_since = Some(3);
+    let (eaten, rest) = cut(&whole, &mut stand_ins()).expect("whole");
+    for one in [eaten, rest.expect("servings left")] {
+        assert_eq!(one.condition, whole.condition);
+        assert_eq!((one.decay.part, one.decay.lying_since), (7, None));
+    }
+}

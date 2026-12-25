@@ -17,6 +17,10 @@ use super::words::{ended_words, refusal_words};
 use crate::common::{TradeSetting, Trading};
 use crate::connection::{FromServer, ToServer};
 use crate::inventory::{Carried, OpenCharacter};
+use crate::notices::Notify;
+
+/// What the notice says when something waits in the receive box.
+const RECEIVED: &str = "Something waits for you in the trade window";
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn read_server(
@@ -27,6 +31,7 @@ pub(super) fn read_server(
     carried: Res<Carried>,
     mut inventory: MessageWriter<OpenCharacter>,
     mut to_server: MessageWriter<ToServer>,
+    mut notify: MessageWriter<Notify>,
     mut commands: Commands,
 ) {
     for FromServer(message) in from_server.read() {
@@ -61,6 +66,14 @@ pub(super) fn read_server(
                 follow(&mut window, &mut trading, &carried);
             }
             ServerMessage::Trade(news) => {
+                // Something more in the receive box with the window closed,
+                // such as what there was no ground to put on.
+                if let TradeNews::Received(received) = news
+                    && window.document.is_none()
+                    && received.items.len() > window.received.len()
+                {
+                    notify.write(Notify(RECEIVED.to_owned()));
+                }
                 if hear_between(news, &mut window, &mut trading, &mut setting) {
                     follow(&mut window, &mut trading, &carried);
                     continue;

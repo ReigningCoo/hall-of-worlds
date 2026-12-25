@@ -118,6 +118,7 @@ pub(super) fn land_make(
         count: made.count(),
         quality: made.quality.unwrap_or(Quality::Common),
     };
+    hands.show_made(&made);
     hands.give(world, made);
     Some(told)
 }

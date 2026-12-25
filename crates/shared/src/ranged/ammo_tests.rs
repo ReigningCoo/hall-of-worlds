@@ -203,3 +203,37 @@ fn a_shot_comes_from_the_quiver_first_and_whole_arrows_before_broken() {
     );
     assert_eq!(ammo_to_use(&inventory, &weapon(Family::Crossbow)), None);
 }
+
+#[test]
+fn stones_move_between_stacks_in_a_full_pouch() {
+    let limits = StackLimits::default();
+    let stone = given(ItemKind::SlingShot, &RollRequest::NONE, 2).expect("made");
+    let inside = ItemKind::ShotPouch.def().container.expect("a holder");
+    let room = inside.max_total.expect("a limit") / stone.total_weight();
+    // Two stacks, together as heavy as the pouch holds: the first takes 5 more.
+    let first = limits.most_of(&stone) - 5;
+    let second = room - first;
+    assert!(second > 5);
+    let mut pouch = Item::new(id(1), ItemKind::ShotPouch);
+    for (n, count) in [(2, first), (3, second)] {
+        pouch.contents.push(crate::item::Placed {
+            item: Item {
+                id: id(n),
+                count,
+                ..stone.clone()
+            },
+            x: n as u8 - 2,
+            y: 0,
+            rotation: Rotation::None,
+        });
+    }
+    let mut inventory = Inventory::default();
+    let new_id = &mut crate::id::stand_ins();
+    inventory.give(pouch, limits, new_id).expect("room");
+    // From outside, not even one fits.
+    let other = Item { id: id(9), ..stone };
+    assert!(inventory.stack_room(&other, id(2), limits).is_err());
+    assert_eq!(inventory.stack_onto(id(3), id(2), limits, new_id), Ok(5));
+    let count = |n| inventory.find(id(n)).map(Item::count);
+    assert_eq!((count(2), count(3)), (Some(first + 5), Some(second - 5)));
+}

@@ -2,8 +2,10 @@ use super::*;
 use crate::fruit::{APPLE, Fruits, new_item};
 use crate::id::Id;
 use crate::item::{Item, ItemKind, Placed, Rotation};
+use crate::material::Material;
 use crate::poi::ChunkPos;
 use crate::quest::{QuestId, Slot};
+use crate::stock::{Stock, StockForm};
 
 fn apple(count: u32) -> Item {
     let def = Fruits::built_in().get(APPLE).expect("the apple");
@@ -106,4 +108,32 @@ fn every_kind_has_a_value() {
             assert!(each(&item) > 0, "{kind:?} is worth nothing");
         }
     }
+}
+
+/// A Common piece of stock.
+fn stock(material: Material, stock: Stock, grams: u32) -> Item {
+    let form = StockForm {
+        stock,
+        material,
+        source: None,
+        weave: None,
+        grams,
+        wood: None,
+        pattern: None,
+        textile: None,
+    };
+    crate::stock::new_item(form, Quality::Common, Id::for_test(7), None)
+}
+
+#[test]
+fn stock_is_worth_little_more_than_its_material() {
+    // Materials and labour (a twentieth of an item's 60 minutes), doubled
+    // for Common.
+    let labour = |percent: u64| BASE_MINUTES * percent / 100 * LABOUR_PER_MINUTE;
+    let iron = stock(Material::Iron, Stock::Ingot, 1000);
+    assert_eq!(each(&iron), 2 * (8_000 + labour(5)));
+    let oak = stock(Material::Oak, Stock::Plank, 3000);
+    assert_eq!(each(&oak), 2 * (3 * per_kg(Material::Oak) + labour(5)));
+    let work = ItemKind::WorkPiece.def().make_percent;
+    assert_eq!(work, crate::craft::WORK_LABOUR_PERCENT);
 }

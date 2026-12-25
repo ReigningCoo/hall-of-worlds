@@ -3,8 +3,8 @@
 //! together in the Crucible into bronze, brass or steel (the Found step).
 
 use super::{
-    AlloyRefused, MOST_FOLDS, SmithRefused, Step, alloy, alloyed_grams, metal_needs, steel,
-    waste_percent, welded,
+    AlloyRefused, MOST_FOLDS, SmithRefused, Step, alloy, alloyed_grams, metal_needs,
+    pattern::enough_stronger, steel, waste_percent, welded,
 };
 use crate::id::Id;
 use crate::item::{Item, MadeAt, Quality};
@@ -19,15 +19,18 @@ pub fn ingot_of(item: &Item) -> Option<(Material, u32)> {
     (stock.stock == Stock::Ingot && metal).then_some((stock.material, stock.grams))
 }
 
-/// Checks a weld: two plain ingots, a Weld step, folds within reason. A
-/// pattern-welded ingot is welded no further.
+/// The same of an ingot of one metal, which welding and alloying need.
+pub fn plain_ingot(item: &Item) -> Result<(Material, u32), SmithRefused> {
+    let plain = item.stock().and_then(StockForm::plain_ingot).is_some();
+    ingot_of(item)
+        .filter(|_| plain)
+        .ok_or(SmithRefused::NotIngot)
+}
+
+/// Checks a weld: two plain ingots, a Weld step, folds within reason, enough
+/// of the stronger metal. A pattern-welded ingot is welded no further.
 pub fn check_weld(a: &Item, b: &Item, steps: &[Step], folds: u8) -> Result<(), SmithRefused> {
-    let plain = |item: &Item| {
-        ingot_of(item).is_some() && item.stock().is_some_and(|stock| stock.pattern.is_none())
-    };
-    if !plain(a) || !plain(b) {
-        return Err(SmithRefused::NotIngot);
-    }
+    let (one, two) = (plain_ingot(a)?, plain_ingot(b)?);
     if !steps.contains(&Step::Weld) {
         return Err(SmithRefused::MissingStep(Step::Weld));
     }
@@ -37,9 +40,12 @@ pub fn check_weld(a: &Item, b: &Item, steps: &[Step], folds: u8) -> Result<(), S
     {
         return Err(SmithRefused::StepNotHere(stray));
     }
-    match folds <= MOST_FOLDS {
+    if folds > MOST_FOLDS {
+        return Err(SmithRefused::StepNotHere(Step::Weld));
+    }
+    match enough_stronger(one, two) {
         true => Ok(()),
-        false => Err(SmithRefused::StepNotHere(Step::Weld)),
+        false => Err(SmithRefused::TooLittleStronger),
     }
 }
 

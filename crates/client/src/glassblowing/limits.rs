@@ -54,7 +54,7 @@ pub(super) fn to_hand(carried: &Inventory, id: Id) -> Option<&Item> {
 
 /// Whether an item is an ingot of `metal`.
 fn ingot_of(item: &Item, metal: Material) -> bool {
-    (item.stock()).is_some_and(|stock| stock.stock == Stock::Ingot && stock.material == metal)
+    (item.stock()).is_some_and(|stock| stock.plain_ingot() == Some(metal))
 }
 
 /// What `id` counts as in a box, or why it can't go in one.

@@ -16,12 +16,17 @@ use super::Client;
 use super::pick_herb::{PICK_PRACTICE, pick_cost, pick_herb};
 use crate::ServerWorld;
 use crate::ids::new_id;
-use crate::sites::{keep_harvest, update_sight};
+use crate::sites::{keep_harvest, picked_by_another, update_sight};
 
 /// Harvests the plant at `(x, y)`, a herb patch, fruit plant, vegetable or fungus. Whether the
 /// client is still there, and what it cost.
 pub(super) fn pick(client: &mut Client, world: &mut ServerWorld, x: i64, y: i64) -> (bool, u32) {
     let visit = client.visit.as_ref();
+    if visit.is_some_and(|visit| picked_by_another(visit, world, x, y)) {
+        info!("Refused picking at ({x}, {y}): just picked by someone else");
+        let refused = ServerMessage::Pick(PickNews::Refused { x, y });
+        return (client.link.send(&refused), 0);
+    }
     let (stayed, cost) = if visit.is_some_and(|visit| visit.fruit_at(x, y).is_some()) {
         pick_fruit(client, world, x, y)
     } else if visit.is_some_and(|visit| visit.vegetable_at(x, y).is_some()) {

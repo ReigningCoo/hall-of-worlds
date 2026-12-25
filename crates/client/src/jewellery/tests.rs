@@ -233,3 +233,27 @@ fn a_cord_goes_in_the_join_with_no_steps_of_its_own() {
     alone[ornament].inputs.set(1, input(3, Kind::Cord));
     assert!(bench_ok(&alone).is_err());
 }
+
+#[test]
+fn the_bottom_rows_end_is_before_the_join() {
+    let mut bench = bench_of(&[
+        (Tool::Crucible, Row::Top),
+        (Tool::Pliers, Row::Top),
+        (Tool::Crucible, Row::Bottom),
+        (Tool::Hammer, Row::Bottom),
+    ]);
+    assert!(bench.at_end((Row::Bottom, 2), None));
+    assert!(bench.toggle_join(1));
+    assert!(bench.at_end((Row::Bottom, 2), None));
+    assert!(!bench.at_end((Row::Bottom, 1), None));
+    assert!(!bench.at_end((Row::Bottom, 3), None), "past the join");
+    // Counted without the step dragged.
+    let at = |bench: &Bench, row| bench.steps.iter().position(|s| s.row == row);
+    let moving = at(&bench, Row::Bottom);
+    assert!(bench.at_end((Row::Bottom, 1), moving));
+    assert!(!bench.at_end((Row::Bottom, 2), moving));
+    // The top row's is after the join.
+    assert!(bench.at_end((Row::Top, 2), None));
+    assert!(!bench.at_end((Row::Top, 1), None));
+    assert!(bench.at_end((Row::Top, 1), at(&bench, Row::Join)));
+}

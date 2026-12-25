@@ -5,7 +5,7 @@
 
 use super::*;
 use crate::combat::Weapon;
-use crate::craft::Draft;
+use crate::craft::{Draft, finish_seed};
 use crate::crafting_bench::new_tool;
 use crate::creature::{CreatureKind, Size};
 use crate::id::{Id, stand_ins};
@@ -68,7 +68,7 @@ fn draft(kind: ItemKind) -> Draft {
 
 fn blank(kind: ItemKind, metal: Material) -> Item {
     let ranks = (Default::default(), Quality::Common, Quality::Common);
-    shaped(&draft(kind), metal, 1500, ranks, Id::for_test(7), None)
+    shaped(&draft(kind), metal, 20_000, ranks, Id::for_test(7), None)
 }
 
 fn finish(kind: ItemKind, hilt: Hilt) -> SmithingOrder {
@@ -120,7 +120,7 @@ fn handle(item: &Item) -> Material {
 fn blades_are_smithed_of_any_metal_that_holds_an_edge() {
     for metal in [Material::Steel, Material::Bronze, Material::Mithril] {
         let seed = crate::craft::finish_seed(Id::for_test(1));
-        assert!(product_grams(&draft(ItemKind::Sword), metal, seed).is_some());
+        assert!(product_grams(&draft(ItemKind::Sword), metal, seed, CreatureKind::Human).is_some());
         let sword = made(
             ItemKind::Sword,
             &blank(ItemKind::Sword, metal),
@@ -133,7 +133,12 @@ fn blades_are_smithed_of_any_metal_that_holds_an_edge() {
     }
     let seed = crate::craft::finish_seed(Id::for_test(1));
     assert_eq!(
-        product_grams(&draft(ItemKind::Sword), Material::Tin, seed),
+        product_grams(
+            &draft(ItemKind::Sword),
+            Material::Tin,
+            seed,
+            CreatureKind::Human
+        ),
         None
     );
 }
@@ -253,4 +258,26 @@ fn a_pattern_welded_ingots_strength_is_carried_into_the_weapon() {
         &[],
     );
     assert_eq!(Weapon::of(&plain).unwrap().pattern, None);
+}
+
+/// A dagger asked to be longer than any dagger, at no size, is refused before
+/// its metal is used, never made a sword.
+#[test]
+fn limits_never_make_a_design_another_kind() {
+    let limits = Limits {
+        at_least_long: Some(8),
+        ..Limits::NONE
+    };
+    let request = RollRequest {
+        limits: Some(limits),
+        ..RollRequest::NONE
+    };
+    let asked = Draft::new(ItemKind::Dagger, None, request);
+    let smithed = super::trap::smith_draft(&asked).unwrap();
+    assert_eq!(smithed.size, Some(Size::Medium));
+    for id in 0..20 {
+        let seed = finish_seed(Id::for_test(id));
+        let grams = product_grams(&smithed, Material::Steel, seed, CreatureKind::Human);
+        assert_eq!(grams, None);
+    }
 }

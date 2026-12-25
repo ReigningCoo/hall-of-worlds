@@ -176,7 +176,9 @@ fn the_cook_gives_what_the_recipe_asks() {
                 assert!(*ml <= water, "{ml} ml asked, {water} ml given");
                 *ml = water;
             }
-            RecipeInput::Liquid { .. } => panic!("no milk or honey is given"),
+            RecipeInput::Liquid { .. } | RecipeInput::Weighed { .. } => {
+                panic!("no milk, honey or meat is given")
+            }
         }
     }
     // Every bottle poured in still makes the soup.

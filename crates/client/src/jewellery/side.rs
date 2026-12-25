@@ -87,7 +87,7 @@ fn press(
     let carried = &checker.carried.0;
     let skills = &checker.sheet.0.skills;
     let checked = checker.check(bench);
-    let most = workers.most(FORM, bench.most_runs(carried, checked.as_ref().ok()));
+    let most = workers.most(FORM, checker.most_runs(bench, checked.as_ref().ok()));
     if press_count(name, &mut bench.count, most) {
         return;
     }
@@ -147,7 +147,7 @@ pub(super) fn show_side(
     dom.set_text("jewellery/words", WORDS);
     dom.set_text("jewellery/where", where_words(&checker.shop.0));
     let checked = checker.check(&bench);
-    let most = workers.most(FORM, bench.most_runs(carried, checked.as_ref().ok()));
+    let most = workers.most(FORM, checker.most_runs(&bench, checked.as_ref().ok()));
     let theirs = bench.order(1, &checker.shop.0).is_ok();
     let running = (
         bench.is_running(),

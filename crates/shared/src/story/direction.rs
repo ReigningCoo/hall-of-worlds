@@ -1,11 +1,12 @@
-//! Which way a place lies from a town: eight ways, or here.
+//! Which way a place lies from a town: eight ways, here, or all round it.
 
 use serde::{Deserialize, Serialize};
 
 use super::offset;
 use crate::lang::Selector;
 
-/// One of the eight ways round the compass, or Here (the same spot).
+/// One of the eight ways round the compass, Here (the same spot, in town) or
+/// Outside (the land round the town).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Direction {
     North,
@@ -17,6 +18,8 @@ pub enum Direction {
     West,
     NorthWest,
     Here,
+    /// Just outside the town, any way: the wilds round it.
+    Outside,
     // New values go at the end: messages carry one by its place.
 }
 
@@ -25,7 +28,7 @@ const TAN_NUMERATOR: i128 = 408;
 const TAN_DENOMINATOR: i128 = 985;
 
 impl Direction {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::North,
         Self::NorthEast,
         Self::East,
@@ -35,11 +38,13 @@ impl Direction {
         Self::West,
         Self::NorthWest,
         Self::Here,
+        Self::Outside,
     ];
 
     /// The way from world map position `from` to `to`, on a planet `width`
-    /// points round (the near way round). Whole numbers only; a way exactly on
-    /// the line between two goes to the north, east, south or west one.
+    /// points round (the near way round); never Outside. Whole numbers only; a
+    /// way exactly on the line between two goes to the north, east, south or
+    /// west one.
     pub fn between(from: (i64, i64), to: (i64, i64), width: i64) -> Self {
         let (dx, dy) = offset(from, to, width);
         let (across, down) = (i128::from(dx).abs(), i128::from(dy).abs());
@@ -79,6 +84,7 @@ impl Selector for Direction {
             Self::West => "west",
             Self::NorthWest => "north-west",
             Self::Here => "here",
+            Self::Outside => "outside",
         }
     }
 }

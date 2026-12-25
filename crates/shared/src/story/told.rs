@@ -5,12 +5,12 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::Beat;
 use super::cast::{Carried, Cast, Role};
 use super::facts::{
     Errand, ItemCategory, Occasion, Reason, Remains, RewardPart, Season, Stake, TimeAgo, Weather,
 };
 use super::request::{Ask, Creatures, Destination, Place};
+use super::{Beat, Boss};
 use crate::rng::Seed;
 
 /// The facts a story is told with. Checkable ones come from the quest and
@@ -22,6 +22,9 @@ pub struct Facts {
     pub asks: Vec<Ask>,
     pub place: Option<Place>,
     pub creatures: Option<Creatures>,
+    /// The boss a step slays, for that step's words (`Cast::boss` is only
+    /// there when a beat tells of it).
+    pub boss: Option<Boss>,
     pub item: Option<ItemCategory>,
     /// The herb a gathering step names, by key (`quest::HerbAsk`): its items'
     /// words are then the herb written as an item (`${kind:herb:<key>}`).

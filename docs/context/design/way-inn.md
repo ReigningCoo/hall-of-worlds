@@ -117,7 +117,7 @@ A fixed chain teaches the game a step at a time. It is always optional, and it i
 
 - There is one book for the character, not one per planet, unlike every other quest list. The Quest Log shows it first on any planet, and it can be tracked like any quest.
 - Steps count only while their quest is under way, and in order. Each quest is handed in beside any Garrick, in any instance.
-- The cook hands over four eggs, five bottles of water and the scroll. The dish is Egg Drop Soup and not Boiled Egg, because a boiled egg needs 10 ml of water and water comes by the 100 ml bottle.
+- The cook hands over four eggs, five bottles of water and the scroll, once. Taking the quest again after giving it up, the character is only taught the recipe. The dish is Egg Drop Soup and not Boiled Egg, because a boiled egg needs 10 ml of water and water comes by the 100 ml bottle.
 - Talking is done by clicking or tapping the person, within two cells. Their panel holds their quests and, for those who sell rooms, a Rooms tab. This is unlike towns, where the door stands for the person.
 - "!" and "?" stand over Garrick, and over the cook or a barkeep when a step needs them. The minimap shows them as dots, as they move about.
 - The rewards are Claude's suggestions (first guess). A lantern is left out of the starting things: it is worth finding for oneself.

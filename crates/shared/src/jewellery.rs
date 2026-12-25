@@ -49,7 +49,7 @@ pub use options::{OPTIONS, request_for, tool_kinds};
 pub use order::JewelleryOrder;
 pub use order_check::{JewelChecked, JewelOrderRefused};
 pub use parts::{Main, Parts};
-pub use plan::{history_before, plan_jewellery, rolled};
+pub use plan::{history_before, plan_jewellery, rolled, row_histories};
 pub use rows::{Rows, split};
 pub use run::{
     CAST_WASTE_PERCENT, CHAIN_TIMES, DRAW_WASTE_PERCENT, ENGRAVE_WASTE_PERCENT, JEWEL_PRACTICE,
@@ -66,6 +66,8 @@ pub use tool::Tool;
 pub use uses::{JewelUses, blank_grams, is_cord, uses, usual};
 pub use work::{Heat, JewelJob, JewelRefused, JewelWork, Lane};
 
+#[cfg(test)]
+mod blanks_tests;
 #[cfg(test)]
 mod order_tests;
 #[cfg(test)]

@@ -106,8 +106,9 @@ pub fn try_make_item(
         ..Item::new(id, kind)
     };
     give_form_to(&mut item, size, seed, &order.request, new_id)?;
+    // Limits may have made it another kind than was ordered.
     item.set = (order.set && item.quality.is_some())
-        .then(|| SetPiece::fitting(kind, item.quality, id))
+        .then(|| SetPiece::fitting(item.kind, item.quality, id))
         .flatten();
     item.made.magical = order.magical && item.can_be_magical();
     item.favour = order.favour.filter(|_| worn);

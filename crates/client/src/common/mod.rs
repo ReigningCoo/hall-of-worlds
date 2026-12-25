@@ -135,7 +135,7 @@ pub use dungeon::CurrentDungeon;
 pub use fab::*;
 pub use facing::{FaceTowards, Facing, PlayerCone, PlayerField, PointedAtMap};
 pub use footfall::Footfall;
-pub use fungus_name::{fungus_key_name, fungus_name, item_name};
+pub use fungus_name::{fungus_key_name, fungus_name, item_name, kind_name};
 pub use graphics::*;
 #[cfg(test)]
 pub(crate) use group::tests::{led_group, member};

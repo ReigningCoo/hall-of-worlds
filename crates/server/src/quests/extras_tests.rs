@@ -83,3 +83,54 @@ fn a_slay_step_brings_extras_of_its_kind_until_there_are_enough() {
     let population = test.world.populations.0.get(&place).unwrap();
     assert_eq!(population.mobs.len(), before);
 }
+
+#[test]
+fn companions_and_escorts_are_not_among_those_to_slay() {
+    use crate::entities::Escortee;
+    use crate::entities::companion::Tie;
+    use shared::companion::{CompanionKind, Stance};
+    let mut test = TestClient::new();
+    let (quest, step, poi) = a_slay_quest(&mut test);
+    let Target::Poi {
+        hook: Hook::Kills(kind),
+        ..
+    } = quest.steps[step].target
+    else {
+        unreachable!()
+    };
+    let progress = Progress {
+        at: NOW,
+        counts: vec![0; quest.steps.len()],
+        ..Default::default()
+    };
+    let taken = &mut test.client.character.quests.taken;
+    taken.insert(quest.id, progress);
+    assert!(test_enter_poi(&mut test.client, &mut test.world, poi, 0));
+    quest_mobs(&mut test.client, &mut test.world);
+    let owner = test.client.entity_id();
+    let place = (SiteId::Poi(poi.chunk), 0);
+    // Only two of the kind are left, one tamed and one escorted.
+    let mobs = &mut test.world.populations.0.get_mut(&place).unwrap().mobs;
+    let mut left = 0;
+    mobs.retain(|mob| {
+        left += u32::from(mob.kind == kind);
+        mob.kind != kind || left <= 2
+    });
+    let mut theirs = mobs.iter_mut().filter(|mob| mob.kind == kind);
+    let (name, stance) = ("Rex".to_string(), Stance::Follow);
+    let pet = theirs.next().expect("one of the kind");
+    pet.tie_to(Tie::new(owner, CompanionKind::Pet, name.clone(), stance));
+    let escorted = theirs.next().expect("another");
+    escorted.escort_as(Escortee {
+        quester: owner,
+        quest: quest.id,
+        name,
+        following: true,
+    });
+    quest_mobs(&mut test.client, &mut test.world);
+    let mobs = &test.world.populations.0[&place].mobs;
+    let of_kind = mobs.iter().filter(|mob| mob.kind == kind).count() as u32;
+    let needed = quest.steps[step].count.unwrap();
+    // As many as if neither was there.
+    assert_eq!(of_kind - 2, needed.min(8));
+}

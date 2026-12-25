@@ -3,8 +3,7 @@
 //! quality of the one used: the kitchen's first, else the best carried);
 //! under it, the grid of places, each an empty place (`PlaceNode`) or a
 //! step's tool (`StepNode`, a join stretched over both rows, outlined as its
-//! tool) with its drop
-//! spaces under it (`SpaceNode`; a row's first step's start with the row's
+//! tool) with its drop spaces under it (`SpaceNode`; a row's first step's start with the row's
 //! source); and the culture's space. Drawn again whenever the process,
 //! what is carried, the skills, the kitchen or a drag's aim changes.
 
@@ -20,7 +19,8 @@ use super::drag::{BenchAim, Dragging};
 use super::ghost_space::{ghost_shown, source_missing_tip};
 use super::grid_nodes::{at, place_id, row_node, spaces_node, water_shown};
 use super::kitchen::{KitchenNow, Kitchens};
-use super::spaces::{ML_STEP, Place, SpaceIcons, in_place, places, tip};
+use super::reading::Naming;
+use super::spaces::{ML_STEP, Place, SpaceIcons, in_place, places, shown_count, tip};
 use crate::character::CharacterSheet;
 use crate::common::Wording;
 use crate::craft_panel::{space_shown, spawn_place, spawn_running, spawn_step, spawn_tool};
@@ -105,7 +105,7 @@ pub(super) fn draw_grid(
         kitchen,
         aim: &aim,
         icons: &icons,
-        lang: &wording.0,
+        naming: (&sheet.0.fungi, &wording.0),
     };
     for (canvas, tools, grid) in &canvases {
         commands.entity(canvas).despawn_related::<Children>();
@@ -128,7 +128,7 @@ struct Draw<'a> {
     kitchen: &'a KitchenNow,
     aim: &'a BenchAim,
     icons: &'a SpaceIcons,
-    lang: &'a shared::lang::Lang,
+    naming: Naming<'a>,
 }
 
 impl Draw<'_> {
@@ -137,7 +137,7 @@ impl Draw<'_> {
         parent.spawn(row_node()).with_children(|row| {
             for tool in Tool::ALL {
                 let to_hand = self.carried.has_cooking_tool(tool, self.kitchen.kitchen());
-                let tip = top_tip(tool, to_hand, self.lang);
+                let tip = top_tip(tool, to_hand, self.naming.1);
                 let marks = (ToolNode(tool), id("tool", tool.index()));
                 let edge = ToolEdge::of(self.kitchen.used_quality(tool, self.carried));
                 spawn_tool(row, tool_look(tool, edge, tip, self.icons), false, marks);
@@ -239,15 +239,14 @@ impl Draw<'_> {
             _ => 0,
         };
         let water = (faced > 0).then(water_shown);
-        let liquid = match place {
-            Place::Input(step, n) => (self.bench.steps.get(step))
-                .and_then(|s| s.inputs.get(n))
-                .is_some_and(|input| input.kind == Kind::Liquid),
-            _ => false,
+        let input = match place {
+            Place::Input(step, n) => self.bench.steps.get(step).and_then(|s| s.inputs.get(n)),
+            _ => None,
         };
+        let kind = input.map_or(Kind::Food, |input| input.kind);
         let stack = in_place(self.bench, place).and_then(|(id, n)| {
             let item = self.carried.find(id).or_else(|| self.kitchen.stored(id))?;
-            Some((item, if liquid { n / ML_STEP } else { n }))
+            Some((item, shown_count(kind, n)))
         });
         let stack = stack.or(water.as_ref().map(|item| (item, faced / ML_STEP)));
         let aimed = self
@@ -257,14 +256,21 @@ impl Draw<'_> {
             .map(|(_, ok)| ok);
         let filled = stack.is_some();
         let mut shown = space_shown(stack, self.icons.of(place), aimed.map(|ok| ok.is_ok()));
-        let mut words = tip(place).to_owned();
+        let mut words = match input {
+            Some(input) if kind == Kind::Weighed => format!("{} g. {}", input.amount, tip(place)),
+            _ => tip(place).to_owned(),
+        };
         if let (Place::Input(..), true) = (place, filled) {
             words.push_str(". Click or tap to take it out, or drag it to another box");
         }
         let aimed = aimed.map(|ok| ok.is_ok());
         if let Place::Ghost(step, n) = place
-            && let Some(ghost) =
-                ghost_shown((self.bench, self.carried), (step, n), aimed, self.icons)
+            && let Some(ghost) = ghost_shown(
+                (self.bench, self.carried),
+                (step, n),
+                aimed,
+                (self.icons, self.naming),
+            )
         {
             (shown, words) = ghost;
         }

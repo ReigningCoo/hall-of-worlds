@@ -304,6 +304,9 @@ fn a_pelican_circulates_a_powder_into_a_purer_one() {
     let mut test = TestClient::new();
     test.enter_a_castle();
     give(&mut test, Item::new(Id::for_test(95), ItemKind::Pelican));
+    // Skilled enough for 13 steps of a stat.
+    let alchemy = SkillId::find(shared::ability::ALCHEMY).unwrap();
+    test.client.sheet.skills.practise(alchemy, 100_000);
     // Aura 13 is Common (13 ÷ 3); circulated, 15 is Uncommon.
     let aura = Contents::new([Dose {
         stat: Stat::Aura,

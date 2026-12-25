@@ -2,9 +2,10 @@
 //! thousandth of a copper, `shared::value`), from its value and the rates.
 
 use super::Rates;
-use crate::item::ItemKind;
+use crate::item::{Item, ItemKind};
 use crate::shop::sells;
 use crate::site::BuildingKind;
+use crate::value::{each, total};
 
 /// What a shop pays for something it doesn't normally sell, as a share of
 /// what it would pay otherwise: after everything else (owner).
@@ -17,6 +18,19 @@ pub fn shop_pays(value: u64, rates: Rates, normally_sold: bool) -> u64 {
         true => pays,
         false => pays * NOT_SOLD_PERCENT / 100,
     }
+}
+
+/// What a shop of this kind pays for `item`, a whole stack of it if one, and
+/// all it holds: each thing by its own kind, whatever it lies in.
+pub fn shop_pays_for(item: &Item, rates: Rates, shop: BuildingKind) -> u64 {
+    let held = || item.contents.iter().map(|placed| &placed.item);
+    let inside: u64 = held().map(total).sum();
+    let own = each(item).saturating_sub(inside) * u64::from(item.count);
+    let paid = shop_pays(own, rates, normally_sold(shop, item.kind));
+    let rest = held().chain(&item.above);
+    paid + rest
+        .map(|item| shop_pays_for(item, rates, shop))
+        .sum::<u64>()
 }
 
 /// What a shop asks for something worth `value` (fine units): the same

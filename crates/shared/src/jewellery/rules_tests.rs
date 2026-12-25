@@ -62,7 +62,7 @@ const HOT: Heat = Heat {
     flame: true,
 };
 
-fn work<'a>(steps: &'a [JewelStep], draft: Option<&'a Draft>) -> JewelWork<'a> {
+pub(super) fn work<'a>(steps: &'a [JewelStep], draft: Option<&'a Draft>) -> JewelWork<'a> {
     JewelWork {
         draft,
         steps,
@@ -75,10 +75,11 @@ fn work<'a>(steps: &'a [JewelStep], draft: Option<&'a Draft>) -> JewelWork<'a> {
         heat: HOT,
         bench: true,
         lapidary: false,
+        wearer: CreatureKind::Human,
     }
 }
 
-fn top(tools: &[Tool]) -> Vec<JewelStep> {
+pub(super) fn top(tools: &[Tool]) -> Vec<JewelStep> {
     tools
         .iter()
         .map(|&tool| JewelStep::top(tool, None))
@@ -244,7 +245,7 @@ fn heat_and_the_crucible_first() {
     assert!(only_flame.serves(Tool::Blowpipe));
 }
 
-fn chain_and_pendant() -> Draft {
+pub(super) fn chain_and_pendant() -> Draft {
     let request = RollRequest {
         strand: Some(StrandKind::Chain),
         ornament: Some(OrnamentKind::Pendant),
@@ -327,12 +328,17 @@ fn a_blank_cast_alone_is_finished_later() {
         &chain,
         &job,
         &used,
-        (&planned.history, Quality::Common),
+        (&row_histories(&chain, &Skills::default()), Quality::Rare),
+        Id::for_test(10),
         None,
         &mut || ids(),
     );
     assert_eq!(made.len(), 1);
+    assert_eq!(made[0].quality, Some(Quality::Rare));
     let blank = made[0].work().unwrap();
+    assert_eq!(blank.materials, Quality::Common, "the ingot's");
+    assert_eq!(blank.history, planned.history);
+    assert_eq!(blank.rolls, Some(Id::for_test(10)), "as it was weighed");
     assert_eq!(blank.jewel, Some(Blank::Chain));
     assert_eq!(blank.name(), "Silver Chain");
     // A mount is cast alone, the top row empty.

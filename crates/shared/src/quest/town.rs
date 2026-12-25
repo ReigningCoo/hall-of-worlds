@@ -3,8 +3,6 @@
 //! givers' first quests and on standing, the town's own feeder, in a city its
 //! artifact line, and the bounties on bandit camps within its reach.
 
-use std::collections::{BTreeMap, BTreeSet};
-
 use super::area::{Candidate, candidates};
 use super::artifact_line::artifact_line;
 use super::bounty::camp_bounties;
@@ -26,10 +24,7 @@ pub fn town_quests(world: &QuestWorld, town: &Poi, buildings: &[BuildingLook]) -
     }
     let shops = shops_of(buildings);
     let candidates = town_candidates(world, town, false, &shops);
-    let mut claims = Claims {
-        taken: BTreeSet::new(),
-        uses: BTreeMap::new(),
-    };
+    let mut claims = Claims::default();
     let mut quests = Vec::new();
     for giver in givers(town, buildings) {
         for slot in 0..giver.slots {
@@ -48,7 +43,7 @@ pub fn town_quests(world: &QuestWorld, town: &Poi, buildings: &[BuildingLook]) -
     add_neighbour_needs(town, &mut quests);
     add_standing_needs(town, &mut quests);
     quests.extend(feeder_quest(world, town, buildings));
-    quests.extend(artifact_line(world, town, buildings));
+    quests.extend(artifact_line(world, town, buildings, &mut claims.hidden));
     quests.extend(camp_bounties(world, town, buildings));
     quests
 }

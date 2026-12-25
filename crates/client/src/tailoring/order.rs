@@ -7,13 +7,14 @@
 //! stacks first (every bottle named is emptied).
 
 use shared::id::Id;
-use shared::item::Inventory;
+use shared::item::{Inventory, Item};
 use shared::skill::Skills;
-use shared::tailoring::{TailorChecked, TailorJob, TailorRefused, TailoringOrder};
+use shared::tailoring::{MakeChecked, TailorChecked, TailorJob, TailorRefused, TailoringOrder};
 
 use super::bench::{Bench, Kind};
 use super::here::ShopNow;
 use super::limits::to_hand;
+use crate::craft_panel::{no_waste, runs_in_a_row, take_count, take_grams};
 
 /// The most runs one Start asks for.
 pub(super) const MOST_RUNS: u32 = 99;
@@ -55,6 +56,28 @@ fn with_more_alike(
             .filter(|&(id, _)| alike(id))
             .collect(),
         false => needed.to_vec(),
+    }
+}
+
+/// Takes what one making uses from what is carried, as the server does.
+fn use_up(carried: &mut Inventory, run: &MakeChecked) {
+    let used = &run.uses;
+    for (part, share) in run.cloth.iter().zip(&used.cloth) {
+        take_grams(carried, part, *share);
+    }
+    let trims = [
+        (&run.thread, used.thread),
+        (&run.fur, used.fur),
+        (&run.gold, used.gold),
+    ];
+    for (piece, grams) in trims {
+        if let Some(piece) = piece {
+            take_grams(carried, piece, no_waste(grams));
+        }
+    }
+    let potion = run.potion.as_ref().map(|&(_, id)| (id, 1));
+    for (id, count) in run.dye_stacks.iter().copied().chain(potion) {
+        take_count(carried, id, count);
     }
 }
 
@@ -107,14 +130,20 @@ impl Bench {
 
     /// The order shown to a hireling: as many bottles of each Dye as each run
     /// needs, however many the player has, its own pack checked by the
-    /// server.
+    /// server. Stacks of the same Dye are named once, as any of its own
+    /// bottles of it will do.
     pub(super) fn hireling_order(
         &self,
         count: u32,
         (carried, shop): (&Inventory, &ShopNow),
     ) -> Result<TailoringOrder, Unready> {
-        let dyes = every_bottle(self, carried).into_iter();
-        self.order_with(count, shop, dyes.map(|(id, _)| (id, u32::MAX)).collect())
+        let mut dyes: Vec<&Item> = Vec::new();
+        for (id, _) in every_bottle(self, carried) {
+            let dye = to_hand(carried, id);
+            dyes.extend(dye.filter(|dye| !dyes.iter().any(|named| named.looks_like(dye))));
+        }
+        let named = dyes.iter().map(|dye| (dye.id, u32::MAX)).collect();
+        self.order_with(count, shop, named)
     }
 
     /// The order and its check, naming only as many bottles of Dye as the
@@ -154,30 +183,34 @@ impl Bench {
     }
 
     /// How many runs what is carried is enough for, 1 to `MOST_RUNS`: a
-    /// process once (its pieces are used up whole); a making as many times
-    /// as its bottles last (the server stops when the cloth runs out).
-    pub(super) fn most_runs(&self, carried: &Inventory, checked: Option<&TailorChecked>) -> u32 {
-        let count = |id: Id| to_hand(carried, id).map_or(0, |item| item.count());
-        let runs = match checked {
-            None | Some(TailorChecked::Process(_)) => 1,
-            Some(TailorChecked::Make(made)) => {
-                let needed = &made.dye_stacks;
-                let every = every_bottle(self, carried);
-                let named = with_more_alike(needed, &every, carried);
-                let bottles = |stacks: &[(Id, u32)]| stacks.iter().map(|&(_, n)| n).sum::<u32>();
-                let dye_runs = match named.len() >= needed.len() && named != *needed {
-                    // All of one Dye: as often as its bottles last.
-                    true => Some(bottles(&named) / bottles(needed).max(1)),
-                    false => (needed.iter()).map(|&(id, n)| count(id) / n.max(1)).min(),
-                };
-                let single = (self.all(&[Kind::Water, Kind::Potion]).into_iter()).map(count);
-                dye_runs
-                    .into_iter()
-                    .chain(single)
-                    .min()
-                    .unwrap_or(MOST_RUNS)
-            }
+    /// process once (its pieces are used up whole); as many makings as the
+    /// cloth, thread, trims and bottles give, each by its own roll
+    /// (`craft_panel::runs_in_a_row`), only the Dyes the order will name
+    /// (`with_more_alike`) counted.
+    pub(super) fn most_runs(
+        &self,
+        (carried, shop, skills): (&Inventory, &ShopNow, &Skills),
+        checked: Option<&TailorChecked>,
+    ) -> u32 {
+        let Some(first @ TailorChecked::Make(made)) = checked else {
+            return 1;
         };
-        runs.clamp(1, MOST_RUNS)
+        let every = every_bottle(self, carried);
+        let named = with_more_alike(&made.dye_stacks, &every, carried);
+        let check = |left: &Inventory| {
+            let dyes: Vec<(Id, u32)> = (every_bottle(self, left).into_iter())
+                .filter(|(id, _)| named.iter().any(|(named, _)| named == id))
+                .collect();
+            if dyes.is_empty() && !named.is_empty() {
+                return None;
+            }
+            let order = self.order_with(1, shop, dyes).ok()?;
+            (left.check_tailoring(&order, &shop.tailorshop(), skills)).ok()
+        };
+        runs_in_a_row(carried.clone(), first, MOST_RUNS, check, |left, run| {
+            if let TailorChecked::Make(run) = run {
+                use_up(left, run);
+            }
+        })
     }
 }

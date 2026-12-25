@@ -192,7 +192,7 @@ fn a_sword_blank_is_shown_with_its_chance_and_steps_times() {
         seconds.iter().sum::<u32>(),
         checked.seconds.max(seconds.iter().sum())
     );
-    assert!(bench.most_runs(&carried, Some(&checked)) >= 1);
+    assert!(bench.most_runs((&carried, &town(), &skills()), Some(&checked)) >= 1);
     let away = bench.check(&carried, &SmithyNow::default(), &skills());
     assert!(away.is_err(), "hot steps need a forge");
 }

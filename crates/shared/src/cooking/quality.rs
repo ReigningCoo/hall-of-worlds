@@ -34,20 +34,29 @@ fn rank(quality: Quality) -> u64 {
     Quality::ALL.iter().position(|&q| q == quality).unwrap_or(1) as u64
 }
 
-/// Whole quality steps the sub-skills add: the steps (in halves) × the mean
-/// ∛ of the sub-skills used (each tool once) ÷ 10, rounded down once; so a
+/// The steps that count for quality, in halves: each tool once, however often
+/// it was used on the same thing (owner), and at most as many of its joins'
+/// extra halves as it has tools.
+fn counted_halves(history: &History) -> u32 {
+    let tools = history.roots.len() as u32;
+    (history.halves).min(2 * tools + history.joins().min(tools))
+}
+
+/// Whole quality steps the sub-skills add: the steps that count
+/// (`counted_halves`) × the mean ∛ of the sub-skills used (each tool once) ÷ 10, rounded down once; so a
 /// step at a sub-skill of 1 is a tenth of a step, as Alchemy's.
 pub fn skill_steps(history: &History) -> u32 {
     if history.roots.is_empty() {
         return 0;
     }
     let roots: u32 = history.roots.iter().map(|(_, root)| root).sum();
-    history.halves * roots / (history.roots.len() as u32 * 20)
+    counted_halves(history) * roots / (history.roots.len() as u32 * 20)
 }
 
 /// The least quality, what the preview shows: `ingredient_quality` moved by
-/// `balance` − `BALANCED_ROLES`, and by `skill_steps` only when `chance` is
-/// at least `CERTAIN`; Poor to Legendary, then at most `AWAY_CAP` unless
+/// `balance` − `BALANCED_ROLES`, by its intermediates' resting or spoiling
+/// (`History::rested_steps`), and by `skill_steps` only when `chance` is at
+/// least `CERTAIN`; Poor to Legendary, then at most `AWAY_CAP` unless
 /// worked at a hearth.
 pub fn least_quality(
     ingredients: Quality,
@@ -61,7 +70,8 @@ pub fn least_quality(
     } else {
         0
     };
-    capped(moved(ingredients, balance - BALANCED_ROLES + skill), heat)
+    let steps = balance - BALANCED_ROLES + history.rested_steps() + skill;
+    capped(moved(ingredients, steps), heat)
 }
 
 /// `quality`, at most `AWAY_CAP` unless worked at a hearth.

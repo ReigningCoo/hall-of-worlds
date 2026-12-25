@@ -1,10 +1,15 @@
 //! A run followed to its end, whichever way it ends.
 
 use shared::ability::Ability;
+use shared::id::Id;
+use shared::item::{Item, ItemKind, Quality};
 use shared::protocol::{Landed, ServerMessage};
 
 use super::Running;
 use super::follow::{Step, step};
+use super::made_plan::Plan;
+
+impl Plan for () {}
 
 const NOW: (Ability, f64) = (Ability::Pottery, 10.0);
 
@@ -71,4 +76,22 @@ fn a_run_ends_with_the_players_life() {
     after(&mut run, &started(Ability::Pottery), None);
     let killed = ServerMessage::Killed { permanent: false };
     assert_eq!(after(&mut run, &killed, None), Step::Over);
+}
+
+#[test]
+fn a_run_shows_what_the_server_says_it_made() {
+    let shown = Item::new(Id::for_test(1), ItemKind::Vest);
+    let mut really = Item::new(Id::for_test(2), ItemKind::Vest);
+    really.quality = Some(Quality::Epic);
+    let mut run = Running::asked(1.0, shown);
+    let made = ServerMessage::Made(Box::new(really.clone()));
+    let mut shown_now = None;
+    step(&mut run, &started(Ability::Pottery), NOW, &mut |_, _| None);
+    assert_eq!(step(&mut run, &made, NOW, &mut |_, _| None), Step::On);
+    let own = landed(Landed::Door { left: 1 });
+    step(&mut run, &own, NOW, &mut |_, planned| {
+        shown_now = planned.cloned();
+        Some(1)
+    });
+    assert_eq!(shown_now, Some(really));
 }

@@ -145,6 +145,24 @@ fn a_toasted_cask_ages_faster() {
 }
 
 #[test]
+fn a_toasted_cask_ages_as_fast_a_second_at_a_time() {
+    let mut slowly = started(&apple_juice());
+    if let Some(ItemForm::Cask(form)) = &mut slowly.form {
+        form.toast = crate::cask::Toast::Heavy;
+    }
+    passed(&mut slowly, 36 * DAY);
+    let mut at_once = slowly.clone();
+    let before = form(&slowly).time.aged;
+    for _ in 0..1000 {
+        passed(&mut slowly, 1);
+    }
+    passed(&mut at_once, 1000);
+    assert_eq!(slowly, at_once);
+    let percent = crate::cask::Toast::Heavy.ageing_percent();
+    assert_eq!(form(&slowly).time.aged - before, 1000 * percent / 100);
+}
+
+#[test]
 fn an_opened_drink_warns_once_then_turns_to_vinegar() {
     let mut cask = started(&apple_juice());
     passed(&mut cask, 36 * DAY);

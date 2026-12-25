@@ -74,6 +74,12 @@ impl<'a> HeldLauncher<'a> {
         }
     }
 
+    /// What one thrown weighs, in grams: the top of a stack (darts in a
+    /// shield's hollow), never all of it.
+    pub fn thrown_grams(&self) -> u32 {
+        self.item.top().own_weight()
+    }
+
     pub fn quality(&self) -> Quality {
         self.item.quality.unwrap_or_default()
     }

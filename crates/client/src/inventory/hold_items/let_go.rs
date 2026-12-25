@@ -86,7 +86,7 @@ pub(super) fn let_go_of(
         if let Some(gift) = over_gifts.0 {
             // Moved about in their grid: nothing to ask anyone.
             gave.write(GaveItem(gift));
-        } else if let Some(bench) = Benches::at_of(with) {
+        } else if let Some((bench, on_top)) = Benches::at_of(with) {
             // Off a crafting bench: only into what is carried, where the
             // server puts it (`crafting_bench`).
             let id = held.item.id;
@@ -94,7 +94,11 @@ pub(super) fn let_go_of(
                 super::super::hold::drop_move(&carried.0, held.item, aim)
                 && carried.0.add(item, to, x, y, rotation).is_ok()
             {
-                let take = BenchAsk::Take { bench, item: id };
+                let take = BenchAsk::Take {
+                    bench,
+                    on_top,
+                    item: id,
+                };
                 to_server.write(ToServer(ClientMessage::Bench(take)));
                 took.write(TookItem { with, item: id });
             }
@@ -229,7 +233,11 @@ pub(super) fn let_go_of(
                 _ if to == GROUND => ClientMessage::DropItem { item },
                 // Onto a crafting bench's panel: the server places, swaps or
                 // refuses it.
-                Some(bench) => ClientMessage::Bench(BenchAsk::Put { bench, item }),
+                Some((bench, on_top)) => ClientMessage::Bench(BenchAsk::Put {
+                    bench,
+                    on_top,
+                    item,
+                }),
                 None => ClientMessage::GiveItem { item, to },
             }));
             spent.write(SpentEnergy(cost));

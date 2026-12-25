@@ -91,3 +91,15 @@ fn ranged_attack_throws_from_the_hollow_with_no_dart_in_hand() {
         2
     );
 }
+
+#[test]
+fn a_dart_from_a_stack_is_thrown_by_its_own_weight() {
+    use crate::ranged::{HeldLauncher, draw_ms, loose};
+    let (one, five) = (darts(10, 1), darts(10, 5));
+    let alone = HeldLauncher::of(&one).unwrap();
+    let stacked = HeldLauncher::of(&five).unwrap();
+    assert_eq!(stacked.thrown_grams(), one.own_weight());
+    assert_eq!(draw_ms(&stacked, 50), draw_ms(&alone, 50));
+    let harm = |held| loose(held, None, 50).unwrap().shot.harm;
+    assert_eq!(harm(&stacked), harm(&alone));
+}

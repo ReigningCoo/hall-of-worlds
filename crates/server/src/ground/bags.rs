@@ -8,7 +8,7 @@ use shared::item::{Item, ItemKind};
 use shared::spot::Spot;
 
 use crate::ServerWorld;
-use crate::connections::Client;
+use crate::connections::{Client, hand_to_receive_box};
 use crate::storage::{LevelSave, SiteId};
 
 /// The bags on a level's ground: where each is, and what is in it, oldest first.
@@ -73,7 +73,9 @@ pub(crate) fn lay_at(bags: &mut Bags, at: Spot, items: impl IntoIterator<Item = 
 }
 
 /// Puts this on the ground by the player, as the newest in its bag. A new pile
-/// on the wilderness's ground gets the player an automatic map mark.
+/// on the wilderness's ground gets the player an automatic map mark. On no
+/// level (the world map, the Hall) there is no ground to put it on: it goes
+/// into the player's receive box.
 pub(crate) fn put_down(client: &mut Client, world: &mut ServerWorld, mut item: Item) {
     // Quest items are destroyed rather than left for anyone (owner): one on
     // its own, or any inside what is put down.
@@ -84,11 +86,10 @@ pub(crate) fn put_down(client: &mut Client, world: &mut ServerWorld, mut item: I
     let size = client.size();
     let logs = item.kind == ItemKind::Log;
     let Some((site, index, at)) = standing_at(client) else {
+        hand_to_receive_box(client, vec![item]);
         return;
     };
-    let Some(level) = level_mut(world, client) else {
-        return;
-    };
+    let level = world.site_mut(site).levels.entry(index).or_default();
     let started = drop_at(&mut level.ground, size, at, [item]);
     if let Some(pile) = started
         && site == SiteId::Wilderness

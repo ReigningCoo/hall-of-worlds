@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use super::RestClock;
 use crate::cooking::{Carried, Diet, Dish, DishForm, Dishes, History, Ingredients, Portion};
+use crate::durability::material_steps;
 use crate::item::{Item, Shape};
 use crate::item_form::ItemForm;
 
@@ -85,19 +86,6 @@ impl FoodForm {
     pub fn diet(&self, ingredients: &Ingredients) -> Diet {
         Diet::of(&self.portions, ingredients)
     }
-
-    /// What it brings to a row's source space when a later row starts from
-    /// it.
-    pub fn carried(&self) -> Carried {
-        let mut history = self.history.clone();
-        history
-            .rests
-            .extend(self.rest.as_ref().map(|rest| rest.kind));
-        Carried {
-            portions: self.portions.clone(),
-            history,
-        }
-    }
 }
 
 impl Item {
@@ -109,7 +97,24 @@ impl Item {
         }
     }
 
-    /// The same, to change.
+    /// What it brings to a row's source space when a later row starts from it,
+    /// if it is food: what it holds and what was done to it, and whether it has
+    /// since got better or worse than it was made, or decayed.
+    pub fn carried_food(&self) -> Option<Carried> {
+        let form = self.food()?;
+        let mut history = form.history.clone();
+        if let Some(rest) = &form.rest {
+            history.rests.push(rest.kind);
+            history.note_change(rest.base, self.quality.unwrap_or(rest.base));
+            history.spoiled |= material_steps(self.condition.now) > 0;
+        }
+        Some(Carried {
+            portions: form.portions.clone(),
+            history,
+        })
+    }
+
+    /// Its food form (`food`), to change.
     pub fn food_mut(&mut self) -> Option<&mut FoodForm> {
         match &mut self.form {
             Some(ItemForm::Food(food)) => Some(food),

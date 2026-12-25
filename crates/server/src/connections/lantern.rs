@@ -10,6 +10,7 @@ use shared::lantern::{FillRefused, fill};
 use shared::pour::pour_cost;
 
 use super::Client;
+use super::hands::change_one;
 use super::pour::{put_back, side};
 use crate::ServerWorld;
 
@@ -44,7 +45,8 @@ pub(super) fn fill_lantern(
 
 /// Fills by the rule: how many millilitres went in. The lantern is carried
 /// anywhere (held, tied or in a grid); the bottle is carried or lying in reach,
-/// as for pouring, and the top one of its stack comes back empty.
+/// as for pouring, and the top one of its stack comes back empty. Of a stack
+/// of lanterns, its top one is filled and given back on its own.
 fn filled(
     client: &mut Client,
     world: &mut ServerWorld,
@@ -57,11 +59,12 @@ fn filled(
         .ok_or("no such lantern is carried")?
         .clone();
     let source = side(client, world, bottle)?;
-    let done = fill(&found, source.stack.top()).map_err(words)?;
+    let done = fill(found.top(), source.stack.top()).map_err(words)?;
+    // The bottle first: it has been seen to be there, and only its oil goes in.
     if !put_back(client, world, &source, done.bottle) {
         return Err("the bottle can't be emptied there");
     }
-    if !client.inventory.replace_carried(done.lantern) {
+    if !change_one(client, world, lantern, |_| done.lantern) {
         return Err("the lantern can't be filled there");
     }
     Ok(done.ml)

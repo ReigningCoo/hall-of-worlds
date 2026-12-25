@@ -257,3 +257,15 @@ fn accent_is_the_second_colour_by_grams() {
     let mixed = [milk, eggs];
     assert_eq!(accent(&mixed, &history, ingredients), Some([240, 200, 90]));
 }
+
+#[test]
+fn more_water_makes_larger_servings_not_more() {
+    let stew = |ml| {
+        let beef = food(Source::Meat, "cattle", 400);
+        servings_of(&[beef, Portion::Water { ml }])
+    };
+    assert!(stew(1_200) > stew(0), "a real soup's water counts");
+    assert_eq!(stew(5_000), stew(1_200));
+    assert_eq!(stew(u32::MAX), stew(1_200));
+    assert_eq!(servings_of(&[Portion::Water { ml: 5_000 }]), 1);
+}

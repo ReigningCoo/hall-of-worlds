@@ -1,5 +1,6 @@
 use super::*;
 use crate::creature::CreatureKind;
+use crate::durability::{Condition, FULL};
 use crate::id::Id;
 use crate::item::{Item, ItemKind, Quality};
 use crate::item_form::{Field, ItemForm, Limits, RollRequest};
@@ -277,4 +278,19 @@ fn a_draft_asks_only_for_what_its_kind_takes() {
     assert!(draft.fits());
     let unfitting = Draft { request, ..draft };
     assert!(!unfitting.fits());
+}
+
+/// A stack is judged by its top, which is what is used.
+#[test]
+fn a_worn_top_lowers_its_stacks_quality_as_a_material() {
+    let mut stack = Item::new(Id::for_test(1), ItemKind::AnimalPart);
+    stack.quality = Some(Quality::Rare);
+    assert_eq!(least_material_quality([&stack]), Quality::Rare);
+    let mut worn = Item::new(Id::for_test(2), ItemKind::AnimalPart);
+    worn.quality = Some(Quality::Rare);
+    worn.condition = Condition::new(2_000, FULL);
+    let worse = worn.material_quality().unwrap();
+    assert!(worse < Quality::Rare, "{worse:?}");
+    stack.above.push(worn);
+    assert_eq!(least_material_quality([&stack]), worse);
 }

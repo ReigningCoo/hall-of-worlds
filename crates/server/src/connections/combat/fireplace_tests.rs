@@ -108,6 +108,7 @@ fn kindling_goes_in_the_basket() {
     assert!(matches!(told(&mut test), Some((_, false))), "cold");
     test.send(&[ClientMessage::Bench(BenchAsk::Put {
         bench: (6, 10),
+        on_top: false,
         item: Id::for_test(6),
     })]);
     let Some((Held::Fire(fireside), false)) = told(&mut test) else {
@@ -117,6 +118,7 @@ fn kindling_goes_in_the_basket() {
     assert_eq!(test.client.inventory.count_of(ItemKind::Kindling), 2);
     test.send(&[ClientMessage::Bench(BenchAsk::Put {
         bench: (6, 10),
+        on_top: false,
         item: Id::for_test(92),
     })]);
     assert_eq!(

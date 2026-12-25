@@ -116,8 +116,17 @@ fn do_action(
         Action::Pick { x, y } => connections::pick_herb::start_pick(client, world, x, y),
         Action::Picking { x, y } => connections::pick_herb::pick_now(client, world, x, y),
         Action::Bench(ask) => connections::bench::bench_act(client, world, ask, None),
-        Action::PutPart { bench, item, part } => {
-            let put = shared::protocol::BenchAsk::Put { bench, item };
+        Action::PutPart {
+            bench,
+            on_top,
+            item,
+            part,
+        } => {
+            let put = shared::protocol::BenchAsk::Put {
+                bench,
+                on_top,
+                item,
+            };
             connections::bench::bench_act(client, world, put, Some(part))
         }
         Action::Recipe(ask) => connections::recipe_book::answer(client, world, ask),

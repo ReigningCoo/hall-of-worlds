@@ -42,12 +42,21 @@ pub fn effectiveness(requirements: &[Requirement], attributes: &Attributes) -> u
 /// a stat, or more of one worse when higher: `Stat::worse_when_higher`).
 pub fn effective_bonuses(item: &Item, attributes: &Attributes) -> Vec<Bonus> {
     let factor = effectiveness(&item_requirements(item), attributes) * worn_factor(item) / FULL;
-    let mut bonuses = item_bonuses(item);
+    faded(item_bonuses(item), factor)
+}
+
+/// What this item gives as worn as it is, whoever wears it: as
+/// `effective_bonuses`, leaving out what it asks (`Inventory::worn_totals`).
+pub(crate) fn worn_bonuses(item: &Item) -> Vec<Bonus> {
+    faded(item_bonuses(item), worn_factor(item))
+}
+
+/// These with the good ones times the factor, the bad ones as they are.
+fn faded(mut bonuses: Vec<Bonus>, factor: u32) -> Vec<Bonus> {
     if factor < FULL {
         for bonus in &mut bonuses {
-            if !bonus.stat.worse_when_higher() {
-                bonus.amount = scaled(bonus.amount, factor);
-            }
+            let worse_when_higher = bonus.stat.worse_when_higher();
+            bonus.amount = scaled(bonus.amount, worse_when_higher, factor);
         }
     }
     bonuses
@@ -66,10 +75,16 @@ fn worn_factor(item: &Item) -> u32 {
     }
 }
 
-/// A good amount times the factor; a bad one as it is.
-fn scaled(amount: Amount, factor: u32) -> Amount {
+/// A good amount times the factor; a bad one as it is. Of a stat worse when
+/// higher (harm taken), less is good.
+fn scaled(amount: Amount, worse_when_higher: bool, factor: u32) -> Amount {
     let times = |milli: i32| {
-        if milli > 0 {
+        let good = if worse_when_higher {
+            milli < 0
+        } else {
+            milli > 0
+        };
+        if good {
             (i64::from(milli) * i64::from(factor) / i64::from(FULL)) as i32
         } else {
             milli

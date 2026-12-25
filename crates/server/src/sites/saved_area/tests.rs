@@ -175,3 +175,20 @@ fn bad_names_and_missing_files_are_refused() {
     assert!(refused(&enter(&mut test, "nothing", DevMobs::Default)));
     assert!(test.client.visit.is_some(), "still where they were");
 }
+
+/// Dev Area's panel asks for the list wherever it opens, so asking alone is
+/// never refused; saving and entering are only for the game's own player.
+#[test]
+fn others_see_none_and_can_neither_save_nor_enter() {
+    let folder = TestFolder::new();
+    let mut test = in_an_area(&folder);
+    assert!(!refused(&save(&mut test, "moat", false)));
+    let list = [ClientMessage::DevSavedArea(SavedAreaAsk::List)];
+    let own = news(&test.send(&list));
+    assert!(matches!(&own[..], [SavedAreaNews::List(areas)] if areas.len() == 1));
+    test.client.host = false;
+    let others = news(&test.send(&list));
+    assert!(matches!(&others[..], [SavedAreaNews::List(areas)] if areas.is_empty()));
+    assert!(refused(&save(&mut test, "other", false)));
+    assert!(refused(&enter(&mut test, "moat", DevMobs::Default)));
+}

@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use shared::id::Id;
 use shared::protocol::CharacterId;
+use shared::quest::{QuestId, Slot};
 use shared::world::WorldSeed;
 
 use super::*;
@@ -76,6 +77,15 @@ impl SaveBackend for MemoryBackend {
             .collect())
     }
 
+    fn quest_copies(&self, world: WorldId) -> Result<Vec<SiteId>, String> {
+        let saves = self.saves.lock().unwrap();
+        let copies = saves.keys().filter_map(|key| match key {
+            SaveKey::Site(of, site @ SiteId::Quest { .. }) if *of == world => Some(*site),
+            _ => None,
+        });
+        Ok(copies.collect())
+    }
+
     fn put_aside(&self, key: &SaveKey) -> Result<(), String> {
         self.broken.lock().unwrap().remove(key);
         self.saves.lock().unwrap().remove(key);
@@ -126,6 +136,26 @@ fn behaves_as_a_backend(queue: &SaveQueue) {
     assert!(queue.flush(SOON));
     assert_eq!(queue.read(&site_key(1)), Ok(None));
     assert!(queue.read(&site_key(2)).unwrap().is_some());
+
+    // Only quests' copies are listed, whether written yet or not.
+    let world = WorldSeed::new(5).id();
+    let copies = [(3, -4), (-70, 12)].map(|(x, y)| SiteId::Quest {
+        character: CharacterId(Id::for_test(1)),
+        quest: QuestId {
+            town: ChunkPos { x, y },
+            slot: Slot::Feeder,
+        },
+    });
+    for copy in copies {
+        queue.save(SaveKey::Site(world, copy), site(4));
+        let listed = queue.quest_copies(world).unwrap();
+        assert!(listed.contains(&copy), "{listed:?}");
+        assert!(queue.flush(SOON));
+    }
+    assert_eq!(queue.quest_copies(world).unwrap().len(), 2);
+    assert_eq!(queue.quest_copies(WorldSeed::new(6).id()), Ok(Vec::new()));
+    queue.remove(SaveKey::Site(world, copies[0]));
+    assert_eq!(queue.quest_copies(world), Ok(vec![copies[1]]));
 
     // A site saved after they all go stays.
     queue.remove(SaveKey::Sites(WorldSeed::new(5).id()));

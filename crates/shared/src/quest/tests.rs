@@ -292,3 +292,32 @@ fn a_poi_boss_has_one_tier_above_common() {
     }
     assert!(tiers.len() > 1, "more than one tier: {tiers:?}");
 }
+
+#[test]
+fn the_wilds_round_a_town_are_outside_it() {
+    use crate::story::{Direction, PlaceKind};
+    let world = TestWorld::new();
+    let mut outside = 0;
+    for (town, mut quests) in every_town(&world) {
+        // Mostly dailies gather there.
+        let buildings = buildings(&town);
+        for building in daily_givers(&town, &buildings) {
+            let daily = |day| daily_quest(&world.view(), &town, &buildings, building, day);
+            quests.extend((0..30).filter_map(daily));
+        }
+        for quest in &quests {
+            let Some(place) = &quest.story.facts.place else {
+                continue;
+            };
+            let kind = place.description.kind;
+            if place.direction == Direction::Here {
+                assert_eq!(kind, PlaceKind::Cellar, "{town:?}: {:?}", quest.id);
+            }
+            if place.direction == Direction::Outside {
+                assert_eq!(kind, PlaceKind::Wilds, "{town:?}: {:?}", quest.id);
+                outside += 1;
+            }
+        }
+    }
+    assert!(outside > 0);
+}

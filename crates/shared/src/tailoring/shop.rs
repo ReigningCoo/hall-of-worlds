@@ -2,7 +2,8 @@
 //! bench's tools before carried ones, then a town's virtual workshop's
 //! (every tool at Common, `crafting_bench::town_tailor_tools`); whether the
 //! work is at a Loom (wide cloth, the fancy weaves) or a Spinning Wheel
-//! (finer, quicker spinning), and whether a Vat there is heated.
+//! (finer, quicker spinning), each itself a Common Band Loom or Spindle
+//! there (owner), and whether a Vat there is heated.
 
 use super::{TailorStep, Tool};
 use crate::crafting_bench::Craft;
@@ -38,6 +39,23 @@ impl Tailorshop<'_> {
     pub fn wheel(&self) -> bool {
         self.craft == Some(Craft::SpinningWheel) || self.town
     }
+
+    /// Whether the bench itself serves as `tool`, at Common, with none on it
+    /// or carried (owner): a Loom as the Band Loom, a Spinning Wheel as the
+    /// Spindle.
+    pub fn serves_as(&self, tool: Tool) -> bool {
+        match tool {
+            Tool::BandLoom => self.loom(),
+            Tool::Spindle => self.wheel(),
+            _ => false,
+        }
+    }
+
+    /// Whether `step` was worked with a tool on the bench or carried, which
+    /// wears: not where the bench itself served and no tool was better.
+    pub fn wears_tool(&self, step: &TailorStep) -> bool {
+        !self.serves_as(step.tool) || step.quality > Some(Quality::Common)
+    }
 }
 
 /// The best quality among `items` serving as `tool`.
@@ -49,16 +67,20 @@ fn best<'a>(items: impl Iterator<Item = &'a Item>, tool: Tool) -> Option<Quality
 
 impl Inventory {
     /// The step `tool` makes here: the bench's best, else the best carried,
-    /// else a town's at Common; `None` if it is nowhere to hand.
+    /// else a town's at Common; never worse than the bench itself serving as
+    /// it (`Tailorshop::serves_as`); `None` if it is nowhere to hand.
     pub fn tailor_tool(&self, tool: Tool, shop: &Tailorshop) -> Option<TailorStep> {
-        let step = |quality| TailorStep { tool, quality };
-        if let Some(quality) = shop.bench.and_then(|tools| best(tools.iter(), tool)) {
-            return Some(step(Some(quality)));
-        }
-        let carried = self.stacks_where(|top| Tool::of_item(top) == Some(tool));
-        if let Some(quality) = best(carried.map(|(stack, _)| stack.top()), tool) {
-            return Some(step(Some(quality)));
-        }
-        shop.town.then(|| step(Some(Quality::Common)))
+        let on_bench = shop.bench.and_then(|tools| best(tools.iter(), tool));
+        let own = on_bench.or_else(|| {
+            let carried = self.stacks_where(|top| Tool::of_item(top) == Some(tool));
+            best(carried.map(|(stack, _)| stack.top()), tool)
+        });
+        let itself = shop.serves_as(tool).then_some(Quality::Common);
+        let towns = shop.town.then_some(Quality::Common);
+        let quality = own.max(itself).or(towns)?;
+        Some(TailorStep {
+            tool,
+            quality: Some(quality),
+        })
     }
 }

@@ -3,10 +3,12 @@
 
 use super::grid::{Input, flow};
 use super::size::{MOST_PORTIONS, joined};
+use super::strain::{drain, lose_whey};
 use super::{
     CookingSkills, Diet, Dish, Dishes, Heat, History, Ingredients, Portion, Process, Refused,
     Shape, Tool, balance, chance, classify, ingredient_quality, least_quality,
 };
+use crate::food::Rest;
 use crate::item::Quality;
 
 /// What one output (a step nothing takes on from) holds and what it is.
@@ -14,8 +16,9 @@ use crate::item::Quality;
 pub struct Output {
     /// The step it comes out of.
     pub step: usize,
-    /// Everything that went into it, sources' included, alike ones joined
-    /// (`size::joined`), at most `MOST_PORTIONS`.
+    /// What is left in it of everything that went in, sources' included, but
+    /// drained water and whey (`strain`), alike ones joined (`size::joined`),
+    /// at most `MOST_PORTIONS`.
     pub portions: Vec<Portion>,
     /// Its steps (this session's and its sources') and the sub-skills at
     /// them, for an intermediate to carry on.
@@ -82,8 +85,9 @@ pub fn plan(
     let outputs = (flow.ends.iter())
         .map(|&step| {
             // Each step goes on to one other at most, so each is gathered once.
-            let (portions, history, water) = gather(process, &flow.inputs, skills, step);
-            let portions = joined(portions);
+            let held = gather(process, &flow.inputs, (skills, ingredients), step);
+            let (history, water) = (held.history, held.water);
+            let portions = joined(held.all);
             let shape = Shape::of(&history, &portions, water, ingredients);
             let dish = classify(&portions, &shape, ingredients, dishes);
             let balance = balance(&portions, ingredients, &dish.wants(dishes));
@@ -94,16 +98,23 @@ pub fn plan(
                 chance,
                 process.heat,
             );
-            Output {
+            let mut output = Output {
                 step,
                 diet: Diet::of(&portions, ingredients),
-                portions,
+                portions: joined(held.left),
                 history,
                 dish,
                 balance,
                 quality,
                 water,
+            };
+            // Stock is what was drained, not what was left in the Sieve.
+            if held.drained > 0 && Rest::of(&output, ingredients) == Some(Rest::Stock) {
+                let ml = held.drained;
+                output.portions.push(Portion::Water { ml });
+                output.portions = joined(output.portions);
             }
+            output
         })
         .collect::<Vec<Output>>();
     let foodless = |out: &&Output| {
@@ -136,47 +147,89 @@ fn has_liquid(process: &Process, inputs: &[Vec<Input>], i: usize) -> bool {
         })
 }
 
-/// Everything that went into step `i` (its own portions after what it
-/// takes), the history so far (its steps and every one before it, with this
-/// cook's sub-skills, and its sources' histories), and the millilitres of
-/// water still in it: water taken on to anything but a Cauldron is drained.
+/// What a step holds, and what was done to it.
+#[derive(Default)]
+struct Gathered {
+    /// Everything that went into it (its own portions after what it takes),
+    /// for naming and judging it.
+    all: Vec<Portion>,
+    /// What is left of that: drained water and whey gone (`strain`).
+    left: Vec<Portion>,
+    /// Its steps and every one before it, with this cook's sub-skills, and its
+    /// sources' histories.
+    history: History,
+    /// The millilitres of water still in it: water taken on to anything but a
+    /// Cauldron is drained.
+    water: u32,
+    /// The millilitres its last step drained: a stock's.
+    drained: u32,
+}
+
+impl Gathered {
+    /// Takes on what a step before it, or a source, holds. A Sieve takes the
+    /// whey of milk that hasn't been through one.
+    fn take(&mut self, before: Gathered, tool: Tool) {
+        let Gathered {
+            all,
+            mut left,
+            history,
+            water,
+            ..
+        } = before;
+        if tool == Tool::Sieve && !history.tools.contains(&Tool::Sieve) {
+            lose_whey(&mut left);
+        }
+        self.all.extend(all);
+        self.left.extend(left);
+        self.history.merge(&history);
+        self.water += water;
+    }
+}
+
+/// What step `i` holds, from every step and source before it.
 fn gather(
     process: &Process,
     inputs: &[Vec<Input>],
-    skills: CookingSkills,
+    (skills, ingredients): (CookingSkills, &Ingredients),
     i: usize,
-) -> (Vec<Portion>, History, u32) {
+) -> Gathered {
     let step = &process.steps[i];
-    let mut portions = Vec::new();
-    let mut history = History::default();
-    let mut taken_water = 0;
+    let mut held = Gathered::default();
     for &input in &inputs[i] {
         match input {
             Input::Step(j) => {
-                let (before, past, water) = gather(process, inputs, skills, j);
-                taken_water += water;
-                portions.extend(before);
-                history.merge(&past);
+                let before = gather(process, inputs, (skills, ingredients), j);
+                held.take(before, step.tool);
             }
             Input::Source(row) => {
                 if let Some(Some(carried)) = process.sources.get(usize::from(row)) {
-                    taken_water += water_in(&carried.portions);
-                    portions.extend(carried.portions.iter().cloned());
-                    history.merge(&carried.history);
+                    let before = Gathered {
+                        all: carried.portions.clone(),
+                        left: carried.portions.clone(),
+                        history: carried.history.clone(),
+                        water: water_in(&carried.portions),
+                        drained: 0,
+                    };
+                    held.take(before, step.tool);
                 }
             }
         }
     }
-    portions.extend(step.portions.iter().cloned());
-    history.halves += step.halves();
-    history.tools.push(step.tool);
-    history.add_root(step.tool, skills.sub_root(step.tool));
-    let kept = if step.tool == Tool::Cauldron {
-        taken_water
-    } else {
-        0
-    };
-    (portions, history, kept + water_in(&step.portions))
+    if step.tool != Tool::Cauldron {
+        held.water = 0;
+        held.drained = drain(&mut held.left, ingredients);
+    }
+    let mut own = step.portions.clone();
+    if step.tool == Tool::Sieve {
+        lose_whey(&mut own);
+    }
+    held.left.extend(own);
+    held.all.extend(step.portions.iter().cloned());
+    held.water += water_in(&step.portions);
+    held.history.halves += step.halves();
+    held.history.tools.push(step.tool);
+    (held.history).add_root(step.tool, skills.sub_root(step.tool));
+    held
 }
 
 /// The millilitres of water in these portions.

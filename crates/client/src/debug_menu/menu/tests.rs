@@ -19,6 +19,7 @@ fn facts() -> Facts {
         in_town: false,
         world_time_open: false,
         suns_and_moons_open: false,
+        own_server: true,
         tools: DebugTools::every(),
         accounts: true,
     }

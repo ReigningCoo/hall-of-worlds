@@ -72,6 +72,7 @@ impl Hiring {
                 let hire = Hire {
                     town: board.town,
                     building: board.building,
+                    day: board.day,
                     slot,
                     share: self.share(),
                 };
@@ -86,13 +87,15 @@ impl Hiring {
         Some(Vec::new())
     }
 
-    /// A board told: kept, the one shown forgotten once they are gone. The
+    /// A board told: kept, the one shown forgotten once they are gone (all
+    /// of them on another day, when others have their slots). The
     /// first board shown at a door with no quests opens on Hirelings.
     pub(super) fn told(&mut self, board: Board, has_quests: bool) {
         if self.board.is_none() && !has_quests {
             self.tab = Tab::Hirelings;
         }
-        let here = |slot| board.hirelings.iter().any(|h| h.slot == slot);
+        let same_day = (self.board.as_ref()).is_none_or(|before| before.day == board.day);
+        let here = |slot| same_day && board.hirelings.iter().any(|h| h.slot == slot);
         if self.chosen.is_some_and(|slot| !here(slot)) {
             self.chosen = None;
         }

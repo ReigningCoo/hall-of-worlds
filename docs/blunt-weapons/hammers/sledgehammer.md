@@ -11,7 +11,7 @@ grand_parent: Blunt weapons
 
 ![Sledgehammer]({{ '/assets/blunt-weapons/sledgehammer.png' | relative_url }})
 
-A heavy, flat-faced steel head on a long haft, swung in both hands. A work tool, for now only used to fight. One of the [hammers and picks](./). No two are quite alike: this is what one usually is.
+A heavy, flat-faced steel head on a long haft, swung in both hands. A work tool: [Smithing](../../smithing)'s hot steps and peening in [repairs](../../durability) need one, and it can be fought with. One of the [hammers and picks](./). No two are quite alike: this is what one usually is.
 
 | | |
 | - | - |

@@ -25,6 +25,14 @@ pub(super) fn complete(
     (terms, size): (&ShopTerms, u8),
 ) -> bool {
     let made = world.made_now();
+    // Something sold may have been put on since it was put in the trade.
+    let comes_off = (trade.selling.iter()).all(|share| client.may_take_off(share.item));
+    if !comes_off {
+        debug!("Refused completing a trade: something sold won't come off");
+        return client.send_inventory()
+            && tell(client, TradeNews::Refused(Refusal::NotForSale))
+            && tell(client, TradeNews::State(trade));
+    }
     let done = complete_trade(
         &trade,
         &terms.stock,

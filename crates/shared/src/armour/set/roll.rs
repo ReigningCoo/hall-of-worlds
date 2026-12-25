@@ -15,6 +15,9 @@ use crate::rng::Rng;
 
 /// How many pieces are rolled for a location before the best of them is kept.
 const TRIES: usize = 40;
+/// The same for a coat's sleeves and skirt, which may be of a construction
+/// only 1 in 25 are.
+const COAT_TRIES: usize = 400;
 
 /// What the other pieces should be like: the torso's.
 #[derive(Clone, Copy)]
@@ -94,35 +97,39 @@ pub(crate) fn roll_around(
     });
     let arms = covers(L::Arms).then(|| {
         let roll = |rng: &mut Rng| arms::roll(rng, style, quality);
-        best(rng, roll, |form| {
+        let tries = match coat {
+            true => (COAT_TRIES, TOP + OF_A_PIECE),
+            false => (TRIES, TOP),
+        };
+        best_of(rng, tries, roll, |form| {
             let score = adopt(
                 form,
                 wanted,
                 |f| (&mut f.construction, &mut f.material, Some(&mut f.finish)),
                 |f| f.allowed(),
             );
-            if coat && form.construction != wanted.construction {
-                0
-            } else {
-                score
-            }
+            let same = form.construction == wanted.construction;
+            score + if coat && same { OF_A_PIECE } else { 0 }
         })
     });
     let waist = covers(L::Waist).then(|| {
         let roll = |rng: &mut Rng| waist::roll(rng, WaistKind::Armour, style, quality);
-        best(rng, roll, |form| {
+        let tries = match coat {
+            true => (COAT_TRIES, TOP + OF_A_PIECE + A_SKIRT),
+            false => (TRIES, TOP),
+        };
+        best_of(rng, tries, roll, |form| {
             let score = adopt(
                 form,
                 wanted,
                 |f| (&mut f.construction, &mut f.material, Some(&mut f.finish)),
                 |f| f.allowed(),
             );
+            let same = form.construction == wanted.construction;
             let skirt = form.piece == WaistPiece::Skirt;
-            if coat && (form.construction != wanted.construction || !skirt) {
-                0
-            } else {
-                score
-            }
+            score
+                + if coat && same { OF_A_PIECE } else { 0 }
+                + if coat && skirt { A_SKIRT } else { 0 }
         })
     });
     let hands = covers(L::Hands).then(|| {
@@ -207,17 +214,27 @@ pub(crate) fn with_back(torso: TorsoForm) -> TorsoForm {
 /// A score may change the piece it is given, which is what is kept.
 fn best<F: Copy>(
     rng: &mut Rng,
+    roll: impl FnMut(&mut Rng) -> F,
+    score: impl FnMut(&mut F) -> u8,
+) -> F {
+    best_of(rng, (TRIES, TOP), roll, score)
+}
+
+/// `best` of up to so many rolls, where so much is the most possible.
+fn best_of<F: Copy>(
+    rng: &mut Rng,
+    (tries, most): (usize, u8),
     mut roll: impl FnMut(&mut Rng) -> F,
     mut score: impl FnMut(&mut F) -> u8,
 ) -> F {
     let mut kept: Option<(u8, F)> = None;
-    for _ in 0..TRIES {
+    for _ in 0..tries {
         let mut form = roll(rng);
         let scored = score(&mut form);
         if kept.is_none_or(|(have, _)| scored > have) {
             kept = Some((scored, form));
         }
-        if scored >= TOP {
+        if scored >= most {
             break;
         }
     }
@@ -226,6 +243,13 @@ fn best<F: Copy>(
 
 /// The most a piece can score: the set's construction, material and finish.
 const TOP: u8 = 7;
+
+/// What a coat's sleeves or skirt score besides for being of its body's
+/// construction, and its waist piece for being a skirt: each counts before all
+/// that `adopt` scores, a skirt before the construction, so the best of the
+/// rest is kept where the style makes no such piece.
+const OF_A_PIECE: u8 = 8;
+const A_SKIRT: u8 = 16;
 
 /// Gives a piece the set's material, and its finish if it has one, where the piece
 /// still makes sense with them, and scores it: 4 for the material, 2 for the

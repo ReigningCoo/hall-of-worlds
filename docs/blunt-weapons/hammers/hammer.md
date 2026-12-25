@@ -11,7 +11,7 @@ grand_parent: Blunt weapons
 
 ![Hammer]({{ '/assets/blunt-weapons/hammer.png' | relative_url }})
 
-A small iron head on a short haft, with a claw, a wedge or a second face behind. A work tool, for now only used to fight. One of the [hammers and picks](./). No two are quite alike: this is what one usually is.
+A small iron head on a short haft, with a claw, a wedge or a second face behind. A work tool: [Smithing](../../smithing)'s hot steps and peening in [repairs](../../durability) need one, and it can be fought with. One of the [hammers and picks](./). No two are quite alike: this is what one usually is.
 
 | | |
 | - | - |

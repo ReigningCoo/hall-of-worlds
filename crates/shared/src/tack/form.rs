@@ -18,12 +18,13 @@ pub struct TackForm {
 }
 
 /// The leathers tack is rolled in.
-const LEATHERS: [Material; 3] = [Material::Leather, Material::BuffLeather, Material::Suede];
+pub const TACK_LEATHERS: [Material; 3] =
+    [Material::Leather, Material::BuffLeather, Material::Suede];
 
 /// `tack`'s form rolled from `seed`.
 pub fn roll_form(tack: Tack, seed: Seed) -> TackForm {
     let mut rng = seed.derive("tack").rng();
-    let leather = LEATHERS[rng.range_u64(0, LEATHERS.len() as u64) as usize];
+    let leather = TACK_LEATHERS[rng.range_u64(0, TACK_LEATHERS.len() as u64) as usize];
     TackForm { tack, leather }
 }
 

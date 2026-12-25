@@ -46,8 +46,8 @@ pub fn is_fur(item: &Item) -> bool {
         .is_some_and(|form| form.stock == Stock::Leather && form.material == Material::Fur)
 }
 
-/// Whether a piece is a Gold Ingot.
+/// Whether a piece is a Gold Ingot, gold all through.
 pub fn is_gold(item: &Item) -> bool {
     item.stock()
-        .is_some_and(|form| form.stock == Stock::Ingot && form.material == Material::Gold)
+        .is_some_and(|form| form.plain_ingot() == Some(Material::Gold))
 }

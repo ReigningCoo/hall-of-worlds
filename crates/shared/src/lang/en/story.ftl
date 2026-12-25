@@ -70,6 +70,7 @@ direction-south-west = south-west of town
 direction-west = west of town
 direction-north-west = north-west of town
 direction-here = in town
+direction-outside = just outside town
 
 distance-near = in sight of town
 distance-short = a short walk away

@@ -4,6 +4,8 @@
 //! by the city's seed. Each quest uses only shared hooks round its neighbour,
 //! so nothing is taken from that town's own quests.
 
+use std::collections::BTreeSet;
+
 use super::area::Candidate;
 use super::feeder::linked;
 use super::givers::quest_seed;
@@ -13,7 +15,7 @@ use super::plan::Plan;
 use super::template::plan;
 use super::town::town_candidates;
 use super::{Need, Quest, QuestId, QuestKind, QuestWorld, Requirement, Slot, Standing, givers};
-use crate::poi::{Poi, PoiKind};
+use crate::poi::{ChunkPos, Poi, PoiKind};
 use crate::rng::{Rng, Seed};
 use crate::site::{BuildingKind, BuildingLook};
 use crate::story::RewardPart;
@@ -27,11 +29,13 @@ const LONGEST: u64 = 7;
 const SET_ITEM_PERCENT: u64 = 50;
 
 /// `city`'s artifact line, first to last; empty for anything but a city, or
-/// a city with no road neighbours or no hidden way down near it.
+/// a city with no road neighbours or no hidden way down near it. `used`: the
+/// chunks its other quests' hidden ways down are in.
 pub(super) fn artifact_line(
     world: &QuestWorld,
     city: &Poi,
     buildings: &[BuildingLook],
+    used: &mut BTreeSet<ChunkPos>,
 ) -> Vec<Quest> {
     if city.kind != PoiKind::City {
         return Vec::new();
@@ -56,7 +60,7 @@ pub(super) fn artifact_line(
             plans.push(plan);
         }
     }
-    let Some(last) = plan_hidden(world, city, true, &mut rng) else {
+    let Some(last) = plan_hidden(world, city, true, used, &mut rng) else {
         return Vec::new();
     };
     plans.push(last);

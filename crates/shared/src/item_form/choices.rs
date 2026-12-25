@@ -178,10 +178,23 @@ pub fn choices(kind: ItemKind, quality: Quality, request: &RollRequest) -> Choic
             materials: crate::shield::main_materials(),
             ..Choices::default()
         },
+        // Straps' and cords' leathers, then tack's.
+        _ if kind.is_lace() => leathers(&crate::leatherwork::LACE_LEATHERS),
+        _ if crate::tack::Tack::of(kind).is_some() => leathers(&crate::tack::TACK_LEATHERS),
         _ => Choices::default(),
     };
     choices.limits = fields(kind).contains(&Field::Limits);
     choices
+}
+
+/// Only a material, one of `leathers`.
+fn leathers(leathers: &[Material]) -> Choices {
+    let mut materials = leathers.to_vec();
+    materials.sort();
+    Choices {
+        materials,
+        ..Choices::default()
+    }
 }
 
 /// Any liquid; effects only for a potion, or with no liquid asked for (0 an

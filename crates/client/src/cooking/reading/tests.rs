@@ -123,3 +123,16 @@ fn missing_kinds_are_found_wherever_they_are_written() {
     ];
     assert_eq!(missing_in(words, &missing), vec![1, 2]);
 }
+
+#[test]
+fn meat_is_written_by_weight() {
+    let lang = Lang::new(Language::English);
+    let mut recipe = joined();
+    recipe.steps[0].inputs = vec![RecipeInput::Weighed {
+        foods: vec![Wanted::One(Source::Meat, "cattle".to_owned())],
+        grams: 500,
+    }];
+    let lines = written(&recipe, &all_there(&recipe), &lang);
+    let start = "1. Take 500 g of ${kind:";
+    assert!(lines[0].words.starts_with(start), "{}", lines[0].words);
+}

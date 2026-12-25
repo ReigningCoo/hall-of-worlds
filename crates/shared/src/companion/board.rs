@@ -69,6 +69,9 @@ pub struct Board {
 pub struct Hire {
     pub town: ChunkPos,
     pub building: u16,
+    /// The day of the board they were chosen from (`Board::day`): on another
+    /// day someone else has that slot, so it is refused.
+    pub day: u64,
     /// Which of the day's board (`Hireling::slot`).
     pub slot: u8,
     /// The share of coins agreed, one of `SHARES`.

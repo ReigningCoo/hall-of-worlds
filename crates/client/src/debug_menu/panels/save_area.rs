@@ -1,7 +1,7 @@
 //! The Save Area panel (saved areas plan PR 4): a name, in the wilderness the
 //! square's size, and Save, which saves the place the player is in as a Saved
 //! Area (`SavedAreaAsk::Save`). A name already used asks "Save over?" first;
-//! what the server says comes as a notice (`dev_tools`).
+//! what the server says comes as a notice (`saved_areas.rs`).
 
 use bevy::prelude::*;
 use shared::saved_area::{DEFAULT_SQUARE, SQUARE_SIZES, SavedArea};

@@ -57,6 +57,9 @@ pub(super) fn follow_held(client: &mut Client, world: &ServerWorld) -> bool {
         .collect();
     changed |= !gone.is_empty();
     gone.iter().for_each(|&item| dealing.asked.take_back(item));
+    if let Some(gear) = &gear {
+        changed |= dealing.asked.drop_inside(gear);
+    }
     changed
 }
 
@@ -89,7 +92,7 @@ pub(super) fn ask(
             .ok_or(Refusal::NoRoom)?,
     };
     asked.ask(offer, &gear)?;
-    let given = given_worth(client, &dealing);
+    let given = given_worth(client, world, &dealing);
     crate::companions::may_trade(client, dealing.with, given, asked_worth(&asked, &gear))?;
     let dealing = client.trade.dealing.as_mut().expect("checked above");
     dealing.asked = asked;
@@ -105,12 +108,18 @@ pub(super) fn unask(client: &mut Client, item: Id) {
     }
 }
 
-/// What the client offers in `dealing` is worth in copper.
-pub(super) fn given_worth(client: &Client, dealing: &Dealing) -> u64 {
-    (dealing.side.offers.iter())
-        .filter_map(|offer| client.inventory.share_of(offer.share()))
-        .map(|item| copper_worth(&item))
-        .sum()
+/// What the client offers its own hireling in `dealing` is worth in copper:
+/// coins, and only those things it would keep, given one after another.
+pub(super) fn given_worth(client: &Client, world: &ServerWorld, dealing: &Dealing) -> u64 {
+    let offered =
+        (dealing.side.offers.iter()).filter_map(|offer| client.inventory.share_of(offer.share()));
+    let (coins, gifts): (Vec<Item>, Vec<Item>) =
+        offered.partition(|item| item.kind.coin_value().is_some());
+    let place = client.visit.as_ref().map(|visit| visit.population());
+    let kept = place.map_or(Vec::new(), |place| {
+        world.would_keep(place, dealing.with, gifts)
+    });
+    coins.iter().chain(&kept).map(copper_worth).sum()
 }
 
 /// What is asked on `asked` of a hireling holding `gear` is worth in copper.

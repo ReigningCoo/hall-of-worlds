@@ -3,6 +3,7 @@ use crate::cask::CaskSize;
 use crate::fruit::{FruitDef, Fruits};
 use crate::item::Quality;
 use crate::material::Material;
+use crate::potion::Liquid;
 use crate::vegetable::{VegetableDef, Vegetables};
 
 fn fruit(key: &str) -> &'static FruitDef {
@@ -184,4 +185,35 @@ fn opened_juice_turns_to_a_wild_cider() {
     assert_eq!(cider.kind, DrinkKind::Cider);
     assert_eq!(cider.strength, 58);
     assert_eq!(wild_cider(fruit("apple"), 0), None);
+}
+
+#[test]
+fn vinegar_poured_in_makes_a_drink_poorer_then_vinegar() {
+    let wine = |quality| Drink {
+        base: Base::Fruit("grape".into()),
+        strength: 120,
+        sweetness: Sweetness::Dry,
+        quality,
+        vinegar: 0,
+    };
+    let quality = |liquid: &Liquid| match liquid {
+        Liquid::Drink(drink) => Some(drink.quality),
+        _ => None,
+    };
+    let rare = |ml, vinegar| quality(&wine(Quality::Rare).with_vinegar(ml, vinegar));
+    assert_eq!(rare(9000, 1000), Some(Quality::Rare), "a tenth");
+    assert_eq!(rare(8900, 1100), Some(Quality::Uncommon));
+    assert_eq!(rare(6500, 3500), Some(Quality::Common), "a quarter more");
+    assert_eq!(rare(5000, 5000), None, "half is all vinegar");
+    let poor = wine(Quality::Poor).with_vinegar(8000, 2000);
+    assert_eq!(poor.name(), "Wine Vinegar", "nothing poorer than Poor");
+    // Little by little comes to the same as at once.
+    let mut liquid = Liquid::Drink(Box::new(wine(Quality::Rare)));
+    for poured in 0..20 {
+        let Liquid::Drink(drink) = liquid else {
+            panic!("still wine")
+        };
+        liquid = drink.with_vinegar(7000 + poured * 100, 100);
+    }
+    assert_eq!(quality(&liquid), Some(Quality::Uncommon));
 }

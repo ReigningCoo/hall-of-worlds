@@ -42,3 +42,25 @@ fn dev_tools_set_learn_forget_and_clear_skills() {
     assert!(change(&mut test, DevSkills::Clear).is_empty());
     assert!(change(&mut test, DevSkills::Ask).is_empty());
 }
+
+#[test]
+fn what_is_set_counts_as_used_now() {
+    let mut test = TestClient::new();
+    let played = 100 * shared::skill::HOUR;
+    test.client.activity.played = played;
+    let leaf = SkillId::all()
+        .find(|id| id.children().is_empty() && id.rust().disuse_after.is_some())
+        .expect("one that rusts by disuse");
+    let set = DevSkills::Set {
+        skill: leaf,
+        percent: 50,
+    };
+    for dev in [set, DevSkills::Learn(leaf), DevSkills::SetAll(30)] {
+        test.client.sheet.skills = Skills::default();
+        change(&mut test, dev);
+        let skills = &mut test.client.sheet.skills;
+        let before = skills.percent(leaf);
+        assert!(before > 0 && !skills.rust(played));
+        assert_eq!(skills.percent(leaf), before);
+    }
+}

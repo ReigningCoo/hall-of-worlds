@@ -1,4 +1,5 @@
-//! Pieces of stock: making one, joining two, and taking grams off one.
+//! Pieces of stock: making one, or as many as its grams need, joining two,
+//! and taking grams off one.
 
 use super::StockForm;
 use crate::id::Id;
@@ -12,6 +13,29 @@ pub fn new_item(form: StockForm, quality: Quality, id: Id, made_at: Option<MadeA
     item.made_at = made_at;
     item.form = Some(ItemForm::Stock(form));
     item
+}
+
+/// New stock of `form`, in pieces of at most `Stock::most_grams`, all but the
+/// last as heavy as they may be; none of 0 g. Each piece's id from `new_id`.
+pub fn new_pieces(
+    form: &StockForm,
+    quality: Quality,
+    made_at: Option<MadeAt>,
+    new_id: &mut impl FnMut() -> Id,
+) -> Vec<Item> {
+    let most = form.stock.most_grams();
+    let mut left = form.grams;
+    let mut pieces = Vec::new();
+    while left > 0 {
+        let grams = left.min(most);
+        left -= grams;
+        let form = StockForm {
+            grams,
+            ..form.clone()
+        };
+        pieces.push(new_item(form, quality, new_id(), made_at));
+    }
+    pieces
 }
 
 /// Whether `adding` could join `piece`, one piece of stock becoming one: both

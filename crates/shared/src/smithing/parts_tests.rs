@@ -26,7 +26,8 @@ fn made(draft: &Draft, metal: Material, shaping: &[Step], finishing: &[Step]) ->
     assert_eq!(check_shaping(blank, shaping), Ok(()));
     assert_eq!(check_finishing(blank, metal, finishing, None), Ok(()));
     let piece_id = Id::for_test(50);
-    let grams = product_grams(draft, metal, finish_seed(piece_id)).expect("weighs");
+    let grams =
+        product_grams(draft, metal, finish_seed(piece_id), CreatureKind::Human).expect("weighs");
     let rows: Vec<SmithStep> = (shaping.iter())
         .map(|&step| SmithStep {
             step,

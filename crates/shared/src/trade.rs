@@ -7,7 +7,8 @@
 //! - Shops buy at 50% of an item's value (`shared::value`) and sell at 150%,
 //!   town standing and the Trading skill each moving both by up to 25%
 //!   (`Rates`); what a shop doesn't normally sell it pays a further 50% less
-//!   for (`price.rs`).
+//!   for (`price.rs`), each thing in a bag by its own kind. It always keeps
+//!   at least 5% each way (owner).
 //! - Coins are paid and change given automatically on completing, highest
 //!   coins first, over the carry limit if need be (`item::inventory::pay`).
 //!   Paying more than is due is a tip, less is haggling (`settle.rs`).
@@ -41,8 +42,8 @@ pub use bar::{BAR_SHOP, bar_menu};
 pub use between::{Between, Offer, SIDE_CELLS, Side, for_trade};
 pub use buying::{BUYING_COLUMNS, BUYING_ROWS, BoxPlace};
 pub use complete::{Completed, complete};
-pub use price::{NOT_SOLD_PERCENT, normally_sold, shop_asks, shop_pays};
-pub use rates::{MOST_SKILL, MOST_STANDING, Rates, skill_percent, standing_percent};
+pub use price::{NOT_SOLD_PERCENT, normally_sold, shop_asks, shop_pays, shop_pays_for};
+pub use rates::{KEEPS_PERCENT, MOST_SKILL, MOST_STANDING, Rates, skill_percent, standing_percent};
 pub use received::{Place, Received, TradingSetting};
 pub use settle::{HAGGLE_PERCENT, Payment, TIP_PERCENT, TRADE_PRACTICE, due, haggle_room, judge};
 pub use share::{Share, follow_shares};

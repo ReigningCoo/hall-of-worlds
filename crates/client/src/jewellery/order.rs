@@ -10,7 +10,7 @@ use shared::skill::Skills;
 
 use super::bench::{Bench, Kind};
 use super::here::ShopNow;
-use super::limits::to_hand;
+use crate::craft_panel::{runs_in_a_row, take_count, take_grams};
 
 /// The most runs one Start asks for.
 pub(super) const MOST_RUNS: u32 = 99;
@@ -71,9 +71,13 @@ impl Bench {
 
     /// How many runs what is carried is enough for, 1 to `MOST_RUNS`: once
     /// for anything used up whole (a blank, a cord, a rough gem, a piece
-    /// reset, stones set); else as often as each ingot's metal and the
-    /// potions last.
-    pub(super) fn most_runs(&self, carried: &Inventory, checked: Option<&JewelChecked>) -> u32 {
+    /// reset, stones set); else as many as each ingot's metal and the
+    /// potions give, each by its own roll (`craft_panel::runs_in_a_row`).
+    pub(super) fn most_runs(
+        &self,
+        (carried, shop, skills): (&Inventory, &ShopNow, &Skills),
+        checked: Option<&JewelChecked>,
+    ) -> u32 {
         let Some(checked) = checked else {
             return 1;
         };
@@ -84,19 +88,18 @@ impl Bench {
         if !self.all(&whole).is_empty() {
             return 1;
         }
-        let grams = |row: Row| {
-            let id = self.piece_of(row)?;
-            Some(to_hand(carried, &[], id)?.stock()?.grams)
+        let check = |left: &Inventory| self.check(left, shop, skills).ok();
+        let take = |left: &mut Inventory, run: &JewelChecked| {
+            let rows = [(&run.top, run.uses.top), (&run.bottom, run.uses.bottom)];
+            for (piece, used) in rows {
+                if let (Some(piece), Some(used)) = (piece, used) {
+                    take_grams(left, piece, used);
+                }
+            }
+            if let Some((_, bottle)) = &run.potion {
+                take_count(left, *bottle, 1);
+            }
         };
-        let rows = [
-            (grams(Row::Top), checked.uses.top),
-            (grams(Row::Bottom), checked.uses.bottom),
-        ];
-        let metal =
-            (rows.into_iter()).filter_map(|(grams, used)| Some(grams? / used?.taken().max(1)));
-        let potions = (self.all(&[Kind::Potion]).into_iter())
-            .map(|id| to_hand(carried, &[], id).map_or(0, |item| item.count()));
-        let runs = metal.chain(potions).min().unwrap_or(MOST_RUNS);
-        runs.clamp(1, MOST_RUNS)
+        runs_in_a_row(carried.clone(), checked, MOST_RUNS, check, take)
     }
 }

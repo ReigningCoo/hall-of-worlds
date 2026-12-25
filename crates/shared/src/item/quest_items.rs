@@ -54,8 +54,8 @@ impl Item {
 }
 
 impl Inventory {
-    /// Every item of `quest` it holds, wherever: carried, in bags, worn or in
-    /// the bin. How many went.
+    /// Every item of `quest` it holds, wherever: carried, in bags, worn, in a
+    /// keyring or sheath tied to the belt, or in the bin. How many went.
     pub fn remove_quest_items(&mut self, quest: QuestId) -> usize {
         self.remove_quest_kind(quest, None)
     }
@@ -71,7 +71,8 @@ impl Inventory {
         for placed in &mut self.items {
             gone += placed.item.remove_quest_items(quest, kind);
         }
-        for item in &mut self.worn {
+        // What is tied to the belt is never a quest's itself, only what it holds.
+        for item in self.worn.iter_mut().chain(&mut self.bag_slots) {
             gone += item.remove_quest_items(quest, kind);
         }
         if self
@@ -87,8 +88,8 @@ impl Inventory {
         gone
     }
 
-    /// How many items of `quest` it carries (worn and in bags too, not the
-    /// bin), counting stacks.
+    /// How many items of `quest` it carries (worn, in bags and in what
+    /// is tied to the belt too, not the bin), counting stacks.
     pub fn quest_items(&self, quest: QuestId) -> u32 {
         self.quest_kind(quest, None)
     }
@@ -106,7 +107,8 @@ impl Inventory {
                 .sum::<u32>()
         }
         let carried = (self.items.iter()).map(|placed| count(&placed.item, quest, kind));
-        let worn = self.worn.iter().map(|item| count(item, quest, kind));
+        let worn = self.worn.iter().chain(&self.bag_slots);
+        let worn = worn.map(|item| count(item, quest, kind));
         carried.chain(worn).sum()
     }
 }

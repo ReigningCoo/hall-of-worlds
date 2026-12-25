@@ -42,7 +42,8 @@ pub fn complete(
     new_id: &mut impl FnMut() -> Id,
 ) -> Result<Completed, Refusal> {
     let totals = trade.totals(stock, carried, rates, shop)?;
-    let (paid, payment) = judge(totals.due, trade.paying, trading)?;
+    let least = trade.totals(stock, carried, Rates::BEST, shop)?.due;
+    let (paid, payment) = judge(totals.due, least, trade.paying, trading)?;
     if trade.buying.is_empty() && trade.selling.is_empty() && paid <= 0 {
         return Err(Refusal::Nothing);
     }

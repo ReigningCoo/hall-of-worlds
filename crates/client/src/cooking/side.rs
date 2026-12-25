@@ -56,7 +56,9 @@ pub(super) fn answer_panel(
         if event.value != UiValue::Pressed {
             continue;
         }
-        let most = bench.most_runs(&carried.0);
+        let checked = bench.check(&carried.0, &kitchens.0, CookingSkills::of(&sheet.0.skills));
+        let own = bench.most_runs(&carried.0, checked.as_ref().ok());
+        let most = workers.most(FORM, own);
         if press_count(name, &mut bench.count, most) {
             continue;
         }
@@ -72,7 +74,7 @@ pub(super) fn answer_panel(
                     continue;
                 };
                 let culture = bench.culture.is_some();
-                let count = bench.count;
+                let count = bench.count.min(most);
                 let task = Task::Cook {
                     recipe,
                     count,
@@ -82,8 +84,7 @@ pub(super) fn answer_panel(
             }
             "start" if bench.missing_any(&carried.0) => {}
             "start" => {
-                let skills = CookingSkills::of(&sheet.0.skills);
-                let Ok(checked) = bench.check(&carried.0, &kitchens.0, skills) else {
+                let Ok(checked) = checked else {
                     continue;
                 };
                 let order = bench.order(bench.count.min(most), &kitchens.0);
@@ -135,8 +136,9 @@ pub(super) fn show_side(
             "Steps: {steps} ({allowed} allowed; each past that halves the chance, a join counts 1½)"
         ),
     );
-    let most = bench.most_runs(&carried.0);
     let checked = bench.check(&carried.0, kitchen, skills);
+    let own = bench.most_runs(&carried.0, checked.as_ref().ok());
+    let most = workers.most(FORM, own);
     let missing = bench.missing_any(&carried.0);
     let can_start = match workers.of(FORM) {
         // Its own pack is checked by the server.

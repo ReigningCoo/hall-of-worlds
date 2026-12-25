@@ -9,10 +9,11 @@ use crate::id::Id;
 use crate::item::{Inventory, Item, ItemKind, Quality, StackLimits};
 use crate::potion::{Contents, Dose, Liquid, Water};
 
-fn untrained() -> AlchemySkills {
+/// Skilled enough (a quarter) for 24 steps of a stat.
+fn brewer() -> AlchemySkills {
     AlchemySkills {
         brew: BrewSkills {
-            alchemy: 0,
+            alchemy: 2500,
             herbalism: 0,
         },
         sub: [0; 6],
@@ -59,7 +60,7 @@ fn run(source: Option<Stored>, steps: Vec<Step<'_>>) -> Result<Planned, Refused>
             steps,
             at_bench: false,
         },
-        untrained(),
+        brewer(),
     )
 }
 
@@ -206,17 +207,17 @@ fn a_filter_order_uses_a_carried_powder() {
         steps: vec![OrderStep::Filter { powder }],
         count: 1,
     };
-    let checked = carried.check_alchemy(&order(Some(stack)), &herbs, untrained());
+    let checked = carried.check_alchemy(&order(Some(stack)), &herbs, brewer());
     let planned = checked.unwrap().planned;
     assert_eq!(steps_of(planned.product.contents()), vec![(Stat::Aura, 10)]);
-    let not_powder = carried.check_alchemy(&order(Some(Id::for_test(3))), &herbs, untrained());
+    let not_powder = carried.check_alchemy(&order(Some(Id::for_test(3))), &herbs, brewer());
     assert_eq!(not_powder.unwrap_err(), OrderRefused::Powder);
-    let none = carried.check_alchemy(&order(None), &herbs, untrained());
+    let none = carried.check_alchemy(&order(None), &herbs, brewer());
     assert_eq!(none.unwrap_err(), OrderRefused::Rules(Refused::NoPowder));
     // Without a Filter carried, refused.
     let mut without = carried.clone();
     without.take_one(Id::for_test(3), &mut crate::id::stand_ins());
-    let refused = without.check_alchemy(&order(Some(stack)), &herbs, untrained());
+    let refused = without.check_alchemy(&order(Some(stack)), &herbs, brewer());
     assert_eq!(
         refused.unwrap_err(),
         OrderRefused::Apparatus(Apparatus::Filter)

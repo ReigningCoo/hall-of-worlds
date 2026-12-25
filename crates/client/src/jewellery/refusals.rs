@@ -59,6 +59,13 @@ fn work_words(why: JewelRefused) -> String {
         JewelRefused::NotHere(tool) => {
             return format!("The {} has nothing to do where it stands.", tool.name());
         }
+        JewelRefused::Patterned => "Cast an ingot of one metal, not a pattern-welded one.",
+        JewelRefused::Reworked(tool) => {
+            return format!(
+                "The {} has already worked this blank: finish it instead.",
+                tool.name()
+            );
+        }
         JewelRefused::CrucibleFirst => "Casting an ingot starts at the Crucible.",
         JewelRefused::Abrasive => "The Lap needs an abrasive (enough of it) in its box.",
         JewelRefused::TooHard => "The abrasive is softer than the stone: Diamond Dust cuts all.",
@@ -74,8 +81,8 @@ fn work_words(why: JewelRefused) -> String {
     words.to_owned()
 }
 
-/// "The design's band width can't be kept to with these tools."
+/// "The design's band width can't be kept to with these tools and metal."
 fn request_words(Refused(field): Refused) -> String {
     let name = crate::craft_panel::ui_name(field).replace('_', " ");
-    format!("The design's {name} can't be kept to with these tools.")
+    format!("The design's {name} can't be kept to with these tools and metal.")
 }

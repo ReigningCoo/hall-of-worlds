@@ -5,16 +5,15 @@
 //! into it, else an ingot is shaped into its blank; with none, a Weld step
 //! welds two ingots, else a Found step alloys them (or iron with kindling).
 
-use shared::id::Id;
 use shared::item::Inventory;
 use shared::skill::Skills;
 use shared::smithing::{
-    Hilt, OrderRefused, SmithChecked, SmithInputs, SmithWork, SmithingOrder, Step, ingot_of,
+    Hilt, OrderRefused, SmithChecked, SmithInputs, SmithWork, SmithingOrder, Step,
 };
 
 use super::bench::{Bench, Kind};
 use super::here::SmithyNow;
-use super::limits::to_hand;
+use crate::craft_panel::{runs_in_a_row, take_grams};
 
 /// The most runs one Start asks for.
 pub(super) const MOST_RUNS: u32 = 99;
@@ -113,20 +112,25 @@ impl Bench {
         (carried.check_smithing(&order, &smithy.smithy(), skills)).map_err(Unready::Refused)
     }
 
-    /// How many runs what is carried is enough for, 1 to `MOST_RUNS`: an
-    /// ingot's grams over what a blank takes of it, a bottle of quench a
-    /// run; a blank is finished, and ingots welded or alloyed, once.
-    pub(super) fn most_runs(&self, carried: &Inventory, checked: Option<&SmithChecked>) -> u32 {
-        let count = |id: Id| to_hand(carried, id).map_or(0, |item| item.count());
-        let mut runs: Vec<u32> = self.all(Kind::Quench).into_iter().map(count).collect();
-        match checked.map(|checked| &checked.inputs) {
-            Some(SmithInputs::Shape { ingot, used, .. }) => {
-                let have = ingot_of(ingot).map_or(0, |(_, grams)| grams);
-                runs.push(have / used.taken().max(1));
+    /// How many runs what is carried is enough for, 1 to `MOST_RUNS`: as
+    /// many blanks as the ingot gives, each by its own roll
+    /// (`craft_panel::runs_in_a_row`); a blank is finished, and ingots
+    /// welded or alloyed, once.
+    pub(super) fn most_runs(
+        &self,
+        (carried, smithy, skills): (&Inventory, &SmithyNow, &Skills),
+        checked: Option<&SmithChecked>,
+    ) -> u32 {
+        let Some(checked) = checked else { return 1 };
+        let SmithInputs::Shape { .. } = &checked.inputs else {
+            return 1;
+        };
+        let check = |left: &Inventory| self.check(left, smithy, skills).ok();
+        let take = |left: &mut Inventory, run: &SmithChecked| {
+            if let SmithInputs::Shape { ingot, used, .. } = &run.inputs {
+                take_grams(left, ingot, *used);
             }
-            Some(_) => runs.push(1),
-            None => {}
-        }
-        runs.into_iter().min().unwrap_or(1).clamp(1, MOST_RUNS)
+        };
+        runs_in_a_row(carried.clone(), checked, MOST_RUNS, check, take)
     }
 }

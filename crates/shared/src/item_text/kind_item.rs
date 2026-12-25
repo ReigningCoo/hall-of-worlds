@@ -23,7 +23,8 @@ const SEED: u64 = 0x6b69_6e64;
 
 impl KindToken {
     /// "Any egg", "Carrot", "Chanterelle", "Knife", "Water", "Rain Water". A
-    /// fungus asked for by key is named, as the recipe naming it knows it.
+    /// fungus asked for by key has its true name here: the client shows it only
+    /// as far as the character knows it (`common::kind_name`).
     pub fn name(&self) -> String {
         match self {
             Self::Food(Wanted::Any(source)) => format!("Any {}", any_word(*source)),

@@ -1,9 +1,10 @@
 //! Working a process out (Alchemy plan): every step in order at full amount,
+//! each stat held to the brewer's `stat_cap` after every Retort and Filter,
 //! dilution only at the end, the chance, and the least quality. The same on
 //! both sides: the client's preview and the server's result.
 
 use super::alembic::alembic;
-use super::batch::Batch;
+use super::batch::{ALCOHOL_A_BOTTLE, Batch};
 use super::cupel::{cupel, filter};
 use super::dye::{DYE_PURITY, DyeBatch};
 use super::mortar::mortar;
@@ -15,6 +16,7 @@ use super::{
     AlchemySkills, Apparatus, Contribution, Form, Mix, Process, Refused, Step, chance,
     least_quality, skill_steps,
 };
+use crate::brewing::stat_cap;
 use crate::item::Quality;
 use crate::potion::Contents;
 
@@ -108,6 +110,9 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
         form: source.map(|stored| stored.form),
         ..Batch::default()
     };
+    // No stat ever passes what a grinding could give it (owner).
+    let cap = stat_cap(skills.brew);
+    batch.mix.hold_to(cap);
     let mut extra_kinds = 0;
     let mut contributions = Vec::new();
     let mut practised = Vec::new();
@@ -120,8 +125,9 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
                 let ground = mortar(herbs, *solvent, skills.brew)?;
                 (batch.mix, batch.form) = (ground.mix, Some(ground.form));
                 if ground.form == Form::Tincture {
-                    // The pure alcohol it was ground in: 100 ml of liquid.
-                    (batch.units, batch.alcohol) = (1, 100);
+                    // The pure alcohol it was ground in: 100 ml of liquid,
+                    // counting as in a Retort.
+                    (batch.units, batch.alcohol) = (1, ALCOHOL_A_BOTTLE);
                 }
                 (contributions, extra_kinds) = (ground.contributions, ground.extra_kinds);
                 practised.push(Apparatus::Mortar);
@@ -136,6 +142,7 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
             }
             Step::Retort { liquids, solid } => {
                 retort(&mut batch, liquids, *solid)?;
+                batch.mix.hold_to(cap);
                 if batch.form.is_some() || batch.dye.is_some() {
                     practised.push(Apparatus::Retort);
                 }
@@ -150,6 +157,7 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
             }
             Step::Filter { powder } => {
                 filter(&mut batch, powder.as_ref())?;
+                batch.mix.hold_to(cap);
                 practised.push(Apparatus::Filter);
             }
             Step::Pelican => {
@@ -158,6 +166,7 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
             }
         }
     }
+    batch.mix.hold_to(cap);
     let product = batch.finished();
     let steps = process.steps.len() as u32;
     let chance = chance(skills.alchemy_percent(), steps, extra_kinds);

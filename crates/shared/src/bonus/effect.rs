@@ -183,6 +183,11 @@ impl Effect {
         self.end.is_none_or(|end| now < end)
     }
 
+    /// Whether it drains to death (`Stat::DeadlyDrain`).
+    pub fn is_deadly(&self) -> bool {
+        (self.bonuses.iter()).any(|bonus| matches!(bonus.stat, Stat::DeadlyDrain(_)))
+    }
+
     /// The debug menu's Bonus: `amount` more of the most of both, from `now`
     /// until `end`.
     pub fn dev_bonus(amount: i32, now: u64, end: u64) -> Self {

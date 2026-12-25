@@ -138,3 +138,18 @@ fn every_real_dish_still_comes_out_with_its_liquids_just_enough() {
     }
     assert!(failed.is_empty(), "{} don't: {failed:?}", failed.len());
 }
+
+#[test]
+fn no_dish_needs_more_water_in_a_step_than_may_be_faced() {
+    for def in Dishes::built_in().iter() {
+        let recipe = dish_recipe(&def.key).expect("a recipe");
+        for step in &recipe.steps {
+            let water = step.inputs.iter().map(|input| match input {
+                RecipeInput::Water { ml } => *ml,
+                _ => 0,
+            });
+            let ml: u32 = water.sum();
+            assert!(ml <= MOST_FACED_ML, "{}: {ml} ml", def.key);
+        }
+    }
+}

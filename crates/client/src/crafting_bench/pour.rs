@@ -63,7 +63,7 @@ pub(super) fn show_drinks(
     let level = &dungeon.level;
     let stored = room_storage(level, &open.piece);
     let drinks: Vec<(Id, String)> = (stored.iter())
-        .filter_map(|piece| benches.0.get(&piece.at))
+        .filter_map(|piece| benches.held(piece))
         .flat_map(|held| {
             drinks_in(held)
                 .map(|item| (item.id, words(item)))

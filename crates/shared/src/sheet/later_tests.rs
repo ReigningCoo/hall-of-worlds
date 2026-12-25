@@ -82,6 +82,32 @@ fn the_worst_is_deadly_after_the_easing() {
 }
 
 #[test]
+fn a_second_death_cap_doesnt_ease_the_first() {
+    let mut sheet = sheet();
+    death_cap(&mut sheet, false);
+    let worst = |sheet: &Sheet| sheet.later.0.iter().map(|p| p.effect.start).max();
+    let first = worst(&sheet).unwrap();
+    // The second's mild sickness starts while the first one drains.
+    let def = Fungi::built_in().get("death_cap").unwrap();
+    let eater = Eater {
+        most_health: 20,
+        easy: false,
+    };
+    let sick = (eating(def, 0, eater).iter())
+        .map(|e| e.start)
+        .min()
+        .unwrap();
+    let eaten = first - sick + 1;
+    sheet.lay_on(eating(def, eaten, eater), false, situation(), eaten);
+    sheet.forget_ended(situation(), first);
+    assert!(sheet.limits(situation(), first).restore.deadly);
+    let next = sheet.later.next_start(first).unwrap();
+    assert_eq!(next, eaten + sick);
+    sheet.forget_ended(situation(), next);
+    assert!(sheet.limits(situation(), next).restore.deadly);
+}
+
+#[test]
 fn a_confusing_poison_stumbles() {
     let mut sheet = sheet();
     assert_eq!(sheet.stumble_one_in(), None);
