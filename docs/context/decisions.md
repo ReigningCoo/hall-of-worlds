@@ -314,6 +314,7 @@ The world map's water ripples at the same speed in any weather (a storm makes it
 - The glow of magical, blessed and cursed things stands still while the game is paused, as fog, rain and water do.
 - Pois' pictures on the maps are drawn at a few sizes and shrunk to the size shown, so zooming in and out doesn't draw them over and over. Once kept pictures pass 24 MB, those not on the map are forgotten.
 - The world map keeps up to 256 pois' models before forgetting those not in reach.
+- Native builds take graphics memory in small blocks (`MemoryHints::MemoryUsage`). Measured in The Way Inn: about 1 GB less, at the same speed. Memory still isn't given back on leaving.
 
 ## 2026-12-25: Where Hard's things go when there is nowhere to leave them (Claude's choices, to check)
 
