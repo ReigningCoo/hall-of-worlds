@@ -1,6 +1,7 @@
 use shared::companion::CompanionKind;
 use shared::creature::CreatureKind;
 use shared::id::Id;
+use shared::protocol::CharacterId;
 use shared::rng::Seed;
 use shared::vitals::Points;
 
@@ -48,6 +49,8 @@ fn health(world: &ServerWorld, id: Id) -> Points {
 fn a_hurt_pet_stays_as_it_was_when_two_players_part() {
     for n in 0..2 {
         let (mut clients, mut world) = two_down();
+        // Test clients all play the same character: the second, another.
+        clients[1].character_id = Some(CharacterId(Id::for_test(1001)));
         let from = at(&clients[0]);
         tick(&mut clients, &mut world);
         let id = hurt_wolf(&mut clients, n, &mut world);
