@@ -59,6 +59,8 @@ Your own character.
 | Herbs | Yes | Opens a panel for herbs. Choose a herb (type to search) to see everything about it: its proper name, the part used, how common it is, where and in what warmth it grows, and all four of its effects, which players only find out bit by bit. Under that it says what your character knows of it, and how many herbs' names you know. **Learn** teaches you that herb's name and every effect, **Learn All** every herb's (and everything about every mushroom, fungus and lichen), and **Forget All** forgets everything you know of herbs and fungi. |
 | Alignment | Yes | Opens a panel showing your hidden alignment, from -1000 (evil) to 1000 (good), and whether that counts as Evil (-300 or lower), Good (300 or higher) or Neutral. Nothing else in the game shows it. **-100**, **-10**, **+10** and **+100** move it, and **Neutral** sets it back to 0. Examine Mob shows a creature's too. |
 | Has Won | Yes | Toggles whether your character counts as having finished the main story, which can't be done in play yet. Dark gates work for someone who has, unless anyone in their group hasn't. Kept with the character. |
+| Know Every Rune | Yes | Toggles your character knowing all 32 of the gates' runes, or none of them. Kept with the character. |
+| Dial the Key | Yes | At the Astrolabe in The Way Inn, has it answer as it would to the address of what lies beyond the Hall of Worlds, without saying what that address is. Only for Owners and Admins. |
 
 ## Mobs
 

@@ -35,6 +35,16 @@ pub(super) static ASTROLABE: Template = html!(
         <scroll id="planets_scroll" max-height="176" hidden>
           <table id="planets"/>
         </scroll>
+        <span id="places" class="joined" nowrap hidden>
+          <button id="place0" class="stone" width="32" height="48"><img src="picture:astrolabe/blank"/></button>
+          <button id="place1" class="stone" width="32" height="48"><img src="picture:astrolabe/blank"/></button>
+          <button id="place2" class="stone" width="32" height="48"><img src="picture:astrolabe/blank"/></button>
+          <button id="place3" class="stone" width="32" height="48"><img src="picture:astrolabe/blank"/></button>
+          <button id="place4" class="stone" width="32" height="48"><img src="picture:astrolabe/blank"/></button>
+          <button id="place5" class="stone" width="32" height="48"><img src="picture:astrolabe/blank"/></button>
+          <button id="place6" class="stone" width="32" height="48"><img src="picture:astrolabe/blank"/></button>
+          <button id="place7" class="stone" width="32" height="48"><img src="picture:astrolabe/blank"/></button>
+        </span>
         <span id="picks" class="joined" width="320" hidden>
         <button id="pick0" class="stone" width="40" height="48" hidden><img src="picture:astrolabe/blank"/></button>
         <button id="pick1" class="stone" width="40" height="48" hidden><img src="picture:astrolabe/blank"/></button>
@@ -69,6 +79,9 @@ pub(super) static ASTROLABE: Template = html!(
         <button id="pick30" class="stone" width="40" height="48" hidden><img src="picture:astrolabe/blank"/></button>
         <button id="pick31" class="stone" width="40" height="48" hidden><img src="picture:astrolabe/blank"/></button>
         </span>
+        <button id="dial" class="stone" hidden>Dial</button>
+        <p id="answer" width="328" align="center" hidden/>
+        <button id="longer" class="stone" hidden>A longer address</button>
       </div>
     </scroll>
   </panel>

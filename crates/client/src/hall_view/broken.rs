@@ -25,8 +25,10 @@ pub(super) fn read_server(
             ServerMessage::Gates(GateNews::Near(near)) => {
                 broken.0 = near.iter().map(|gate| (gate.place, *gate)).collect();
             }
-            &ServerMessage::Gates(GateNews::Own { runes, won, .. }) => {
-                own.set_if_neq(OwnEndgame { runes, won });
+            &ServerMessage::Gates(GateNews::Own {
+                runes, won, past, ..
+            }) => {
+                own.set_if_neq(OwnEndgame { runes, won, past });
             }
             _ => {}
         }
@@ -46,6 +48,7 @@ pub(super) fn gates(
         "near": near,
         "runes": own.runes.iter().collect::<Vec<u8>>(),
         "won": own.won,
+        "past_dark_gates": own.past,
     }))
 }
 

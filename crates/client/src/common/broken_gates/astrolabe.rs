@@ -15,6 +15,9 @@ pub struct Astrolabe {
     /// The gate they are the address of, as the server says it is now; `None`
     /// for runes that are no gate's.
     pub gate: Option<ChosenGate>,
+    /// Something beyond the Hall answers what was dialled on it, until anything
+    /// else is done with it.
+    pub answers: bool,
 }
 
 /// The Astrolabe was clicked or tapped, or its key pressed: its panel opens, or
@@ -35,6 +38,7 @@ impl Astrolabe {
         Self {
             code: Some(GatePlace::from_number(gate.place).code()),
             gate: Some(gate),
+            answers: false,
         }
     }
 }

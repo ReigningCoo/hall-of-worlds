@@ -41,7 +41,8 @@ pub(crate) fn explore(client: &mut Client, world: &mut ServerWorld) -> bool {
         return crate::quests::enter_dungeon(client, world, quest, true);
     }
     let mut at = arrival(client, world);
-    if !client.past_dark_gates() {
+    // Someone past dark gates may still find guards there, for others.
+    if !client.past_dark_gates() || crate::entities::guards::guards_about(world) {
         at = super::off_gate::off_guarded_gate(world, at);
     }
     enter_wilderness(client, world, Spot::middle_of(at))

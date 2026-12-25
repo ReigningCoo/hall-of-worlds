@@ -4,9 +4,10 @@
 use bevy::prelude::*;
 use shared::astrolabe::visited_planets;
 use shared::hall::{CODE_LENGTH, GateCode, GatePlace, RUNES};
-use shared::protocol::ChosenGate;
+use shared::protocol::{BeyondNews, ChosenGate};
 use shared::rune::KnownRunes;
 
+use super::longer::show_longer;
 use super::state::{More, Open, Panel};
 use super::words::{can_change, hint, leads};
 use crate::common::{Astrolabe, OwnEndgame};
@@ -22,6 +23,7 @@ pub(in crate::astrolabe) struct Shown {
     pub(super) more: More,
     planets: Vec<u32>,
     refused: bool,
+    pub(super) answer: Option<BeyondNews>,
 }
 
 impl Shown {
@@ -31,10 +33,12 @@ impl Shown {
         Some(GatePlace::from_number(gate.place).address().seed())
     }
 
-    /// The runes the one being changed could be.
+    /// The runes the one being changed could be, or the longer address takes.
     pub(super) fn offers(&self, rune: u8) -> bool {
-        let More::Runes { at, .. } = self.more else {
-            return false;
+        let at = match self.more {
+            More::Runes { at, .. } => at,
+            More::Longer(longer) => return longer.takes(rune, self.known),
+            _ => return false,
         };
         let from = self.code.0.get(at).copied();
         from.is_some_and(|from| rune != from && self.known.can_change(from, rune))
@@ -65,6 +69,7 @@ pub(super) fn show_panel(
             .into_iter()
             .collect(),
         refused: open.refused,
+        answer: open.answer,
     };
     if open.shown.as_ref() == Some(&now) {
         return;
@@ -72,6 +77,7 @@ pub(super) fn show_panel(
     show_address(&now, &mut dom);
     show_planets(open, &now, &mut dom);
     show_picks(&now, &mut dom);
+    show_longer(&now, &mut dom);
     open.shown = Some(now);
     // For `paint`.
     panel.set_changed();
@@ -117,7 +123,7 @@ fn show_planets(open: &mut Open, now: &Shown, dom: &mut Dom) {
 }
 
 fn show_picks(now: &Shown, dom: &mut Dom) {
-    let choosing = matches!(now.more, More::Runes { .. });
+    let choosing = matches!(now.more, More::Runes { .. } | More::Longer(_));
     dom.set_flag("astrolabe/picks", "hidden", !choosing);
     if !choosing {
         return;

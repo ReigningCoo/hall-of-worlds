@@ -154,7 +154,7 @@ pub(super) fn keep_looks(
             .filter(|&(_, &long)| long >= NEWLY_SEEN)
             .map(|(&place, _)| place)
             .collect();
-        looks.follow(&broken, own.won, &watched, now);
+        looks.follow(&broken, own.past, &watched, now);
     }
     looks.settle(now);
 }

@@ -39,6 +39,7 @@ pub(super) fn tell(client: &mut Client, world: &ServerWorld) {
     if told.told.is_some() && told.told_on == map && now < told.look_at {
         return;
     }
+    client.tell_if_held_back();
     let near = broken_near(client, world);
     client.endgame.look_at = now + ACTION_TICKS_PER_SECOND as u64;
     client.endgame.told_on = map;

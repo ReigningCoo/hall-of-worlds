@@ -6,6 +6,7 @@ use shared::hall::GateCode;
 use shared::protocol::{ClientMessage, GateNews, ServerMessage};
 use shared::rune::KnownRunes;
 
+use super::longer::{Longer, press_place};
 use super::state::{More, Open, Panel};
 use super::words::can_change;
 use crate::common::{Astrolabe, OwnEndgame};
@@ -15,13 +16,19 @@ use crate::dom::{UiEvent, UiValue};
 pub(super) fn answer_panel(
     mut events: MessageReader<UiEvent>,
     mut from_server: MessageReader<FromServer>,
-    (astrolabe, own): (Res<Astrolabe>, Res<OwnEndgame>),
+    (mut astrolabe, own): (ResMut<Astrolabe>, Res<OwnEndgame>),
     mut panel: ResMut<Panel>,
     mut to_server: MessageWriter<ToServer>,
 ) {
-    let refused = from_server
-        .read()
-        .any(|FromServer(message)| *message == ServerMessage::Gates(GateNews::Unmoved));
+    let mut refused = false;
+    let mut answer = None;
+    for FromServer(message) in from_server.read() {
+        match message {
+            ServerMessage::Gates(GateNews::Unmoved) => refused = true,
+            ServerMessage::Gates(GateNews::Beyond(news)) => answer = Some(*news),
+            _ => {}
+        }
+    }
     let pressed = events
         .read()
         .filter(|event| event.value == UiValue::Pressed);
@@ -34,18 +41,24 @@ pub(super) fn answer_panel(
     };
     // Only when there is something to change.
     let stale = |open: &Open| matches!(open.more, More::Runes { code: of, .. } if of != code);
-    if !refused && pressed.is_empty() && !panel.0.as_ref().is_some_and(stale) {
+    let nothing = !refused && answer.is_none();
+    if nothing && pressed.is_empty() && !panel.0.as_ref().is_some_and(stale) {
         return;
     }
     let Some(open) = panel.0.as_mut() else {
         return;
     };
     open.refused |= refused;
+    open.answer = answer.or(open.answer);
     if stale(open) {
         open.more = More::Nothing;
     }
     for button in pressed {
         open.refused = false;
+        open.answer = None;
+        if astrolabe.answers {
+            astrolabe.answers = false;
+        }
         if let Some(ask) = press(open, button, code, own.runes) {
             to_server.write(ToServer(ClientMessage::Astrolabe(ask)));
         }
@@ -78,7 +91,21 @@ pub(super) fn press(
             open.more = More::Nothing;
             return Some(AstrolabeAsk::Planet { seed });
         }
+        "longer" => {
+            open.more = More::Longer(Longer::default());
+            return None;
+        }
+        "dial" => {
+            return match open.more {
+                More::Longer(longer) => longer.full(),
+                _ => None,
+            };
+        }
         _ => {}
+    }
+    if let Some(at) = numbered(name, "place") {
+        press_place(open, at);
+        return None;
     }
     if let Some(at) = numbered(name, "rune") {
         let rune = *code.0.get(at)?;
@@ -90,6 +117,12 @@ pub(super) fn press(
         return None;
     }
     let to = numbered(name, "pick")? as u8;
+    if let More::Longer(longer) = &mut open.more {
+        if longer.takes(to, known) {
+            longer.put(to);
+        }
+        return None;
+    }
     let More::Runes { at, .. } = open.more else {
         return None;
     };

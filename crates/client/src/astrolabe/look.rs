@@ -19,6 +19,8 @@ pub(super) struct CrystalLook {
     pub(super) place: Option<u32>,
     pub(super) smear: Ease,
     pub(super) cracks: Ease,
+    /// Something beyond the Hall answers, in place of any gate.
+    pub(super) answers: bool,
 }
 
 impl Default for CrystalLook {
@@ -27,15 +29,16 @@ impl Default for CrystalLook {
             place: None,
             smear: Ease::still(0.0),
             cracks: Ease::still(0.0),
+            answers: false,
         }
     }
 }
 
 /// How smeared and how cracked. A broken gate that lets the player through all
-/// the same (they have won) shows its planet clear in a cracked crystal, as the
+/// the same (dark gates work for them) shows its planet clear in a cracked crystal, as the
 /// gate itself is burnt stone round good water (owner's decision 28; the
 /// crystal Claude's).
-pub(super) fn aim(gate: &ChosenGate, won: bool) -> (f32, f32) {
+pub(super) fn aim(gate: &ChosenGate, past: bool) -> (f32, f32) {
     let broken = match gate.state {
         GateState::Working => 0.0,
         GateState::Dark => 1.0,
@@ -43,7 +46,7 @@ pub(super) fn aim(gate: &ChosenGate, won: bool) -> (f32, f32) {
     };
     let clear = match gate.state {
         GateState::Dark => gate.open,
-        _ => won,
+        _ => past,
     };
     (if clear { 0.0 } else { broken }, broken)
 }
@@ -59,23 +62,32 @@ pub(super) fn follow(
     if !astrolabe.is_changed() && !own.is_changed() {
         return;
     }
+    if astrolabe.answers {
+        look.set_if_neq(CrystalLook {
+            answers: true,
+            ..default()
+        });
+        return;
+    }
     let Some(gate) = astrolabe.gate else {
         look.set_if_neq(CrystalLook::default());
         return;
     };
-    let (smear, cracks) = aim(&gate, own.won);
+    let (smear, cracks) = aim(&gate, own.past);
     let now = time.elapsed_secs_wrapped();
     let next = if look.place == Some(gate.place) {
         CrystalLook {
             place: look.place,
             smear: look.smear.towards(smear, now, CHANGING),
             cracks: look.cracks.towards(cracks, now, CHANGING),
+            answers: false,
         }
     } else {
         CrystalLook {
             place: Some(gate.place),
             smear: Ease::still(smear),
             cracks: Ease::still(cracks),
+            answers: false,
         }
     };
     look.set_if_neq(next);

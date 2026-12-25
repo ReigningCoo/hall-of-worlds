@@ -1,6 +1,7 @@
 // The crystal on the Astrolabe's panel (astrolabe/panel/crystal.rs), looked
 // straight into: `crystal_look.wesl`'s in the golden ring, glowing gold round it
-// while it shows a real gate, less for a broken one, and not at all for none.
+// while it shows a real gate or something answers, less for a broken gate, and
+// not at all for none.
 
 import bevy_render::globals::Globals;
 import bevy_ui_render::ui_vertex_output::UiVertexOutput;
@@ -45,7 +46,7 @@ fn fragment(in: UiVertexOutput) -> @location(0) vec4<f32> {
 
     let solid = 1.0 - smoothstep(RING + LINE - pixel, RING + LINE, out);
     let breath = 1.0 + 0.12 * sin(globals.time * 1.1) * step(0.00001, crystal.look.x);
-    let whole = crystal.look.y * (1.0 - 0.8 * eased(crystal.smear, globals.time));
+    let whole = max(crystal.look.y, crystal.look.w) * (1.0 - 0.8 * eased(crystal.smear, globals.time));
     let fading = 1.0 - smoothstep(RING, 1.0, out);
     let glow = fading * whole * breath;
     return vec4<f32>(mix(GLOW, colour, solid), max(solid, glow));

@@ -61,7 +61,9 @@ impl DebugAction {
             | Self::LearnSkills
             | Self::Herbs
             | Self::Alignment
-            | Self::HasWon => Group::Character,
+            | Self::HasWon
+            | Self::KnowEveryRune
+            | Self::DialTheKey => Group::Character,
             Self::CreateMob | Self::ExamineMob | Self::FreezeMobs | Self::DetectMobs => Group::Mobs,
             Self::RevealMap
             | Self::ForgetMap

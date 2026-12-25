@@ -12,7 +12,8 @@ import super::value_noise::{fbm, noise};
 
 struct Crystal {
     // x: turns a second (0: still), y: 1 for a real gate, 0 for none, z: how
-    // far round the planet starts, in turns.
+    // far round the planet starts, in turns, w: 1 while something beyond the
+    // Hall answers.
     look: vec4<f32>,
     // How smeared the planet is, 0 to 1 (`ease.wesl`).
     smear: vec4<f32>,
@@ -104,6 +105,19 @@ fn crack_at(at: vec2<f32>, pixel: f32) -> f32 {
     return 1.0 - smoothstep(width * 0.35, width, second - nearest);
 }
 
+// Something far beyond the Hall answering: a small light deep in the black, and
+// rings of gold coming slowly out from it (still ones under Reduce Motion).
+fn answering(at: vec2<f32>, pixel: f32, now: f32, moving: f32) -> vec3<f32> {
+    let out = length(at);
+    let coming = out * 3.0 - now * 0.35 * moving;
+    let from_ring = abs(fract(coming) - 0.5) * 2.0;
+    let soft = 0.35 + pixel * 6.0;
+    let ring = smoothstep(1.0 - soft, 1.0, from_ring) * (1.0 - smoothstep(0.3, 1.0, out));
+    let heart = exp(-out * 7.0) * (1.0 + 0.2 * sin(now * 1.1) * moving);
+    let rays = noise(vec2<f32>(atan2(at.y, at.x) * 4.0, 7.0)) * exp(-out * 3.0);
+    return DARK + GOLD * (heart * 1.6 + ring * 0.75 + rays * 0.35);
+}
+
 // How the crystal is looked at.
 struct Looking {
     // Where on its face, from -1 to 1 each way, up being up, and how much of
@@ -133,6 +147,11 @@ fn crystal_colour(
     // A bevel's light round the edge, brighter above.
     let edge = smoothstep(0.86, 0.99, out) * (0.55 + 0.45 * at.y);
 
+    if crystal.look.w > 0.5 {
+        let moving = step(0.00001, crystal.look.x);
+        let light = answering(at, pixel, looking.now, moving);
+        return light + vec3<f32>(0.03, 0.03, 0.036) * (glint + edge * 0.5);
+    }
     if crystal.look.y < 0.5 {
         let sheen = DEAD + vec3<f32>(0.03, 0.03, 0.036) * (glint + edge * 0.5);
         return sheen;
