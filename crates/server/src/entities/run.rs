@@ -122,7 +122,10 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
 
         let mut taken: Taken = standing.iter().copied().collect();
         taken.extend(mobs.iter().map(|mob| mob.position));
-        let mut maps = Maps::default();
+        // Nobody steps into a lit fire (`sites::Burning`).
+        let burning = world.burning.cells.get(&place).cloned().unwrap_or_default();
+        taken.extend(&burning);
+        let mut maps = Maps::round(burning);
         let first_blow = blows.len();
         let mut shot_here = Vec::new();
         let (kept, mut asks) = (kept_of(mobs, tick), Vec::new());
@@ -226,7 +229,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             // Mobs leave scent too.
             scents.walked(mob.id, was_at, mob.position, mob.scent, tick);
             mob.pacing.turn_ended(was_at, mob.position);
-            taken.remove(&was_at);
+            maps.left(&mut taken, was_at);
             taken.insert(mob.position);
             let through = (&taken, &mut opened);
             close_behind(mob, level, doors.as_ref(), (was_at, place), through);

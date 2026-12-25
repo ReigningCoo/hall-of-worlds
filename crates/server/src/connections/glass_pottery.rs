@@ -153,3 +153,6 @@ fn landed(client: &mut Client, world: &ServerWorld, landed: Landed) -> bool {
             landed,
         })
 }
+
+#[cfg(test)]
+mod failed_tests;

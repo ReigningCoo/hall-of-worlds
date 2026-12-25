@@ -6,6 +6,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::pouch::kept_times;
 use super::preserve::lifetime;
 use super::rot_off::{Rotted, rot};
 use crate::food::{CARRIED_CELSIUS, warmth_percent};
@@ -58,8 +59,9 @@ impl Decayed {
     }
 }
 
-/// Lets `secs` pass for one item (not what is on or in it) at `celsius`.
-fn pass(item: &mut Item, secs: u64, celsius: i32) -> Decayed {
+/// Lets `secs` pass for one item (not what is on or in it) at `celsius`,
+/// lasting `times` as long for where it lies (`kept_times`).
+fn pass(item: &mut Item, secs: u64, celsius: i32, times: u64) -> Decayed {
     let Some(life) = lifetime(item) else {
         return Decayed::default();
     };
@@ -69,9 +71,9 @@ fn pass(item: &mut Item, secs: u64, celsius: i32) -> Decayed {
     };
     let full = u64::from(super::FULL);
     let per = life.seconds.max(1) * 100;
-    let left_hours = |now: u16| u64::from(now) * life.seconds / full / HOUR;
+    let left_hours = |now: u16| u64::from(now) * life.seconds * times / full / HOUR;
     let before = left_hours(item.condition.now);
-    item.decay.part = (item.decay.part).saturating_add(secs.saturating_mul(pace * full));
+    item.decay.part = (item.decay.part).saturating_add(secs.saturating_mul(pace * full) / times);
     let gone = (item.decay.part / per).min(full) as u16;
     item.decay.part %= per;
     let condition = &mut item.condition;
@@ -87,19 +89,21 @@ impl Item {
     /// Every stack in it: itself with those on it, then those inside, each
     /// let `secs` pass (or, lying, the time until `now`) by `passed`; a
     /// counted stack reaching 0% spoils whole, a rotten one in a stack of
-    /// separate items comes off (`rot_off.rs`).
+    /// separate items comes off (`rot_off.rs`). It lasts `times` as long for
+    /// what it lies in, and what is inside for lying in it.
     fn each_decay(
         &mut self,
         passed: &mut impl FnMut(&mut Item) -> Option<u64>,
         celsius: i32,
+        times: u64,
     ) -> Decayed {
         let mut decayed = Decayed::default();
         if let Some(secs) = passed(self) {
-            decayed = pass(self, secs, celsius);
+            decayed = pass(self, secs, celsius, times);
         }
         for member in &mut self.above {
             if let Some(secs) = passed(member) {
-                decayed = decayed.and(pass(member, secs, celsius));
+                decayed = decayed.and(pass(member, secs, celsius, times));
             }
         }
         let (spoiled, off) = rot(self);
@@ -107,13 +111,16 @@ impl Item {
         decayed
             .rotted
             .extend(off.map(|item| Rotted { inside: None, item }));
-        for placed in &mut self.contents {
-            let mut inner = placed.item.each_decay(passed, celsius);
+        let mut contents = std::mem::take(&mut self.contents);
+        for placed in &mut contents {
+            let times = kept_times(self, &placed.item);
+            let mut inner = placed.item.each_decay(passed, celsius, times);
             for one in inner.rotted.iter_mut().filter(|one| one.inside.is_none()) {
                 one.inside = Some(self.id);
             }
             decayed = decayed.and(inner);
         }
+        self.contents = contents;
         decayed
     }
 
@@ -126,7 +133,7 @@ impl Item {
                 None => u64::from(secs),
             })
         };
-        self.each_decay(&mut passed, celsius)
+        self.each_decay(&mut passed, celsius, 1)
     }
 
     /// Put on the ground at `now`: its clock runs in real time.
@@ -137,7 +144,7 @@ impl Item {
             }
             None
         };
-        self.each_decay(&mut stamp, CARRIED_CELSIUS);
+        self.each_decay(&mut stamp, CARRIED_CELSIUS, 1);
     }
 
     /// Lying on the ground, it decays the real time until `now` at
@@ -148,18 +155,18 @@ impl Item {
             item.decay.lying_since = Some(since.max(now));
             Some(now.saturating_sub(since))
         };
-        self.each_decay(&mut passed, celsius)
+        self.each_decay(&mut passed, celsius, 1)
     }
 }
 
 impl Inventory {
-    /// Everything carried and worn decays `secs` of playtime at
+    /// Everything carried, worn and tied to the belt decays `secs` of playtime at
     /// `CARRIED_CELSIUS` (the bin's is left behind). What rots off a stack
     /// goes into free room in the same grid; what has none is left in
     /// `rotted`, for the server to drop at its player's feet.
     pub fn decay(&mut self, secs: u32, now: u64) -> Decayed {
         let carried = self.items.iter_mut().map(|placed| &mut placed.item);
-        let mut decayed = (carried.chain(self.worn.iter_mut()))
+        let mut decayed = (carried.chain(&mut self.worn).chain(&mut self.bag_slots))
             .fold(Decayed::default(), |decayed, item| {
                 decayed.and(item.decay(secs, now, CARRIED_CELSIUS))
             });

@@ -84,7 +84,7 @@ Put the Greenware in a row with the Kiln. The first firing dries it slowly and t
 
 A plain vessel lets its liquid seep through, so it is a quality worse than a glazed one.
 
-While it runs, the steps fade, then colour fills along them as each is done. **Stop**, moving or being hurt calls it off. A run that fails uses up what it took.
+While it runs, the steps fade, then colour fills along them as each is done. **Stop**, moving or being hurt calls it off. A run that fails uses up half of what it would have taken, and leaves you the rest: of an odd number, or a single thing, the larger half is lost.
 
 How good the result is depends on the clay's quality, each tool's quality and your skill in it, and whether you worked at a wheel and kiln. The more steps a row has, the harder it is to get right, and your Pottery skill helps every step.
 

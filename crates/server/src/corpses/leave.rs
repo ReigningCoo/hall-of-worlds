@@ -94,6 +94,7 @@ pub(crate) fn lie(
         void: shown.void,
         loot: false,
         parts: false,
+        alive: false,
     };
     let died = crate::quests::unix_now().max(0) as u64;
     let corpse = corpse.unwrap_or_else(|| Corpse::bare(id));
@@ -101,5 +102,13 @@ pub(crate) fn lie(
     if !loot.is_empty() {
         crate::ground::lay_at(&mut level.ground, at, loot);
     }
-    level.corpses.insert(id, CorpseSave { corpse, look, died });
+    level.corpses.insert(
+        id,
+        CorpseSave {
+            corpse,
+            look,
+            died,
+            snared_until: None,
+        },
+    );
 }

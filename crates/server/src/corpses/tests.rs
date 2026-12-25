@@ -29,10 +29,19 @@ fn by_a_cow(died: u64) -> (TestClient, Id) {
         at,
         loot: false,
         parts: false,
+        alive: false,
         void: false,
     };
     let level = test.world.site_mut(site).levels.entry(index).or_default();
-    level.corpses.insert(id, CorpseSave { corpse, look, died });
+    level.corpses.insert(
+        id,
+        CorpseSave {
+            corpse,
+            look,
+            died,
+            snared_until: None,
+        },
+    );
     (test, id)
 }
 
@@ -149,6 +158,7 @@ fn bodies_go_by_what_is_left_in_them() {
         at: shared::spot::Spot::new(0, 0),
         loot: false,
         parts: false,
+        alive: false,
         void: false,
     };
     let died = 1_000;
@@ -156,6 +166,7 @@ fn bodies_go_by_what_is_left_in_them() {
         corpse: Corpse::bare(id),
         look,
         died,
+        snared_until: None,
     };
     let lasts = shared::butchery::BODY_LASTS_SECONDS;
     // Nothing to butcher: gone once emptied, or a bag after a minute.
@@ -272,9 +283,11 @@ fn bodies_in_ones_own_room_at_the_inn_are_told_and_go() {
             at,
             loot: false,
             parts: false,
+            alive: false,
             void: false,
         },
         died,
+        snared_until: None,
     };
     let level = test.world.site_mut(room).levels.entry(index).or_default();
     level.corpses.insert(id, body(now()));
@@ -305,5 +318,69 @@ fn a_body_past_the_planets_seam_lies_where_it_is_walked_to() {
         lie(level, (id, at), shown(), None, Vec::new());
         let bodies = &test.world.site(SiteId::Wilderness).levels[&0].corpses;
         assert_eq!(bodies[&id].look.at, Spot::middle_of((3, 5)));
+    }
+}
+
+/// The meat a player takes off a snare's catch that dies (or died) `died`,
+/// its snare going at `until`, and what is told of the catch before.
+fn from_a_snare(died: u64, until: u64) -> (Option<CorpseLook>, Option<shared::item::Item>) {
+    let (mut test, cow) = by_a_cow(died);
+    let visit = test.client.visit.as_ref().unwrap();
+    let (site, index) = (visit.id(), visit.index());
+    let level = test.world.site_mut(site).levels.get_mut(&index).unwrap();
+    level.corpses.get_mut(&cow).unwrap().snared_until = Some(until);
+    sync(std::slice::from_mut(&mut test.client), &mut test.world);
+    let look = test
+        .send(&[])
+        .into_iter()
+        .find_map(|message| match message {
+            ServerMessage::Butcher(ButcherNews::Corpses(looks)) => looks.into_iter().next(),
+            _ => None,
+        });
+    let level = &test.world.site(site).levels[&index];
+    let slot = level.corpses.get(&cow).and_then(|body| {
+        let parts = &body.corpse.parts;
+        parts.iter().find(|part| part.piece == Piece::Meat)
+    });
+    let Some(slot) = slot.map(|part| part.slot) else {
+        return (look, None);
+    };
+    butcher(&mut test, ButcherAsk::Take { corpse: cow, slot });
+    let level = &test.world.site(site).levels[&index];
+    assert!(!level.corpses[&cow].is_alive(now()), "butchering kills it");
+    let carried = test
+        .client
+        .inventory
+        .items
+        .iter()
+        .map(|placed| &placed.item);
+    let meat = carried
+        .chain(level.ground.values().flatten())
+        .find(|item| item.kind == ItemKind::Meat);
+    (look, meat.cloned())
+}
+
+#[test]
+fn a_snares_catch_lives_then_spoils_and_goes_with_its_snare() {
+    use shared::durability::FULL;
+    use shared::trap::{CATCH_LIVES_SECONDS, OWN_TRAP_SECONDS};
+    let day = CATCH_LIVES_SECONDS;
+    assert_eq!(OWN_TRAP_SECONDS, 2 * day);
+    // Alive: its meat is as fresh as can be.
+    let (look, meat) = from_a_snare(now() + day / 2, now() + day);
+    assert!(look.unwrap().alive);
+    assert_eq!(meat.unwrap().condition.now, FULL);
+    // Dead some hours, far past the hour other bodies lie: spoiled so far.
+    let (look, meat) = from_a_snare(now() - day / 4, now() + day / 2);
+    assert!(!look.unwrap().alive);
+    let little = meat.unwrap().condition.now;
+    assert!(little < FULL, "{little}");
+    // Dead longer: spoiled further.
+    let (_, meat) = from_a_snare(now() - day / 2, now() + day / 4);
+    assert!(meat.unwrap().condition.now < little);
+    // Its snare gone, so is it, alive or not.
+    for died in [now() - day, now() + day / 2] {
+        let (look, meat) = from_a_snare(died, now());
+        assert!(look.is_none() && meat.is_none());
     }
 }

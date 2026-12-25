@@ -103,7 +103,7 @@ Set Trap sets a trap or trigger you carry. A panel asks what to set and, if you 
 
 ### Hunting
 
-A snare or jaw trap set in the wilderness catches small game by itself as time passes: a snare animals of up to about 12 kg, a jaw trap up to about 30 kg, among the wild animals that live on that land. The better your Survival › Hunting › Trapping when you set it, and the better the trap, the sooner it catches something. A catch spends the trap, and the animal lies dead in it, ready to [butcher](butchery).
+A snare or jaw trap set in the wilderness catches small game by itself as time passes: a snare animals of up to about 12 kg, a jaw trap up to about 30 kg, among the wild animals that live on that land. The better your Survival › Hunting › Trapping when you set it, and the better the trap, the sooner it catches something. A catch spends the trap and is held in it for as long as the trap stays, two real days from when you set it. It lives for the first real day after it is caught, then dies and starts to spoil as any meat does, so the sooner you come back the better. You can [butcher](butchery) it either way: taking the first part kills one still alive.
 
 ## Getting traps
 

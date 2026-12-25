@@ -24,6 +24,11 @@ use bevy::mesh::skinning::SkinnedMeshInverseBindposes;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Corpse(pub(super) Id);
 
+/// One still alive in a snare: it stands (`lying.rs` leaves it), until it is
+/// told of dead.
+#[derive(Component)]
+pub(super) struct Snared;
+
 /// Every corpse on the level: its token and how the server told it.
 #[derive(Resource, Default)]
 pub(super) struct Corpses(pub(super) HashMap<Id, (Entity, CorpseLook)>);
@@ -35,9 +40,11 @@ impl Corpses {
     }
 }
 
-/// What a body is called when pointed at: "Dead wolf", "Dead goblin".
+/// What a body is called when pointed at: "Dead wolf", "Dead goblin", or
+/// "Snared hare" for one still alive in a snare.
 pub(super) fn dead_name(look: &CorpseLook) -> String {
-    format!("Dead {}", look.kind.def().name.to_lowercase())
+    let state = if look.alive { "Snared" } else { "Dead" };
+    format!("{state} {}", look.kind.def().name.to_lowercase())
 }
 
 /// Whether two looks are the same body drawn the same, whatever it holds.
@@ -152,6 +159,9 @@ fn spawn(look: &CorpseLook, commands: &mut Commands) -> Entity {
     ));
     if !look.void {
         body.insert(Clickable);
+    }
+    if look.alive {
+        body.insert(Snared);
     }
     body.id()
 }

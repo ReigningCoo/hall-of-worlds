@@ -106,6 +106,7 @@ pub struct ServerWorld {
     pub(crate) wilderness: crate::wilderness::WildernessMaps,
     pub(crate) quests: crate::quests::TownQuests, // each town's, as worked out so far
     pub(crate) traps: crate::sites::traps::TrapsInPlay, // traps at work, never saved
+    pub(crate) burning: crate::sites::Burning,    // fires that burn those in them, never saved
     pub(crate) saved_areas: crate::sites::saved_area::SavedAreas, // Saved Areas loaded lately, never saved
 }
 
@@ -196,6 +197,7 @@ impl ServerWorld {
             wilderness: crate::wilderness::WildernessMaps::new(&params),
             quests: crate::quests::TownQuests::new(&params, kept, minutes),
             traps: default(),
+            burning: default(),
             saved_areas: default(),
             params,
         };

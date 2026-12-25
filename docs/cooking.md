@@ -54,6 +54,8 @@ Face the hearth, fireplace or campfire you want to use.
 
 Anyone may use a hearth, and anyone may take from it. Click or tap one to walk up to it and see the tools on it. It holds one tool of each kind, and putting one on swaps it for the one there. Its tools are used before any you carry. A Range also has room to store eight dishes or pieces of resting food.
 
+**Lit hearths burn.** Standing on a lit hearth, range, stove or fireplace hurts you every second, as standing on a lit Forge, Glass Furnace or Kiln does. Click past one and you walk round it; so do creatures. You can still step onto one yourself.
+
 Cooking with heat at a hearth or fireplace also gives you **ash**.
 
 ## The Cooking panel

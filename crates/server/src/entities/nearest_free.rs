@@ -4,7 +4,8 @@ use shared::clearance::Footing;
 use shared::dungeon::Level;
 use shared::movement::mob_can_stand_by;
 
-/// The nearest walkable cell to this one that isn't taken, not far off.
+/// The nearest walkable cell to this one that isn't taken, not far off, and
+/// never where a fire burns, lit or not.
 pub(super) fn nearest_free(
     level: &Level,
     cell: (i64, i64),
@@ -26,8 +27,11 @@ pub(super) fn nearest_free_by(
             (-reach..=reach).find_map(|dx| {
                 let spot = (cell.0 + dx, cell.1 + dy);
                 let on_edge = dx.abs().max(dy.abs()) == reach;
-                (on_edge && mob_can_stand_by(level, footing, spot.0, spot.1) && !taken(spot))
-                    .then_some(spot)
+                (on_edge
+                    && mob_can_stand_by(level, footing, spot.0, spot.1)
+                    && !level.has_fireplace_at(spot.0, spot.1)
+                    && !taken(spot))
+                .then_some(spot)
             })
         })
     })

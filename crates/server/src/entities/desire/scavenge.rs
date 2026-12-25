@@ -16,9 +16,11 @@ use super::{Lying, bits};
 use crate::corpses::Corpses;
 use crate::storage::LevelSave;
 
-/// The bodies on a level with meat left on them, as food lying about.
+/// The dead on a level with meat left on them, as food lying about.
 pub(super) fn bodies(corpses: &Corpses, near: impl Fn(Spot) -> bool) -> Vec<Lying> {
+    let now = crate::quests::unix_now().max(0) as u64;
     (corpses.values())
+        .filter(|body| !body.is_alive(now))
         .filter(|body| body.corpse.parts.iter().any(|part| part.piece.is_meat()))
         .filter(|body| near(body.look.at))
         .map(|body| Lying {

@@ -64,7 +64,7 @@ A fungus's poison is a real effect that runs beside food. Mild, moderate, severe
 
 ## Milk, eggs, honey and flour
 
-Milk (11 animals) and eggs (7) are one thing per kind of animal (owner), and honey comes from honeybees. Animals don't produce them yet, so herbalists sell them, as they sell yeast. Milk can be drunk and does nothing; honey can't.
+Milk (11 animals) and eggs (7) are one thing per kind of animal (owner), and honey comes from honeybees. Animals don't produce them yet, so herbalists sell them. Milk can be drunk and does nothing; honey can't.
 
 Each of the 17 grains has its own flour (owner), as recipes ask for rye or wheat. One 30 g sheaf makes one sack, weighing the sheaf times the grain's yield: 95% for wheat and rye down to 65% for oats and rice. Flour never goes stale (owner). Millers sell flour of grains grown near the town, keep at most 10 sacks and make 2 or 3 a world day. Players can't have grain milled yet (below).
 
@@ -95,6 +95,7 @@ Carried kitchen tools work anywhere, and so do steps without heat. Places differ
 - **Campfires** are lit with Make Campfire, learnt on first carrying kindling; no tinderbox. A piece burns 5 to 10 real minutes by its wood's density, and a fire holds 5. Each piece leaves one Ash. Fires don't harm, block or spread (first guess).
 - **Extinguish** puts a campfire or fireplace out in 2 seconds, giving back the kindling not yet caught (owner).
 - **Hearths** are always lit where a household lives (towers, castles and forts); huts' and cottages' burn kindling. Anyone may use one, its tools and its storage (owner). A Range also has 8 storage places where dishes and resting food can lie.
+- **Lit ones burn** whoever stands on them (owner): see [places](places.md).
 - **Fireplaces** are a worse hearth (owner): a hearth's heat with nothing else.
 
 ## Cooking
@@ -155,7 +156,7 @@ Each yeast keeps its own clock, even in a stack (owner). It is fed with a sack o
 - **From 12 to 24 hours**, it gains progress by the feeder's Fermenting skill, which may raise it a quality step, up to Legendary (first-guess odds).
 - **Each 24 hours unfed** costs it a step, down to Poor, which stays Poor until fed back up.
 - One yeast starts one cask between feeds.
-- Flour on a bottle of fresh water begins a Poor starter, ready in 24 hours. Shops' yeast is nearly always Common.
+- Flour on a bottle of fresh water begins a Poor starter, ready in 24 hours. Taverns and inns, which brew, sell it (owner); shops' yeast is nearly always Common.
 - Yoghurt cultures are never fed: a new one is meant to come from each yoghurt.
 
 ## Fermenting, ageing and vinegar
@@ -194,7 +195,7 @@ Castles (80%), stone towers (50%) and wooden towers (40%) may have one room of 3
 
 - **Milling as trade** (owner): a miller buys a sheaf for 1 copper, mills it in about a minute (30 to 90 seconds by the miller's skill), one at a time in order, and offers the sack for 2 copper to anyone, not only whoever brought it. Sheaves brought in don't count towards his own 10 sacks. Paid trade, which it needs, exists.
 - **Animals giving** milk, eggs and honey: see [mobs](mobs.md).
-- **Bakers** selling yeast (owner), farm shops selling eggs and milk, and taverns selling dishes. Until then herbalists fill in.
+- **Bakers** selling yeast beside taverns and inns, farm shops selling eggs and milk, and taverns selling dishes. Until then herbalists fill in.
 - **Learning Cook and Ferment.** Everyone has them from the start "for now".
 - **Warmth for yeast and casks' clocks**, as cooking's have.
 - **Taking a culture** from yoghurt or koji: the rule exists but no action uses it. Also rice koji.

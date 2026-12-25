@@ -14,6 +14,7 @@ Tables, chairs and benches in sites' rooms, of wood or stone, and where they go.
 - `furniture/bed.rs`: `Bed` (PR 7).
 - `furniture/seated.rs`: `games_table`, `barrel_table` (PR 6; tests in `seated/tests.rs`).
 - `furniture/places.rs`: furniture with places (tavern furniture plan PR 1): `Holder`, `Held`. `furniture/strip_inns.rs`: `Held::strip_inns`.
+- `furniture/fire.rs`: `FIRE_HARM`, `Piece::has_fire()`, `Piece::fire_cells()` (where one burns whoever stands there while lit: every cell of a fired bench, a fireplace's fire's one).
 - `furniture/free.rs`: `takes_furniture(cell)` (floor or open ground, not a doorway, gate, water or bridge), `free_for_bench(level, cell)` (on the level, takes furniture, no other piece): what the server checks Place Furniture's and Create Crafting Bench's pieces by (stairs left to each side), and the client's bench ghost.
 - `furniture/carried.rs` (woodwork plan PR 6): wooden furniture carried as items. In `carried/`: `designs.rs` (`FURNITURE_KINDS`, `kind_of`, `designs`, `sizes`, `has_sizes`), `form.rs` (`FurnitureForm`, `design_name`), `weight.rs` (`FurnitureForm::grams`), `roll.rs` (`furniture_to`), `wood.rs` (`Wood::ALL`, `Wood::material`, `Wood::nearest`). Tests in `carried/tests.rs`. `placed.rs` (`PlacedPiece`, `Item::furniture`, `Inventory::furniture_carried`, `carries_furniture`).
 - `furniture/shape.rs`: `footprint`, `Furniture::is_stone`, `Piece::is_well_made` (tests in `shape/tests.rs`).

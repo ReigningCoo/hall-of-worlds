@@ -17,6 +17,7 @@ mod booth;
 mod candles;
 mod carried;
 mod clutter;
+mod fire;
 mod free;
 mod material;
 mod piece;
@@ -35,6 +36,7 @@ pub use carried::{
     kind_of, sizes,
 };
 pub use clutter::{Barrel, Crates, Sacks};
+pub use fire::FIRE_HARM;
 pub use free::{free_for_bench, takes_furniture};
 pub use material::{Material, Stone, Wood};
 pub use piece::{ASTROLABE_LENGTH, Furniture, Piece, SEAT_COST_PER_MILLE, TABLE_COST_PER_MILLE};

@@ -65,9 +65,9 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
         ],
         // Their bottles hold waters and oils (`bottled`); fruit and
         // vegetables are what is grown near the town (`shared::produce`).
-        // Yeast until towns have bakers (drinks PR 4); eggs, and milk and
-        // honey in bottles, until there are farm shops or general stores
-        // (cooking PR 3), of animals kept near the town (`shared::produce`).
+        // Eggs, and milk and honey in bottles, until there are farm shops or
+        // general stores (cooking PR 3), of animals kept near the town
+        // (`shared::produce`).
         BuildingKind::Herbalist => &[
             (Fruit, 3),
             (Vegetable, 3),
@@ -86,7 +86,6 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (Sulphur, 1),
             (Mercury, 1),
             (Vessel, 1),
-            (Yeast, 1),
             // For Alum and dyes in the Alchemy panel (tailoring plan PR 1).
             (AlumStone, 1),
             (Dyestuff, 1),
@@ -218,14 +217,16 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
         BuildingKind::ScrollShop => &[(Recipe, 3), (Lantern, 1), (SmallBox, 1)],
         // An inn's stable sells tame animals as pets (companions plan PR 7).
         // Its tack too (companions' home plan PR 9, `shared::tack`).
+        // Yeast from its brewing, as a tavern's (owner).
         BuildingKind::Inn => &[
             (Recipe, 1),
+            (Yeast, 1),
             (ItemKind::Pet, 1),
             (ItemKind::PetCollar, 1),
             (ItemKind::PackBelt, 1),
             (ItemKind::Saddle, 1),
         ],
-        BuildingKind::Tavern => &[(Recipe, 1)],
+        BuildingKind::Tavern => &[(Recipe, 1), (Yeast, 1)],
         // Jewellery's tools, ingots, gems and abrasives (`jewellers.rs`).
         BuildingKind::Jeweller => super::jewellers::JEWELLER,
         BuildingKind::GemCutter => super::jewellers::GEM_CUTTER,

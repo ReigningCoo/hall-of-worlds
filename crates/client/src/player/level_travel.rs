@@ -25,9 +25,9 @@ use super::{
 };
 use crate::character::CharacterSheet;
 use crate::common::{
-    CurrentDungeon, DetectingTraps, DrawnGround, GameView, GodMode, MapPosition, PlayerGait,
-    PlayerMoveCost, PlayerSize, PlayerSpeed, Searching, SmoothPosition, Sneaking, SpotPosition,
-    WildCellHeights,
+    Benches, CurrentDungeon, DetectingTraps, DrawnGround, GameView, GodMode, MapPosition,
+    PlayerGait, PlayerMoveCost, PlayerSize, PlayerSpeed, Searching, SmoothPosition, Sneaking,
+    SpotPosition, WildCellHeights,
 };
 
 /// Moves the player on a level or in the Hall. Any other change to
@@ -45,7 +45,7 @@ pub(super) fn travel_on_level(
     (sneaking, searching, detecting): (Res<Sneaking>, Res<Searching>, Res<DetectingTraps>),
     (heights, drawn): (Res<WildCellHeights>, Res<DrawnGround>),
     mut energy: ResMut<PlayerEnergy>,
-    (god, size): (Res<GodMode>, Res<PlayerSize>),
+    (god, size, benches): (Res<GodMode>, Res<PlayerSize>, Res<Benches>),
     others: Others,
     (sheet, mut teleports): (Res<CharacterSheet>, MessageWriter<Teleported>),
     player: Single<
@@ -190,7 +190,14 @@ pub(super) fn travel_on_level(
         let ground = (drawn.relief.as_ref(), gait.0);
         let people = people(&others);
         let from = (travel.stride.at, size.0);
-        let path = level_route(level, ground, from, goal, &people, known);
+        let path = level_route(
+            level,
+            ground,
+            from,
+            goal,
+            (&people, &benches.burning(level)),
+            known,
+        );
         travel.route_arrives = path.reached;
         let mut spots = path.spots;
         let legal = |a, b| walker.passage(a, b).is_some_and(|p| p.jumped.is_none());

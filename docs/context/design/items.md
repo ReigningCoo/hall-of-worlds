@@ -27,7 +27,7 @@ A weapon scaled to another size keeps only its generic name. A named weapon at a
 **The belt** (owner). A worn belt gives bag slots: 1 at Poor and Common, one more a quality step, 6 at Artifact.
 
 - An empty Pouch or Bag tied to a slot adds its cells to the end of the own grid, and its own limits stop applying. It comes off only once as many cells as it adds are empty at the grid's end.
-- A *holder* (Keyring, Herb Pouch) keeps its own endless grid, takes only its kind of thing, is tied and untied with its contents, and makes them weigh less by its quality (nothing off at Poor, all of it at Artifact). One of each kind at a time. New things of its kind go there first.
+- A *holder* (Keyring, Herb Pouch) keeps its own endless grid, takes only its kind of thing, is tied and untied with its contents, and makes them weigh less by its quality (nothing off at Poor, all of it at Artifact). One of each kind at a time. New things of its kind go there first. Herbs decay more slowly in a Herb Pouch: 2 times at Poor, doubled for each quality step (4 at Common, 64 at Legendary), and doubled again when kept cool, which nothing does yet (owner). Everything else tied to the belt decays as in the pack.
 - A sheath, scabbard or frog hangs in one of two places any belt has, never a bag slot, and holds one weapon of a fitting kind, length and size. Drawing from it takes half the usual time.
 
 A belt can't come off, or be swapped for a worse one, while the slots left couldn't take what is tied.

@@ -48,6 +48,9 @@ pub(super) struct OpenPopup {
     pub(super) item: Item,
     /// Its name, when not the item's own: a herb's as known.
     pub(super) name: Option<String>,
+    /// How many times longer it lasts for where it is carried
+    /// (`Inventory::kept_times_of`).
+    pub(super) kept: u64,
 }
 
 /// A popup's box, by the id of the item it is about.
@@ -194,6 +197,7 @@ pub(super) fn follow_pointed(
     popups.open.push(OpenPopup {
         of,
         document,
+        kept: carried.0.kept_times_of(of),
         item: pointed.item,
         name,
     });

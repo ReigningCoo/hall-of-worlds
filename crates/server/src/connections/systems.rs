@@ -86,6 +86,7 @@ pub(crate) fn run_mobs(
         crate::entities::keep_wild_areas(clients, world);
         crate::entities::run_mobs(clients, world);
         crate::sites::traps::run_traps(clients, world);
+        crate::sites::burn_standing(clients, world);
     });
     // Killed on Ironman: deleted, and asked for a new character.
     let Connections {

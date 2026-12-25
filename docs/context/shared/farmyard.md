@@ -29,5 +29,5 @@ Milk, eggs and honey as items (cooking plan PR 3, `docs/context/design/food-gath
 ## Notes
 
 - Milk is drinkable and does nothing yet, as water; honey can't be drunk. Both weigh a gram a millilitre, as every liquid does.
-- No farm shops or general stores exist yet, so herbalists sell eggs and bottles of milk and honey (as they sell yeast until there are bakers), of an animal kept near the town.
+- No farm shops or general stores exist yet, so herbalists sell eggs and bottles of milk and honey, of an animal kept near the town.
 - A test checks every giver has a cooking row and every Milk, Egg and Honey row has a giver.

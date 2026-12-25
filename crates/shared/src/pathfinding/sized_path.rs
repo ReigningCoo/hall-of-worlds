@@ -183,7 +183,7 @@ pub fn find_sized_path_among(
         spots.push(to);
     }
     spots.dedup();
-    let spots = straighten_among(&way, rooms, others, &spots);
+    let spots = straighten_among(&way, rooms, others, &spots, &allowed);
     let cost: u64 = spots
         .windows(2)
         .map(|pair| move_cost(&way, rooms, others, (pair[0], pair[1]), true).unwrap_or(0))

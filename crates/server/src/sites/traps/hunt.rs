@@ -3,19 +3,22 @@
 //! there (`mob::small_game` by the land at its world map point), by the
 //! Trapping it was set with and its quality (`SetTrap::catch_per_mille`), a
 //! hashed roll the same for the trap and hour (`trap::caught`). A catch
-//! spends the trap and leaves the animal's body in its cell to butcher
-//! (`corpses::leave_caught`). Hours go by world time, so pausing stops them;
+//! spends the trap and leaves the animal held in its cell, alive for a real
+//! day and then dead, for as long as the trap stays (`corpses::leave_caught`). Hours go by world time, so pausing stops them;
 //! hours missed while the server was down are not caught up, and at most
 //! `MOST_HOURS_AT_ONCE` are rolled in one tick.
 
 use shared::facing::Heading;
 use shared::mob::small_game;
-use shared::trap::{CATCH_MINUTES, MOST_HOURS_AT_ONCE, SetTrap, caught, game_grams};
+use shared::trap::{
+    CATCH_MINUTES, MOST_HOURS_AT_ONCE, OWN_TRAP_SECONDS, SetTrap, caught, game_grams,
+};
 
 use super::{TrapNow, TrapPlace, is_ready, trap_mut, traps_on};
 use crate::ServerWorld;
 use crate::corpses::leave_caught;
 use crate::ids::new_id;
+use crate::quests::unix_now;
 use crate::storage::SiteId;
 
 /// Where the wilderness keeps its own traps.
@@ -55,6 +58,9 @@ pub(crate) fn hunt(world: &mut ServerWorld, now: TrapNow) {
             kept.spent = true;
         }
         let place = (WILD_TRAPS.site, WILD_TRAPS.index);
-        leave_caught(world, place, (new_id(), kind), (cell, Heading::default()));
+        // It stays as long as the trap does.
+        let until = (trap.expires).unwrap_or_else(|| unix_now().max(0) as u64 + OWN_TRAP_SECONDS);
+        let caught = (new_id(), kind);
+        leave_caught(world, place, caught, (cell, Heading::default()), until);
     }
 }

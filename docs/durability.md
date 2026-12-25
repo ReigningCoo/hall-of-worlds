@@ -57,6 +57,8 @@ Food, herbs, fungi, meat, hides and other animal parts, ointments, pastes and po
 - **Materials that are less fresh** make poorer work: a quality step worse as they go stale, in every craft.
 - **At 0%** a stack that is counted, such as herbs or fruit, spoils whole. Pieces of meat, hides and organs each have their own clock, so they come off a stack one at a time as they rot. Food turns into **Rotten Food**; hides and other animal parts, herbs, ointments and pastes into **Waste**; and potions into a **Spoiled Potion**.
 
+**Herb pouches:** herbs kept in a [Herb Pouch](controls) go off more slowly: at half the pace in a Poor one, halved again for each quality better, so a Common one keeps them four times as long and a Legendary one sixty-four times. The popup counts it in. Other pouches, bags and holders at your belt keep nothing fresher than your pack does.
+
 **Salting:** drop Salt onto raw meat or a raw hide in your inventory to salt it. Salted meat lasts much longer, and a salted hide stops rotting until it is [tanned](leatherwork#tanning). Dried noodles, finished cheese and other preserved food last longer too.
 
 **Maturing:** nothing goes off while it is still getting better. Drink ageing in a sealed cask, green wood seasoning, dough proving and yeast developing don't decay; decay starts once that has finished. Their own lines in the popup are kept apart from freshness.

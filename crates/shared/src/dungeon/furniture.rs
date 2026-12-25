@@ -15,6 +15,12 @@ impl Level {
         self.furniture.get(at)
     }
 
+    /// Whether `(x, y)` is where a hearth's or fireplace's fire burns, lit or
+    /// not (`Piece::fire_cells`): nobody is put there.
+    pub fn has_fireplace_at(&self, x: i64, y: i64) -> bool {
+        (self.furniture_at(x, y)).is_some_and(|piece| piece.fire_cells().any(|at| at == (x, y)))
+    }
+
     /// Whether a piece nothing walks over covers `(x, y)`
     /// (`Furniture::blocks_moves`).
     pub fn furniture_blocks(&self, x: i64, y: i64) -> bool {
