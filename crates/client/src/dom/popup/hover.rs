@@ -33,6 +33,13 @@ pub(super) struct LastKept(pub(super) f32);
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub(super) struct ByFinger(pub(super) bool, pub(super) Option<Vec2>);
 
+impl ByFinger {
+    /// Whether a finger pointed last and has been lifted: there is no pointer.
+    pub(super) fn lifted(&self, pointer: &UiPointer) -> bool {
+        pointer.0.is_none() && self.0
+    }
+}
+
 /// Notes whether a finger or the mouse is pointing (`PreUpdate`, once the
 /// pointer is read).
 pub(super) fn note_finger(
@@ -82,8 +89,7 @@ pub(super) fn close_hovers(
             .0
             .is_some_and(|at| Rect::from_corners(corner, corner + size).contains(at));
         // A finger lifted: it waits for a press elsewhere.
-        let lifted = pointer.0.is_none() && by_finger.0;
-        let stays = lifted || on_it || kept.contains(id);
+        let stays = by_finger.lifted(&pointer) || on_it || kept.contains(id);
         match last {
             Some(LastKept(since)) if !stays && now - since > GRACE => {
                 events.write(UiEvent {

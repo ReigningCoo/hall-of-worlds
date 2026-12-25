@@ -14,6 +14,7 @@ static POPUP: Template = html!(
 
 /// A frame with Esc just pressed: who was told they closed.
 fn escape(app: &mut App) -> Vec<UiId> {
+    app.init_resource::<hover::ByFinger>();
     let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
     keys.release(KeyCode::Escape);
     keys.clear();
@@ -28,6 +29,7 @@ fn escape(app: &mut App) -> Vec<UiId> {
 
 /// A frame with the left button just pressed away from everything.
 fn press_elsewhere(app: &mut App) -> Vec<UiId> {
+    app.init_resource::<hover::ByFinger>();
     app.world_mut().resource_mut::<UiPointer>().0 = Some(Vec2::splat(900.0));
     let mut mouse = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
     mouse.release(MouseButton::Left);
@@ -163,6 +165,33 @@ fn a_popup_under_a_menu_leaves_it_esc() {
     assert_eq!(escape(&mut app), vec![UiId::new("a", "box")]);
     let keys = app.world().resource::<ButtonInput<KeyCode>>();
     assert!(!keys.just_pressed(KeyCode::Escape));
+}
+
+#[test]
+fn only_a_popup_that_just_hovers_leaves_esc_to_what_is_behind_it() {
+    let mut app = built(&HOVER);
+    let popup = find(&mut app, "h/box");
+    let left = |app: &App| {
+        let keys = app.world().resource::<ButtonInput<KeyCode>>();
+        keys.just_pressed(KeyCode::Escape)
+    };
+    let closed = vec![UiId::new("h", "box")];
+    // The mouse on what it is about: it closes, and so does the panel behind.
+    app.world_mut().resource_mut::<UiPointer>().0 = Some(Vec2::splat(900.0));
+    assert_eq!(escape(&mut app), closed);
+    assert!(left(&app), "left for the panel");
+
+    // Locked: it has Esc to itself.
+    app.world_mut().get_mut::<Popup>(popup).unwrap().locked = true;
+    assert_eq!(escape(&mut app), closed);
+    assert!(!left(&app));
+
+    // Left open by a finger lifted: the same.
+    app.world_mut().get_mut::<Popup>(popup).unwrap().locked = false;
+    app.world_mut().resource_mut::<UiPointer>().0 = None;
+    app.insert_resource(hover::ByFinger(true, None));
+    assert_eq!(escape(&mut app), closed);
+    assert!(!left(&app));
 }
 
 /// Whether a press on the popup's top takes hold of it (and so is taken).

@@ -251,3 +251,36 @@ fn a_labels_writing_fades_with_its_control_and_comes_back() {
     app.update();
     assert_eq!(shown(&app), usual);
 }
+
+static BARS: Template = html!(
+    "bars",
+    r#"<form id="t">
+        <tab-bar id="plain"><option>One</option><option>Two</option></tab-bar>
+        <span nowrap>
+            <tab-bar id="filling" fills><option>One</option><option>Two</option></tab-bar>
+            <button id="beside">X</button>
+        </span>
+    </form>"#
+);
+
+#[test]
+fn only_a_tab_bar_that_fills_puts_its_tabs_on_more_rows() {
+    let mut app = app();
+    app.world_mut().spawn(document(&BARS));
+    app.update();
+    let mut node = |id: &str| {
+        let bar = find(&mut app, id);
+        app.world().get::<Node>(bar).expect("a node").clone()
+    };
+    let plain = node("t/plain");
+    let usual = Node::default();
+    assert_eq!(
+        (plain.flex_wrap, plain.min_width),
+        (usual.flex_wrap, usual.min_width)
+    );
+    let filling = node("t/filling");
+    assert_eq!(
+        (filling.flex_wrap, filling.min_width),
+        (FlexWrap::Wrap, px(0))
+    );
+}

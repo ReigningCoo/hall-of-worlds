@@ -30,7 +30,7 @@ Elements worth knowing about:
 
 - **Items and abilities share one set of elements** (`object`, `object-slot`, `object-grid`), told apart by `type`, so both are drawn, held and dropped alike.
 - **`container`** is the titled frame round every grid. It is its own element so all grids match (owner).
-- **`popup`** is a dark box that closes on Esc or a press elsewhere. Its padlock keeps it open, and it can then be dragged by its top 24 pixels; Esc still closes it. A `hover` popup opens after the pointer rests for 0.15 s and closes 0.3 s after the pointer has left both the thing and the popup. A held finger opens it and it stays.
+- **`popup`** is a dark box that closes on Esc or a press elsewhere. Its padlock keeps it open, and it can then be dragged by its top 24 pixels; Esc still closes it. A `hover` one that isn't locked leaves that Esc to what is behind it, too. A `hover` popup opens after the pointer rests for 0.15 s and closes 0.3 s after the pointer has left both the thing and the popup. A held finger opens it and it stays.
 - **`details` and `summary`** make accordions. Those with the same `name` close each other, open rows stay at the top while scrolling, and they open and close at once, with no slide.
 - **`canvas`** is where a module draws for itself, such as the maps.
 

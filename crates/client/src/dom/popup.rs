@@ -2,7 +2,8 @@
 //! make or for more about something. It closes by itself on a press anywhere
 //! else, unless the padlock at its top right is locked: then it stays, as a
 //! box of details to keep open, and can be dragged by its top (`drag`). Esc
-//! closes it either way. Closing is told by its id
+//! closes it either way, and goes no further unless the popup was only there
+//! while the pointer rests on something. Closing is told by its id
 //! (`UiValue::Closed`); its owner then despawns its document. A `hover` one
 //! also closes once the pointer has left both it and what it is about
 //! (`hover`).
@@ -143,13 +144,14 @@ type OpenPopup<'a> = (
 
 /// Closes every popup on Esc, but those under a full-screen layer (the layer
 /// has Esc then: it is what is on top), and each that isn't locked on a press anywhere
-/// but on it.
+/// but on it. One only there while the pointer rests on something leaves Esc
+/// to what is behind it: it would open again, and take the next Esc too.
 pub(super) fn close_popups(
     popups: Query<OpenPopup>,
     layers: ShownLayers,
     mut keys: ResMut<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
-    pointer: Res<UiPointer>,
+    (pointer, by_finger): (Res<UiPointer>, Res<hover::ByFinger>),
     mut events: MessageWriter<UiEvent>,
 ) {
     let open = popups
@@ -160,8 +162,13 @@ pub(super) fn close_popups(
         return;
     }
     let on_top = |z: &GlobalZIndex| !layers.cover(z.0);
-    // (Taken, so the menus don't open on it.)
-    let escaped = open.iter().any(|(.., z)| on_top(z)) && keys.clear_just_pressed(KeyCode::Escape);
+    let escaped = keys.just_pressed(KeyCode::Escape);
+    let lifted = by_finger.lifted(&pointer);
+    let takes = |popup: &Popup| popup.locked || !popup.hover || lifted;
+    if escaped && (open.iter()).any(|(popup, .., z)| on_top(z) && takes(popup)) {
+        // So the menus and the panels behind don't see it.
+        keys.clear_just_pressed(KeyCode::Escape);
+    }
     let pressed = mouse.just_pressed(MouseButton::Left);
     for (popup, id, _, node, transform, z) in open {
         let (corner, size) = logical_rect(node, transform);

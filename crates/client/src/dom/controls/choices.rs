@@ -81,8 +81,9 @@ impl Builder<'_, '_, '_> {
         let labels: Vec<&str> = words.iter().map(String::as_str).collect();
         let selected = self.choices(holder, element);
         let tabs = element.tag == Tag::TabBar;
+        let wraps = element.attrs.fills;
         self.spawn_in(holder, |inside| match tabs {
-            true => spawn_tabs(inside, &labels, selected, size),
+            true => spawn_tabs(inside, &labels, selected, size, wraps),
             false => spawn_toggle_row(inside, &labels, selected, size),
         })
     }
