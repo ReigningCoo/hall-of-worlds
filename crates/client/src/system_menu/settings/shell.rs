@@ -17,13 +17,14 @@ use crate::dom::{Dom, Template, document};
 use crate::html;
 use crate::widgets::{TouchOnly, UiId};
 
-/// The layer. A page not chosen is hidden, so the chosen one has the room.
+/// The layer: half the window, but wide enough for the widest rows where there is
+/// room. A page not chosen is hidden, so the chosen one has the room.
 /// The sizes on offer are checked against `size_options` by a test.
 static SETTINGS: Template = html!(
     "system_menu.settings",
     r#"
 <form id="settings">
-  <dialog id="layer" title="Settings" modal closable depth="11" width="50%" height="75%" hidden>
+  <dialog id="layer" title="Settings" modal closable depth="11" width="640" min-width="50%" height="75%" hidden>
     <tab-bar id="page">
       <option>Gameplay</option>
       <option>Controls</option>

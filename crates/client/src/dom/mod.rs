@@ -13,6 +13,7 @@ mod dark;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
 mod details;
+mod dismiss;
 mod error;
 mod help_mark;
 mod hold;
@@ -45,6 +46,7 @@ pub use controls::{UiEvent, UiValue};
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 pub(crate) use details::SummaryOf;
 // (Only desktop Server Options' rows use it so far.)
+pub use dismiss::DismissByEscape;
 #[cfg_attr(not(desktop), allow(unused_imports))]
 pub use help_mark::HelpAfter;
 pub use hold::{Dropped, Hand, HeldItem, HeldObject, HeldOver, HeldThing, HeldWhat, HoldObjects};
@@ -120,11 +122,15 @@ impl Plugin for DomPlugin {
         popup::add(app);
         controls::add(app);
         details::add(app);
+        dismiss::add(app);
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
         debug_api::add(app);
         app
             // After `Update`, where documents are spawned and changed, and in
-            // time to be laid out this frame.
+            // time to be laid out this frame: before Bevy passes the interface's
+            // scale down and measures words, or a panel whose rows were just built
+            // is laid out a frame without their words' size, and a tap on them
+            // falls beside it.
             .add_systems(
                 PostUpdate,
                 (
@@ -154,7 +160,7 @@ impl Plugin for DomPlugin {
                     ),
                 )
                     .chain()
-                    .before(bevy::ui::UiSystems::Layout),
+                    .before(bevy::ui::UiSystems::Prepare),
             )
             .add_systems(
                 PostUpdate,

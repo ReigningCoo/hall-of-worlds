@@ -72,6 +72,7 @@ pub(super) fn parts_of(
         }
         Look::Parcel => super::parcel::parcel_parts(meshes, materials),
         Look::Keepsake => super::parcel::keepsake_parts(meshes, materials),
+        Look::Backpack => super::backpack::backpack_parts(meshes, materials),
         Look::Bag => super::bag::bag_parts(meshes, materials),
         Look::Pouch => super::pouch::pouch_parts(meshes, materials),
         Look::Key(key) => super::key::key_parts(&key, meshes, materials),

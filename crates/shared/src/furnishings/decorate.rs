@@ -157,7 +157,7 @@ fn hang(
     }
 }
 
-/// A rug 2 × 2 or 3 × 2 on free floor of the room, the first that fits.
+/// A rug 2 × 2 or 3 × 2 on free floor of the room, off its stairs, the first that fits.
 fn lay_rug(furnisher: &mut Furnisher, id: RoomId, cells: &[(i64, i64)]) {
     let room = i64::from(id.0);
     if !furnisher.is_left(&[RUG, room]) {
@@ -179,7 +179,9 @@ fn lay_rug(furnisher: &mut Furnisher, id: RoomId, cells: &[(i64, i64)]) {
         let covered = (0..i64::from(size.1))
             .flat_map(|dy| (0..i64::from(size.0)).map(move |dx| (at.0 + dx, at.1 + dy)));
         let open = covered.clone().all(|cell| {
-            cells.contains(&cell) && furnisher.site.level.furniture_at(cell.0, cell.1).is_none()
+            cells.contains(&cell)
+                && furnisher.site.level.furniture_at(cell.0, cell.1).is_none()
+                && !furnisher.is_stairs(cell)
         });
         let rug = Decor::Rug {
             at,

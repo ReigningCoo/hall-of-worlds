@@ -58,6 +58,11 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
         let ahead = |spot: Spot| cone.is_none_or(|cone| cone.sees(spot));
         let mut seen: Vec<Seen> = Vec::new();
         for someone in everyone.iter().chain(in_hall) {
+            // In the wilderness, past the planet's seam where that is nearer.
+            let near = match &client.visit {
+                Some(visit) => visit.near_side(someone.spot),
+                None => someone.spot,
+            };
             let in_sight = someone.id != client.entity_id()
                 && match (someone.level, here) {
                     (Some(theirs), Some(mine)) => one_map(theirs, mine),
@@ -68,7 +73,8 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                 && someone.in_hall == my_hall.is_some()
                 && match (&mut client.visit, my_hall) {
                     (Some(visit), _) => {
-                        visit.can_see(someone.position.0, someone.position.1) && ahead(someone.spot)
+                        let (x, y) = near.cell();
+                        visit.can_see(x, y) && ahead(near)
                     }
                     (None, Some(at)) => {
                         hall_gap(at, someone.position) <= HALL_SIGHT && ahead(someone.spot)
@@ -88,7 +94,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                             .offset((shown - someone.position.0) * CELL_SPAN, 0);
                         (at.x, at.y)
                     }
-                    None if here.is_some() => (someone.spot.x, someone.spot.y),
+                    None if here.is_some() => (near.x, near.y),
                     // The near side of the planet's seam from them.
                     None => near_side(me, someone.position, width),
                 };

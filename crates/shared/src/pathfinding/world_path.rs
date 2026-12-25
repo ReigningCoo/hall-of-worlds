@@ -3,7 +3,7 @@
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
-use super::{DIRECTIONS, Path, distance_squared, estimate};
+use super::{DIRECTIONS, Path, distance_squared, least_cost};
 use crate::movement::{Footing, Gait, Step, WorldConditions, WorldGround, world_step_cost};
 use crate::river::RiverPoints;
 use crate::road::{FASTEST_PERCENT, RoadSteps};
@@ -81,7 +81,7 @@ pub fn find_world_path(
     }
     // Water may be crossed (it can always be swum out of, and rivers waded).
     cheapest = cheapest.min(gait.swim_per_mille());
-    let least = |at: (i64, i64)| estimate(at, to) * cheapest / 1000;
+    let least = |at: (i64, i64)| least_cost(at, to, cheapest);
     let mut open = BinaryHeap::new();
     open.push(Reverse((least(from), least(from), from)));
     let mut nearest = (distance_squared(from, to), from);

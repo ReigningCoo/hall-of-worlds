@@ -163,7 +163,8 @@ impl Builder<'_, '_, '_> {
 
     /// The layer and panel of a `modal` dialog: the size it gives itself
     /// (`width`, `height`; what is left out fits what is in it), or its
-    /// layer's share of the window with neither.
+    /// layer's share of the window with neither. One wider than the window
+    /// shrinks to it, but never under its `min-width`.
     fn big_dialog(&mut self, attrs: &Attrs) -> (Entity, Entity) {
         let depth = attrs.number("depth").unwrap_or(0.0) as i32;
         let column = Node {
@@ -181,7 +182,13 @@ impl Builder<'_, '_, '_> {
             return spawn_fullscreen_layer(self.commands, depth, column);
         }
         let (width, height) = (side(attrs.width), side(attrs.height));
-        spawn_sized_layer(self.commands, depth, width, height, column)
+        let made = spawn_sized_layer(self.commands, depth, width, height, column);
+        if let Some(least) = attrs.length("min-width") {
+            let least = side(Some(least));
+            let mut node = self.commands.entity(made.1);
+            (node.entry::<Node>()).and_modify(move |mut node| node.min_width = least);
+        }
+        made
     }
 
     /// A scroll area in `parent`, as tall as what is in it up to its

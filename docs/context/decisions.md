@@ -406,3 +406,11 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - Locked coins lying in the inn room's chest aren't spent on a kept hireling's wage or share either. With only locked coins left a wage is missed, and a share owed holds up a dismissal, until some are unlocked. Only a coin's own lock counts: unlocked coins in a locked bag are spent.
 - The remainder of a blow's wear is kept for everything that strikes or parries and is no harder than steel, so iron and bronze wear a little faster than when each blow was rounded down. Mithril and adamantine still never wear on creatures without armour. Up to a hundredth of a percent owed is forgotten when a player leaves.
 - Padding's layers were never kept on an item, so nothing saved changes. Its design now says "quilted", with no layers.
+
+## 2026-12-25: Older faults (Claude's choices, to check)
+
+- Esc on any question in play (Dismiss, Destroy quest item, Press Juice, a craft's, a group's or a trade's asking) is the same as a press outside it: the safe answer, so a group or a trade is refused. The killed requesters aren't closed by it: Esc still opens the menu over them.
+- Settings is 640 wide where the window has the room, and half the window when that is wider.
+- The Backpack's picture: a leather sack with a dark flap, two brass-buckled straps and a rolled blanket on top.
+- A rug is never placed where any of it would be on stairs or their opening, so a few rooms lose their rug or have it elsewhere.
+- Forget Map in the debug menu also forgets the bags remembered on that level.

@@ -521,3 +521,14 @@ fn routes_take_ground_quicker_than_walking_when_told_it_can_be() {
     assert!(path.reached);
     assert!(path.cells.iter().filter(|&&(_, y)| y == 10).count() > 10);
 }
+
+#[test]
+fn a_goal_right_across_the_planet_is_worked_out_whole() {
+    let far = (217_000, 0);
+    let plain = least_cost((0, 0), far, 1000);
+    assert_eq!(plain, 217_000 * STRAIGHT_COST);
+    assert_eq!(least_cost((0, 0), far, 500), plain / 2);
+    // Near ones cost what they did.
+    let near = least_cost((0, 0), (3, 2), 1000);
+    assert_eq!(near, STRAIGHT_COST + 2 * DIAGONAL_COST);
+}

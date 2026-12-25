@@ -4,7 +4,8 @@
 //! Bevy measures text at the scale its entity holds
 //! (`ComputedUiRenderTargetInfo`), but text spawned under an interface already
 //! on show (rows copied from a template, labels set at run time) gets the
-//! scale passed down to it a frame late: its first measure is at 1. Bevy only
+//! scale passed down to it a frame late: its first measure is at 1. (What `dom`
+//! builds is there before the scale is passed down.) Bevy only
 //! measures again when the scale differs from its node's, and the node takes
 //! its scale from the root, which was right all along, so such text stayed
 //! drawn at its unscaled size for good. Marking the text changed when its

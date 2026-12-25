@@ -90,7 +90,7 @@ pub(super) fn read_events(
                 dom.set_flag("companions/asking", "hidden", true);
                 panel.dismissing.take().map(CompanionAsk::Dismiss)
             }
-            ("keep", UiValue::Pressed) => {
+            ("keep", UiValue::Pressed) | ("asking", UiValue::Dismissed) => {
                 dom.set_flag("companions/asking", "hidden", true);
                 panel.dismissing = None;
                 None

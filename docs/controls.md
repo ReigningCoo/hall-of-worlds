@@ -150,7 +150,7 @@ A camera key moves the camera a little each time you press it, and keeps it movi
 | Throw an item away, with all that is in it | Drop it on the bin under your inventory. Take it back until you throw away something else, which destroys it | The same |
 | Open the [debug menu](debug-menu) | Backtick (`` ` ``), or click the warning button at the top left | Tap the warning button |
 
-Esc goes to whatever is on top first: a text box, a dropdown, the debug menu or the full map, and only then the system menu.
+Esc goes to whatever is on top first: a text box, a dropdown, a question, the debug menu or the full map, and only then the system menu.
 
 ## Typing
 

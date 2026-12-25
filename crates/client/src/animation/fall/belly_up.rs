@@ -27,8 +27,8 @@ const TAIL: [Vec3; 3] = [
     Vec3::new(0.3, -0.35, -0.8),
 ];
 
-/// The pose this far through its fall (0 standing, 1 lying), `back` how high its back is
-/// above the joint it all hangs from.
+/// The pose this far through its fall (0 standing, 1 lying), `back` how high the top of
+/// its back is above the ground as it stands (`Rig::on_its_back`).
 pub(super) fn belly_up(pose: &mut Pose, rig: &Rig, back: f32, fallen: f32) {
     let gone = |from: f32, to: f32| {
         let share = ((fallen - from) / (to - from)).clamp(0.0, 1.0);
@@ -36,8 +36,10 @@ pub(super) fn belly_up(pose: &mut Pose, rig: &Rig, back: f32, fallen: f32) {
     };
     let (over, drawn) = (gone(0.0, 0.8), gone(0.2, 1.0));
     pose.turn(0, Quat::from_rotation_z(PI * over));
-    // Its back on the ground at the end.
-    pose.lift.y = (back - rig.joints[0].from.y) * over;
+    // Its back on the ground at the end: the joint it all turns about as high as its back
+    // was above that joint.
+    let hung = rig.joints[0].from.y;
+    pose.lift.y = (back - hung - hung) * over;
     point_bones(pose, rig, drawn, |_, joint| target(rig, joint));
 }
 

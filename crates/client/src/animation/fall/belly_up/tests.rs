@@ -49,3 +49,18 @@ fn it_begins_standing() {
         assert!(from.distance(joint.from) < 0.1);
     }
 }
+
+#[test]
+fn its_back_is_on_the_ground() {
+    for kind in [
+        CreatureKind::GiantAnt,
+        CreatureKind::GiantSpider,
+        CreatureKind::GiantScorpion,
+    ] {
+        let (rig, places) = dead(kind, 1.0);
+        let back = rig.on_its_back.expect("ends on its back");
+        // Turned over about its root joint, its back is as far under it as it was above.
+        let above = back - rig.joints[0].from.y;
+        assert!((places[0][0].y - above).abs() < 0.1, "{kind:?}");
+    }
+}

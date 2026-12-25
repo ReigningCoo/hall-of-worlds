@@ -215,17 +215,14 @@ fn change_map(
                 }
             }
             &ServerMessage::Teleported { x, y } => {
-                // Dev tools, on the map the player is on: on the world map,
-                // on the copy of the planet they are on; on a level, in units.
+                // Dev tools, on the map the player is on: on the world map just
+                // where the server has them, or it would count others' places from
+                // another copy of the planet; on a level, in units.
                 if *view.get() != GameView::WorldMap {
                     (*spot, *player, *smooth) = SpotPosition::place(Spot::new(x, y));
                     continue;
                 }
-                let shift = world.as_ref().map_or(0, |world| {
-                    let width = world.surface.width();
-                    (player.x - x + width / 2).div_euclid(width) * width
-                });
-                *player = MapPosition { x: x + shift, y };
+                *player = MapPosition { x, y };
             }
             _ => {}
         }

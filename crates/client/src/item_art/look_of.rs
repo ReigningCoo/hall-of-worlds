@@ -14,6 +14,7 @@ pub fn look_of(item: &Item) -> Option<Look> {
     match item.kind {
         ItemKind::Parcel => return Some(Look::Parcel),
         ItemKind::Keepsake => return Some(Look::Keepsake),
+        ItemKind::Backpack => return Some(Look::Backpack),
         ItemKind::Bag => return Some(Look::Bag),
         ItemKind::Pouch => return Some(Look::Pouch),
         ItemKind::Keyring => return Some(Look::Keyring),
