@@ -3,7 +3,6 @@
 //! resting food and casks (`connections/playtime.rs`), a minute at a time,
 //! wherever each companion is.
 
-use shared::id::Id;
 use shared::item::{Inventory, Item};
 
 use crate::ServerWorld;
