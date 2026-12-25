@@ -50,6 +50,7 @@ pub struct AbilitiesPlugin;
 
 impl Plugin for AbilitiesPlugin {
     fn build(&self, app: &mut App) {
+        cancel::add(app);
         // Kept here from the server (`sneak.rs`); `common` has no room left.
         app.init_resource::<own_bar::OwnBar>()
             .init_resource::<fab::GoingTo>()
@@ -84,8 +85,6 @@ impl Plugin for AbilitiesPlugin {
                 ),
             )
             // Before widgets take presses on panels, and the map clicks.
-            // Before the system menu sees Esc.
-            .add_systems(PreUpdate, cancel::cancel_by_escape.before(DomInput::Front))
             .add_systems(
                 PreUpdate,
                 // Either side of `dom` moving what is dragged.

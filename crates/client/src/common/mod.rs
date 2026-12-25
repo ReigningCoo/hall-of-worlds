@@ -52,6 +52,8 @@ mod display;
 mod door_signs;
 mod drawn_ground;
 mod dungeon;
+#[cfg(test)]
+pub mod esc_for_test;
 mod fab;
 mod facing;
 mod footfall;

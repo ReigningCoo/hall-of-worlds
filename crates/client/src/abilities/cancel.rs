@@ -3,6 +3,7 @@
 //! to shoot (`common::ShotAim`). Once it has landed there is nothing to call
 //! off, and Esc opens the menu as usual.
 
+use bevy::input::InputSystems;
 use bevy::prelude::*;
 use shared::combat::CANCEL_PENALTY;
 use shared::protocol::ClientMessage;
@@ -11,9 +12,19 @@ use super::manual::Manual;
 use crate::common::{OwnAbility, ShotAim, WorkEnergy};
 use crate::connection::ToServer;
 use crate::debug_menu::DebugMenu;
+use crate::dom::DomInput;
 use crate::minimap::FullMap;
 use crate::player::{StopApproach, TakeStep, TravelTo, Walking};
 use crate::system_menu::SystemMenu;
+
+/// Esc is taken once this frame's keys are read, and before the system menu
+/// sees it.
+pub(super) fn add(app: &mut App) {
+    app.add_systems(
+        PreUpdate,
+        cancel_by_escape.after(InputSystems).before(DomInput::Front),
+    );
+}
 
 /// Calls it off: the server is asked, the player's energy here comes back but
 /// for the penalty, and the bar's wait is over then too.
@@ -36,7 +47,7 @@ fn cancel(
 /// for one, forgetting what was chosen by hand. Before the system menu takes
 /// input.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn cancel_by_escape(
+fn cancel_by_escape(
     mut keys: ResMut<ButtonInput<KeyCode>>,
     time: Res<Time>,
     menu: Res<SystemMenu>,
@@ -99,3 +110,6 @@ pub(super) fn cancel_by_moving(
         cancel(now, &mut own, &mut to_server, &mut work);
     }
 }
+
+#[cfg(test)]
+mod tests;
