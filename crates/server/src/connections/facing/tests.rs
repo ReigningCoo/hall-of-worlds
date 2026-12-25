@@ -61,7 +61,7 @@ fn a_move_is_looked_at_the_way_it_goes() {
     let before = remembered(&test);
     let (map, to) = (test.client_map(), Spot::middle_of((x + 1, y)));
     let options = test.options();
-    // Without the tick's end, which would look again.
+    // Sent and taken, but without the tick's end, which would look again.
     answer(
         &mut test.client,
         ClientMessage::Move { map, number: 1, to },
@@ -70,6 +70,7 @@ fn a_move_is_looked_at_the_way_it_goes() {
         &options,
         None,
     );
+    test.let_time_pass();
     assert_eq!(test.client.visit.as_ref().unwrap().spot(), to);
     assert_eq!(test.client.heading, Heading::EAST);
     assert!(!has_turned(&test), "nothing is left to look at");
