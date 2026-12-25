@@ -121,7 +121,8 @@ impl Security {
         let source = match (settings.certificate, settings.key, settings.domain) {
             (Some(certificate), Some(key), _) => CertificateSource::Files { certificate, key },
             (None, None, Some(domain)) => {
-                let domain = domain.trim().to_owned();
+                // As certificates and clients write it.
+                let domain = domain.trim().to_ascii_lowercase();
                 if !is_domain(&domain) {
                     return Err(format!(
                         "HOW_LETS_ENCRYPT_DOMAIN={domain} is not a domain name, such as game.example.com"

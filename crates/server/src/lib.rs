@@ -19,6 +19,7 @@ pub mod debug_api;
 mod embedded;
 mod entities;
 mod environment;
+mod exit_without_host;
 mod gates;
 mod grimoire;
 mod ground;
@@ -209,8 +210,8 @@ impl Plugin for ServerPlugin {
                     slow_frames::close_group("telling clients"),
                     (
                         connections::save_changes.run_if(connections::save_due),
-                        exit_when_alone
-                            .run_if(|options: Res<ServerOptions>| options.exit_when_alone),
+                        exit_without_host::exit_without_host
+                            .run_if(|options: Res<ServerOptions>| options.exit_without_host),
                     )
                         .chain(),
                     slow_frames::close_group("saves"),
@@ -274,14 +275,6 @@ pub fn headless_app(world_seed: WorldSeed, options: ServerOptions, data: Option<
     // Every schedule on the server's own thread, not the shared task pool.
     app.add_plugins(single_threaded::SingleThreadedPlugin);
     app
-}
-
-/// Stops the server once nobody is connected (each client was saved as it
-/// left).
-fn exit_when_alone(connections: Res<Connections>, mut exit: MessageWriter<AppExit>) {
-    if connections.is_empty() {
-        exit.write(AppExit::Success);
-    }
 }
 
 /// Logged once logging has started (the plugin is built before it).

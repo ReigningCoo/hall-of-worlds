@@ -81,7 +81,7 @@ The client accepts any certificate the server has, so you can change yours whene
 Listening securely on 0.0.0.0:24691: key fingerprint ...
 ```
 
-If you change your key, tell players who pasted the old one, so they can paste the new one.
+The key stays the same when a certificate is renewed, Let's Encrypt's included. If you change your key, tell players who pasted the old one, so they can paste the new one.
 
 For testing, `HOW_SERVER` starts the client on a server straight away, using `wss://` and the path `/ws`, and `HOW_SERVER_KEY` gives the key it must have:
 
@@ -262,7 +262,7 @@ Every port answers it, the plain one too, so a dashboard on the same Docker netw
 ## Things to know
 
 - **Anyone who can reach the server can play as a guest,** unless `HOW_GUESTS` is `false` and a provider is set up. A guest gets their own character, tied to that browser or native client.
-- **Connections are limited,** generously: 800 at once, 100 of them from one public address (`HOW_CONNECTION_LIMIT` and `HOW_ADDRESS_CONNECTION_LIMIT`; see [environment variables](../environment-variables)). Someone who connects and does nothing for 5 minutes on the login screen, or an hour while choosing a character, is disconnected.
+- **Connections are limited,** generously: 800 at once, 100 of them from one public address, or a few hundred from one customer's IPv6 network (`HOW_CONNECTION_LIMIT` and `HOW_ADDRESS_CONNECTION_LIMIT`; see [environment variables](../environment-variables)). Someone who connects and does nothing for 5 minutes on the login screen, or an hour while choosing a character, is disconnected.
 - **A networked server never pauses.** The system menu (or a player's window going into the background) doesn't stop the world for anyone, whatever the settings, and nor does a native client's own server while Online is on: see [Pausing](../client#pausing).
 - **Hosting from the game itself:** a native client can open its own world to others with Online in the system menu, on one secure port (24691 unless Server Options says otherwise), with a certificate it makes. With UPnP turned on in Server Options (or `HOW_UPNP=true`), it asks your router to forward that port to the computer while it is online, and says there how that went and the address players on the internet connect to. Otherwise, or if the router has no UPnP or refuses, forward the port yourself. Windows may ask whether the game can use the network the first time: allow it, or the router's answer can't get through. If your internet provider shares one address between many homes, Server Options says so: no forwarding gets players through then. A standalone server is better for a world that is always there.
 - **Time stops only when the server does.** The server's clock is saved, and carries on from there next time. Every world's time goes by it, so a world nobody is in keeps its time going too.

@@ -44,7 +44,7 @@ pub fn start_embedded(
             // gone.
             let fixed = crate::difficulties_from_environment();
             let options = ServerOptions {
-                exit_when_alone: true,
+                exit_without_host: true,
                 pausable: true,
                 guests: false,
                 // Server Options' tickboxes, unless `HOW_DIFFICULTIES` says.

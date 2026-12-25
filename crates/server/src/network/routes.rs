@@ -9,6 +9,7 @@ use shared::protocol::SOCKET_PATH;
 use std::net::TcpListener;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 use super::health::health_routes;
 use super::memlog::memlog_routes;
@@ -92,6 +93,9 @@ async fn use_the_secure_port(secure_port: u16) -> impl IntoResponse {
     )
 }
 
+/// How long the ports stay open once the game closes them.
+const LAST_WORDS: Duration = Duration::from_millis(100);
+
 /// What ends the web server.
 pub(crate) enum Stop {
     /// Ctrl+C or SIGTERM, which sets this for the game to see and stop; the
@@ -114,6 +118,8 @@ impl Stop {
             }
             Self::Closing(mut closing) => {
                 let _ = closing.changed().await;
+                // Time for the last thing said (why it is closing) to go.
+                tokio::time::sleep(LAST_WORDS).await;
             }
         }
     }

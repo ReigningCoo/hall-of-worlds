@@ -12,30 +12,46 @@ use tungstenite::client::IntoClientRequest;
 
 use super::places::Places;
 use super::routes::{Stop, serve};
-use super::{ConnectionLimits, Heartbeat, PING_EVERY, SILENT_AFTER, Sockets};
+use super::{ConnectionLimits, Heartbeat, PING_EVERY, SILENT_AFTER, Sockets, WebClient};
 use crate::clock::ServerClock;
+use crate::storage::tests::TestFolder;
 
 const SOON: Duration = Duration::from_secs(10);
 
 /// A plain port with these limits, and the links of who connects.
 fn serve_with(limits: ConnectionLimits) -> (SocketAddr, Receiver<ServerLink>) {
+    let (address, _, accepted) = start(limits, None);
+    (address, accepted)
+}
+
+/// The same, serving a web client's files: with the places taken.
+fn serve_files(limits: ConnectionLimits, web: Option<WebClient>) -> (SocketAddr, Arc<Places>) {
+    let (address, places, _) = start(limits, web);
+    (address, places)
+}
+
+fn start(
+    limits: ConnectionLimits,
+    web: Option<WebClient>,
+) -> (SocketAddr, Arc<Places>, Receiver<ServerLink>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let address = listener.local_addr().unwrap();
     let (new_connections, accepted) = mpsc::channel();
+    let places = Places::new(limits);
     let sockets = Sockets {
         new_connections,
         clock: ServerClock::new(0.0),
         connections: Arc::default(),
         heartbeat: Heartbeat::default(),
         ping_every: PING_EVERY,
-        places: Places::new(limits),
+        places: places.clone(),
         silent_after: SILENT_AFTER,
         logins: None,
         stats: None,
     };
     let stop = Stop::Signal(Arc::default());
-    std::thread::spawn(move || serve(Some(listener), None, None, sockets, stop));
-    (address, accepted)
+    std::thread::spawn(move || serve(Some(listener), None, web, sockets, stop));
+    (address, places, accepted)
 }
 
 /// How long until the server closes this connection.
@@ -147,4 +163,48 @@ fn a_client_too_far_behind_is_dropped() {
         assert!(started.elapsed() < 4 * SOON);
         std::thread::sleep(Duration::from_millis(50));
     }
+}
+
+#[test]
+fn an_answer_nobody_reads_is_given_up() {
+    // Far more than the system keeps for either side.
+    let folder = TestFolder::new();
+    std::fs::create_dir_all(&folder.0).unwrap();
+    std::fs::write(folder.0.join("big.bin"), vec![7; 64 * 1024 * 1024]).unwrap();
+    let web = WebClient {
+        files: folder.0.clone(),
+        history: None,
+    };
+    let limits = ConnectionLimits {
+        in_all: 1,
+        read_within: Duration::from_millis(500),
+        ..Default::default()
+    };
+    let (address, places) = serve_files(limits, Some(web));
+    let mut stream = TcpStream::connect(address).unwrap();
+    let asked = format!("GET {}big.bin HTTP/1.1\r\nHost: a\r\n\r\n", super::WEB_PATH);
+    stream.write_all(asked.as_bytes()).unwrap();
+    // It has the answer's start, so is being answered.
+    stream.read_exact(&mut [0; 12]).unwrap();
+    assert_eq!(places.open(), 1);
+    let started = Instant::now();
+    while places.open() > 0 {
+        assert!(started.elapsed() < SOON, "still kept");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    drop(stream);
+}
+
+#[test]
+fn a_frame_too_long_is_refused_before_it_is_sent() {
+    let (server, links) = serve_with(ConnectionLimits::default());
+    let mut socket = open_from(server, "203.0.113.7").unwrap();
+    let _link = links.recv_timeout(SOON).unwrap();
+    // The start of a masked binary frame of 1 MB, and none of it.
+    let mut start = vec![0x82, 0xff];
+    start.extend((1024 * 1024_u64).to_be_bytes());
+    start.extend([0; 4]);
+    socket.get_mut().write_all(&start).unwrap();
+    let stream = socket.get_ref().try_clone().unwrap();
+    assert!(until_closed(stream) < SOON);
 }

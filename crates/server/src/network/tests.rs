@@ -202,7 +202,7 @@ impl ServerCertVerifier for AcceptAnything {
     }
 }
 
-fn trusting_client() -> Arc<rustls::ClientConfig> {
+pub(crate) fn trusting_client() -> Arc<rustls::ClientConfig> {
     Arc::new(
         rustls::ClientConfig::builder_with_provider(Arc::new(default_provider()))
             .with_safe_default_protocol_versions()
@@ -399,7 +399,7 @@ fn pings_are_answered_without_the_game_and_the_rest_reach_it() {
 }
 
 /// A message as the client's link would send it.
-fn postcard_bytes(message: &ClientMessage) -> Vec<u8> {
+pub(crate) fn postcard_bytes(message: &ClientMessage) -> Vec<u8> {
     let (link, wire) = wired::<ClientMessage, ServerMessage>();
     link.send(message);
     wire.take().unwrap().unwrap()

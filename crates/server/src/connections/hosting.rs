@@ -1,7 +1,6 @@
 //! What only an embedded server opened to others (`network::online`) asks of
-//! `Connections`: the host's request, telling them, and sending the others
-//! away; disconnecting everyone when a networked server stops; and its
-//! player counts.
+//! `Connections`: the host's request, and telling them; disconnecting everyone
+//! when a networked server stops; and its player counts.
 
 use shared::protocol::ServerMessage;
 
@@ -34,16 +33,6 @@ impl Connections {
         {
             client.link.send(message);
         }
-    }
-
-    /// Tells everyone but the host this, and disconnects them, saving them
-    /// (the server is closing to others).
-    pub(crate) fn send_others_away(&mut self, worlds: &mut ServerWorlds, message: &ServerMessage) {
-        for client in self.clients.iter_mut().filter(|client| !client.host) {
-            client.link.send(message);
-            client.disconnect(worlds.of(client.world));
-        }
-        self.clients.retain(|client| !client.gone);
     }
 
     /// Disconnects everyone, saving them (the server is stopping).

@@ -325,6 +325,8 @@ mod herb_tests;
 #[cfg(test)]
 mod idle_tests;
 #[cfg(test)]
+mod joining_tests;
+#[cfg(test)]
 mod lockdown_tests;
 #[cfg(test)]
 mod login_tests;

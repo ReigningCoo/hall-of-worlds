@@ -6,23 +6,20 @@
 //! Until it has given a certificate, and if that one ever runs out, `tls` uses
 //! the self-signed one.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
-use std::{fs, io};
 
 use bevy::prelude::*;
-use instant_acme::{
-    Account, AccountCredentials, AuthorizationStatus, ChallengeType, Identifier, NewAccount,
-    NewOrder, OrderStatus, RetryPolicy,
-};
-use rcgen::{CertificateParams, CustomExtension, KeyPair};
-use rustls::crypto::ring::default_provider;
-use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 use rustls::sign::CertifiedKey;
 use time::OffsetDateTime;
 
-use crate::tls::{Current, create_private_folder, read_pair, write_private};
+use crate::tls::{Current, create_private_folder};
+
+mod files;
+mod order;
+
+pub(crate) use files::folder_within;
 
 /// What a TLS client offers when it is checking a domain.
 pub(crate) const DOMAIN_CHECK_PROTOCOL: &[u8] = b"acme-tls/1";
@@ -34,9 +31,6 @@ const LAST_RETRY: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// The most to sleep with a certificate that needs nothing yet.
 const CHECK_AT_LEAST_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
-
-/// How long Let's Encrypt gets to check the domain and to issue the certificate.
-const ORDER_POLICY: RetryPolicy = RetryPolicy::new().timeout(Duration::from_secs(120));
 
 /// Whether a finished handshake was only a domain being checked, with nothing
 /// more to come.
@@ -57,8 +51,8 @@ pub(crate) struct Issuing {
 }
 
 impl Issuing {
-    /// Sets up in `folder`, picking up any certificate saved there by an
-    /// earlier run. Nothing is asked of Let's Encrypt until `run`.
+    /// Sets up in `folder`, picking up any certificate for this domain saved
+    /// there by an earlier run. Nothing is asked of Let's Encrypt until `run`.
     pub fn new(
         domain: String,
         email: Option<String>,
@@ -76,7 +70,7 @@ impl Issuing {
             issued: RwLock::default(),
         };
         if issuing.certificate_path().exists() {
-            match read_pair(&issuing.certificate_path(), &issuing.key_path()) {
+            match issuing.read_saved() {
                 Ok(saved) => {
                     info!("Using the saved Let's Encrypt certificate");
                     *issuing.issued.write().expect("never poisoned") = Some(saved);
@@ -85,14 +79,6 @@ impl Issuing {
             }
         }
         Ok(issuing)
-    }
-
-    fn certificate_path(&self) -> PathBuf {
-        self.folder.join("certificate.pem")
-    }
-
-    fn key_path(&self) -> PathBuf {
-        self.folder.join("key.pem")
     }
 
     /// The answer to a domain check for this name, during an order.
@@ -152,102 +138,6 @@ impl Issuing {
             tokio::time::sleep(wait).await;
         }
     }
-
-    /// The account: saved from an earlier run, or made (and saved) now.
-    async fn account(&self) -> Result<Account, String> {
-        let path = self.folder.join("account.ron");
-        match fs::read_to_string(&path) {
-            Ok(text) => {
-                let credentials: AccountCredentials =
-                    ron::from_str(&text).map_err(|error| error.to_string())?;
-                return Account::builder()
-                    .map_err(|error| error.to_string())?
-                    .from_credentials(credentials)
-                    .await
-                    .map_err(|error| error.to_string());
-            }
-            Err(error) if error.kind() != io::ErrorKind::NotFound => {
-                return Err(error.to_string());
-            }
-            Err(_) => {}
-        }
-        let contact = self.email.as_ref().map(|email| format!("mailto:{email}"));
-        let contact: Vec<&str> = contact.iter().map(String::as_str).collect();
-        let directory = if self.staging {
-            instant_acme::LetsEncrypt::Staging
-        } else {
-            instant_acme::LetsEncrypt::Production
-        };
-        info!(
-            "Accepting Let's Encrypt's terms, as HOW_LETS_ENCRYPT_DOMAIN asks: {}",
-            directory.url()
-        );
-        let (account, credentials) = Account::builder()
-            .map_err(|error| error.to_string())?
-            .create(
-                &NewAccount {
-                    contact: &contact,
-                    terms_of_service_agreed: true,
-                    only_return_existing: false,
-                },
-                directory.url().to_owned(),
-                None,
-            )
-            .await
-            .map_err(|error| error.to_string())?;
-        let text = ron::to_string(&credentials).map_err(|error| error.to_string())?;
-        write_private(&path, &text).map_err(|error| error.to_string())?;
-        Ok(account)
-    }
-
-    /// Asks for a certificate, answers the check, and saves what comes back.
-    async fn order(&self) -> Result<Current, String> {
-        let text = |error: instant_acme::Error| error.to_string();
-        let account = self.account().await?;
-        let identifiers = [Identifier::Dns(self.domain.clone())];
-        let mut order = account
-            .new_order(&NewOrder::new(&identifiers))
-            .await
-            .map_err(text)?;
-
-        let mut authorizations = order.authorizations();
-        while let Some(authorization) = authorizations.next().await {
-            let mut authorization = authorization.map_err(text)?;
-            match authorization.status {
-                AuthorizationStatus::Pending => {}
-                AuthorizationStatus::Valid => continue,
-                status => return Err(format!("the domain's check is {status:?}")),
-            }
-            let mut challenge = authorization
-                .challenge(ChallengeType::TlsAlpn01)
-                .ok_or("Let's Encrypt offered no TLS check")?;
-            let digest = challenge.key_authorization().digest();
-            let answer = check_certificate(&self.domain, digest.as_ref())?;
-            *self.check.write().expect("never poisoned") = Some(answer);
-            challenge.set_ready().await.map_err(text)?;
-        }
-
-        let status = order.poll_ready(&ORDER_POLICY).await.map_err(text)?;
-        if status != OrderStatus::Ready {
-            let reason = order
-                .authorizations()
-                .next()
-                .await
-                .and_then(Result::ok)
-                .map(|authorization| format!("{:?}", authorization.status));
-            return Err(format!("the order is {status:?} ({reason:?})"));
-        }
-        let key = order.finalize().await.map_err(text)?;
-        let chain = order.poll_certificate(&ORDER_POLICY).await.map_err(text)?;
-        self.save(&chain, &key)
-    }
-
-    /// Saves a new certificate and reads it back, so a bad one isn't used.
-    fn save(&self, chain: &str, key: &str) -> Result<Current, String> {
-        write_private(&self.key_path(), key).map_err(|error| error.to_string())?;
-        write_private(&self.certificate_path(), chain).map_err(|error| error.to_string())?;
-        read_pair(&self.certificate_path(), &self.key_path())
-    }
 }
 
 /// How long until a certificate should be renewed, with a third of its life left
@@ -265,27 +155,6 @@ fn retry_after(failures: u32) -> Duration {
     FIRST_RETRY
         .saturating_mul(2u32.saturating_pow(failures.saturating_sub(1)))
         .min(LAST_RETRY)
-}
-
-/// The special certificate proving this server is answering for `domain`.
-fn check_certificate(domain: &str, digest: &[u8]) -> Result<Arc<CertifiedKey>, String> {
-    let text = |error: rcgen::Error| error.to_string();
-    let key = KeyPair::generate().map_err(text)?;
-    let mut params = CertificateParams::new(vec![domain.to_owned()]).map_err(text)?;
-    params.custom_extensions = vec![CustomExtension::new_acme_identifier(digest)];
-    let certificate = params.self_signed(&key).map_err(text)?;
-    let private_key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key.serialize_der()));
-    let signing_key = default_provider()
-        .key_provider
-        .load_private_key(private_key)
-        .map_err(|error| error.to_string())?;
-    let chain = vec![CertificateDer::from(certificate.der().to_vec())];
-    Ok(Arc::new(CertifiedKey::new(chain, signing_key)))
-}
-
-/// The folder Let's Encrypt's files go in, within the certificate folder.
-pub(crate) fn folder_within(folder: &Path) -> PathBuf {
-    folder.join("acme")
 }
 
 #[cfg(test)]

@@ -65,7 +65,7 @@ impl Certificates {
                     domain.clone(),
                     email.clone(),
                     *staging,
-                    lets_encrypt::folder_within(folder),
+                    lets_encrypt::folder_within(folder, *staging),
                 )?;
                 (certificate, key, None, Some(Arc::new(issuing)))
             }

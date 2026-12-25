@@ -25,7 +25,7 @@ impl Server {
             world_seed: WorldSeed::new(seed),
             options: ServerOptions {
                 dev_tools: true,
-                exit_when_alone: false,
+                exit_without_host: false,
                 pausable: false,
                 guests: true,
                 all_pois_known: true,

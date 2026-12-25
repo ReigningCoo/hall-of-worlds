@@ -167,7 +167,11 @@ impl Roles {
             let what = format!("{key}'s role ran out");
             if let Err(problem) = self.change(&key, None, now, &what) {
                 bevy::log::error!("{problem}");
+                // Over all the same: written down with the next change.
+                self.file.accounts.remove(&key);
             }
+            // For anyone playing on it, whoever asked (`refresh_roles`).
+            self.changed.push(account);
         }
         match self.file.accounts.get(&key) {
             Some(held) => self.role(&held.role, held.until, held.reason.clone()),

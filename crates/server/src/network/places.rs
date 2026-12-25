@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use axum::http::HeaderMap;
 use bevy::prelude::*;
 
-use super::limits::ConnectionLimits;
+use super::limits::{ConnectionLimits, Network, networks};
 
 /// Places kept over the most in all for this computer's own: a full server
 /// still answers its own health checks.
@@ -28,7 +28,7 @@ pub(super) struct Places {
 #[derive(Default)]
 struct Taken {
     in_all: usize,
-    by_address: HashMap<IpAddr, usize>,
+    by_network: HashMap<Network, usize>,
     /// When turning one away was last logged.
     logged: Option<Instant>,
 }
@@ -38,7 +38,7 @@ pub(super) struct Place {
     places: Arc<Places>,
     /// Whether it counts in all (not only by its address).
     in_all: bool,
-    address: Option<IpAddr>,
+    networks: Vec<Network>,
 }
 
 impl Places {
@@ -52,6 +52,11 @@ impl Places {
     /// How long a connection may take to ask for something.
     pub(super) fn ask_within(&self) -> Duration {
         self.limits.ask_within
+    }
+
+    /// How long an answer may wait with none of it being read.
+    pub(super) fn read_within(&self) -> Duration {
+        self.limits.read_within
     }
 
     /// A place for a new connection from `peer`; `None` if there isn't one.
@@ -69,6 +74,12 @@ impl Places {
         self.take(None, self.limits.counted_player(headers))
     }
 
+    /// How many are taken in all.
+    #[cfg(test)]
+    pub(super) fn open(&self) -> usize {
+        self.taken.lock().expect("never poisoned").in_all
+    }
+
     /// Takes a place: in all (with this many extra), and by address.
     fn take(self: &Arc<Self>, in_all: Option<usize>, address: Option<IpAddr>) -> Option<Place> {
         let ConnectionLimits {
@@ -77,21 +88,24 @@ impl Places {
             ..
         } = self.limits;
         let mut taken = self.taken.lock().expect("never poisoned");
-        let from_there = address.and_then(|at| taken.by_address.get(&at));
-        let from_there = from_there.copied().unwrap_or(0);
+        let networks = address.map(networks).unwrap_or_default();
         let full = in_all.is_some_and(|extra| most > 0 && taken.in_all >= most + extra);
-        if full || (per_address > 0 && from_there >= per_address) {
+        let too_many = per_address > 0
+            && networks.iter().any(|(network, times)| {
+                taken.by_network.get(network).copied().unwrap_or(0) >= per_address * times
+            });
+        if full || too_many {
             taken.log_turned_away(full, Instant::now());
             return None;
         }
         taken.in_all += usize::from(in_all.is_some());
-        if let Some(address) = address {
-            taken.by_address.insert(address, from_there + 1);
+        for (network, _) in &networks {
+            *taken.by_network.entry(*network).or_default() += 1;
         }
         Some(Place {
             places: self.clone(),
             in_all: in_all.is_some(),
-            address,
+            networks: networks.into_iter().map(|(network, _)| network).collect(),
         })
     }
 }
@@ -115,12 +129,12 @@ impl Drop for Place {
     fn drop(&mut self) {
         let mut taken = self.places.taken.lock().expect("never poisoned");
         taken.in_all -= usize::from(self.in_all);
-        if let Some(address) = self.address
-            && let Some(count) = taken.by_address.get_mut(&address)
-        {
-            *count -= 1;
-            if *count == 0 {
-                taken.by_address.remove(&address);
+        for network in &self.networks {
+            if let Some(count) = taken.by_network.get_mut(network) {
+                *count -= 1;
+                if *count == 0 {
+                    taken.by_network.remove(network);
+                }
             }
         }
     }

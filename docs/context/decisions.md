@@ -35,3 +35,10 @@ Those of the wilderness's own, such as bandits in ambush, leave the weapons, arm
 ## 2026-12-25: A site's levels are made once per entry, not kept
 
 Going into a site makes each level it needs once, shared by everything that looks at it (`MadeLevels`), then lets them go. They aren't kept with the visit, which would cost the server memory for every player for no gain once inside. A test counts the levels made on going into a castle.
+
+## 2026-12-25: What a server keeps when it stops, and of whom
+
+- A player's own server stops when they quit, whoever else is playing: the others are saved and told that it is going offline.
+- A guest is saved only once they make a character, so looking at a server leaves nothing on it.
+- A character whose save is lost or broken comes off its account (the broken file is put aside, not deleted). It used to hold its place unseen, which left a guest with nothing to play.
+- Let's Encrypt's certificates keep one key as they are renewed, as players may only accept a server with the key they know.

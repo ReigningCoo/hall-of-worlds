@@ -16,6 +16,10 @@ use hyper_util::service::TowerToHyperService;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio_rustls::TlsAcceptor;
 
+mod patient;
+
+use patient::Patient;
+
 use super::places::{Place, Places};
 use super::{CHECK_FILES_EVERY, HANDSHAKE_LIMIT};
 use crate::lets_encrypt::is_domain_check;
@@ -51,6 +55,7 @@ pub(super) async fn serve_port(
             peer,
             place: Arc::new(place),
             ask_within: places.ask_within(),
+            read_within: places.read_within(),
         };
         let routes = routes.clone();
         let acceptor = acceptor.clone();
@@ -89,15 +94,17 @@ struct Connection {
     peer: SocketAddr,
     place: Arc<Place>,
     ask_within: Duration,
+    read_within: Duration,
 }
 
 impl Connection {
-    /// Answers its requests until it closes, takes too long to ask, or becomes
-    /// a WebSocket (which keeps the place: `socket::upgrade`).
+    /// Answers its requests until it closes, takes too long to ask, stops
+    /// reading the answer, or becomes a WebSocket (which keeps the place: `socket::upgrade`).
     async fn answer<S>(self, stream: S, routes: Router)
     where
         S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
     {
+        let stream = Patient::new(stream, self.read_within);
         let routes = TowerToHyperService::new(routes);
         let (peer, place) = (self.peer, self.place);
         let answering =

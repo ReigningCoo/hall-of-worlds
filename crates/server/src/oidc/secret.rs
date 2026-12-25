@@ -11,6 +11,7 @@ use ring::hmac;
 use ring::rand::{SecureRandom, SystemRandom};
 
 use crate::accounts::{DiscordKey, EmailKey, hex};
+use crate::saves::write_whole;
 
 /// Where the secret is kept, in the data folder.
 const SECRET_FILE: &str = "login-secret.txt";
@@ -60,7 +61,7 @@ impl LoginSecret {
             }
         };
         fs::create_dir_all(data)
-            .and_then(|()| fs::write(&file, format!("{secret}\n")))
+            .and_then(|()| write_whole(&file, &format!("{secret}\n")))
             .map_err(|error| {
                 format!("Can't keep the login secret in {}: {error}", file.display())
             })?;

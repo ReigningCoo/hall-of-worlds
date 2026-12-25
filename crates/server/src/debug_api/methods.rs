@@ -90,7 +90,7 @@ fn state(
         })
         .collect();
     json!({
-        "program": if options.exit_when_alone { "embedded server" } else { "server" },
+        "program": if options.exit_without_host { "embedded server" } else { "server" },
         "pid": process::id(),
         "data": data,
         "dev_tools": options.dev_tools,

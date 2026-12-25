@@ -3,12 +3,14 @@
 
 use std::collections::BTreeSet;
 
+use bevy::log::{debug, warn};
 use shared::role::{
     DebugTool, PLAYER, Permission, Powers, RoleBadge, RoleId, ShownRole, is_marked,
 };
 
 use super::Client;
 use crate::ServerOptions;
+use crate::accounts::AccountId;
 use crate::roles::{Held, Roles};
 
 /// Its account's role, once logged in, and what its character is shown as.
@@ -16,6 +18,8 @@ use crate::roles::{Held, Roles};
 pub(crate) struct RoleState {
     held: Option<Held>,
     shown: ShownRole,
+    /// Whether something asked for without the permission was logged already.
+    refusal_logged: bool,
 }
 
 impl Client {
@@ -29,6 +33,12 @@ impl Client {
         self.role.held = Some(held);
     }
 
+    /// Its account, if the role it holds has run out by `now`.
+    pub(super) fn run_out(&self, now: u64) -> Option<AccountId> {
+        let until = self.role.held.as_ref()?.until?;
+        self.account.filter(|_| until <= now)
+    }
+
     /// Whether it may do this: the host (the embedded server's own player, its
     /// Owner) always, anyone else by their role.
     pub(crate) fn may(&self, permission: Permission) -> bool {
@@ -38,6 +48,17 @@ impl Client {
                 .held
                 .as_ref()
                 .is_some_and(|held| held.powers.may(permission))
+    }
+
+    /// Logs that it asked for something it may not have (`what` is never the
+    /// message itself, which can be long): as a warning once a connection, and
+    /// then only at debug, so a client can't fill the log.
+    pub(super) fn log_refused(&mut self, what: &str) {
+        if std::mem::replace(&mut self.role.refusal_logged, true) {
+            debug!("{} asked {what}", self.in_log());
+        } else {
+            warn!("{} asked {what}", self.in_log());
+        }
     }
 
     /// Whether it may use this debug tool: by its role, or on a server that

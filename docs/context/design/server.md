@@ -55,8 +55,8 @@ Not a replication library (`bevy_replicon`, `lightyear`): our own pushed chunks 
 
 **Limits** are generous, so that only abuse meets them (numbers are first guesses):
 
-- A client's message may be at most 64 KB. What it sends too fast waits and is never dropped, so a slow moment costs nobody their connection. A client that leaves over 32 MB unread is let go.
-- At most 800 connections in all and 100 from one public address. Addresses on private networks are never counted, as Docker, a router or a tunnel may bring many players in by one. Behind a proxy nobody is counted by address unless the host names the header their proxy sets (`HOW_PROXY_ADDRESS_HEADER`): guessing at it would let anyone choose their address, and counting the proxy would shut players out.
+- A client's message may be at most 64 KB. What it sends too fast waits and is never dropped, so a slow moment costs nobody their connection. A client that leaves over 32 MB unread is let go, as is a browser that reads none of an answer for a minute.
+- At most 800 connections in all and 100 from one public address. An IPv6 customer has a whole network of them, of a size their provider chooses, so its /64 counts as one address, its /56 as 2 and its /48 as 4. Addresses on private networks are never counted, as Docker, a router or a tunnel may bring many players in by one. Behind a proxy nobody is counted by address unless the host names the header their proxy sets (`HOW_PROXY_ADDRESS_HEADER`): guessing at it would let anyone choose their address, and counting the proxy would shut players out.
 - Someone who isn't playing is let go after 5 minutes on the login screen, 13 with a provider's login under way, or an hour choosing a character, and after 20 tries to log in.
 
 A browser keeps a guest of its own for each server, as native clients do.
@@ -83,7 +83,7 @@ A browser keeps a guest of its own for each server, as native clients do.
 A player has an **account** with up to 8 **characters**. The client greets the server, is told the ways to log in, logs in, is told its characters, chooses or makes one, and is welcomed into its world.
 
 - **Every login chooses a character** (owner), guests and single player included. Only Continue goes straight in.
-- **A guest has one character** (owner). They may delete it and make another. A guest is a random secret the client makes for each server, so one server can't use it on another. Losing it loses the character.
+- **A guest has one character** (owner). They may delete it and make another. A guest is a random secret the client makes for each server, so one server can't use it on another. Losing it loses the character. Nothing of a guest is saved until they make one.
 - **Single player needs no login**, and its account may have as many characters as any other.
 - **An account plays one character at a time, and the newest connection wins.** A reconnect therefore gets its character back, and items can't be passed between one's own characters.
 - **Logins are kept apart from accounts,** so several can lead to one account. Only hashes of them are stored.

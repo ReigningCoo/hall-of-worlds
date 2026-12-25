@@ -25,7 +25,7 @@ pub(super) fn answer_role(
     let answer = match ask {
         RoleAsk::ShowAs(id) => {
             if !client.show_as(id) {
-                bevy::log::warn!("A client asked to be shown as a role it may not appear as");
+                client.log_refused("to be shown as a role it may not appear as");
             }
             Ok(RoleAnswer::Shown(client.shown()))
         }
@@ -191,7 +191,7 @@ fn follow_discord(
 }
 
 /// After every client's messages: anyone playing on an account whose role
-/// changed takes the new one, keeping what they are shown as if they still
+/// changed (or was given for a time, now over) takes the new one, keeping what they are shown as if they still
 /// may, or is sent away if now banned.
 pub(super) fn refresh_roles(
     clients: &mut [Client],
@@ -201,6 +201,11 @@ pub(super) fn refresh_roles(
     for account in accounts.roles.take_recheck() {
         let playing = clients.iter_mut().filter(|c| c.account == Some(account));
         playing.for_each(|client| client.discord.ask_soon());
+    }
+    // Ended by asking for them: `held` puts them with those changed.
+    let time = now();
+    for account in clients.iter().filter_map(|client| client.run_out(time)) {
+        accounts.roles.held(account, false, time);
     }
     for account in accounts.roles.take_changed() {
         for client in clients

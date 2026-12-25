@@ -68,5 +68,22 @@ fn nothing_is_kept_of_an_address_once_it_has_gone() {
     let places = places(0, 5);
     drop(places.enter(at(1)));
     let taken = places.taken.lock().unwrap();
-    assert!(taken.by_address.is_empty() && taken.in_all == 0);
+    assert!(taken.by_network.is_empty() && taken.in_all == 0);
+}
+
+#[test]
+fn many_ipv6_networks_of_one_customer_have_only_a_few_addresses_worth() {
+    let places = places(0, 2);
+    let from = |network: u16, at: u16| {
+        let address = [0x2001, 0xdb8, 1, network, 0, 0, 0, at];
+        places.enter(IpAddr::from(address))
+    };
+    let _one = [from(0, 1).unwrap(), from(0, 2).unwrap()];
+    assert!(from(0, 3).is_none(), "one /64");
+    let _two = [from(1, 1).unwrap(), from(2, 1).unwrap()];
+    assert!(from(3, 1).is_none(), "one /56");
+    let mut wider: Vec<Place> = (1..=4).map(|n| from(n << 8, 1).unwrap()).collect();
+    assert!(from(5 << 8, 1).is_none(), "one /48");
+    wider.pop();
+    assert!(from(5 << 8, 1).is_some());
 }

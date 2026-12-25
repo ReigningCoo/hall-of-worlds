@@ -1,9 +1,16 @@
+use std::net::{TcpListener, TcpStream};
+use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use shared::protocol::{ClientMessage, PROTOCOL_VERSION, ServerMessage};
+use shared::protocol::{
+    ClientMessage, OnlineSettings, OnlineState, PROTOCOL_VERSION, SOCKET_PATH, ServerMessage, wired,
+};
+use tungstenite::Message as WsMessage;
 
 use super::*;
 use crate::ServerWorld;
+use crate::connections::tests::{GUEST, HELLO};
+use crate::network::tests::{postcard_bytes, trusting_client};
 use crate::storage::tests::TestFolder;
 
 #[test]
@@ -61,10 +68,38 @@ fn an_embedded_server_welcomes_its_client_and_saves_when_it_leaves() {
     assert!(character.contains("world_position: (5, 6)"), "{character}");
 }
 
+/// A port nothing is using.
+fn free_port() -> u16 {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.local_addr().unwrap().port()
+}
+
+/// Open to this computer only.
+fn only_here(port: u16) -> OnlineSettings {
+    OnlineSettings {
+        bind_address: "127.0.0.1".into(),
+        port,
+        // A test never asks a real router.
+        upnp: false,
+        ..Default::default()
+    }
+}
+
+/// What the host is told next of being open to others.
+fn next_online(client: &ClientLink) -> OnlineState {
+    let deadline = Instant::now() + Duration::from_secs(20);
+    loop {
+        if let Some(ServerMessage::Online(state)) = client.receive().expect("still connected") {
+            break state;
+        }
+        assert!(Instant::now() < deadline, "no answer from the server");
+        thread::sleep(Duration::from_millis(10));
+    }
+}
+
 #[test]
 fn its_player_can_open_it_to_others_and_close_it_again() {
-    use shared::protocol::{OnlineSettings, OnlineState, RouterPort};
-    use std::net::{TcpListener, TcpStream};
+    use shared::protocol::RouterPort;
 
     let folder = TestFolder::new();
     let (client, server) = start_embedded(
@@ -77,28 +112,9 @@ fn its_player_can_open_it_to_others_and_close_it_again() {
         makes_characters: false,
         difficulty: shared::difficulty::Difficulty::Normal,
     }));
-    let deadline = Instant::now() + Duration::from_secs(20);
-    let next_online = || loop {
-        if let Some(ServerMessage::Online(state)) = client.receive().expect("still connected") {
-            break state;
-        }
-        assert!(Instant::now() < deadline, "no answer from the server");
-        thread::sleep(Duration::from_millis(10));
-    };
-    // A port nothing is using.
-    let port = TcpListener::bind("127.0.0.1:0")
-        .unwrap()
-        .local_addr()
-        .unwrap()
-        .port();
-    let settings = OnlineSettings {
-        bind_address: "127.0.0.1".into(),
-        port,
-        // A test never asks a real router.
-        upnp: false,
-        ..Default::default()
-    };
-    assert!(client.send(&ClientMessage::SetOnline(Some(settings))));
+    let next_online = || next_online(&client);
+    let port = free_port();
+    assert!(client.send(&ClientMessage::SetOnline(Some(only_here(port)))));
     let OnlineState::Online {
         fingerprint,
         router,
@@ -116,4 +132,61 @@ fn its_player_can_open_it_to_others_and_close_it_again() {
     assert!(TcpStream::connect(("127.0.0.1", port)).is_err());
     drop(client);
     drop(server);
+}
+
+#[test]
+fn it_stops_when_its_player_leaves_whoever_else_is_playing() {
+    let folder = TestFolder::new();
+    let (client, server) = start_embedded(
+        WorldSeed::new(99),
+        Some(folder.0.clone()),
+        Default::default(),
+    );
+    assert!(client.send(&HELLO));
+    let port = free_port();
+    assert!(client.send(&ClientMessage::SetOnline(Some(only_here(port)))));
+    assert!(matches!(next_online(&client), OnlineState::Online { .. }));
+
+    // A guest comes to play.
+    let (mut socket, _) = tungstenite::client_tls_with_config(
+        format!("wss://localhost:{port}{SOCKET_PATH}"),
+        TcpStream::connect(("127.0.0.1", port)).unwrap(),
+        None,
+        Some(tungstenite::Connector::Rustls(trusting_client())),
+    )
+    .unwrap();
+    for message in [HELLO, GUEST] {
+        let bytes = postcard_bytes(&message);
+        socket.send(WsMessage::Binary(bytes.into())).unwrap();
+    }
+    // What the guest is told, until the socket closes.
+    let (told, hears) = mpsc::channel();
+    thread::spawn(move || {
+        let (link, wire) = wired::<ClientMessage, ServerMessage>();
+        while let Ok(message) = socket.read() {
+            if let WsMessage::Binary(bytes) = message {
+                wire.deliver(bytes.to_vec());
+                let _ = told.send(link.receive().unwrap().unwrap());
+            }
+        }
+    });
+    let hears_until = |wanted: fn(&ServerMessage) -> bool| {
+        let limit = Duration::from_secs(20);
+        while !wanted(&hears.recv_timeout(limit).expect("told in time")) {}
+    };
+    hears_until(|message| matches!(message, ServerMessage::Welcome { .. }));
+
+    drop(client);
+    let (stopped, stops) = mpsc::channel();
+    thread::spawn(move || {
+        drop(server);
+        let _ = stopped.send(());
+    });
+    stops
+        .recv_timeout(Duration::from_secs(20))
+        .expect("the server stops");
+    hears_until(|message| matches!(message, ServerMessage::GoingOffline(_)));
+    // Both characters were saved.
+    let saved = std::fs::read_dir(folder.0.join("characters")).unwrap();
+    assert_eq!(saved.count(), 2);
 }

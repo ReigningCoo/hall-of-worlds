@@ -43,6 +43,11 @@ pub(crate) fn own_files(folder: &Path, name: &str) -> (PathBuf, PathBuf) {
     generated(&folder.join(name), &[], now()).unwrap()
 }
 
+/// The same, for this domain.
+pub(crate) fn own_files_for(folder: &Path, domain: &str) -> (PathBuf, PathBuf) {
+    generated(&folder.join(domain), &[domain.into()], now()).unwrap()
+}
+
 fn use_files(certificate: &Path, key: &Path) -> Result<Certificates, String> {
     Certificates::load(&CertificateSource::Files {
         certificate: certificate.into(),
@@ -196,6 +201,22 @@ fn lets_encrypt_is_chosen_by_naming_a_domain() {
 }
 
 #[test]
+fn a_domain_is_known_by_its_small_letters() {
+    let shouted = Settings {
+        domain: Some(" Game.Example.COM ".into()),
+        ..settings()
+    };
+    let Security::Tls {
+        source: CertificateSource::LetsEncrypt { domain, .. },
+        ..
+    } = Security::from_settings(shouted, Path::new("data")).unwrap()
+    else {
+        panic!("Let's Encrypt");
+    };
+    assert_eq!(domain, "game.example.com");
+}
+
+#[test]
 fn lets_encrypt_settings_that_disagree_are_refused() {
     let data = Path::new("data");
     let with_files = Settings {
@@ -248,7 +269,7 @@ fn until_lets_encrypt_answers_the_self_signed_certificate_is_used() {
     let folder = TestFolder::new();
     let loaded = Arc::new(lets_encrypt_certificates(&folder.0));
 
-    assert!(folder.0.join("tls/acme").is_dir());
+    assert!(folder.0.join("tls/acme/staging").is_dir());
     assert!(
         loaded
             .server_config()

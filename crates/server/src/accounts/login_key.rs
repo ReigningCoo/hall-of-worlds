@@ -74,7 +74,7 @@ impl LoginKey {
 
     /// Its file name. A method's name comes first, so the same key from another
     /// method is another login.
-    pub(super) fn hash(&self) -> String {
+    pub(crate) fn hash(&self) -> String {
         let mut text = match self {
             Self::Guest(_) => b"guest:".to_vec(),
             Self::Email(_) => b"email:".to_vec(),
