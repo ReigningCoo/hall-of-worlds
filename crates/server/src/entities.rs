@@ -257,6 +257,9 @@ pub(crate) struct Mob {
     pub(crate) title: Option<shared::mob::MobTitle>,
     /// A void creature (`Spawn::void`), told with its look and its body's.
     pub(crate) void: bool,
+    /// A boss, a quest's (`is_quest_boss`) or not (`Spawn::boss`): more
+    /// Health, and an edge to its bar.
+    boss: Option<shared::mob::BossRank>,
     /// Seen by this player (entity id) alone: the innkeeper welcoming them.
     pub(crate) seen_by: Option<Id>,
     /// A kept animal (`Spawn::penned`): never through a gate or over a fence.

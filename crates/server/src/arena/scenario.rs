@@ -4,6 +4,7 @@
 
 use shared::behaviour::Caste;
 use shared::creature::CreatureKind::{self, Goblin, Human, Kobold, Orc, Reindeer, Wolf};
+use shared::item::Quality;
 
 use super::bot::Style::{self, Archer, Caster, Rusher, Watcher};
 use super::brain::Brain;
@@ -59,6 +60,8 @@ pub(super) struct Scenario {
     /// The longest it may last, in seconds.
     pub seconds: u64,
     pub layout: Layout,
+    /// The tier of the boss the first tested mob is (`play`'s `boss=`).
+    pub boss: Option<Quality>,
 }
 
 fn group(kind: CreatureKind, count: usize, casts: Option<bool>, tested: bool) -> Group {
@@ -95,6 +98,7 @@ fn scene(
         fair,
         seconds: 90,
         layout: Layout::Lines,
+        boss: None,
     }
 }
 

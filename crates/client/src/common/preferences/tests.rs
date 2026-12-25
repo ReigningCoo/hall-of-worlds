@@ -17,6 +17,7 @@ fn preferences_read_back_as_saved() {
             gear: true,
             still: false,
             void: true,
+            boss: true,
             seed: 9,
         }),
         interface_size: InterfaceSize::Percent(150),

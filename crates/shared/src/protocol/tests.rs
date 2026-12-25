@@ -302,6 +302,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             gear: true,
             still: true,
             void: true,
+            boss: true,
             seed: 12,
         })),
         ClientMessage::DevFurniture(super::DevFurniture::Piece(crate::furniture::Piece {
@@ -936,6 +937,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
                 boss: crate::story::Boss::new(CreatureKind::Giant, crate::rng::Seed::new(3)),
                 tier: crate::item::Quality::Rare,
             }),
+            rank: Some(crate::mob::BossRank::Silver),
             void: true,
             stage: crate::livestock::Stage::Juvenile,
             light: crate::lantern::LANTERN_LIGHT,

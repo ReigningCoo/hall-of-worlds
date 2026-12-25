@@ -227,6 +227,7 @@ impl Block<'_> {
                 coins: roll_member_coins(&own, banded),
                 penned: false,
                 void: false,
+                boss: None,
                 band,
                 hive: None,
                 size: None,

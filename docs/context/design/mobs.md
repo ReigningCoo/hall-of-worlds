@@ -127,6 +127,12 @@ A colony thinks as one. Each tick it picks one goal for everybody: defend, raise
 
 The numbers here are first guesses.
 
+## Bosses
+
+A boss is harder than others of its kind, and looks it (owner). Every boss has 4 more in all nine attributes and half as much Health again, and each step of its tier above Common adds 2 more to every attribute (first guesses). Between two equal people with the same weapon, the one made a boss nearly always wins, so a boss takes a better fighter, better gear or company.
+
+Its health bar has an edge of rough silver ([interface.md](interface.md)). The metal is the boss's rank, and even harder ones will have gold (owner). A boss need not be a quest's: rank is apart from a quest boss's name and glow, so void creatures can have bosses too. A boss that is tamed becomes an ordinary animal, as hurt as it was.
+
 ## Bodies and butchery
 
 A body holds what the creature carried and wore. A killed animal's also holds every part its kind gives (owner), for an hour or until it is emptied. A creature with nothing to butcher leaves a body only if it had something on it, and it lies for a minute. A void creature's body gives nothing at all (owner). Only the rare stones, such as a bezoar, are rolled, once at death.

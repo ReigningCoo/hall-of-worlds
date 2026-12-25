@@ -62,7 +62,7 @@ fn to_the_bottom(test: &mut TestClient, poi: Poi) -> u32 {
 
 fn boss_on(test: &TestClient, place: (SiteId, u32)) -> Option<shared::id::Id> {
     let population = test.world.populations.0.get(&place)?;
-    let boss = population.mobs.iter().find(|mob| mob.is_boss())?;
+    let boss = population.mobs.iter().find(|mob| mob.is_quest_boss())?;
     Some(boss.id)
 }
 
@@ -96,7 +96,7 @@ fn the_boss_is_on_its_sites_deepest_level_only() {
     let last = to_the_bottom(&mut test, poi);
     let place = (SiteId::Poi(poi.chunk), last);
     let population = test.world.populations.0.get(&place).unwrap();
-    let boss = population.mobs.iter().find(|mob| mob.is_boss());
+    let boss = population.mobs.iter().find(|mob| mob.is_quest_boss());
     assert_eq!(boss.map(|mob| mob.kind), Some(boss_of(&poi).kind));
     if last > 0 {
         assert!(test_enter_poi(&mut test.client, &mut test.world, poi, 0));
@@ -195,7 +195,7 @@ fn a_dead_boss_comes_back_for_whoever_still_wants_it() {
     let place = (SiteId::Poi(poi.chunk), last);
     // It dies, and is down.
     let population = test.world.populations.0.get_mut(&place).unwrap();
-    population.mobs.retain(|mob| !mob.is_boss());
+    population.mobs.retain(|mob| !mob.is_quest_boss());
     let saved = test.world.site_mut(place.0).levels.entry(last).or_default();
     saved.dead.insert(crate::entities::BOSS_NUMBER);
 

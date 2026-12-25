@@ -2,6 +2,7 @@
 
 use shared::creature::CreatureKind;
 use shared::item::{Item, ItemKind};
+use shared::mob::BossRank;
 use shared::protocol::{ClientMessage, DevMob, DevMobTool, ServerMessage};
 use shared::sheet::Feeling;
 use shared::site::{DevArea, DevLayout, DevMobs};
@@ -32,6 +33,7 @@ fn order(x: i64, y: i64) -> DevMob {
         gear: true,
         still: false,
         void: false,
+        boss: false,
         seed: 7,
     }
 }
@@ -264,4 +266,61 @@ fn a_dead_void_creature_leaves_only_its_body() {
         assert!(!body.gone(body.died + lasts - 1, false));
         assert!(body.gone(body.died + lasts, false));
     }
+}
+
+/// Makes a boss of a wolf, and gives back what is told, and it.
+fn a_boss() -> (TestClient, Vec<ServerMessage>, Mob) {
+    let mut test = in_an_area();
+    let mut told = test.send(&[create(DevMob {
+        kind: CreatureKind::Wolf,
+        boss: true,
+        still: true,
+        ..order(5, 16)
+    })]);
+    told.extend(test.send(&[]));
+    let boss = mobs(&test).pop().unwrap();
+    (test, told, boss)
+}
+
+#[test]
+fn a_boss_that_is_no_quests_is_stronger_and_told_as_one() {
+    let (_, told, boss) = a_boss();
+    let look = told.into_iter().find_map(|message| match message {
+        ServerMessage::EntitySeen(look) => Some(look),
+        _ => None,
+    });
+    let look = look.expect("told of it");
+    assert_eq!((look.rank, look.boss), (Some(BossRank::Silver), None));
+    // Beside the same wolf made no boss.
+    let mut other = in_an_area();
+    other.send(&[create(DevMob {
+        kind: CreatureKind::Wolf,
+        ..order(5, 16)
+    })]);
+    let plain = mobs(&other).pop().unwrap();
+    assert_eq!(boss.rolled.strength, plain.rolled.strength + 4);
+    assert!(boss.limits().health > plain.limits().health);
+}
+
+#[test]
+fn a_tamed_boss_is_an_ordinary_pet_as_hurt_as_it_was() {
+    use shared::companion::{CompanionKind, Stance};
+    let (mut test, _, boss) = a_boss();
+    let place = test.client.visit.as_ref().unwrap().population();
+    let tick = test.world.action_clock.ticks();
+    let most = boss.limits();
+    let population = test.world.populations.0.get_mut(&place).unwrap();
+    let hurt = shared::vitals::Points::whole(most.health * 3 / 4);
+    population.mobs[0].vitals.hurt(hurt, most, tick, 0);
+    let owner = test.client.entity_id();
+    let tie = super::companion::Tie::new(owner, CompanionKind::Pet, "Bissy".into(), Stance::Follow);
+    assert!(test.world.tame_in_place(place, boss.id, tie));
+    let pet = mobs(&test).pop().unwrap();
+    assert_eq!(pet.boss, None);
+    assert!(pet.limits().health < most.health);
+    let left = pet.health(tick).milli() / pet.limits().health;
+    assert!(
+        (200..=300).contains(&left),
+        "{left} per mille of its Health"
+    );
 }

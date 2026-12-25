@@ -81,6 +81,7 @@ impl Mob {
             inn: None,
             title: None,
             void: spawn.void,
+            boss: spawn.boss,
             seen_by: None,
             penned: spawn.penned,
             band: spawn.band,
@@ -105,6 +106,9 @@ impl Mob {
     /// The most Health and Mana it can have, with its bonuses.
     pub(super) fn limits(&self) -> shared::vitals::Limits {
         let mut limits = (self.vitals).limits_with(&self.attributes, &self.bonuses, 0, None);
+        if let Some(rank) = self.boss {
+            limits.health = rank.most_health(limits.health);
+        }
         // What a companion ate restores (companions' home plan PR 7).
         super::companion::fed_restore(&mut limits, self.spells.effects());
         limits
@@ -174,7 +178,7 @@ impl Mob {
     }
 
     /// Whether it is its site's quest boss.
-    pub(crate) fn is_boss(&self) -> bool {
+    pub(crate) fn is_quest_boss(&self) -> bool {
         !self.wild && self.number == BOSS_NUMBER
     }
 
@@ -182,6 +186,6 @@ impl Mob {
     /// developer tools made, a quest's extra, a split-off half or the inn's
     /// folk.
     pub(crate) fn is_kept(&self) -> bool {
-        self.wild || self.number < SPLIT_NUMBERS || self.is_boss()
+        self.wild || self.number < SPLIT_NUMBERS || self.is_quest_boss()
     }
 }

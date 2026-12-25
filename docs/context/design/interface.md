@@ -160,6 +160,8 @@ A ring of round buttons round the pointer. A right click opens it and leaves it 
 
 Creatures have no coloured disc under them. Feeling is shown by a health bar in front of their feet: always for enemies, in red; for the player's own side in green, and for neutral creatures and other players in blue, only when hurt, pointed at, targeted, or near a fight. Near means 10 cells, for 10 s after the last blow (first guess). Names show when pointed at or targeted, and always for companions.
 
+A bar has a border of 2 px of black. A boss's has, from the outside in, 2 px of black, 3 px of rough silver with an almost jagged edge, and 1 px of black (owner). The coloured part is the same size for everyone.
+
 Anyone in sight who is harmed flashes red ([looks-sound.md](looks-sound.md)). Opening the menu of choices on nothing clears the target; on anything else that answers, it keeps it.
 
 The target has a ring drawn on the ground round its feet. Native and browser draw it the same way: projected decals need a depth pass that WebGL 2 lacks.

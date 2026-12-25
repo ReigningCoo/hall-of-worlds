@@ -21,6 +21,8 @@ pub struct DevMob {
     pub still: bool,
     /// A void creature (`mob::Spawn::void`): jet black with a skin of stars.
     pub void: bool,
+    /// A boss of the lowest tier (`mob::Spawn::boss`), no quest's.
+    pub boss: bool,
     /// Its looks, build and gear, rolled as a level's own mob's.
     pub seed: u64,
 }

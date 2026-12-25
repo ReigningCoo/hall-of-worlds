@@ -8,7 +8,8 @@ use shared::behaviour::{Band, Behaviours, Caste, Member};
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
 use shared::id::Id;
-use shared::mob::{InHive, Spawn, spawn_in_band};
+use shared::item::Quality;
+use shared::mob::{BossRank, InHive, Spawn, spawn_in_band};
 use shared::protocol::CharacterId;
 use shared::rng::Seed;
 use shared::sheet::{Feeling, Trait};
@@ -96,6 +97,8 @@ pub(crate) struct ArenaMob {
     /// Its hive, caste and breed, for a hive's member (`sting` is taken
     /// from the breed).
     pub hive: Option<InHive>,
+    /// A boss of this tier, if it is one.
+    pub boss: Option<Quality>,
 }
 
 /// Puts `new` on `place` with the gear its kind rolls from its id, at rest:
@@ -122,6 +125,9 @@ pub(crate) fn add_arena_mob(world: &mut ServerWorld, place: (SiteId, u32), new: 
     let mut spawn = spawn_in_band(seed, member, 0, (x, y));
     if let Some(hive) = new.hive {
         into_hive(&mut spawn, hive, &behaviours);
+    }
+    if let Some(tier) = new.boss {
+        spawn.make_boss(BossRank::Silver, tier);
     }
     let carrying = dressed(
         spawn.kind,
