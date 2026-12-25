@@ -7,6 +7,10 @@
 // the camera moves, and slowly by themselves as the bands drift. The marble
 // stays matte, in many whites: bands of paler and greyer stone following the
 // veins, under soft clouds. The runes (gold) and their black outlines get no veins.
+//
+// A gate can be burnt out (`burn.wesl`): the veins go first, leaving black
+// cracks, and the marble chars outwards from them. Restored, light runs up its
+// veins and leaves them metal again: the only light it ever gives.
 
 import bevy_pbr::render::{
     forward_io::{FragmentOutput, VertexOutput},
@@ -15,12 +19,20 @@ import bevy_pbr::render::{
     pbr_functions::{alpha_discard, apply_pbr_lighting, main_pass_post_lighting_processing},
     pbr_types::STANDARD_MATERIAL_FLAGS_UNLIT_BIT,
 };
+import super::burn::burnt;
+import super::ease::{along, eased};
+import super::value_noise::{fbm, noise};
 
 struct Veined {
     // x, y: how fast the two sets of bands the veins mirror drift, in cycles a
     // second (0: still, for Reduce Motion); the rest unused. A whole vec4, as
     // WebGL 2 wants.
     params: vec4<f32>,
+    // How burnt out it is, 0 whole to 1 (`ease.wesl`).
+    burn: vec4<f32>,
+    // Being restored: x when that began, y how long it takes (0: it isn't),
+    // z 1 to light up all over at once, gently, for Reduce Motion.
+    restored: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> veined: Veined;
@@ -60,46 +72,17 @@ const COOL: vec3<f32> = vec3<f32>(0.78, 0.82, 0.88);
 const WARM: vec3<f32> = vec3<f32>(1.3, 1.28, 1.24);
 const BANDS: f32 = 34.0;
 const CLOUDS: f32 = 1.6;
+// The crack a burnt-out vein leaves (times a vein's width), and the ashen lip
+// either side of it.
+const CRACK: f32 = 2.6;
+const LIP: f32 = 5.0;
+const LIP_ASH: vec3<f32> = vec3<f32>(0.36, 0.34, 0.32);
+// Restoring: the light's colour, how high it has to climb (in cells), and how
+// much of the whole time it climbs for before it fades.
+const RESTORING: vec3<f32> = vec3<f32>(0.75, 0.9, 1.0);
+const CLIMB: f32 = 1.9;
+const CLIMB_SHARE: f32 = 0.6;
 const TURN: f32 = 6.2831853;
-
-// A well-mixed whole number from one (PCG).
-fn mix_bits(v: u32) -> u32 {
-    let state = v * 747796405u + 2891336453u;
-    let word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
-    return (word >> 22u) ^ word;
-}
-
-// A number from 0 to 1 for a whole point. By whole numbers, as fractions round
-// differently for the squares either side of a point and leave seams.
-fn hash(p: vec2<i32>) -> f32 {
-    let q = bitcast<vec2<u32>>(p);
-    return f32(mix_bits(q.x ^ mix_bits(q.y)) & 0xffffffu) / 16777216.0;
-}
-
-// Smooth value noise, 0 to 1.
-fn noise(p: vec2<f32>) -> f32 {
-    let i = vec2<i32>(floor(p));
-    let f = fract(p);
-    let u = f * f * (3.0 - 2.0 * f);
-    let a = hash(i);
-    let b = hash(i + vec2<i32>(1, 0));
-    let c = hash(i + vec2<i32>(0, 1));
-    let d = hash(i + vec2<i32>(1, 1));
-    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-
-fn fbm(p: vec2<f32>) -> f32 {
-    var sum = 0.0;
-    var amplitude = 0.5;
-    var q = p;
-    for (var i = 0; i < 4; i++) {
-        sum += amplitude * noise(q);
-        // Turned each time, so no straight lines show along the noise's grid.
-        q = vec2<f32>(0.8 * q.x - 0.6 * q.y, 0.6 * q.x + 0.8 * q.y) * 2.03 + vec2<f32>(3.1, 1.7);
-        amplitude *= 0.5;
-    }
-    return sum / 0.9375;
-}
 
 // The field whose middle value (0.5) traces the main veins.
 fn vein_field(p: vec2<f32>) -> f32 {
@@ -121,6 +104,9 @@ struct Vein {
     // (0 there, 1 at its sides; less once it is only a few pixels wide, so its two
     // sides don't sparkle).
     out: vec2<f32>,
+    // How far the point is from its middle, in cells, and how wide a pixel is.
+    away: f32,
+    pixel: f32,
 }
 
 // How much of a pixel `pixel` wide, `away` from a line's middle, a line `half`
@@ -141,6 +127,8 @@ fn vein_at(field: f32, slope: vec2<f32>, half: f32, dx: vec2<f32>, dy: vec2<f32>
     let away = field / max(steepness, LEAST_SLOPE);
     let pixel = max(abs(dot(across, dx)) + abs(dot(across, dy)), 0.00001);
     var vein: Vein;
+    vein.away = away;
+    vein.pixel = pixel;
     vein.cover = covered(away, half, pixel);
     vein.edge = covered(away, half * EDGE, pixel);
     vein.out = across * clamp(away / half, -1.0, 1.0) * min(0.5 * half / pixel, 1.0);
@@ -178,6 +166,31 @@ fn marble(p: vec2<f32>, field: f32, change: f32) -> vec3<f32> {
     return mix(COOL, WARM, clamp(bands * 0.6 + clouds * 0.4, 0.0, 1.0));
 }
 
+// Being restored, at a height up the stone (in cells).
+struct Restoring {
+    // How much of the metal is back, and how brightly it shines, 0 to 1.
+    back: f32,
+    shine: f32,
+}
+
+fn restoring(height: f32) -> Restoring {
+    var now: Restoring;
+    if veined.restored.y <= 0.0 {
+        return now;
+    }
+    let done = along(veined.restored.x, veined.restored.y, globals.time);
+    let climbed = min(done / CLIMB_SHARE, 1.0);
+    let risen = climbed * (CLIMB + 0.5) - 0.25;
+    now.back = mix(
+        smoothstep(-0.25, 0.25, risen - height),
+        smoothstep(0.0, 1.0, climbed),
+        veined.restored.z,
+    );
+    let fading = 1.0 - smoothstep(CLIMB_SHARE, 1.0, done);
+    now.shine = now.back * fading * mix(1.0, 0.45, veined.restored.z);
+    return now;
+}
+
 // The stone's colour as lit (`lit`), with the mithril veins through it.
 // `base` is its own colour, to keep the veins off the runes.
 @if(VERTEX_UVS_A)
@@ -194,8 +207,29 @@ fn with_veins(in: VertexOutput, base: vec3<f32>, lit: vec3<f32>) -> vec3<f32> {
     let field = vein_field(p) - 0.5;
     let hair_value = hair_field(p) - 0.5;
     let stone = stone_share(base);
-    let toned = lit * mix(vec3<f32>(1.0), marble(p, field, fwidth(field)), stone);
-    let near = MOST_SLOPE * (VEIN_HALF * EDGE * 1.4 + pixel);
+    let change = fwidth(field);
+    var toned = lit * mix(vec3<f32>(1.0), marble(p, field, change), stone);
+    // As bright as the stone is lit, so it never glows in the dark.
+    let light = dot(lit, vec3<f32>(0.2126, 0.7152, 0.0722));
+
+    // Whole stone (nearly every gate) does none of this.
+    let burn = eased(veined.burn, globals.time);
+    let changed = burn > 0.0 || veined.restored.y > 0.0;
+    var widest = EDGE;
+    var share = 0.0;
+    var again: Restoring;
+    again.back = 1.0;
+    if changed && stone > 0.0 {
+        widest = LIP;
+        again = restoring(p.y);
+        let left = burnt(toned, p, abs(field), change, burn, light);
+        share = left.share * stone;
+        toned = mix(toned, left.colour, stone);
+        // A soft light in the marble round the veins as they come back.
+        toned += RESTORING * again.shine * 0.3 * exp(-abs(field) * 28.0) * stone;
+    }
+
+    let near = MOST_SLOPE * (VEIN_HALF * widest * 1.4 + pixel);
     if stone <= 0.0 || (melt <= 0.0 && min(abs(field), abs(hair_value)) > near) {
         return toned;
     }
@@ -208,9 +242,19 @@ fn with_veins(in: VertexOutput, base: vec3<f32>, lit: vec3<f32>) -> vec3<f32> {
     let half = VEIN_HALF * (0.6 + 0.8 * noise(p * 4.0 + vec2<f32>(3.0, 8.0)));
     let main_vein = vein_at(field, slope, half, dx, dy);
     let hair = vein_at(hair_value, hair_slope, HAIR_HALF, dx, dy);
-    let hair_cover = hair.cover * HAIR_STRENGTH;
-    let cover = mix(max(main_vein.cover, hair_cover), MELTED, melt) * stone;
-    let edged = toned * (1.0 - EDGE_DARK * main_vein.edge * (1.0 - melt) * stone);
+    // The hairlines go as the burn reaches them, the main veins with the first
+    // of it; both come back only as the gate is restored.
+    let hair_cover = hair.cover * HAIR_STRENGTH * (1.0 - share);
+    let cover = mix(max(main_vein.cover, hair_cover), MELTED, melt) * stone * again.back;
+    var edged = toned * (1.0 - EDGE_DARK * main_vein.edge * (1.0 - melt) * stone);
+    if changed {
+        let gone = (1.0 - again.back) * (1.0 - melt) * stone;
+        let lip = covered(main_vein.away, half * LIP, main_vein.pixel) * share;
+        let crack = covered(main_vein.away, half * CRACK, main_vein.pixel);
+        let hair_crack = covered(hair.away, HAIR_HALF * CRACK, hair.pixel) * share * 0.8;
+        edged = mix(edged, LIP_ASH * light, lip * gone * 0.7);
+        edged *= 1.0 - max(crack, hair_crack) * gone * 0.96;
+    }
 
     // The metal's own surface: rounded across the vein, uneven along it.
     let uneven = vec2<f32>(
@@ -229,9 +273,8 @@ fn with_veins(in: VertexOutput, base: vec3<f32>, lit: vec3<f32>) -> vec3<f32> {
 
     let towards = normalize(view.world_position - in.world_position.xyz);
     let mirrored = surroundings(reflect(-towards, normal));
-    // As bright as the stone is lit, so it never glows in the dark.
-    let light = dot(lit, vec3<f32>(0.2126, 0.7152, 0.0722));
-    return mix(edged, MITHRIL * light * mirrored, cover);
+    let metal = MITHRIL * light * mirrored + RESTORING * again.shine;
+    return mix(edged, metal, cover);
 }
 
 @fragment

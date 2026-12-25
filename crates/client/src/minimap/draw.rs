@@ -18,6 +18,7 @@ use super::{
 };
 use crate::common::GameView;
 use crate::widgets::PARCHMENT;
+use crate::world_map::GatePicture;
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn draw_maps(
@@ -52,6 +53,7 @@ pub(super) fn draw_maps(
         quest_pois,
         marks,
         ground,
+        broken,
     } = sources;
     let view = *view.get();
     let window = Room::of(&window, &ui_scale);
@@ -106,6 +108,7 @@ pub(super) fn draw_maps(
         turn: (grid_right.0 as f32, grid_right.1 as f32),
         scale: units,
         size,
+        gates: GatePicture::all(&broken),
     };
     *since += time.delta_secs();
     // Only what is remembered in sites and the minimap's sky change without
@@ -160,7 +163,7 @@ pub(super) fn draw_maps(
     });
     let (stamps, mut busy) = prepare_stamps(
         looks.as_ref(),
-        world.as_deref(),
+        (world.as_deref(), &broken),
         &pois,
         &projection,
         grid_box,

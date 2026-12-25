@@ -18,7 +18,7 @@ mod roads;
 pub mod sky;
 mod terrain;
 
-pub use gates::{gate_picture, gate_picture_name};
+pub use gate_picture::GatePicture;
 pub use pois::{picture as poi_picture, picture_name as poi_picture_name};
 
 use bevy::prelude::*;
@@ -36,6 +36,7 @@ mod chunks;
 mod click;
 mod fab;
 mod forget;
+mod gate_picture;
 mod gate_view;
 mod gates;
 mod mark_disc;
@@ -147,7 +148,7 @@ impl Plugin for WorldMapPlugin {
                 (
                     pois::add_models,
                     gates::add_gate_models,
-                    gate_view::face_camera,
+                    (gate_view::face_camera, gate_view::dim_broken),
                     mark_disc::add_discs,
                     mark_disc::turn_with_camera,
                     pois::outline_hovered,

@@ -1,14 +1,16 @@
 //! The World Gates the player has gone through, as the server tells them, and
 //! the water in every gate's opening: orange for those, blue for the rest. Any
-//! gate's water, in the Hall or on the world map, is a `GateWater`, given its
-//! material here.
+//! gate's water, in the Hall or on a planet, is a `GateWater`, given its
+//! material here: a broken gate's own, with only some of its water there.
 
 use bevy::prelude::*;
 use shared::protocol::ServerMessage;
 use std::collections::HashSet;
 
 use super::GateModel;
+use super::looks::BrokenLooks;
 use super::water::{GateWaterMaterial, Sliding};
+use crate::common::Preferences;
 use crate::connection::FromServer;
 
 /// The Hall gates (`GatePlace::number`) whose pairs the player has gone
@@ -16,13 +18,18 @@ use crate::connection::FromServer;
 #[derive(Resource, Default)]
 pub struct VisitedGates(pub HashSet<u32>);
 
-/// The sheet of water in the opening of a gate leading to Hall gate `0` (a
-/// `GatePlace::number`), or that Hall gate itself: its material is put on
-/// here, and changed when the player goes through.
+/// The sheet of water in a gate's opening: its material is put on here, and
+/// changed when the player goes through or the gate breaks.
 #[derive(Component, Clone, Copy)]
-pub struct GateWater(pub u32);
+pub struct GateWater {
+    /// The Hall gate it is, or leads to (`GatePlace::number`).
+    pub place: u32,
+    /// Whether it stands on a planet: broken, it sputters there, where in the
+    /// Hall it is gone (owner).
+    pub on_planet: bool,
+}
 
-/// The two waters, shared by every gate. Their pictures slide down while in
+/// The two waters, shared by every whole gate. Their pictures slide down while in
 /// the Hall (`run_water`).
 #[derive(Resource)]
 pub(super) struct WaterMaterials {
@@ -58,6 +65,10 @@ impl FromWorld for WaterMaterials {
 }
 
 impl WaterMaterials {
+    fn has(&self, material: &Handle<GateWaterMaterial>) -> bool {
+        [&self.blue, &self.orange].contains(&material)
+    }
+
     fn of(&self, place: u32, visited: &VisitedGates) -> Handle<GateWaterMaterial> {
         if visited.0.contains(&place) {
             self.orange.clone()
@@ -79,23 +90,66 @@ pub(super) fn read_server(
     }
 }
 
-/// Gives new water its material, and all of it again when the gates gone
-/// through change.
+/// Every frame: gives each gate's water its colour, and a broken gate's a
+/// material of its own, changed only when how much of it is there sets off
+/// somewhere or arrives. A dark gate's in the Hall is hidden.
 pub(super) fn colour_water(
-    visited: Res<VisitedGates>,
-    materials: Res<WaterMaterials>,
-    all: Query<(Entity, &GateWater)>,
-    new: Query<(Entity, &GateWater), Added<GateWater>>,
+    (visited, looks): (Res<VisitedGates>, Res<BrokenLooks>),
+    preferences: Res<Preferences>,
+    shared: Res<WaterMaterials>,
+    mut waters: Query<(
+        Entity,
+        &GateWater,
+        &mut Visibility,
+        Option<&mut MeshMaterial3d<GateWaterMaterial>>,
+    )>,
+    mut materials: ResMut<Assets<GateWaterMaterial>>,
     mut commands: Commands,
 ) {
-    let waters = if visited.is_changed() {
-        all.iter().collect::<Vec<_>>()
-    } else {
-        new.iter().collect()
-    };
-    for (entity, &GateWater(place)) in waters {
-        let material = materials.of(place, &visited);
-        commands.entity(entity).insert(MeshMaterial3d(material));
+    for (entity, water, mut shown, material) in &mut waters {
+        let whole = shared.of(water.place, &visited);
+        let fill = looks.get(water.place).map(|look| look.fill);
+        let gone = !water.on_planet && fill.is_some_and(|fill| fill.stays_at(0.0));
+        shown.set_if_neq(if gone {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        });
+        let Some(mut material) = material else {
+            // Broken ones get their own next time.
+            commands.entity(entity).insert(MeshMaterial3d(whole));
+            continue;
+        };
+        let Some(fill) = fill.filter(|fill| !fill.stays_at(1.0)) else {
+            if material.0 != whole {
+                material.0 = whole;
+            }
+            continue;
+        };
+        let Some((base, running)) = materials
+            .get(&whole)
+            .map(|whole| (&whole.base, whole.extension.running()))
+        else {
+            continue;
+        };
+        let still = preferences.graphics.reduce_motion;
+        let wanted = Sliding::broken(fill, running, water.on_planet, still);
+        if shared.has(&material.0) {
+            let base = base.clone();
+            material.0 = materials.add(GateWaterMaterial {
+                base,
+                extension: wanted,
+            });
+            continue;
+        }
+        let picture = base.base_color_texture.clone();
+        let stale = materials
+            .get(&material.0)
+            .is_some_and(|own| own.extension != wanted || own.base.base_color_texture != picture);
+        if stale && let Some(mut own) = materials.get_mut(&material.0) {
+            own.extension = wanted;
+            own.base.base_color_texture = picture;
+        }
     }
 }
 
