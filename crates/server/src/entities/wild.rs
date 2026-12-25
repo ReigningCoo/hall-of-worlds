@@ -13,6 +13,7 @@
 mod blocks;
 mod core;
 mod gear;
+mod holding;
 mod living;
 mod parties;
 mod places;
@@ -76,6 +77,8 @@ pub(crate) struct WildAreas {
     /// What those of the wilderness's own about were made with, by their ids,
     /// until something of theirs is saved (`gear.rs`).
     gear: BTreeMap<Id, Inventory>,
+    /// Blocks taken in since a dark gate's guards were last seen to.
+    taken: BTreeSet<BlockPos>,
 }
 
 /// A live area.
@@ -146,6 +149,7 @@ pub(crate) fn keep_wild_areas(clients: &mut [Client], world: &mut ServerWorld) {
         }
     }
     blocks::forget_old(world, Instant::now());
+    super::guards::mind_guards(clients, world);
 }
 
 /// Each party's area: one some of them are in already, else a new one.

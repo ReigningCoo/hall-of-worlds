@@ -130,7 +130,7 @@ pub(in crate::abilities) fn level_chosen(
             cell,
             thing: ability.into(),
             aimed: None,
-            extinguish: false,
+            as_itself: None,
         };
         let place = (&*dungeon, &**player);
         start(job, place, &mut going, &mut travel, &mut doing);

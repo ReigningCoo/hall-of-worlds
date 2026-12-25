@@ -14,7 +14,8 @@ use super::{Doing, Mob, SETTLING_STEPS, Spot, THINKING_COST, Taken, cells_apart,
 
 /// A mob that has lost someone starts tracking them, if it can smell at all.
 pub(super) fn start_tracking(mob: &Mob, after: shared::id::Id, gap: i64) -> Option<Doing> {
-    (mob.kind.senses().smell != Acuity::None).then_some(Doing::Tracking {
+    let tracks = mob.kind.senses().smell != Acuity::None && !mob.is_guard();
+    tracks.then_some(Doing::Tracking {
         after,
         gap,
         since: 0,

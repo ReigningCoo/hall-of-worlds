@@ -1,6 +1,6 @@
 //! What someone busy at something sounds like (sound effects plan PR 4):
-//! picking, butchering, eating, drinking, setting something down or a
-//! companion at work (`ServerMessage::Busy`), each a short loop where they
+//! picking, butchering, eating, drinking, setting something down,
+//! relighting a gate or a companion at work (`ServerMessage::Busy`), each a short loop where they
 //! stand for as long as the server says it takes; something else begun by
 //! the same one ends it. A quick pick-up off the ground is one sound (the
 //! player's own is `items`', from what they asked).
@@ -32,6 +32,7 @@ pub(super) fn busy_key(busy: Busy) -> (&'static str, bool) {
         Busy::Drink => ("busy.drink", true),
         Busy::SetDown => ("busy.set_down", true),
         Busy::Work(_) => ("busy.work", true),
+        Busy::Relight => ("busy.relight", true),
         Busy::PickUp => ("item.pick_up", false),
     }
 }
@@ -61,6 +62,9 @@ pub(super) fn take_busy(
             if old.who == who {
                 commands.entity(entity).despawn();
             }
+        }
+        if ticks == 0 {
+            continue; // stopped
         }
         if !looped {
             cues.write(SoundCue::at(key, at));

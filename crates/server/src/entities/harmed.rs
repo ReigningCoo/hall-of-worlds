@@ -112,6 +112,7 @@ pub(crate) fn harm_mob(
         return None;
     }
     let companion = one.companion().is_some();
+    let guard = one.is_guard();
     let limits = one.limits();
     one.vitals.hurt(harm, limits, tick, 0);
     if harm != Points::ZERO {
@@ -178,17 +179,21 @@ pub(crate) fn harm_mob(
     // Killed by a hunter, it is eaten: nothing is left of it (`hunt`).
     let eaten = dead && !companion && super::hunt::eaten(&behaviours, &by, kind);
     let lay = one.position;
+    if guard {
+        super::guards::rouse(&mut population.mobs);
+    }
     // Its band and allies who see it come to its help.
     let rallied = rally(population, mob, &by, (&others, &behaviours), place.0, tick);
     if eaten {
         let due = &mut population.due;
         super::hunt::feast(&mut population.mobs, (mob, lay), by.id, tick, due);
     }
-    // A companion is kept with its owner's character, not the site.
-    if !companion {
+    // A companion is kept with its owner's character, not the site, and what
+    // a dark gate's guards remember isn't kept.
+    if !companion && !guard {
         record_of(world, kept_with, keep).memory = memory;
     }
-    for one in rallied {
+    for one in rallied.into_iter().filter(|_| !guard) {
         record_of(world, one.kept_with, one.keep).memory = one.memory;
     }
     if dead && !companion {

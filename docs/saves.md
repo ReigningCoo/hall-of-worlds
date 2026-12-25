@@ -23,7 +23,7 @@ The user's data folder is `%APPDATA%` on Windows, `~/Library/Application Support
 
 - `server.ron`: the server's own clock, which every world's time goes by.
 - `gate-secret.ron`: a random number made the first time the server starts, which decides which World Gate is dark on every planet. Keep it to yourself, as anyone with it could work out what players are meant to find out, and back it up. If it is lost, a new one is made and other gates are dark. If it is damaged, the server won't start until you put back a copy, or delete it to have a new one made.
-- `gates.ron`: the dark gates that players have relit, and when. If it is lost or damaged, every planet's gates are as if none ever was.
+- `gates.ron`: the dark gates that players have relit, and when, and which of the void creatures guarding them have fallen. If it is lost or damaged, every planet's gates are as if none ever was.
 - `worlds/`: each world, its time, the bandit camps cleared, who was hired from today's hireling boards, the sites in it that have been entered, what players have changed or left in its wilderness, and its roads (`roads/`, each worked out once and kept; safe to delete, as they are worked out again).
 - `characters/`: what each character knows, and where they are, with their Trading setting and anything waiting in their receive box from a trade with another player.
 - `accounts/` and `logins/`: who owns which characters, and in `accounts/names.ron` every character's name, so none is used twice. No password, token or email address is stored, only keys made from them.

@@ -34,6 +34,8 @@ pub(crate) struct Wild {
     pub(crate) calm: bool,
     /// Someone's companion, escortee or one of The Way Inn's folk already.
     pub(crate) owned: bool,
+    /// A void creature, never to be tamed (`Mob::void`).
+    pub(crate) void: bool,
 }
 
 /// What a mob is doing when it is at rest enough to be offered food.
@@ -72,6 +74,7 @@ impl ServerWorld {
             stage: stage_of(mob.kind, mob.id, minutes),
             calm: mob.wariness.is_unaware() || calmed || (at_ease(mob.doing) && friendly),
             owned: mob.companion.is_some() || mob.peaceful(),
+            void: mob.void,
         })
     }
 

@@ -14,7 +14,7 @@ pub(crate) struct Endgame {
     /// the maps they have been on, and the tick to look again at.
     pub(super) told: Option<Vec<BrokenGate>>,
     pub(super) told_on: u32,
-    pub(super) look_at: u64,
+    pub(crate) look_at: u64,
     /// The dark gate they stand in, told that it is.
     pub(super) refused_by: Option<u32>,
 }

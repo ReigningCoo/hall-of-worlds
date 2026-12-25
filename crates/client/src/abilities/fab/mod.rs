@@ -19,6 +19,7 @@ mod fight;
 mod here;
 mod item;
 mod level;
+mod relight;
 mod tame;
 
 pub(super) use at_cell::{GoingTo, act_on_arrival, change_of_mind};
@@ -29,6 +30,7 @@ pub(super) use fight::offer_fighting;
 pub(super) use here::{here_chosen, offer_here};
 pub(super) use item::{identify_chosen, offer_identify};
 pub(super) use level::{level_chosen, offer_level};
+pub(super) use relight::{offer_relight, relight_chosen};
 pub(super) use tame::offer_tame;
 
 use shared::id::Id;

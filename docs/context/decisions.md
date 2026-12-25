@@ -52,6 +52,18 @@ Going into a site makes each level it needs once, shared by everything that look
 - **A planet with fewer than 8 gates found** (all of 360 tried had 8) may have none dark at times: the dark one is then a gate it lacks, whose Hall side stays dark. Finding out from the Hall would mean making every planet in sight.
 - **Relighting and moving the gates' clock need a permission only Owners and Admins have**, as they change every player's world. Has Won doesn't.
 
+## 2026-12-25: Void guards and relighting (Claude's choices, for the owner to check)
+
+- **Who guards:** Human, Elf, Dwarf, Halfling, Goblin, Kobold, Orc, Lizardfolk, Wolf, Wild Dog or Hyena in a group; Bear, Boar, Leopard, Tiger or Minotaur alone. Not only kinds that live on that planet: they come out of the gate.
+- **How many:** a boss and 1 more for one player, 3 for two, 4 for three, up to 10; a lone boss has company only from the second player on. The boss is Common for one player, Uncommon from two and Rare from four.
+- **Those already there don't grow in level** as more players come: more come out of the gate, unseen. None leave as players do.
+- **Checked in the arena** with bots of 40% skill: one alone wins about three fights in four, losing a fifth to a third of their Health in most; three together win nearly all against the bigger group. Jackals and lynxes were left out for running away. Badly hurt guards may flee, as others of their kind do, and go back.
+- **Someone escorted counts for nothing** as fights scale, being no help.
+- **Relighting makes no noise** and can be done in a fight, since any harm stops it. Winners can do it too.
+- **While a gate recovers its guards stay,** but none that fell comes back.
+- **Guards have no bows, slings, arrows or bottles,** as all they carry is destroyed.
+- **A shot lodged in a void creature falls to the ground** instead of being lost with it.
+
 ## 2026-12-25: Dark gates' look (Claude's choices, for the owner to check)
 
 The burning from the mithril outwards is the owner's.

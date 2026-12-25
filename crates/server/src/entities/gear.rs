@@ -148,6 +148,10 @@ pub(crate) fn give_within(
     {
         return Err("too far away");
     }
+    // It would be destroyed with it (owner).
+    if mob.void {
+        return Err("void creatures take nothing");
+    }
     let item = client
         .inventory
         .hand_over(item)
@@ -252,10 +256,16 @@ pub(super) fn bury(
             escort: (dead.escort.as_ref()).map(|escort| (escort.quester, escort.quest)),
             home: dead.kept_with(place.0),
             band: dead.band,
+            guard: dead.is_guard(),
         });
     }
     population.due.retain(|&(_, id)| id != mob);
-    let record = forget_spawn(world, place, &dead);
+    // A dark gate's guard is its gate's to keep, and leaves nothing.
+    let record = match dead.is_guard() {
+        true => Default::default(),
+        false => forget_spawn(world, place, &dead),
+    };
+    world.guard_fell(&dead);
     if !leaves {
         return;
     }

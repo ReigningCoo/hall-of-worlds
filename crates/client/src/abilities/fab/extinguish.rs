@@ -8,7 +8,7 @@ use bevy::prelude::*;
 use shared::ability::Ability;
 use shared::furniture::Held;
 
-use super::at_cell::{Doing, GoingTo, Job, beside, start};
+use super::at_cell::{AsItself, Doing, GoingTo, Job, beside, start};
 use super::level::cell_of;
 use crate::common::{
     Benches, CurrentDungeon, FabCategory, FabChosen, FabIcon, FabItem, FabMenu, FabPart, FabState,
@@ -76,7 +76,7 @@ pub(in crate::abilities) fn extinguish_chosen(
             cell,
             thing: Ability::MakeCampfire.into(),
             aimed: None,
-            extinguish: true,
+            as_itself: Some(AsItself::Extinguish),
         };
         let place = (&*dungeon, &**player);
         start(job, place, &mut going, &mut travel, &mut doing);

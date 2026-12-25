@@ -111,7 +111,7 @@ impl ServerWorld {
     }
 
     /// `open_in`, with clocks and a road thread of its own (tests).
-    pub(super) fn open(seed: WorldSeed, storage: Storage) -> Result<Self, String> {
+    pub(crate) fn open(seed: WorldSeed, storage: Storage) -> Result<Self, String> {
         Self::open_in(seed, storage, &Shared::new(0.0, 0))
     }
 
