@@ -16,6 +16,8 @@ mod decor;
 mod rows;
 mod tables;
 
+pub use bar::astrolabe;
+
 use super::{GROUND, InnRoom, UPSTAIRS};
 use crate::door::Side;
 use crate::dungeon::Level;

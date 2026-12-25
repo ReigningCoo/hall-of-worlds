@@ -347,6 +347,24 @@ fn the_nearest_way_in() {
 }
 
 #[test]
+fn leaving_the_inn_comes_out_opposite_the_gate_across() {
+    for number in numbers() {
+        let gate = GatePlace::from_number(number);
+        let (x, y) = inn_exit(gate);
+        assert!(inn_way_behind(x, y).is_some(), "gate {number}");
+        assert_eq!(gate_across(x, y), gate);
+    }
+    // From anywhere else on the walkway, somewhere near.
+    for x in -20..20 {
+        for y in 0..WALKWAY_ROWS {
+            let (out, _) = inn_exit(gate_across(x, y));
+            let along = (out - wrap_x(x)).rem_euclid(HALL_LENGTH);
+            assert!(along.min(HALL_LENGTH - along) <= INN_WAY_OFFSET);
+        }
+    }
+}
+
+#[test]
 fn every_way_in_is_behind_its_front() {
     for x in -8..8 {
         for y in LEVEL_TOP..LEVEL_TOP + LEVEL_ROWS {

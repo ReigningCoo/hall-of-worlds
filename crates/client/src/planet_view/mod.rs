@@ -17,6 +17,7 @@ mod moon_look;
 mod open;
 mod orbit;
 mod pick;
+mod picture;
 mod planet;
 mod pointed;
 mod read_bar;
@@ -29,6 +30,8 @@ mod teleport;
 mod texture;
 
 use bevy::prelude::*;
+
+pub use picture::PlanetPicture;
 
 use crate::dom::DomInput;
 

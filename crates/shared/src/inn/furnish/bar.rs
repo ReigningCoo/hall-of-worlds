@@ -14,7 +14,7 @@ use crate::chest::Chest;
 use crate::door::Side;
 use crate::fireplace::Fireplace;
 use crate::furnishings::against_wall;
-use crate::furniture::{Candles, ChairStyle, Furniture, Piece, TableStyle};
+use crate::furniture::{Candles, ChairStyle, Furniture, Material, Piece, Stone, TableStyle};
 
 /// The main room's pieces at its back and front, and the foyer's.
 pub(super) fn pieces() -> Vec<Piece> {
@@ -146,8 +146,8 @@ fn front_fires() -> Vec<Piece> {
 }
 
 /// The foyer's west side: a chair facing a 1 × 1 table, then a small chest,
-/// along the wall; its east side a chest and a small chest end to end (a
-/// 1 × 3 chest). Only to look at (`look_only`).
+/// along the wall, only to look at (`look_only`); its east side the Astrolabe,
+/// facing the table.
 fn foyer() -> Vec<Piece> {
     let (x, y) = (FOYER_WEST.x, FOYER_WEST.y);
     let table = Furniture::Table {
@@ -157,20 +157,14 @@ fn foyer() -> Vec<Piece> {
         style: ChairStyle::XFrame,
         arms: true,
     };
-    let chest = |chest| Furniture::Chest { chest };
-    let (ex, ey) = (FOYER_EAST.x, FOYER_EAST.y);
+    let chest = Furniture::Chest {
+        chest: Chest::Small,
+    };
     vec![
         piece(chair, (x, y), (1, 1), Side::South, WALNUT),
         piece(table, (x, y + 1), (1, 1), Side::East, WALNUT),
-        against_wall(chest(Chest::Small), (x, y + 2), (1, 1), Side::West, WALNUT),
-        against_wall(chest(Chest::Large), (ex, ey), (2, 1), Side::East, WALNUT),
-        against_wall(
-            chest(Chest::Small),
-            (ex, ey + 2),
-            (1, 1),
-            Side::East,
-            WALNUT,
-        ),
+        against_wall(chest, (x, y + 2), (1, 1), Side::West, WALNUT),
+        astrolabe(),
         piece(
             Furniture::Candles {
                 candles: Candles::Candlestick,
@@ -181,4 +175,15 @@ fn foyer() -> Vec<Piece> {
             WALNUT,
         ),
     ]
+}
+
+/// The Astrolabe (`Furniture::Astrolabe`), its back to the foyer's east wall.
+pub fn astrolabe() -> Piece {
+    against_wall(
+        Furniture::Astrolabe,
+        (FOYER_EAST.x, FOYER_EAST.y),
+        (FOYER_EAST.height as u8, 1),
+        Side::East,
+        Material::Stone(Stone::Marble),
+    )
 }

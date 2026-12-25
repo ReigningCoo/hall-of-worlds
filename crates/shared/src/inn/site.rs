@@ -19,7 +19,7 @@ pub fn site() -> Site {
 }
 
 /// Whether `(x, y)` on floor `index` is the way out: the entrance door.
-/// Stepping onto it leaves the inn, back to the Hall.
+/// Stepping onto it leaves the inn, back to the Hall (`hall::inn_exit`).
 pub fn is_way_out(index: u32, (x, y): (i64, i64)) -> bool {
     index == GROUND && (x, y) == spots::ENTRANCE
 }

@@ -13,7 +13,7 @@ use crate::sheet::Attribute;
 use crate::skill::Skills;
 
 use super::effect::Effect;
-use super::lasting::{LESS_PERCENT, MORE_PERCENT, MOST_LESS_PERCENT};
+use super::lasting::{LESS_PERCENT, MORE_PERCENT, MOST_LESS_PERCENT, MOST_MORE_PERCENT};
 use super::part::Part;
 
 /// Acting faster.
@@ -99,7 +99,7 @@ pub fn utility_bonuses(part: Part, count: u32, skills: Option<&Skills>) -> Vec<B
             more.min(MOST_HASTE_PERCENT) * PER_CENT,
         )],
         SLOWED => vec![Bonus::percent(Stat::Speed, -less * PER_CENT)],
-        BLESSED => every(more),
+        BLESSED => every(more.min(MOST_MORE_PERCENT)),
         WEAKENED => every(-less),
         LIT => {
             let cells = (LIGHT_CELLS * (100 + percent) / 100).min(MOST_LIGHT_CELLS);

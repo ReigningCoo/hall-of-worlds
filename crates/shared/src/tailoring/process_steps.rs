@@ -98,7 +98,10 @@ pub(super) fn run(
     start: Start,
     skills: &Skills,
 ) -> Result<Processed, ProcessRefused> {
-    let Start { mut form, colours } = start;
+    let Start {
+        mut form,
+        mut colours,
+    } = start;
     let mut out = Processed {
         form: form.clone(),
         tow: None,
@@ -180,6 +183,10 @@ pub(super) fn run(
                     return Err(ProcessRefused::NoHeat);
                 }
                 vat_bath(process, stage, fibre, &mut form, &mut textile, &mut out)?;
+                // All of it one colour now, for a loom after it.
+                if out.dye_ml > 0 {
+                    colours = vec![textile.colour];
+                }
             }
             (Tool::Shears | Tool::Needle, _) => {
                 return Err(ProcessRefused::NeedsDesign(step.tool));

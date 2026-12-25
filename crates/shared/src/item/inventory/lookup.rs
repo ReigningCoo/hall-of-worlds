@@ -28,6 +28,14 @@ impl Inventory {
         carried.or_else(|| self.bin.as_ref().filter(|item| item.id == id))
     }
 
+    /// The id of the carried or worn stack with this item on it (above its
+    /// bottom one).
+    pub(super) fn stack_with(&self, id: Id) -> Option<Id> {
+        let carried = self.stacks_where(|_| true).map(|(stack, _)| stack);
+        let mut stacks = carried.chain(&self.worn).chain(&self.bag_slots);
+        stacks.find(|stack| stack.has_above(id)).map(|s| s.id)
+    }
+
     /// What is in this grid: `None` if there is no such grid.
     pub fn grid(&self, holder: Holder) -> Option<&[Placed]> {
         match holder {

@@ -35,6 +35,10 @@ fn each_wind_up_is_heard_once_as_it_begins() {
     fight.put_off(5);
     assert_eq!(fight.pending.unwrap().lands_at, 15);
     assert_eq!(fight.begins(AT), None);
+    // Nor when it is brought back on.
+    fight.bring_on(3);
+    assert_eq!(fight.pending.unwrap().lands_at, 12);
+    assert_eq!(fight.begins(AT), None);
     // The next, straight after it, is another.
     fight.pending = Some(winding_up(punch(), 25));
     assert_eq!(fight.begins(AT), blow);

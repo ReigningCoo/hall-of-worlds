@@ -55,6 +55,7 @@ fn made(kind: ItemKind, work_piece: u64) -> Item {
             fire: true,
         },
         today: 0,
+        wearer: CreatureKind::Human,
     };
     let product = making.check().unwrap();
     let work_piece = Id::for_test(work_piece.into());

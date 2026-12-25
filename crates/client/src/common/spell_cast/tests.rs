@@ -50,6 +50,11 @@ fn the_way_inn_refuses_a_where_but_not_a_spell_on_the_caster() {
     assert!(can_cast_spell(&touch_heal(), &sheet, (&vitals, 0.0), false));
     assert!(!can_cast_spell(&touch_heal(), &sheet, (&vitals, 0.0), true));
     assert!(can_cast_spell(&heal_spell(), &sheet, (&vitals, 0.0), true));
+    // Nor a where in a later step.
+    let mut later = heal_spell();
+    later.steps.extend(touch_heal().steps);
+    assert!(can_cast_spell(&later, &sheet, (&vitals, 0.0), false));
+    assert!(!can_cast_spell(&later, &sheet, (&vitals, 0.0), true));
 }
 
 fn told(mana: u32) -> OwnVitals {

@@ -3,7 +3,8 @@
 //! mobs (`(SiteId::Wilderness, area)`), good while they are in its middle
 //! 3 × 3. Players near each other share one, round them all (`parties.rs`), so
 //! they and the creatures there are all about together. A block belongs to one
-//! area at a time. A block an area lets go of keeps its
+//! area at a time, that of the player nearest it (`share.rs`), and what is
+//! under way goes on as areas join and part (`follow.rs`). A block an area lets go of keeps its
 //! mobs where they were, resting, for `WILD_BLOCK_KEPT` (owner), and an area
 //! taking it in again within that time has them back as they were; after it,
 //! they are let go, to start again at home. Only what changes is saved: who
@@ -12,6 +13,7 @@
 
 mod blocks;
 mod core;
+mod follow;
 mod gear;
 mod holding;
 mod living;
@@ -19,6 +21,7 @@ mod parted;
 mod parties;
 mod places;
 mod resets;
+mod share;
 mod site_mobs;
 mod trails;
 
@@ -47,6 +50,7 @@ use crate::connections::{Client, Phase};
 use crate::sites::{Mirror, Visit};
 use crate::storage::SiteId;
 
+pub(crate) use follow::MobPlaces;
 pub(crate) use resets::touched;
 pub(crate) use site_mobs::take_site_mobs_back;
 
@@ -82,6 +86,8 @@ pub(crate) struct WildAreas {
     parted: Vec<Mob>,
     /// Blocks taken in since a dark gate's guards were last seen to.
     taken: BTreeSet<BlockPos>,
+    /// Each player's area and block when blocks were last shared out.
+    stood: Vec<(u32, BlockPos)>,
 }
 
 /// A live area.
@@ -123,33 +129,37 @@ pub(crate) fn keep_wild_areas(clients: &mut [Client], world: &mut ServerWorld) {
     let left: Vec<u32> = (world.wilderness.areas.areas.keys().copied())
         .filter(|area| !areas.contains(area))
         .collect();
-    let mut joined = BTreeSet::new();
     for area in left {
         changed = true;
         match parties.iter().position(|party| party.areas.contains(&area)) {
-            Some(n) => {
-                blocks::join(world, area, areas[n]);
-                joined.insert(areas[n]);
-            }
+            Some(n) => blocks::join(world, area, areas[n]),
             None => blocks::close(world, area),
         }
     }
+    let mut placed: Vec<(u32, Walker)> = walkers.iter().map(|&walker| (0, walker)).collect();
     for (party, &area) in parties.iter().zip(&areas) {
         let held = world.wilderness.areas.areas.get(&area);
         let does = held.is_some_and(|held| held.core.does_for(party.core));
-        if !does || joined.contains(&area) {
+        if !does {
             changed = true;
             blocks::centre(world, area, party.core, walkers[party.members[0]].at);
         }
         for &member in &party.members {
             visits[member].set_wild_area(area);
+            placed[member].0 = area;
         }
     }
-    // Each takes in what the others have let go of.
-    if changed {
+    let stood: Vec<(u32, BlockPos)> = (placed.iter())
+        .map(|(area, walker)| (*area, walker.block))
+        .collect();
+    if changed || stood != world.wilderness.areas.stood {
+        let claims = share::share(world, &placed);
+        // Each takes in what nobody holds.
         for &area in &areas {
-            blocks::take_in(world, area);
+            blocks::take_in(world, area, &claims);
         }
+        follow::follow(clients, world);
+        world.wilderness.areas.stood = stood;
     }
     blocks::forget_old(world, Instant::now());
     super::guards::mind_guards(clients, world);

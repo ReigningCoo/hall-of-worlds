@@ -2,10 +2,10 @@
 //! units, within someone's reach (`shared::ground::in_reach`).
 
 use shared::creature::Size;
-use shared::ground::in_reach;
+use shared::ground::{in_reach, reach};
 use shared::id::Id;
 use shared::item::{Item, ItemKind};
-use shared::spot::Spot;
+use shared::spot::{CELL_SPAN, Spot};
 
 use crate::ServerWorld;
 use crate::connections::{Client, hand_to_receive_box};
@@ -32,7 +32,11 @@ pub(super) fn level_mut<'a>(
 
 /// The bags someone of this size standing at `at` can reach, nearest first.
 pub(super) fn bags_in_reach(bags: &Bags, size: Size, at: Spot) -> Vec<Spot> {
-    let mut found: Vec<Spot> = (bags.keys().copied())
+    let (x, y) = at.cell();
+    let cells = (reach(size) / CELL_SPAN.unsigned_abs()) as i64 + 1;
+    let across = 2 * cells + 1;
+    let near = bags.within((x - cells, y - cells, across, across));
+    let mut found: Vec<Spot> = (near.map(|(&bag, _)| bag))
         .filter(|&bag| in_reach(size, at, bag))
         .collect();
     found.sort_by_key(|&bag| (at.distance_squared(bag), bag));
@@ -96,6 +100,20 @@ pub(crate) fn put_down(client: &mut Client, world: &mut ServerWorld, mut item: I
         && index == 0
     {
         client.mark_pile(pile, logs, world.width);
+    }
+}
+
+impl ServerWorld {
+    /// Where something left at `at` on a level of `site` lies: in the
+    /// wilderness its place round the planet, as a mob or a shot may be past
+    /// the seam, where nobody ever walks to.
+    pub(crate) fn on_ground(&self, site: SiteId, at: Spot) -> Spot {
+        if site != SiteId::Wilderness {
+            return at;
+        }
+        let (x, _) = at.cell();
+        let round = self.wilderness.wild.wrap(x);
+        at.offset((round - x) * CELL_SPAN, 0)
     }
 }
 

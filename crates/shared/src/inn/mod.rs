@@ -34,6 +34,7 @@ mod tiers;
 mod upstairs;
 mod welcome;
 
+pub use furnish::astrolabe;
 pub use keeping::{KeptSpots, own_furniture, waiting_spots};
 pub use mess::{MessKind, MessMark};
 pub use own_bed::{own_bed_by, waking_cell};

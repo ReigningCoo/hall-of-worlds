@@ -36,7 +36,7 @@ pub use carried::{
 pub use clutter::{Barrel, Crates, Sacks};
 pub use free::{free_for_bench, takes_furniture};
 pub use material::{Material, Stone, Wood};
-pub use piece::{Furniture, Piece, SEAT_COST_PER_MILLE, TABLE_COST_PER_MILLE};
+pub use piece::{ASTROLABE_LENGTH, Furniture, Piece, SEAT_COST_PER_MILLE, TABLE_COST_PER_MILLE};
 pub use place::{Setting, furnish};
 pub use places::{Held, Holder};
 pub use seated::{barrel_table, games_table};

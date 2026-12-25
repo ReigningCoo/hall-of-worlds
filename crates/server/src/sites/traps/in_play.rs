@@ -12,6 +12,7 @@ use shared::ranged::Tangle;
 use shared::trap::{Device, SetTrap};
 
 use super::{Showing, TrapPlace};
+use crate::entities::MobPlaces;
 use crate::storage::SiteId;
 
 /// Who set a trap off, or is held by one.
@@ -87,14 +88,16 @@ pub(crate) struct TrapsInPlay {
 }
 
 impl TrapsInPlay {
-    /// Everyone of the population on `from` is now of the one on `to` (live
-    /// areas of the wilderness joined): those held stay held.
-    pub(crate) fn moved(&mut self, from: (SiteId, u32), to: (SiteId, u32)) {
-        for hold in &mut self.holds {
-            if let Victim::Mob { place, .. } = &mut hold.victim
-                && *place == from
+    /// The wilderness's live areas have changed, and its mobs are where `mobs`
+    /// says: those held stay held, and a sequence still finds who set it off.
+    pub(crate) fn follow(&mut self, mobs: &MobPlaces) {
+        let held = self.holds.iter_mut().map(|hold| &mut hold.victim);
+        let due = self.due.iter_mut().map(|due| &mut due.victim);
+        for victim in held.chain(due) {
+            if let Victim::Mob { place, id } = victim
+                && let Some(&now) = mobs.get(id)
             {
-                *place = to;
+                *place = now;
             }
         }
     }
@@ -119,3 +122,6 @@ pub(crate) struct Burning {
     pub(crate) until_ms: u64,
     pub(crate) next_ms: u64,
 }
+
+#[cfg(test)]
+mod tests;

@@ -3,7 +3,9 @@
 //! may be made in. Stone pieces (hearths, fireplaces, stone styles) wait for
 //! masonry; sacks are cloth.
 
-use super::super::{Barrel, Bed, BenchStyle, Candles, ChairStyle, Crates, Furniture, TableStyle};
+use super::super::{
+    ASTROLABE_LENGTH, Barrel, Bed, BenchStyle, Candles, ChairStyle, Crates, Furniture, TableStyle,
+};
 use crate::bar::BarCounter;
 use crate::board_game::BoardGame;
 use crate::bottle_rack::BottleRack;
@@ -51,7 +53,9 @@ pub fn kind_of(furniture: Furniture) -> Option<ItemKind> {
         Furniture::CaskRack { .. } => ItemKind::CaskRack,
         Furniture::BottleRack { .. } => ItemKind::BottleRack,
         Furniture::BarCounter { .. } => ItemKind::BarCounter,
-        Furniture::Fireplace { .. } | Furniture::Sacks { .. } => return None,
+        Furniture::Fireplace { .. } | Furniture::Sacks { .. } | Furniture::Astrolabe => {
+            return None;
+        }
         Furniture::Candles { .. } => ItemKind::Candles,
         Furniture::GamesTable { .. } => ItemKind::GamesTable,
         Furniture::Barrel { .. } => ItemKind::StandingBarrel,
@@ -149,6 +153,7 @@ fn one_size(furniture: Furniture) -> (u8, u8) {
         Furniture::BottleRack { rack } => (rack.length, 1),
         Furniture::BarCounter { counter } => (counter.length, 1),
         Furniture::Fireplace { fireplace } => (fireplace.length, 1),
+        Furniture::Astrolabe => (ASTROLABE_LENGTH, 1),
         Furniture::Bed { bed } => (bed.length(), bed.width()),
         Furniture::Chest { chest } => (chest.length(), 1),
         Furniture::Wardrobe { wardrobe } => (wardrobe.length(), 1),

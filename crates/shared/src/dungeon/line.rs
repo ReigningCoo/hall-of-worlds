@@ -22,15 +22,26 @@ pub fn line_is_clear(level: &Level, from: (i64, i64), to: (i64, i64)) -> bool {
 }
 
 /// Whether the straight line between two places on a level (`spot::Spot`,
-/// 240 units a cell) misses every wall: the same rule, between creatures
-/// standing anywhere (a blow, a spell).
+/// 240 units a cell) misses every wall and isn't stopped by fog: the same
+/// rule, between creatures standing anywhere (a blow, choosing a spell's or a
+/// shot's target).
 pub fn spots_are_clear(level: &Level, from: Spot, to: Spot) -> bool {
+    clear_between(level, from, to, Through::Sight)
+}
+
+/// Whether it misses every wall, whatever fog lies between: for what flies
+/// (a shot, a missile, a beam).
+pub(crate) fn walls_are_clear(level: &Level, from: Spot, to: Spot) -> bool {
+    clear_between(level, from, to, Through::Light)
+}
+
+fn clear_between(level: &Level, from: Spot, to: Spot, through: Through) -> bool {
     let units = |u: i64| (u * CELL_UNITS).div_euclid(CELL_SPAN);
     clear_line(
         level,
         (units(from.x), units(from.y)),
         (units(to.x), units(to.y)),
-        Through::Sight,
+        through,
     )
 }
 

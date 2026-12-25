@@ -244,6 +244,9 @@ fn leave_here_and_call_ask_only_at_the_inn_and_never_to_leave_an_escort() {
 fn dismiss_asks_in_words_for_a_hireling_or_a_pet() {
     assert!(dismiss_question(&owned(5, true)).starts_with("Dismiss Tom?"));
     assert!(dismiss_question(&owned(6, false)).starts_with("Let Rex go?"));
+    let mut tom = owned(5, true);
+    tom.companion.owe_share(12);
+    assert!(dismiss_question(&tom).contains("pay the 12 copper you owe"));
 }
 
 #[test]

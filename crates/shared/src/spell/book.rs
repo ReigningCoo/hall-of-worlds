@@ -201,12 +201,14 @@ impl Spellbook {
     }
 
     /// Takes out every design that breaks the rules whoever casts it (from a
-    /// save older than one of them): a where not unlocked is no reason.
+    /// save older than one of them): a where not unlocked is no reason, nor
+    /// Self on a where that misses the caster, allowed once, which is kept to
+    /// be put right in the Magic panel but can't be cast until it is.
     pub fn drop_broken(&mut self) {
         self.spells.retain(|kept| {
             matches!(
                 check(&kept.spell, None),
-                Ok(()) | Err(DesignError::Locked(_))
+                Ok(()) | Err(DesignError::Locked(_) | DesignError::SelfMisses(_))
             )
         });
     }

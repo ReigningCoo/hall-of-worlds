@@ -63,11 +63,12 @@ impl Visit {
 
 impl HeldHere {
     /// Whether someone standing at `at` can reach it to put things on or
-    /// take them off: any of its cells' middles within
-    /// `potion::COLLECT_REACH`, as for using a bench.
+    /// take them off: any of its cells' middles nearer than
+    /// `potion::COLLECT_REACH`, which is as near as anyone comes to it from
+    /// the far side of a wall. The client's panel goes by the same.
     pub(crate) fn in_reach(&self, at: Spot) -> bool {
         let reach = u128::from(shared::potion::COLLECT_REACH).pow(2);
-        (self.piece.cells()).any(|cell| at.distance_squared(Spot::middle_of(cell)) <= reach)
+        (self.piece.cells()).any(|cell| at.distance_squared(Spot::middle_of(cell)) < reach)
     }
 }
 

@@ -19,6 +19,10 @@ use crate::craft_panel::{no_waste, runs_in_a_row, take_count, take_grams};
 /// The most runs one Start asks for.
 pub(super) const MOST_RUNS: u32 = 99;
 
+/// What a hireling's bottles of each Dye are named by, times those on the row:
+/// more than any run needs, their proportions kept.
+const AS_MANY: u32 = 100_000;
+
 /// Why the row can't be run yet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Unready {
@@ -131,18 +135,26 @@ impl Bench {
     /// The order shown to a hireling: as many bottles of each Dye as each run
     /// needs, however many the player has, its own pack checked by the
     /// server. Stacks of the same Dye are named once, as any of its own
-    /// bottles of it will do.
+    /// bottles of it will do; different ones by the proportions on the row,
+    /// which the server keeps to, so that it dyes the blend shown.
     pub(super) fn hireling_order(
         &self,
         count: u32,
         (carried, shop): (&Inventory, &ShopNow),
     ) -> Result<TailoringOrder, Unready> {
-        let mut dyes: Vec<&Item> = Vec::new();
-        for (id, _) in every_bottle(self, carried) {
-            let dye = to_hand(carried, id);
-            dyes.extend(dye.filter(|dye| !dyes.iter().any(|named| named.looks_like(dye))));
+        let mut dyes: Vec<(&Item, u32)> = Vec::new();
+        for (id, bottles) in every_bottle(self, carried) {
+            let Some(dye) = to_hand(carried, id) else {
+                continue;
+            };
+            match dyes.iter_mut().find(|(named, _)| named.looks_like(dye)) {
+                Some((_, count)) => *count += bottles,
+                None => dyes.push((dye, bottles)),
+            }
         }
-        let named = dyes.iter().map(|dye| (dye.id, u32::MAX)).collect();
+        let named = (dyes.iter())
+            .map(|&(dye, bottles)| (dye.id, bottles.saturating_mul(AS_MANY)))
+            .collect();
         self.order_with(count, shop, named)
     }
 

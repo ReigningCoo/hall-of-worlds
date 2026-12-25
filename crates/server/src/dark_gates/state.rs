@@ -1,7 +1,7 @@
 //! A player's own part in the endgame: what is saved of it, and what their
 //! client has been told of the gates near them.
 
-use shared::protocol::{BrokenGate, GateNews, ServerMessage};
+use shared::protocol::{BrokenGate, ChosenGate, GateNews, ServerMessage};
 
 use crate::connections::Client;
 use crate::storage::EndgameSave;
@@ -15,6 +15,8 @@ pub(crate) struct Endgame {
     pub(super) told: Option<Vec<BrokenGate>>,
     pub(super) told_on: u32,
     pub(crate) look_at: u64,
+    /// What they were last told their Astrolabe is set to.
+    pub(super) told_astrolabe: Option<ChosenGate>,
     /// The dark gate they stand in, told that it is.
     pub(super) refused_by: Option<u32>,
 }
@@ -33,6 +35,7 @@ impl Client {
     /// won, on joining a world, when it forgets the gates near it too.
     pub(crate) fn send_endgame(&mut self) -> bool {
         self.endgame.told = None;
+        self.endgame.told_astrolabe = None;
         self.endgame.look_at = 0;
         self.tell_own(None)
     }

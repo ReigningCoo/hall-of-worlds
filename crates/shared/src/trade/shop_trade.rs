@@ -70,7 +70,7 @@ pub enum Refusal {
     /// plan PR 2): unlock it first.
     Locked,
     /// One's own hireling won't give it up: the taking would leave its
-    /// morale too low (`companion::morale_rules::may_take`; companions'
+    /// morale too low (`companion::Companion::may_take`; companions'
     /// home plan PR 3).
     TooUnhappy,
     /// The trade changed since the player last saw it: they are shown it as

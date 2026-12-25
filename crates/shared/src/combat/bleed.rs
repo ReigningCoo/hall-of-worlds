@@ -1,9 +1,9 @@
 //! Bleeding (combat feedback plan PR 5, owner 2026-12-12): a critical hit
 //! that cut or stabbed (`blood::bleeds`), struck with a weapon skill of at
 //! least `BLEED_LEAST_PERCENT`, leaves a wound bleeding for
-//! `SECONDS_PER_POINT` seconds a point of the hit. It harms once a second,
-//! from `LEAST_RATE` a second at the gate up to `MOST_RATE` at full skill, so
-//! at the least it bleeds about the hit again. Kept by the server per
+//! `SECONDS_PER_POINT` seconds a point of the hit. It harms `WOUND_RATE` once
+//! a second, whatever the skill, so it bleeds about the hit again in all
+//! (owner, 2026-12-24). Kept by the server per
 //! creature, never saved; shown as an effect (`bonus::Source::Bleeding`)
 //! with no bonuses, so it is never a drain the client refills against.
 
@@ -19,10 +19,8 @@ pub const BLEED_LEAST_PERCENT: u64 = 25;
 /// How long a wound bleeds, in seconds a point of the hit's harm.
 pub const SECONDS_PER_POINT: u64 = 5;
 
-/// What a wound bleeds a second at the gate, and at full skill, in
-/// thousandths of a point.
-pub const LEAST_RATE: u32 = 200;
-pub const MOST_RATE: u32 = 800;
+/// What a wound bleeds a second: the hit's harm over the time it lasts.
+pub const WOUND_RATE: Points = Points(PER_POINT / SECONDS_PER_POINT as u32);
 
 const SECOND: u64 = ACTION_TICKS_PER_SECOND as u64;
 
@@ -33,18 +31,6 @@ pub struct Bleed {
     pub per_second: Points,
     pub until: u64,
     pub next: u64,
-}
-
-/// What a wound bleeds a second at `skill_percent` weapon skill: nothing
-/// below the gate, then `LEAST_RATE` rising evenly to `MOST_RATE` at 100%.
-pub fn bleed_rate(skill_percent: u64) -> Option<Points> {
-    if skill_percent < BLEED_LEAST_PERCENT {
-        return None;
-    }
-    let over = skill_percent.min(100) - BLEED_LEAST_PERCENT;
-    let span = u64::from(MOST_RATE - LEAST_RATE);
-    let rate = u64::from(LEAST_RATE) + span * over / (100 - BLEED_LEAST_PERCENT);
-    Some(Points(rate as u32))
 }
 
 impl Bleed {
@@ -60,13 +46,12 @@ impl Bleed {
         now: u64,
     ) -> Option<Self> {
         let sharp = struck.is_some_and(|struck| crate::blood::bleeds(struck.damage));
-        if !critical || !sharp {
+        if !critical || !sharp || skill_percent < BLEED_LEAST_PERCENT {
             return None;
         }
-        let per_second = bleed_rate(skill_percent)?;
         let ticks = u64::from(harm.milli()) * SECONDS_PER_POINT * SECOND / u64::from(PER_POINT);
         (ticks >= SECOND).then_some(Self {
-            per_second,
+            per_second: WOUND_RATE,
             until: now + ticks,
             next: now + SECOND,
         })

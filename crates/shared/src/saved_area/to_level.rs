@@ -25,6 +25,7 @@ impl SavedLevel {
 
     /// The ground's heights, if they were written (none for flat ground).
     pub fn relief(&self, index: usize) -> Result<Option<Relief>, AreaError> {
+        self.check_size(index)?;
         self.heights
             .as_ref()
             .map(|rows| relief_of(index, self.bounds, rows))
@@ -32,11 +33,8 @@ impl SavedLevel {
     }
 
     fn level(&self, index: usize) -> Result<Level, AreaError> {
+        self.check_size(index)?;
         let (min_x, min_y, width, height) = self.bounds;
-        if width < 1 || height < 1 {
-            let what = format!("its bounds are {width} × {height} cells");
-            return Err(AreaError::level(index, what));
-        }
         let mut level = Level::new(min_x, min_y, width, height);
         self.set_cells(index, &mut level)?;
         set_rooms(&mut level, &self.rooms);
@@ -58,8 +56,18 @@ impl SavedLevel {
         Ok(level)
     }
 
-    fn set_cells(&self, index: usize, level: &mut Level) -> Result<(), AreaError> {
+    /// Whether the rows of cells are what the bounds say, before a level that
+    /// size is made: the file may say anything.
+    pub(super) fn check_size(&self, index: usize) -> Result<(), AreaError> {
         let (min_x, min_y, width, height) = self.bounds;
+        if width < 1 || height < 1 {
+            let what = format!("its bounds are {width} × {height} cells");
+            return Err(AreaError::level(index, what));
+        }
+        if min_x.checked_add(width).is_none() || min_y.checked_add(height).is_none() {
+            let what = format!("its bounds start too far out, at ({min_x}, {min_y})");
+            return Err(AreaError::level(index, what));
+        }
         if self.cells.len() != height as usize {
             let what = format!("{} rows of cells, not {height}", self.cells.len());
             return Err(AreaError::level(index, what));
@@ -75,6 +83,14 @@ impl SavedLevel {
                     what,
                 ));
             }
+        }
+        Ok(())
+    }
+
+    /// Sets every cell, once the size is known to fit (`check_size`).
+    fn set_cells(&self, index: usize, level: &mut Level) -> Result<(), AreaError> {
+        let (min_x, min_y, _, _) = self.bounds;
+        for (row, text) in self.cells.iter().enumerate() {
             for (column, mark) in text.chars().enumerate() {
                 let Some(cell) = cell_of(mark, &self.legend) else {
                     let what = format!("'{mark}' is no cell's letter");

@@ -12,7 +12,7 @@ use shared::sheet::Sheet;
 use shared::site::StairsDirection;
 
 use super::Shown;
-use super::bench_picking::bench_clicked;
+use super::bench_picking::{astrolabe_clicked, bench_clicked};
 use super::fruit_picking::fruit_clicked;
 use super::ground_hit::Ground;
 use super::picking::{door_under, pick};
@@ -28,6 +28,9 @@ use crate::view3d::ViewCamera;
 
 /// What the hatched border round a poi in the wilderness is called.
 const BORDER_NAME: &str = "Way back to the world map";
+
+/// What the Astrolabe is called.
+const ASTROLABE_NAME: &str = "Astrolabe";
 
 /// Names what the pointer is over on the site's map: a building's door (a
 /// shop's by what it sells), the border round a poi, a herb patch, a fruit
@@ -71,6 +74,9 @@ pub(super) fn name_hovered_place(
             let holder = bench.and_then(|piece| Holder::of(piece.furniture));
             if let Some(holder) = holder {
                 return Some(holder.name());
+            }
+            if astrolabe_clicked(ray, level, seen, &shown.solid_faces, ground).is_some() {
+                return Some(ASTROLABE_NAME.to_owned());
             }
             let plant = fruit_clicked(ray, level, seen, &shown.solid_faces, ground);
             if let Some(name) = plant.and_then(|at| super::fruit::fruit_name(level, now, at)) {

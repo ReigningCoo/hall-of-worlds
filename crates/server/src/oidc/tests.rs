@@ -530,11 +530,10 @@ fn a_login_that_goes_wrong_comes_back_with_why() {
 
 #[test]
 fn a_provider_that_cant_be_reached_is_left_out() {
-    let closed = TcpListener::bind("127.0.0.1:0").unwrap();
-    let issuer = format!("http://127.0.0.1:{}", closed.local_addr().unwrap().port());
-    drop(closed);
     let settings = ProviderSettings {
-        issuer,
+        // Nothing can listen on port 0, where a port just let go of may be
+        // another test's by the time it is tried.
+        issuer: "http://127.0.0.1:0".into(),
         ..FakeProvider::start().settings()
     };
     let callback = "http://localhost/login/callback".to_owned();

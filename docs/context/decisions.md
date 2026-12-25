@@ -26,7 +26,7 @@ A bottle has a quality apart from what is in it, with its own price, and keeps i
 
 ## 2026-12-24: Players near each other share the wilderness's creatures
 
-Players 4 blocks (256 cells) apart or nearer are in one live area, which grows to hold them all, where each used to have their own unless they stood in the middle of another's. Two areas can't both hold a block, so with one each, some of the land round a player had no creatures in it for them. An area's players may be at most 6 blocks across, as its level is made whole; a crowd spread wider has several, and still sees each other.
+Players 4 blocks (256 cells) apart or nearer are in one live area, which grows to hold them all, where each used to have their own unless they stood in the middle of another's. Two areas can't both hold a block, so with one each, some of the land round a player had no creatures in it for them. An area's players may be at most 6 blocks across (5 to come together, so stepping to and fro at the edge changes nothing), as its level is made whole; a crowd spread wider has several, and still sees each other. It is cut where its players stand furthest apart, and each block goes to the area of the player nearest it, so up to three players always have every creature round them. Four or more standing in a long line may still have creatures just past the cut that they can't see. Spells, shots and nets under way go on as areas join and part.
 
 ## 2026-12-24: The wilderness's creatures drop what they carry
 
@@ -168,6 +168,18 @@ That the first sight of a dark gate adds a quest to talk to Garrick is the owner
 - **The way back is a dot on a planet's maps,** the nearest gate that lets them through, but only words in the Hall, as the way in is to be noticed there.
 - **What he said stays in the Quest Log** once it is done, to read again.
 
+## 2026-12-25: The Astrolabe (Claude's choices, for the owner to check)
+
+What it is and does is the owner's ([The Way Inn](design/way-inn.md#the-astrolabe)).
+
+- **The last thing to happen sets it:** a gate gone through, or dying. A choice made on it later will be one more, so going through a gate after choosing changes it again.
+- **Coming in from the Hall no longer leads back to where one stepped off,** but across from the last gate gone through. Only a character who has been through none comes out where they went in.
+- **A gate gone dark stays on it,** and still lets one out opposite: moving it by itself would hide why.
+- **Going out and in again without using a gate changes nothing.**
+- **A winner's crystal** is cracked round a clear planet, as the gate itself is burnt stone round good water.
+- **The planet has no gates marked** and its clouds are only for looks; its pole is tipped towards the viewer.
+- **It took the place of two of the foyer's three chests,** which couldn't be opened.
+
 ## 2026-12-25: What dying, stopping and coming back do to time owed (Claude, to check)
 
 - Dying ends a drunken collapse, though not the drink: a character comes back able to move.
@@ -302,3 +314,37 @@ The world map's water ripples at the same speed in any weather (a storm makes it
 - The glow of magical, blessed and cursed things stands still while the game is paused, as fog, rain and water do.
 - Pois' pictures on the maps are drawn at a few sizes and shrunk to the size shown, so zooming in and out doesn't draw them over and over. Once kept pictures pass 24 MB, those not on the map are forgotten.
 - The world map keeps up to 256 pois' models before forgetting those not in reach.
+
+## 2026-12-25: Where Hard's things go when there is nowhere to leave them (Claude's choices, to check)
+
+- Dying on Hard on the world map, in the Hall or anywhere in The Way Inn puts what is dropped away in the character's own room, as the endgame's final battle will (owner), rather than in the receive box or in the wilderness at that point. Dying in their own room leaves no body there. Ironman is unchanged.
+
+## 2026-12-25: Crafts and combat (Claude's choices, to check)
+
+- Clothes, armour, shields and weapons are weighed, and use material, at the size of whoever makes them, unless the design names a size.
+- Several dyes in one bath keep the proportions of the bottles put in: five blue and one red for a bath of four are three blue to one red. A single dye still uses the first bottles first.
+- Wood lying in reach counts for everything made at the Workbench, arrows too, and is shared so that no space goes short while another has plenty.
+- What matures while it is put down (yoghurt, koji, cheese) starts to decay when it is ready, not when it was put down.
+- In a stack of tools the best one is used, so a worn or broken top doesn't spoil the rest, and each tool of a stack is listed and cleaned by itself.
+- Fog and steam stop no shot, missile or beam, as they thin only sight and hearing. A target must still be seen to be chosen, and automatic shots wait for one that can be.
+- A campfire can be lit in one's own room at the inn, and is seen only there.
+- Bleeding goes at the same rate at any skill over the gate. Traps' wounds keep their own rate.
+
+## 2026-12-25: Spells (Claude's choices, to check)
+
+- A spell saved with Self on a Touch, Missile or Beam, now refused (owner), is kept in the book and on the bar but can't be cast until it is changed. Deleting it would lose the player's design, and dropping its Self would aim it at someone else. One on a scroll can't be learnt.
+- A Point after the first step that finds nobody ends the spell. Its effects used to land on the caster. What came before it stands, and so does the Mana paid.
+- A paralysis dispelled or cut short gives back the time still owed for it, to players and creatures alike. Being let go of a net or a trap is unchanged.
+- At most 200 missiles of a step are drawn, as wheres are. The rest fly and hit unseen.
+
+## 2026-12-25: Companions, bodies and loot (Claude's choices, to check)
+
+- A gift's worth that comes to less than a point of morale is kept towards the next. A single tiny gift no longer raises it by a whole point.
+- The share owed at a dismissal is paid as a wage is: a hireling kept at the inn takes it from the room's chest first, else it comes from the coins carried.
+- What companions carry decays while their owner plays, wherever they are. Something rotted that finds no room falls at the owner's feet, or is thrown away by one resting at the inn. Wear of clothes and lantern oil aren't counted for them yet.
+- An animal tamed drops what it carried and what was stuck in it where it stands.
+- Arrows and thrown things that hit a companion fall to the ground instead of staying in it.
+- Someone else's companion can't be traded with or given things by hand.
+- A creature the ice thaws under makes for the nearest side before anything else, and rests there if it was at rest.
+- What a mob no save keeps (a split-off half, a quest's extra) had picked up lies on the ground once its level is let go of.
+- A body or bag left past the planet's seam lies at its place round the planet, where players walk to.

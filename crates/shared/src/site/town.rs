@@ -37,6 +37,7 @@ mod plan;
 mod plot;
 mod road;
 mod shrink_mills;
+mod stray;
 mod town_building;
 mod wall;
 mod workshop;
@@ -113,6 +114,8 @@ struct Town {
     door_fronts: Vec<(i64, i64)>,
     /// Which arms the middle has: north, east, south, west.
     arms: [bool; 4],
+    /// Road left painted by side roads given up, in no road (`stray.rs`).
+    stray: Vec<(i64, i64)>,
     /// What its wall is made of, if it has one.
     wall: Option<WallMaterial>,
     /// How many millers to try to fit in once finished.
@@ -151,6 +154,7 @@ impl Town {
             behind: 0,
             door_fronts: Vec::new(),
             arms,
+            stray: Vec::new(),
             wall,
             millers,
             mills: Vec::new(),
@@ -185,6 +189,8 @@ impl Town {
 
 #[cfg(test)]
 mod miller_tests;
+#[cfg(test)]
+mod stray_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

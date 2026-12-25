@@ -7,6 +7,7 @@
 use super::{Product, Tool, draft_allowed};
 use crate::butchery::Piece;
 use crate::craft::{Draft, Quench};
+use crate::creature::CreatureKind;
 use crate::item::{Item, ItemKind, Quality};
 use crate::material::Material;
 use crate::stock::Stock;
@@ -38,6 +39,9 @@ pub struct Making<'a> {
     pub finish: Option<Quench>,
     /// At a Leatherworker's Bench (better work).
     pub bench: bool,
+    /// Who works: what is worn is made to fit them, and weighed so, unless its
+    /// size is asked.
+    pub wearer: CreatureKind,
 }
 
 /// Why a making can't go ahead.

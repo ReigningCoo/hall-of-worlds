@@ -27,7 +27,7 @@ pub fn needs_repair(item: &Item) -> bool {
 /// found), then the bench's tools, then those lying in reach.
 pub fn repairable<'a>(carried: &'a Inventory, place: &RepairPlace<'a>) -> Vec<Repairable<'a>> {
     let worn: Vec<Id> = (carried.worn.iter().chain(&carried.bag_slots))
-        .map(|item| item.top().id)
+        .flat_map(|item| item.members().map(|one| one.id))
         .collect();
     let carried = every_item(carried).into_iter().map(|item| Repairable {
         item,

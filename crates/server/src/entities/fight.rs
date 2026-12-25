@@ -249,7 +249,7 @@ pub(crate) fn hit_mob(
     let mob_hit = harm_mob(world, (place, here_index), mob, harm, harmer, tick)?;
     // A critical cut or stab may leave it bleeding (combat feedback plan PR 5).
     let bleed = Bleed::of(harmer.critical, hit.struck, harm, hit.skill, tick);
-    super::bleed_mob(world, (place, here_index), mob, bleed, harmer);
+    super::bleed_mob(world, place, mob, bleed, harmer);
     Some(MobHit {
         natural: hit.natural,
         met: shared::durability::touching(mob_hit.kind, hit.met),

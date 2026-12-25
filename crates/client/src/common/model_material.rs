@@ -57,6 +57,12 @@ pub struct ModelRadiance {
     pub rays: Handle<Image>,
 }
 
+/// What models are lit by now, for materials of others' own lit the same way
+/// (`astrolabe`'s stone). It changes when radiance's pictures are only made
+/// again too, as what reads them must then be bound again.
+#[derive(Resource, Default)]
+pub struct ModelsLitBy(pub Option<ModelRadiance>);
+
 impl ModelLight {
     /// What it is lit by now, as `set_radiance` was given it.
     pub fn radiance(&self) -> Option<ModelRadiance> {

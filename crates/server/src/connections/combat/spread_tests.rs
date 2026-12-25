@@ -1,7 +1,7 @@
 //! Wheres in a row, each leading on from every hit of the last: what is
 //! told, and worked through, stays within `cast/spread.rs`'s limits.
 
-use shared::protocol::{ClientMessage, ServerMessage, SpellNews, SpellbookAsk};
+use shared::protocol::{ClientMessage, MissileNews, ServerMessage, SpellNews, SpellbookAsk};
 use shared::spell::{Effect, Filters, Spell, Step, Where, WherePart};
 
 use super::missile_tests::four_cells_off;
@@ -51,4 +51,37 @@ fn the_longest_spell_of_the_most_hits_lands() {
     assert!(landed, "the Light still lands");
     // At most 200 drawn a step, of the thousands there would be.
     assert!((1000..=9 * 200).contains(&wheres), "{wheres}");
+}
+
+#[test]
+fn only_so_many_missiles_of_a_step_are_told_of() {
+    let (mut test, _) = four_cells_off();
+    test.client.sheet.skills.set_all(100);
+    test.client.sheet.vitals.fill();
+    let mut spell = chain(2, &[Where::Missile]);
+    let ring = [Where::Surround, Where::Surround, Where::Surround];
+    spell.steps[0] = chain(1, &ring).steps[0].clone();
+    let ask = SpellbookAsk::CastDesign {
+        spell,
+        target: None,
+    };
+    let mut told = test.send(&[ClientMessage::Spellbook(ask)]);
+    for _ in 0..80 {
+        run(&mut test, 1, false);
+        told.extend(received(&mut test));
+    }
+    let count = |wanted: fn(&MissileNews) -> bool| {
+        let news = told.iter().filter_map(|message| match message {
+            ServerMessage::Missile(news) => Some(news),
+            _ => None,
+        });
+        news.filter(|news| wanted(news)).count()
+    };
+    let flying = count(|news| matches!(news, MissileNews::Flying { .. }));
+    let landed = count(|news| matches!(news, MissileNews::Landed { .. }));
+    assert!((1..=200).contains(&flying), "{flying}");
+    assert_eq!(flying, landed, "each told of is told of as it lands");
+    let done = (told.iter())
+        .any(|message| matches!(message, ServerMessage::Spell(SpellNews::Landed { .. })));
+    assert!(done, "the Light still lands");
 }

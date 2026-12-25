@@ -68,3 +68,26 @@ fn dying_forgives_everything() {
     owed.forgive(3, SPEED);
     assert_eq!(owed.ready_at(3, SPEED), 3);
 }
+
+#[test]
+fn let_go_early_only_the_rest_of_the_hold_comes_back() {
+    let mut owed = TimeOwed::default();
+    owed.spend(0, SPEED, 10 * SPEED);
+    owed.hold(0, SPEED, 60);
+    assert_eq!(owed.ready_at(20, SPEED), 70);
+    owed.let_go(20, SPEED, 40);
+    assert_eq!(owed.ready_at(20, SPEED), 30, "what else was owed stays");
+    // Never more than is owed.
+    owed.let_go(20, SPEED, 500);
+    assert_eq!(owed.at(20, SPEED), 0);
+}
+
+#[test]
+fn let_go_during_work_the_work_stays_owed() {
+    let mut owed = working();
+    owed.hold(0, SPEED, 60);
+    owed.let_go(0, SPEED, 60);
+    assert_eq!(owed.ready_at(0, SPEED), 20);
+    owed.call_off(0, SPEED, 0);
+    assert_eq!(owed.ready_at(0, SPEED), 0);
+}

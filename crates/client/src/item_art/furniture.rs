@@ -46,7 +46,7 @@ fn build(form: &FurnitureForm) -> Model {
         Furniture::CaskRack { .. } => storage::cask_rack(&mut model, length),
         Furniture::BottleRack { rack } => storage::bottle_rack(&mut model, rack, length),
         // Not carried: stone and cloth.
-        Furniture::Fireplace { .. } | Furniture::Sacks { .. } => {
+        Furniture::Fireplace { .. } | Furniture::Sacks { .. } | Furniture::Astrolabe => {
             model.block(Stuff::Main, Vec3::ZERO, Vec3::splat(CELL / 2.0));
         }
     }

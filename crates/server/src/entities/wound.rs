@@ -13,11 +13,10 @@ use super::spells::lay_on_mob;
 use crate::ServerWorld;
 use crate::storage::SiteId;
 
-/// `coating` gets into mob `mob` on `place` (its harmer's level `index`) at
-/// `tick`: whether anything took.
+/// `coating` gets into mob `mob` on `place` at `tick`: whether anything took.
 pub(crate) fn wound_mob(
     world: &mut ServerWorld,
-    (place, index): ((SiteId, u32), u32),
+    place: (SiteId, u32),
     mob: Id,
     coating: &Coating,
     by: Harmer,
@@ -25,7 +24,7 @@ pub(crate) fn wound_mob(
 ) -> bool {
     let mut took = false;
     for effect in wound(coating, tick) {
-        took |= lay_on_mob(world, place, mob, effect, (by, index), tick);
+        took |= lay_on_mob(world, place, mob, effect, by, tick);
     }
     took
 }

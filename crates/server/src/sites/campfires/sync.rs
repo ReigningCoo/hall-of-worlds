@@ -47,6 +47,7 @@ pub(crate) fn sync_campfires(clients: &mut [Client], world: &mut ServerWorld) {
 fn fires_here(world: &mut ServerWorld, visit: &Visit, now: u64) -> BTreeMap<(i64, i64), u8> {
     let places: Vec<_> = std::iter::once((visit.id, visit.index))
         .chain(visit.mirrors.iter().map(|mirror| (mirror.id, mirror.index)))
+        .chain(visit.own_rooms().map(|room| (room, visit.index)))
         .collect();
     let mut here = BTreeMap::new();
     for (site, index) in places {
@@ -56,7 +57,12 @@ fn fires_here(world: &mut ServerWorld, visit: &Visit, now: u64) -> BTreeMap<(i64
             .unwrap_or_default();
         for (at, fire) in kept {
             let key = (site, index, at);
-            let Some(cell) = visit.cell_of(key) else {
+            // In the inn's own rooms, those of the player's own copy.
+            let cell = match visit.own_room_at(at.0, at.1) {
+                Some(room) => (room == site).then_some(at),
+                None => visit.cell_of(key),
+            };
+            let Some(cell) = cell else {
                 continue;
             };
             if fire.is_lit(now) {
@@ -72,15 +78,13 @@ fn fires_here(world: &mut ServerWorld, visit: &Visit, now: u64) -> BTreeMap<(i64
 }
 
 /// Leaves a burnt-out fire's Ash on the ground of the visit's level, at its
-/// cell (into a bag already in reach there, as anything dropped).
+/// cell (into a bag already in reach there, as anything dropped): in the
+/// inn's own rooms, of the player's own copy.
 fn burn_out(world: &mut ServerWorld, visit: &Visit, cell: (i64, i64), fire: &Campfire) {
     let mut ash = Item::new(new_id(), ItemKind::Ash);
     ash.count = fire.ash().max(1);
-    let level = world
-        .site_mut(visit.id)
-        .levels
-        .entry(visit.index)
-        .or_default();
+    let site = visit.own_room_at(cell.0, cell.1).unwrap_or(visit.id);
+    let level = world.site_mut(site).levels.entry(visit.index).or_default();
     crate::ground::drop_at(
         &mut level.ground,
         Size::Medium,

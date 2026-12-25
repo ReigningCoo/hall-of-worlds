@@ -108,7 +108,7 @@ pub use audio::{AudioPrefs, SoundChannel, SoundCue, SoundHeard, SoundMarkers, So
 pub use bench_ghost::{BenchGhost, PlacingGhost};
 pub use benches::{BenchHere, Benches};
 pub use bonus_words::{amount_of, bonus_line, does_words, effect_lines, stat_words, written};
-pub use broken_gates::{BrokenGates, DarkGateHere, OwnEndgame};
+pub use broken_gates::{Astrolabe, BrokenGates, DarkGateHere, OwnEndgame};
 #[cfg(target_os = "ios")]
 pub use browser::open_waiting_pages;
 pub use browser::{open_in_browser, open_login_page};
@@ -163,7 +163,7 @@ pub use map::{
 };
 pub use map_marks::{MapMarks, in_cells, in_points, mark_name, near_way_round, point_at};
 pub use missiles::Missiles;
-pub use model_material::{ModelMaterial, ModelRadiance, lit_material, model_material};
+pub use model_material::{ModelMaterial, ModelRadiance, ModelsLitBy, lit_material, model_material};
 pub use open_panels::{HeldRefusal, OpenPanels};
 pub use own_ability::OwnAbility;
 pub use pointer::{
@@ -175,7 +175,7 @@ pub use quest_colours::{QUEST_BLUE, QUEST_GREY, QUEST_ORANGE, QUEST_RED, QUEST_Y
 pub use rivers::NearRivers;
 pub use roads::KnownRoads;
 pub use runes::rune_picture;
-pub use sepia::{lightness, sepia_linear};
+pub use sepia::{lightness, sepia, sepia_linear};
 pub use shots::{AimedAt, InFlight, ShotAim, Shots};
 pub use sky::SkyNow;
 use sky::update_sky;

@@ -1,7 +1,7 @@
 //! Mobs caught by bolas, nets and lassos (ranged weapons plan PR 7): the
 //! effects (`ranged::Tangle`) kept with its spells' (`MobSpells`), so a
-//! slowing changes its pace; a hold spends the energy it lasts at once, as a
-//! spell's paralysis does, so it does nothing until it is over. Not saved: a
+//! slowing changes its pace; a hold keeps it still, as a spell's paralysis
+//! does, until it is over (`hold.rs`). Not saved: a
 //! mob unloaded is free.
 
 use shared::bonus::{Effect, Source};
@@ -10,6 +10,7 @@ use shared::id::Id;
 use shared::ranged::Tangle;
 use shared::spot::Spot;
 
+use super::hold::hold_mob;
 use super::spells::find;
 
 pub(super) mod own_traps;
@@ -28,17 +29,22 @@ pub(crate) fn entangle_mob(
     let Some(one) = find(world, place, mob) else {
         return false;
     };
+    let mut held = 0;
     for effect in effects {
         if let Source::Entangled(tangle) = effect.source
             && tangle.holds()
         {
-            let ticks = effect.end.unwrap_or(tick).saturating_sub(tick);
-            let cost = u64::from(one.speed) * ticks;
-            (one.energy).spend(tick, one.speed, u32::try_from(cost).unwrap_or(u32::MAX));
+            held += effect.end.unwrap_or(tick).saturating_sub(tick);
         }
         one.spells.lay(effect);
     }
     one.refresh_spells(tick);
+    if held > 0 {
+        // One owing nothing could act in the very tick the hold ends, before
+        // a trap still holding it lays it again (`traps::holds`).
+        let last = u64::from(one.energy.ready(tick, one.speed));
+        hold_mob(world, place, mob, held + last, tick);
+    }
     true
 }
 

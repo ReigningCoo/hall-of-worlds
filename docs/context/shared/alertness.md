@@ -10,7 +10,7 @@ Alertness (mob behaviour plan PR 7): whether a creature has noticed anyone. Unaw
 ## Public API
 
 - `reaction_ticks`: `REACTION_TICKS` (30, 1.5 s) at a Mind row (Intellect, Perception, Will) averaging 100, × 300 ÷ the row's sum, between `QUICKEST_TICKS` (10) and `SLOWEST_TICKS` (60).
-- `Wariness` (`Default` Unaware): `heard(at, by, tick, reaction)` (Alert unless Aware, `about` the maker if known, a turn to the first noise due `reaction` ticks on), `sees(who, tick)` (`Some`: Aware of them, the turn dropped; `None`: Aware becomes Alert, Alert with no turn left settles to Unaware `ALERT_TICKS` (10 s) after the last noise or sight), `turn_due(tick)` (where to turn, once), `stage`, `is_unaware`, `off_guard` (Unaware, or Alert with its turn still to come: someone heard creeping up gets that moment), `alert_to` (who it is Alert to), `about` (who it is Alert to or Aware of).
+- `Wariness` (`Default` Unaware): `heard(at, by, tick, reaction)` (Alert unless Aware, `about` the maker if known, a turn to the first noise due `reaction` ticks on), `sees(who, tick)` (`Some`: Aware of them, the turn dropped; `None`: Aware becomes Alert, Alert with no turn left settles to Unaware `ALERT_TICKS` (10 s) after the last noise or sight), `turn_due(tick)` (where to turn, once), `stage`, `is_unaware`, `off_guard` (Unaware, or Alert with the turn it began when Unaware still to come: someone heard creeping up gets that moment; never one already Alert, or that lost sight of a foe, whatever it hears next), `alert_to` (who it is Alert to), `about` (who it is Alert to or Aware of).
 
 ## Depends on
 

@@ -4,7 +4,7 @@
 //! choose; it is only looks.
 
 use super::SiteLevel;
-use super::building::{self, BuildingOptions};
+use super::building::{self, BuildingOptions, Rules};
 use super::farm::{Plot, surroundings};
 use super::grid::roll;
 use crate::dungeon::{Cell, Level};
@@ -27,8 +27,8 @@ pub struct Plan {
 }
 
 impl Plan {
-    pub fn new(options: &HerbalistOptions, seed: Seed) -> Self {
-        let house = building::Plan::new(&options.house, seed);
+    pub(super) fn new(options: &HerbalistOptions, seed: Seed, rules: Rules) -> Self {
+        let house = building::Plan::by(&options.house, seed, rules);
         let ground = lay_out(options, seed, &house);
         Self { house, ground }
     }

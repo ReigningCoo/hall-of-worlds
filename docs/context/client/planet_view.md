@@ -9,7 +9,8 @@ View Planet: the whole world as a turning globe, a day a minute, with drifting c
 - `orbit.rs`: `Orbit` (yaw, pitch, zoom as a share of the start; `turn` by dragged pixels, `twist`, `zoom_by` notches, `zoom_by_pinch`, `reset`, `transform`): tilts to 80° either side of the equator, zooms from the start (the furthest out) to `CLOSEST` (1.25 radii); the maps' rates. Kept when the globe is built again. `steer.rs`: `steer` (`PreUpdate`, just before `take_input`): right-drag, wheel, pinch, twist and two-finger tilt, Turn Camera and Zoom keys (step then held, as `view3d`'s keys; not while typing a seed), Reset View. `view3d::OrbitCamera` isn't used: its limits are a map's, and `take_input` clears the input its systems read.
 - `pick.rs`: the maths, tested alone: `gate_spot` (a gate's place on the picture, as `stamp_gates` draws it), `on_globe` (a picture point to the unturned globe: Bevy's UV sphere tipped north-up; agrees with `sky::equator`), `on_picture` (a scene point through the camera, square `FIELD_OF_VIEW`), `Sight`, `gate_under` (the nearest gate on the near side within its ring as seen or `LEAST_REACH`, 12 interface pixels). `pointed.rs`: `PointedGate`, `point_at_gates` (after `spin`: the gate under `UiPointer`, not through the bar; named beside the pointer through `widgets::ItemTooltip`, "Gate N", or why it can't be gone to). `teleport.rs`: `why_not` (no dev tools; another seed than the one it opened for (`Showing::home`), as the bar's seed is a terrain seed that can't be turned back into the world's seed; another generator, which would place the gates elsewhere), `go_to_gate` (`DevGoToWorld` with the world it opened for and the gate, then closes), `teleport_button` (Teleport to World...: closes the view and opens the debug menu's panel with this world's seed by `common::TeleportToWorldAsked`; greyed, with a `HoverTip` saying why, where the gates can't be gone to), `answer_click` (after `point_at_gates`: a click `take_input` noted goes to the ring under it, does nothing on one that can't be gone to, else closes).
 - `showing.rs`: `PlanetView` (resource: `showing`), `Showing` (layer, picture, bar, `Choice`, `Globe`, the hour and real time on opening, `typing`), `Choice` (seed, generator, layer; `of(world)`: the world as it is, with its own generator), `Globe` (what it was `built` for and its `layer`, the `Planet`, scene, clouds, sky, texture, `relief` and the `heights` it comes from, size, `Fill`), `Orbit`, the picture's node, the `PointedGate` and a click waiting for it), `SceneAssets`, `build_globe`.
-- `planet.rs`: `Planet` (params with the chosen generator, so its surface and climate follow it; vegetation, its `WorldGates`, and its own suns and moons unless it is the current world), `celestial`. Deep oceans and sea ice are coloured by `surface_style`, as on the world map.
+- `picture.rs`: `PlanetPicture`: any planet's surface as a 512 × 256 picture (half a megabyte) for others to draw, filled in the same passes 2 ms a frame, with none of the view's relief, gates, sky or camera; what it is coloured from is let go of once it is filled.
+- `planet.rs`: `Ground` (what a surface is coloured from: params with the chosen generator, so its surface and climate follow it; vegetation), `Planet` (that, its `WorldGates`, and its own suns and moons unless it is the current world), `celestial`. Deep oceans and sea ice are coloured by `surface_style`, as on the world map.
 - `bar.rs`: `Bar`, `spawn_bar` (a panel: Generator dropdown, Seed box (digits only), new seed button (`widgets::spawn_new_seed_button`), copy button (`widgets::spawn_copy_button`), Reset, Layer dropdown, Teleport to World..., the line on the World Gates; `dom::Opaque`, so a press on it stops there; `root` for keeping the pointer on it off the globe). `read_bar.rs`: `read_bar` (another seed or generator builds the globe again; another layer refills the picture; the new seed button picks any `u64` from the time; the copy button (native only, as the clipboard is) puts the seed on the clipboard; Reset goes back to the world it opened for (`Showing::home`), keeping the layer, and sets the Generator dropdown to its generator).
 - `relief.rs`: `new_relief_texture` (linear `Rgba8Unorm`, level), `relief_row` (slopes from the heights to a normal map, `RELIEF` 20 times steeper than real, east-west spacing narrowing towards the poles; alpha the height, full at 9 km).
 - `gates.rs`: `stamp_gates` (a ring round each World Gate, drawn into the picture once the colours are done), `gate_words` (the bar's line: "8 World Gates, round 2, 300 tries"), `show_gate_words`.
@@ -26,6 +27,7 @@ View Planet: the whole world as a turning globe, a day a minute, with drifting c
 ## Public API
 
 - `PlanetViewPlugin`; `ViewPlanet { world: Option<u64> }` (message): show the planet of the world with that seed, or with none the player's own (debug menu: View Planet, and Teleport to World's View Planet...).
+- `PlanetPicture { seed, image }` (`new`, `fill`, `is_filled`): the Astrolabe's planet.
 
 ## Depends on
 
@@ -33,7 +35,7 @@ View Planet: the whole world as a turning globe, a day a minute, with drifting c
 
 ## Used by
 
-- `debug_menu` (View Planet).
+- `debug_menu` (View Planet), `astrolabe` (`PlanetPicture`).
 
 ## Notes
 

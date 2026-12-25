@@ -54,7 +54,7 @@ fn hangings_for(kind: RoomKind) -> &'static [Hanging] {
 }
 
 /// Whether a piece standing with its back to a wall covers that wall: racks,
-/// benches, fireplaces, wardrobes and the bar.
+/// benches, fireplaces, wardrobes, the bar and the Astrolabe.
 fn covers_wall(furniture: Furniture) -> bool {
     matches!(
         furniture,
@@ -64,6 +64,7 @@ fn covers_wall(furniture: Furniture) -> bool {
             | Furniture::Fireplace { .. }
             | Furniture::Wardrobe { .. }
             | Furniture::BarCounter { .. }
+            | Furniture::Astrolabe
     )
 }
 

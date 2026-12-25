@@ -176,6 +176,13 @@ impl Energy {
         self.at = tick;
     }
 
+    /// Gives back this much of what is owed at `tick`, never more than that.
+    pub fn give_back(&mut self, tick: u64, speed: u32, amount: u32) {
+        let now = self.at(tick, speed);
+        self.energy = now.saturating_add(i64::from(amount)).min(now.max(0));
+        self.at = tick;
+    }
+
     /// Records what it has now, for when the speed is about to change: the time
     /// before now went at this speed.
     pub fn settle(&mut self, tick: u64, speed: u32) {

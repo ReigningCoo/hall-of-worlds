@@ -100,8 +100,13 @@ impl ServerWorld {
             &self.habitat_of_poi(poi),
         );
         let saved = self.site_mut(site).levels.entry(index).or_default();
-        saved.mobs.insert(BOSS_NUMBER, id);
-        saved.records.entry(id).or_default().gear = Some(carrying.clone());
+        // What was kept of it when last brought back goes, but for what it was
+        // given since.
+        let last = saved.mobs.insert(BOSS_NUMBER, id);
+        let last = last.and_then(|last| saved.records.remove(&last));
+        let record = saved.records.entry(id).or_default();
+        record.gear = Some(carrying.clone());
+        record.carried = last.map(|last| last.carried).unwrap_or_default();
         let mob = Mob {
             memory: Memory::default(),
             kept_in: ground.kept_in(),

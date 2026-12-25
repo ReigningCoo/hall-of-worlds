@@ -90,7 +90,8 @@ impl Client {
 }
 
 /// Killed: their skills take their difficulty's rust, what it drops lies
-/// under their body where they died (Hard and Ironman), then they are whole
+/// under their body where they died (Hard and Ironman; `corpses::leave_player`
+/// for where that can't be), then they are whole
 /// again, told, and wake in their own bed at The Way Inn before the tick is
 /// out (`sites::killed`). On Ironman they are deleted after this tick's blows
 /// instead (`died_for_good`).
@@ -123,6 +124,7 @@ pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorl
         .sheet
         .skills
         .rust_for_hours(difficulty.rust_on_death());
+    let permanent = difficulty.permanent_death();
     let dropped = client.inventory.drop_on_death(difficulty);
     if !dropped.is_empty() {
         info!(
@@ -130,14 +132,14 @@ pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorl
             client.in_log(),
             dropped.len()
         );
-        // Under their body where they fell (combat feedback plan PR 6).
-        crate::corpses::leave_player(client, world, dropped);
+        // Under their body where they fell (combat feedback plan PR 6), or in
+        // their own room if nothing would last there.
+        crate::corpses::leave_player(client, world, dropped, permanent);
     }
     // Without what slowed them, and what they dropped.
     client.update_speed(tick);
     // Always: what they asked for and never had their turn at is still there.
     client.send_inventory();
-    let permanent = difficulty.permanent_death();
     client.died_for_good = permanent;
     if !permanent {
         client.endgame.saved.deaths.died();

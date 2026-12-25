@@ -76,6 +76,12 @@ impl Spell {
         }
     }
 
+    /// Whether any step is a where: such a spell lands on a place, so needs a
+    /// level, and The Way Inn refuses it.
+    pub fn has_where(&self) -> bool {
+        (self.steps.iter()).any(|step| matches!(step, Step::Where(_)))
+    }
+
     /// Every effect step, in order.
     pub fn effect_steps(&self) -> impl Iterator<Item = &EffectStep> {
         self.steps.iter().filter_map(|step| match step {

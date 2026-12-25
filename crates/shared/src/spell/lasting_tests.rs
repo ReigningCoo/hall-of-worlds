@@ -107,3 +107,27 @@ fn air_knocks_as_far_as_walls_let() {
     let to = knocked_to(&level, size, at, Heading::EAST, MOST_KNOCK);
     assert!(to.cell().0 < 5 && to.cell().0 > 1);
 }
+
+#[test]
+fn stoneskin_and_gear_together_leave_a_quarter_of_the_harm() {
+    let stoneskin = lasting(STONESKIN, 50, None, 0).unwrap();
+    let gear = crate::bonus::Bonus::percent(Stat::HarmTaken, -40 * crate::bonus::PER_CENT);
+    let guard = Guard::of(&Totals::of(stoneskin.bonuses.iter().chain([&gear])));
+    assert_eq!(guard.blows_taken, crate::combat::LEAST_TAKEN);
+    assert_eq!(Guard::NONE.blow(guard, 1000), 250);
+}
+
+#[test]
+fn illusion_warding_and_blessing_at_most_double() {
+    use crate::spell::BLESSED;
+    let most = MOST_MORE_PERCENT * crate::bonus::PER_CENT;
+    for part in [ILLUSION, WARDED, BLESSED] {
+        let effect = lasting(part, 50, None, 0).unwrap();
+        for bonus in &effect.bonuses {
+            assert_eq!(*bonus, crate::bonus::Bonus::percent(bonus.stat, most));
+        }
+        // Counts past the most still last longer.
+        let half = lasting(part, 25, None, 0).unwrap();
+        assert!(effect.end > half.end);
+    }
+}

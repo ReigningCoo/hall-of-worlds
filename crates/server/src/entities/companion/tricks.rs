@@ -98,7 +98,33 @@ pub(crate) struct TrickNews {
     pub(crate) scouted: Option<TrickReport>,
 }
 
+impl Mob {
+    /// The coins it had fetched and not yet handed over, taken from it.
+    pub(crate) fn take_fetched(&mut self) -> Vec<Item> {
+        let tie = self.companion.as_mut();
+        tie.map_or_else(Vec::new, |tie| std::mem::take(&mut tie.tricks.fetched))
+    }
+}
+
 impl ServerWorld {
+    /// Coins companion `id` had fetched and not yet handed over, taken from
+    /// it on whatever level it is.
+    pub(crate) fn take_fetched(&mut self, id: Id) -> Vec<Item> {
+        let mut mobs = (self.populations.0.values_mut()).flat_map(|p| &mut p.mobs);
+        mobs.find(|mob| mob.id == id)
+            .map_or_else(Vec::new, Mob::take_fetched)
+    }
+
+    /// Coins companion `id` on level `place` couldn't hand over, kept until
+    /// it can.
+    pub(crate) fn keep_fetched(&mut self, place: (SiteId, u32), id: Id, coins: Vec<Item>) {
+        if let Some(tie) =
+            (self.companion_mob_mut(place, id)).and_then(|mob| mob.companion.as_mut())
+        {
+            tie.tricks.fetched.extend(coins);
+        }
+    }
+
     /// Companion `id` on level `place` does its trick a tick: a scout out
     /// notes who it sees; beside its owner (at `owner`), coins fetched are
     /// handed over and a scout back tells what it saw.

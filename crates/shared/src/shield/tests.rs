@@ -177,9 +177,9 @@ fn bigger_shields_cover_more_and_ask_more_strength() {
     let frame = Frame::of(CreatureKind::Human).unwrap();
     let buckler = rolled(Design::Buckler, 1)[0];
     let pavise = rolled(Design::Pavise, 1)[0];
-    assert!(buckler.cover(Size::Medium, &frame) < 250);
-    assert!(pavise.cover(Size::Medium, &frame) > 600);
-    assert!(pavise.cover(Size::Medium, &frame) <= MOST_COVER);
+    assert!(buckler.cover(Size::Medium, (&frame, Size::Medium)) < 250);
+    assert!(pavise.cover(Size::Medium, (&frame, Size::Medium)) > 600);
+    assert!(pavise.cover(Size::Medium, (&frame, Size::Medium)) <= MOST_COVER);
     assert!(buckler.strength_asked(Size::Medium) < pavise.strength_asked(Size::Medium));
 }
 

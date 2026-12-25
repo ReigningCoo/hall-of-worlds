@@ -8,6 +8,7 @@ use shared::protocol::{ButcherAsk, ButcherNews, ClientMessage, CorpseLook, Serve
 
 use super::*;
 use crate::connections::tests::TestClient;
+use crate::storage::SiteId;
 
 /// A player in a castle with a cow's corpse under them, dead since `died`.
 fn by_a_cow(died: u64) -> (TestClient, Id) {
@@ -240,4 +241,69 @@ fn a_body_holds_its_loot_hidden_until_it_goes() {
             .iter()
             .any(|m| matches!(m, ServerMessage::GroundSeen { at: seen, .. } if *seen == at))
     );
+}
+
+#[test]
+fn bodies_in_ones_own_room_at_the_inn_are_told_and_go() {
+    use shared::inn::spots;
+    let mut test = TestClient::new();
+    test.send(&[ClientMessage::DevToInn]);
+    let (x, y) = spots::STAIRS;
+    test.send(&[ClientMessage::DevTeleport { x, y }]);
+    test.send(&[ClientMessage::Up]);
+    let visit = test.client.visit.as_ref().expect("upstairs");
+    let room = visit
+        .own_rooms()
+        .into_iter()
+        .next()
+        .expect("their own copy");
+    let (index, at) = (visit.index(), visit.spot());
+    let id = Id::for_test(78);
+    let animal = Carcass::of_kind(CreatureKind::Cattle).expect("cattle");
+    let body = |died| CorpseSave {
+        corpse: Corpse::new(&animal, id, 500_000, Condition::default()),
+        look: CorpseLook {
+            id,
+            kind: CreatureKind::Cattle,
+            gender: Gender::Female,
+            appearance: Default::default(),
+            stage: Stage::Adult,
+            heading: Default::default(),
+            at,
+            loot: false,
+            parts: false,
+            void: false,
+        },
+        died,
+    };
+    let level = test.world.site_mut(room).levels.entry(index).or_default();
+    level.corpses.insert(id, body(now()));
+    assert_eq!(told(&mut test), Some(vec![id]));
+    let old = body(now() - shared::butchery::CORPSE_LASTS_SECONDS);
+    let level = test.world.site_mut(room).levels.entry(index).or_default();
+    level.corpses.insert(id, old);
+    assert_eq!(told(&mut test), Some(vec![]));
+    assert!(test.world.site(room).levels[&index].corpses.is_empty());
+}
+
+#[test]
+fn a_body_past_the_planets_seam_lies_where_it_is_walked_to() {
+    use shared::spot::Spot;
+    let mut test = TestClient::new();
+    let width = test.world.wilderness.wild.width();
+    let shown = || Shown {
+        kind: CreatureKind::Cattle,
+        gender: Gender::Female,
+        appearance: Default::default(),
+        stage: Stage::Adult,
+        heading: Default::default(),
+        void: true,
+    };
+    for (n, x) in [(1, width + 3), (2, 3 - width), (3, 3)] {
+        let (id, at) = (Id::for_test(n), Spot::middle_of((x, 5)));
+        let level = (&mut test.world, SiteId::Wilderness, 0);
+        lie(level, (id, at), shown(), None, Vec::new());
+        let bodies = &test.world.site(SiteId::Wilderness).levels[&0].corpses;
+        assert_eq!(bodies[&id].look.at, Spot::middle_of((3, 5)));
+    }
 }

@@ -1,10 +1,11 @@
 //! A site behind a poi: its plan, levels and stairs.
 
-use super::building::BuildingOptions;
+use super::building::{BuildingOptions, Rules};
 use super::{
-    BANDIT_CAMP_VERSION, BOXED_CAVE_VERSION, BUILDING_VERSION, CAVE_VERSION, DEV_AREA_VERSION,
-    Exit, FARM_VERSION, Generator, HERBALIST_VERSION, INN_VERSION, OASIS_VERSION, SiteLevel,
-    Stairs, StairsStyle, TOWN_VERSION, UNMILLED_TOWN_VERSION, UNWORKSHOPPED_TOWN_VERSION,
+    BANDIT_CAMP_VERSION, BOXED_CAVE_VERSION, CAVE_VERSION, CORNERED_CAVE_VERSION, DEV_AREA_VERSION,
+    Exit, FARM_VERSION, FIRST_BUILDING_VERSION, FIRST_HERBALIST_VERSION, Generator,
+    HERBALIST_VERSION, INN_VERSION, OASIS_VERSION, SiteLevel, Stairs, StairsStyle, TOWN_VERSION,
+    UNMILLED_TOWN_VERSION, UNWORKSHOPPED_TOWN_VERSION,
 };
 use crate::poi::PoiKind;
 use crate::rng::Seed;
@@ -62,7 +63,7 @@ impl Site {
             Generator::Building(options) if version == generator.version() => {
                 Plan::Building(super::building::Plan::new(&options, seed))
             }
-            Generator::Building(options) if options.stilts && version == BUILDING_VERSION => {
+            Generator::Building(options) if version == FIRST_BUILDING_VERSION && options.stilts => {
                 let options = BuildingOptions {
                     min_floors: 1,
                     max_floors: 1,
@@ -70,10 +71,17 @@ impl Site {
                     stilts: false,
                     ..options
                 };
-                Plan::Building(super::building::Plan::new(&options, seed))
+                Plan::Building(super::building::Plan::by(&options, seed, Rules::First))
+            }
+            Generator::Building(options) if version == FIRST_BUILDING_VERSION => {
+                Plan::Building(super::building::Plan::by(&options, seed, Rules::First))
             }
             Generator::Cave(options) if version == CAVE_VERSION => {
                 Plan::Cave(super::cave::Plan::new(&options, seed, true))
+            }
+            Generator::Cave(options) if version == CORNERED_CAVE_VERSION => {
+                let plan = super::cave::Plan::new(&options, seed, true);
+                Plan::Cave(plan.with_cornered_mouths())
             }
             Generator::Cave(options) if version == BOXED_CAVE_VERSION => {
                 Plan::Cave(super::cave::Plan::new(&options, seed, false))
@@ -92,7 +100,10 @@ impl Site {
                 Plan::Farm(super::farm::Plan::new(&options, seed))
             }
             Generator::Herbalist(options) if version == HERBALIST_VERSION => {
-                Plan::Herbalist(super::herbalist::Plan::new(&options, seed))
+                Plan::Herbalist(super::herbalist::Plan::new(&options, seed, Rules::Now))
+            }
+            Generator::Herbalist(options) if version == FIRST_HERBALIST_VERSION => {
+                Plan::Herbalist(super::herbalist::Plan::new(&options, seed, Rules::First))
             }
             Generator::Oasis(options) if version == OASIS_VERSION => {
                 Plan::Oasis(super::oasis::Plan::new(&options, seed))

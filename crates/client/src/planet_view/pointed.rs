@@ -59,7 +59,7 @@ pub(super) fn point_at_gates(
     let corner = transform.translation * scale - size / 2.0;
     let on_picture = (at - corner) / size.max(Vec2::ONE);
     let planet = &showing.globe.planet;
-    let width = planet.surface.width();
+    let width = planet.ground.surface.width();
     let spots: Vec<Vec2> = (planet.gates.gates.iter())
         .map(|gate| gate_spot((gate.x, gate.y), width))
         .collect();

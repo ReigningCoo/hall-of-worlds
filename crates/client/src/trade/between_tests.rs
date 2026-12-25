@@ -26,6 +26,7 @@ fn seen(n: u128, kind: CreatureKind, cells: i64, player: bool) -> Seen {
         player,
         never_trades: false,
         own_pet: false,
+        anothers: false,
         name: format!("Someone {n}"),
         at: Spot::middle_of((cells, 0)),
     }
@@ -66,6 +67,8 @@ fn players_and_people_near_enough_are_listed_nearest_first() {
     angry.feeling = Feeling::Unfriendly;
     let mut pet = seen(7, CreatureKind::Horse, 3, false);
     pet.own_pet = true;
+    let mut anothers = seen(8, CreatureKind::Human, 1, false);
+    anothers.anothers = true;
     let all = [
         seen(1, CreatureKind::Human, 4, true),
         seen(2, CreatureKind::Dwarf, 9, true),
@@ -74,6 +77,7 @@ fn players_and_people_near_enough_are_listed_nearest_first() {
         seen(5, CreatureKind::Wolf, 1, false),
         angry,
         pet,
+        anothers,
     ];
     let (players, npcs) = people_near(here, &all);
     let ids: Vec<_> = players.iter().map(|one| one.with).collect();
@@ -83,7 +87,7 @@ fn players_and_people_near_enough_are_listed_nearest_first() {
     assert_eq!(
         ids,
         [Id::for_test(4), Id::for_test(7)],
-        "animals but one's own pets and the unfriendly left out"
+        "animals but one's own pets, the unfriendly and others' hirelings left out"
     );
 }
 

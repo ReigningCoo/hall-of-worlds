@@ -42,10 +42,11 @@ pub(crate) fn start_tame(
         return (true, 0);
     };
     let swing = client.fighter().kick();
-    if !client.reaches(world, &at, &swing) || !client.face_spot(at.at) {
+    if !client.reaches(world, &at, &swing) {
         debug!("Not starting Tame: out of reach");
         return (true, 0);
     }
+    client.face_spot(at.at);
     let Some(wild) = wild(client, world, target) else {
         return (true, 0);
     };

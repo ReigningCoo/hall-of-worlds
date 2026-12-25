@@ -34,7 +34,7 @@ pub fn can_cast_spell(
     let skills = Some(&sheet.skills);
     check(spell, skills).is_ok()
         && affords(spell_cost(spell, skills), vitals, now)
-        && !(in_inn && spell.first_where().is_some())
+        && !(in_inn && spell.has_where())
 }
 
 #[cfg(test)]

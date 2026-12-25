@@ -3,6 +3,7 @@
 //! through one, the runes crossing teaches, and telling clients of the broken
 //! gates near them. The rules are `shared::dark_gate`'s and `shared::rune`'s.
 
+mod astrolabe;
 mod crossing;
 mod dev;
 mod guards;
@@ -19,6 +20,8 @@ pub(crate) use state::Endgame;
 pub(crate) use store::GateStore;
 pub(crate) use tell::tell_of_gates;
 
+#[cfg(test)]
+mod astrolabe_tests;
 #[cfg(test)]
 mod seen_tests;
 #[cfg(test)]

@@ -55,6 +55,16 @@ fn learning_keeps_locked_wheres_and_refuses_known_or_broken() {
     assert_eq!(book.learn(&missile), Ok(()));
     let broken = Spell::new(vec![Step::at(Where::Touch, 1)]);
     assert_eq!(book.learn(&broken), Err(ScrollRefused::Broken));
+    // Nor one whose Self can't go on its where.
+    let me = crate::spell::Filters {
+        caster: true,
+        ..crate::spell::Filters::NONE
+    };
+    let missed = Spell::new(vec![
+        Step::filtered(Where::Missile, 1, me),
+        Step::effects(&[(Effect::Fire, 1)]),
+    ]);
+    assert_eq!(book.learn(&missed), Err(ScrollRefused::Broken));
     let other = Item::new(Id::for_test(9), ItemKind::Recipe);
     assert_eq!(book.learn_scroll(&other), Err(ScrollRefused::NotAScroll));
 }

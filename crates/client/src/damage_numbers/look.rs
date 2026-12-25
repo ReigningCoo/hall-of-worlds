@@ -14,12 +14,17 @@ pub(super) const RISE: f32 = 40.0;
 /// How long a critical's pop lasts, in seconds.
 const POP: f32 = 0.18;
 
-/// Its words: `-12` for harm, `+12` for healing.
+/// Its words: `-12` for harm, `+12` for healing, in whole points rounded up;
+/// bleeding, which takes less than a point a second, to a tenth (`-0.2`).
 pub(super) fn words(told: &Told) -> String {
     let sign = match told.what {
         What::Heal => '+',
         What::Harm(_) => '-',
     };
+    if told.what == What::Harm(HarmKind::Bleed) {
+        let tenths = told.amount.milli().div_ceil(100);
+        return format!("{sign}{}.{}", tenths / 10, tenths % 10);
+    }
     format!("{sign}{}", told.amount.shown())
 }
 

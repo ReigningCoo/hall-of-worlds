@@ -22,9 +22,7 @@ pub(super) fn locked_stage(
         return None;
     };
     let quest = cache::quest(world, quest)?;
-    let at = quest
-        .dungeon?
-        .stage_door(visit.index(), visit.site_level())?;
+    let at = visit.stage_door(&quest.dungeon?)?;
     visit.is_locked(at).then_some((at, quest))
 }
 

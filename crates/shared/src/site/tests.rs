@@ -19,8 +19,12 @@ fn only_sturdy_buildings_can_be_ruined() {
 fn only_runnable_versions_make_sites() {
     let seed = Seed::new(3);
     assert!(Site::with_version(PoiKind::Castle, seed, BUILDING_VERSION).is_some());
+    assert!(Site::with_version(PoiKind::Castle, seed, FIRST_BUILDING_VERSION).is_some());
     assert!(Site::with_version(PoiKind::Castle, seed, BUILDING_VERSION + 1).is_none());
     assert!(Site::with_version(PoiKind::RockCave, seed, CAVE_VERSION).is_some());
+    assert!(Site::with_version(PoiKind::RockCave, seed, CORNERED_CAVE_VERSION).is_some());
+    let hut = PoiKind::HerbalistHut;
+    assert!(Site::with_version(hut, seed, FIRST_HERBALIST_VERSION).is_some());
     assert!(Site::with_version(PoiKind::RockCave, seed, 0).is_none());
 }
 
@@ -135,7 +139,7 @@ fn stilt_huts_stand_on_pillars_over_covered_ground() {
 #[test]
 fn saved_stilt_huts_keep_their_floors() {
     let seed = Seed::new(3);
-    let old = Site::with_version(PoiKind::StiltHut, seed, BUILDING_VERSION).unwrap();
+    let old = Site::with_version(PoiKind::StiltHut, seed, FIRST_BUILDING_VERSION).unwrap();
     assert_eq!(old.levels(), 1);
     assert_eq!(old.level(0), Site::new(PoiKind::ThatchedHut, seed).level(0));
     assert_eq!(Site::new(PoiKind::StiltHut, seed).levels(), 2);

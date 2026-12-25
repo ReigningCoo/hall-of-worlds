@@ -3,7 +3,7 @@
 //! in range with no wall between); the server decides what really happens.
 
 use super::{ammo_to_use, loose};
-use crate::dungeon::Level;
+use crate::dungeon::{Level, spots_are_clear};
 use crate::item::Inventory;
 use crate::spot::Spot;
 
@@ -25,7 +25,8 @@ pub fn shot_range(inventory: &Inventory, strength: u16) -> Option<u64> {
     Some(loosed.cap.map_or(range, |cap| cap.min(range)))
 }
 
-/// Whether a shot from `from` to `to` meets no wall or closed door first.
+/// Whether a shot from `from` to `to` is worth taking: no wall or closed door
+/// between, nor fog that hides `to` (which wouldn't stop the shot itself).
 pub fn clear_shot(level: &Level, from: Spot, to: Spot) -> bool {
-    crate::spell::line::wall_stop(level, from, to) == to
+    spots_are_clear(level, from, to)
 }

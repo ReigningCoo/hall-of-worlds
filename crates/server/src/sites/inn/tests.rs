@@ -57,8 +57,9 @@ fn off_the_halls_edge_at_a_way_in_into_the_inns_foyer() {
     let (test, front) = into_the_inn();
     assert!(in_inn(&test));
     assert_eq!(test.client.character.hall, None);
-    let back = Some(Spot::middle_of(front));
-    assert_eq!(test.client.character.inn_return, back);
+    // Through no gate yet: they come out where they went in.
+    let back = (hall::wrap_x(front.0), front.1);
+    assert_eq!(test.client.inn_exit().cell(), back);
 }
 
 #[test]
@@ -84,7 +85,6 @@ fn out_of_the_entrance_door_back_to_the_same_tile() {
     test.send(&[ClientMessage::Door(DoorAsk::Open { x, y })]);
     let answers = test.steps(&[(0, 1)]);
     assert!(!in_inn(&test));
-    assert_eq!(test.client.character.inn_return, None);
     let back = (hall::wrap_x(front.0), front.1);
     assert_eq!(test.client.character.hall.map(Spot::cell), Some(back));
     let in_hall = |m: &ServerMessage| matches!(m, ServerMessage::EnterHall { .. });
@@ -124,12 +124,14 @@ fn dev_tools_go_in_from_the_world_map_and_out_into_the_hall() {
     let answers = test.send(&[ClientMessage::DevToInn]);
     let kind = entered(&answers).map(|(kind, ..)| kind);
     assert_eq!(kind, Some(LevelKind::Inn));
-    let back = test.client.character.inn_return.expect("a way back");
+    let back = test.client.inn_exit();
     let (x, y) = back.cell();
     assert!(hall::inn_way_behind(x, y).is_some());
-    // Beside a gate, as Teleport to World's Hall of Worlds would use.
-    let gate_y = if y == 0 { -1 } else { WALKWAY_ROWS };
-    assert!(GatePlace::at(x - INN_WAY_OFFSET, gate_y).is_some());
+    // Opposite the gate Teleport to World's Hall of Worlds would use.
+    let gate = crate::hall::gate_for(&test.client, &test.world, None, None);
+    assert_eq!(test.client.astrolabe(), gate);
+    let gate_y = if y == 0 { WALKWAY_ROWS } else { -1 };
+    assert_eq!(GatePlace::at(x, gate_y), Some(gate));
     assert!(super::leave_inn(&mut test.client));
     test.send(&[]);
     assert_eq!(test.client.character.hall, Some(back));
@@ -153,7 +155,7 @@ fn new_characters_start_in_their_room_and_come_out_along_the_hall() {
     let mut test = TestClient::new();
     // As joining sets it: resuming onto a spot needs the world they came from.
     test.client.world = Some(test.world.seed.id());
-    assert!(super::start_in_inn(&mut test.client));
+    assert!(super::start_in_inn(&mut test.client, &test.world));
     let answers = test.send(&[]);
     let start = (LevelKind::Inn, inn::UPSTAIRS, inn::welcome().start);
     assert_eq!(
@@ -173,8 +175,9 @@ fn new_characters_start_in_their_room_and_come_out_along_the_hall() {
     let told = shared::protocol::Tutorial::WayInn;
     assert!(!answers.contains(&ServerMessage::Tutorial(told)));
     let id = test.client.character_id.expect("a character");
-    let back = super::first_exit::first_way_back(&id);
-    assert_eq!(test.client.character.inn_return, Some(back));
+    let gate = super::first_exit::first_gate(&test.client, &test.world, &id);
+    assert_eq!(test.client.astrolabe(), gate);
+    let back = test.client.inn_exit();
     assert!(super::leave_inn(&mut test.client));
     test.send(&[]);
     assert_eq!(test.client.character.hall, Some(back));

@@ -26,7 +26,7 @@ pub(super) fn run_step(
     clients: &mut [Client],
     world: &mut ServerWorld,
     caster: &Caster,
-    (cast, missiles): (Cast, &mut u32),
+    (mut cast, missiles): (Cast, &mut u32),
     present: &Present,
 ) -> Option<Cast> {
     let tick = world.action_clock.ticks();
@@ -61,17 +61,21 @@ pub(super) fn run_step(
     if cast.place.is_some() {
         tell_landed(clients, present, on, look);
     }
-    let at = Landing {
+    let cost = spell_cost(&cast.spell, caster.skills());
+    let mana_left = cost.milli().saturating_sub(cast.mana_back);
+    let mut at = Landing {
         present,
         place: cast.place,
         index: caster.index,
         tick,
-        cost: spell_cost(&cast.spell, caster.skills()),
+        cost,
+        mana_left,
         away: away_headings(&cast, present, &targets, caster.heading),
         item: cast.item,
     };
     let cells = landing_cells(&cast, present);
-    let skills = land(clients, caster, world, &at, effects, (&targets, &cells));
+    let skills = land(clients, caster, world, &mut at, effects, (&targets, &cells));
+    cast.mana_back += mana_left - at.mana_left;
     if !skills.is_empty() {
         let skills = cast.forms.iter().copied().chain(skills);
         practise((clients, world), caster, skills, tick);

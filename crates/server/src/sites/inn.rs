@@ -1,7 +1,7 @@
 //! The Way Inn (`shared::inn`) as a site: into it by walking off the Hall's
 //! edge at a hidden way-in, arriving inside its entrance door whichever side
-//! they came from; out by stepping onto that door, back to the walkway tile
-//! they stepped off from (`CharacterWorldSave::inn_return`).
+//! they came from; out by stepping onto that door, onto the walkway opposite
+//! the gate their Astrolabe is set to (`Client::inn_exit`).
 //!
 //! One inn for every world, in instances (`SiteId::InnInstance`) of at most
 //! `MOST_IN_ONE` players kept by the home world (`moving.rs`); no fighting
@@ -14,7 +14,7 @@
 //! world and everyone else in the inn.
 
 use bevy::prelude::*;
-use shared::hall::{self, GatePlace, INN_WAY_OFFSET};
+use shared::hall;
 use shared::inn;
 use shared::poi::Poi;
 use shared::protocol::ClientMessage;
@@ -31,11 +31,13 @@ use shared::protocol::LevelKind;
 pub(crate) mod first_exit;
 mod folk;
 mod gather;
+mod keep_safe;
 mod litter;
 mod moving;
 mod own_furniture;
 mod own_room;
 mod peace;
+mod room_open;
 mod stock;
 mod tiers;
 mod waking;
@@ -45,17 +47,19 @@ pub(crate) use folk::{
     tell_welcomes, tutorial_read,
 };
 pub(crate) use gather::moved_in;
+pub(crate) use keep_safe::keep_in_own_room;
 pub(crate) use litter::{Litter, clear_litter};
 pub(crate) use moving::{close_empty_inns, move_inn, out_of_inn, wake_killed};
 pub(crate) use own_furniture::own_furniture;
 pub(in crate::sites) use own_furniture::put_own_furniture;
 pub(crate) use own_room::{close_own_room, hidden_in_own_room, keep_own_room};
 pub(crate) use peace::refuses_harm;
+pub(in crate::sites) use room_open::may_be_at;
 pub(in crate::sites) use stock::stock_inn;
 pub(crate) use stock::{Restocked, restock_inns};
 pub(in crate::sites) use tiers::open_own_door;
 pub(crate) use tiers::{barred, current_door, in_own_room, own_door, owns_door};
-pub(in crate::sites) use waking::way_back_after_death;
+pub(in crate::sites) use waking::gate_after_death;
 
 /// Where a client is with the inn.
 #[derive(Debug, Default)]
@@ -92,14 +96,12 @@ pub(crate) struct InnState {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum InnMove {
     /// Into an instance: inside its entrance, or (`at`, coming back to a
-    /// save or a debug report's place) onto this floor and spot; leaving
-    /// goes back to `back` in the Hall.
-    In { back: Spot, at: Option<(u32, Spot)> },
-    /// Out, back to the Hall where they came in from.
+    /// save or a debug report's place) onto this floor and spot.
+    In { at: Option<(u32, Spot)> },
+    /// Out into the Hall (`Client::inn_exit`).
     Out,
-    /// Killed: into an instance, waking by the bed in their own room;
-    /// leaving goes to `back` in the Hall.
-    Wake { back: Spot },
+    /// Killed: into an instance, waking by the bed in their own room.
+    Wake,
 }
 
 /// The made-up poi standing for the inn, which is behind none: where the
@@ -121,7 +123,8 @@ pub(super) fn kind_and_name(world: &ServerWorld, new: &NewVisit) -> (LevelKind, 
 }
 
 /// Walking off the Hall's edge (`ClientMessage::UseExit` there): into the inn if
-/// they stand in front of a way in (`hall::inn_way_behind`), else refused.
+/// they stand in front of a way in (`hall::inn_way_behind`), else refused. An
+/// Astrolabe not yet set is set to the gate opposite, so they come out here.
 pub(crate) fn enter_from_hall(client: &mut Client) -> bool {
     let Some(at) = client.character.hall.filter(|_| client.visit.is_none()) else {
         warn!("A client asked to go into the inn from outside the Hall");
@@ -132,31 +135,26 @@ pub(crate) fn enter_from_hall(client: &mut Client) -> bool {
         info!("Refused going into the inn from the Hall at ({x}, {y})");
         return true;
     }
-    let back = Spot::middle_of((x, y));
-    client.inn.moving = Some(InnMove::In { back, at: None });
+    client.set_new_astrolabe(|_| hall::gate_across(x, y));
+    client.inn.moving = Some(InnMove::In { at: None });
     true
 }
 
 /// Developer tools: into the inn from anywhere (onto `at`, a floor and spot,
-/// if given). Leaving goes back in front of the nearest way in from where they
-/// are in the Hall, or (anywhere else) beside the gate `DevToHall` would take
-/// them to; already inside, where leaving was going to take them.
+/// if given). An Astrolabe not yet set is set to the gate across from where
+/// they are in the Hall, or (anywhere else) the one `DevToHall` would take
+/// them to.
 pub(crate) fn dev_to_inn(
     client: &mut Client,
     world: &mut ServerWorld,
     at: Option<(u32, Spot)>,
 ) -> bool {
-    let in_inn = in_inn(client);
-    let hall_spot = client.character.hall.filter(|_| client.visit.is_none());
-    let back = match (in_inn, client.character.inn_return, hall_spot) {
-        (true, Some(back), _) => back,
-        (_, _, Some(at)) => front_of_nearest_way(at),
-        _ => {
-            let place = server_hall::gate_for(client, world, None, None);
-            Spot::middle_of(way_beside(place))
-        }
-    };
-    client.inn.moving = Some(InnMove::In { back, at });
+    let in_hall = client.character.hall.filter(|_| client.visit.is_none());
+    client.set_new_astrolabe(|client| match in_hall.map(Spot::cell) {
+        Some((x, y)) => hall::gate_across(x, y),
+        None => server_hall::gate_for(client, world, None, None),
+    });
+    client.inn.moving = Some(InnMove::In { at });
     true
 }
 
@@ -164,45 +162,29 @@ pub(crate) fn dev_to_inn(
 /// upstairs (`inn::welcome`), to come out the first time somewhere along the
 /// Hall (`first_exit`), and welcomed there by Garrick (`folk`'s
 /// `welcome.rs`).
-pub(crate) fn start_in_inn(client: &mut Client) -> bool {
+pub(crate) fn start_in_inn(client: &mut Client, world: &ServerWorld) -> bool {
     let Some(id) = client.character_id else {
         return true;
     };
-    let back = first_exit::first_way_back(&id);
+    let gate = first_exit::first_gate(client, world, &id);
+    client.set_astrolabe(gate);
     let at = Some((inn::UPSTAIRS, Spot::middle_of(inn::welcome().start)));
-    client.inn.moving = Some(InnMove::In { back, at });
+    client.inn.moving = Some(InnMove::In { at });
     client.inn.welcome = true;
     true
 }
 
 /// Coming back to a save in the inn (`sites::resume`): into an instance, on
-/// that floor and spot.
+/// that floor and spot. A save from before Astrolabes has the tile they came in
+/// from instead: theirs is set to the gate across from it.
 pub(super) fn back_into_inn(client: &mut Client, saved: VisitSave) -> bool {
-    let back = (client.character.inn_return).unwrap_or_else(|| Spot::middle_of(first_way()));
+    if let Some(came_from) = client.character.inn_return.take() {
+        let (x, y) = came_from.cell();
+        client.set_new_astrolabe(|_| hall::gate_across(x, y));
+    }
     let at = Some((saved.level, saved.position));
-    client.inn.moving = Some(InnMove::In { back, at });
+    client.inn.moving = Some(InnMove::In { at });
     true
-}
-
-/// The front of the way in just past the Hall's first gate: where leaving
-/// goes with nowhere kept to go back to.
-fn first_way() -> (i64, i64) {
-    way_beside(GatePlace::from_number(0))
-}
-
-/// The front of the way in just past a gate, on its side.
-fn way_beside(place: GatePlace) -> (i64, i64) {
-    hall::inn_way_front(place.x() + INN_WAY_OFFSET, place.side)
-}
-
-/// The front of the way in nearest a spot in the Hall.
-fn front_of_nearest_way(at: Spot) -> Spot {
-    let (x, y) = at.cell();
-    let side = match y < hall::WALKWAY_ROWS / 2 {
-        true => hall::Side::North,
-        false => hall::Side::South,
-    };
-    Spot::middle_of(hall::inn_way_front(hall::inn_way_near(x, side), side))
 }
 
 /// Whether they are in the inn.
@@ -222,7 +204,7 @@ pub(crate) fn follow_inn(client: &mut Client) -> bool {
     true
 }
 
-/// Out of the inn, back to the walkway tile they came in from (`move_inn`).
+/// Out of the inn, into the Hall (`move_inn`).
 pub(crate) fn leave_inn(client: &mut Client) -> bool {
     client.inn.moving = Some(InnMove::Out);
     true

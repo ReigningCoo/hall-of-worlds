@@ -45,7 +45,7 @@ fn lay(test: &mut TestClient, part: Part) -> bool {
         ends_on: EndsOn::NOTHING,
     };
     let by = tester(test);
-    lay_on_mob(&mut test.world, place, mob, effect, (by, place.1), tick)
+    lay_on_mob(&mut test.world, place, mob, effect, by, tick)
 }
 
 /// Harms the test's mob by `harm`.
@@ -129,4 +129,31 @@ fn a_mob_at_rest_frightened_runs_away() {
         super::cells_apart(from, after) > super::cells_apart(from, before),
         "{before:?} to {after:?}, from {from:?}"
     );
+}
+
+#[test]
+fn one_calmed_away_from_its_level_goes_back_to_it() {
+    let mut test = beside_a_mob(CreatureKind::Kobold, 3);
+    let after = test.client.entity_id();
+    let tick = test.world.action_clock.ticks();
+    let population = test.world.populations.0.values_mut().next().unwrap();
+    population.due.clear();
+    let mob = &mut population.mobs[0];
+    mob.way_back.push(super::Hop {
+        stairs: mob.position,
+        to_level: 9,
+        arrives: (0, 0),
+    });
+    mob.doing = Doing::Going {
+        after,
+        last_seen: mob.position,
+        gap: 1,
+    };
+    assert!(calm(&mut test));
+    assert_eq!(the_mob(&test).doing, Doing::GoingHome { since: tick });
+    let population = test.world.populations.0.values_mut().next().unwrap();
+    assert_eq!(population.due.len(), 1, "a turn to come");
+    // Even at rest there, its level isn't let go of with it away.
+    (population.mobs.iter_mut()).for_each(|mob| mob.doing = Doing::Idle);
+    assert!(!population.is_settled());
 }

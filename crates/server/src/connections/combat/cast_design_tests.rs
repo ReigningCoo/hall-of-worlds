@@ -8,6 +8,7 @@ use shared::protocol::{ClientMessage, ServerMessage, SpellbookAsk};
 use shared::spell::{Effect, Spell, Step, Where, heal_spell};
 
 use super::tests::beside;
+use crate::connections::tests::TestClient;
 
 fn cast_design(spell: &Spell, target: Option<Id>) -> ClientMessage {
     ClientMessage::Spellbook(SpellbookAsk::CastDesign {
@@ -51,4 +52,31 @@ fn a_design_the_skills_dont_allow_is_refused() {
     ]);
     assert!(shared::spell::check(&touch, Some(&test.client.sheet.skills)).is_err());
     assert!(!started(&test.send(&[cast_design(&touch, Some(mob))])));
+}
+
+/// A master of Magic, asking for a Light on themselves, then for one with a
+/// Touch and another Light after it: whether each began.
+fn light_then_touch(test: &mut TestClient) -> [bool; 2] {
+    test.client.sheet.skills.set_all(100);
+    test.client.sheet.vitals.fill();
+    let light = || Step::effects(&[(Effect::Light, 1)]);
+    let later = Spell::new(vec![light(), Step::at(Where::Touch, 1), light()]);
+    let refused = started(&test.send(&[cast_design(&later, None)]));
+    let alone = Spell::new(vec![light()]);
+    [started(&test.send(&[cast_design(&alone, None)])), refused]
+}
+
+#[test]
+fn a_where_after_an_effect_is_refused_in_the_inn() {
+    let mut test = TestClient::new();
+    test.send(&[ClientMessage::DevToInn]);
+    assert!(crate::sites::in_inn(&test.client));
+    assert_eq!(light_then_touch(&mut test), [true, false]);
+}
+
+#[test]
+fn a_where_after_an_effect_is_refused_off_levels() {
+    let mut test = TestClient::new();
+    assert!(test.client.visit.is_none());
+    assert_eq!(light_then_touch(&mut test), [true, false]);
 }

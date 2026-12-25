@@ -60,8 +60,29 @@ pub fn inn_way_near(x: i64, side: Side) -> i64 {
 }
 
 /// The way in across the walkway from a gate, as its `x` and side: leaving
-/// the inn through it, the gate is straight ahead (for the Astrolabe, which
-/// will choose the gate to step out opposite).
+/// the inn through it, the gate is straight ahead (the Astrolabe's gate, which
+/// everyone steps out opposite).
 pub fn inn_way_opposite(gate: GatePlace) -> (i64, Side) {
     (gate.x(), gate.side.other())
+}
+
+/// The walkway tile someone leaving the inn for this gate steps out onto:
+/// directly opposite it.
+pub fn inn_exit(gate: GatePlace) -> (i64, i64) {
+    let (x, side) = inn_way_opposite(gate);
+    inn_way_front(x, side)
+}
+
+/// The gate to leave the inn for that comes out nearest the walkway tile
+/// `(x, y)`: in front of a way in, the one opposite it.
+pub fn gate_across(x: i64, y: i64) -> GatePlace {
+    let side = match y < WALKWAY_ROWS / 2 {
+        true => Side::North,
+        false => Side::South,
+    };
+    let across = match side.other() {
+        Side::North => -1,
+        Side::South => WALKWAY_ROWS,
+    };
+    GatePlace::at(inn_way_near(x, side), across).expect("a gate is opposite every way in")
 }

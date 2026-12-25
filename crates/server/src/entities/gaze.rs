@@ -3,13 +3,14 @@
 //! are in its field of view, within reach and with a clear line between them
 //! (`spell::can_gaze`). Its Mind row against theirs (`spell::gaze_holds`):
 //! a player held is the connection's to tell (`connections::gazed::gaze_on_player`);
-//! a mob held spends the energy it lasts at once, as a spell's paralysis
-//! does. Nothing here is saved.
+//! a mob held does nothing for as long as it lasts (`hold.rs`). Nothing here is
+//! saved.
 
 use shared::bonus::Source;
 use shared::id::Id;
 use shared::spell::{can_gaze, gaze_due, gaze_holds, gaze_power, gaze_resistance, gazed};
 
+use super::hold::hold_mob;
 use super::spells::find;
 use crate::ServerWorld;
 use crate::combat::luck;
@@ -104,11 +105,9 @@ fn gaze_on_mob(world: &mut ServerWorld, gaze: Gaze, tick: u64) -> bool {
     }
     let effect = gazed(tick);
     let ticks = effect.end.unwrap_or(tick).saturating_sub(tick);
-    let cost = u32::try_from(u64::from(one.speed) * ticks).unwrap_or(u32::MAX);
-    one.energy.spend(tick, one.speed, cost);
     one.spells.lay(effect);
     one.refresh_spells(tick);
-    true
+    hold_mob(world, gaze.place, gaze.target, ticks, tick)
 }
 
 #[cfg(test)]

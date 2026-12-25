@@ -13,6 +13,7 @@ mod alchemy;
 mod animation;
 mod app_icon;
 mod asset_folder;
+mod astrolabe;
 mod butcher;
 mod character;
 mod character_create;
@@ -253,6 +254,7 @@ fn game_steps() -> Vec<loading_screen::Step> {
             app.add_plugins(radiance::RadiancePlugin);
             app.add_plugins(phone::PhonePlugin);
             app.add_plugins(inn_glints::InnGlintsPlugin);
+            app.add_plugins(astrolabe::AstrolabePlugin);
             app.add_plugins(starfield::StarfieldPlugin);
             app.add_plugins(animation::AnimationPlugin);
             app.add_plugins(damage_numbers::DamageNumbersPlugin);

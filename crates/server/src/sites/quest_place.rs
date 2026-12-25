@@ -2,7 +2,7 @@
 //! town or other poi set into the wilderness), and a giver's door.
 
 use shared::poi::{ChunkPos, Poi};
-use shared::quest::QuestId;
+use shared::quest::{QuestDungeon, QuestId};
 use shared::shop::beside_door;
 use shared::site::BuildingLook;
 
@@ -56,10 +56,16 @@ impl Visit {
 }
 
 impl Visit {
-    /// The level as generated, for quests' rules on it (a quest dungeon's
-    /// stage door, `quests::stage_door`).
+    /// The level as generated, for quests' rules on it.
+    #[cfg(test)]
     pub(crate) fn site_level(&self) -> &shared::site::SiteLevel {
         &self.level
+    }
+
+    /// The stage door of the level, one of `dungeon`'s
+    /// (`QuestDungeon::stage_door`): worked out once a visit.
+    pub(crate) fn stage_door(&self, dungeon: &QuestDungeon) -> Option<(i64, i64)> {
+        *(self.stage).get_or_init(|| dungeon.stage_door(self.index, &self.level))
     }
 
     /// Whether the door at `at` is locked now.

@@ -39,7 +39,7 @@ pub use bash::{
     BASH_CLUB_HARM, BASH_COST_PER_MILLE, BASH_HEAVY_COST, BASH_HEAVY_GRAMS, BASH_STAGGER,
     bash_harm_per_mille,
 };
-pub use bleed::{BLEED_LEAST_PERCENT, Bleed, LEAST_RATE, MOST_RATE, SECONDS_PER_POINT, bleed_rate};
+pub use bleed::{BLEED_LEAST_PERCENT, Bleed, SECONDS_PER_POINT, WOUND_RATE};
 pub use block::{Block, ROUNDED_SHARE, SHIELD_SIDE, WEAPON_SIDE_SHARE, sector_of, shield_share};
 pub use cost::{
     ATTACK_WIND_UP, CANCEL_PENALTY, COST_PER_GRAM_MILLI, DUAL_SAVING, MEDIAN, SKILL_SAVING,
@@ -58,7 +58,7 @@ pub use defend::{
     WIND_UP_PERCENT, defend, move_slowing, recharge_span, recharging,
 };
 pub use fighter::{FLAIL_RECOVERY, Fighter, PRACTICE_PER_BLOW, Swing};
-pub use guard::Guard;
+pub use guard::{Guard, LEAST_TAKEN};
 pub use harm_kind::HarmKind;
 pub use held_shield::HeldShield;
 pub use hidden::{HIDDEN_LEAST_PERCENT, REVEALED_KEPT, Revealed, hidden_strike};

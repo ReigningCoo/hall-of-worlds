@@ -15,6 +15,11 @@ impl Block {
     pub(super) fn width(self) -> i64 {
         self.x1 - self.x0
     }
+
+    /// Its cells, row by row.
+    pub(super) fn cells(self) -> impl Iterator<Item = (i64, i64)> {
+        (self.y0..self.y1).flat_map(move |y| (self.x0..self.x1).map(move |x| (x, y)))
+    }
 }
 
 /// A straight road buildings stand along.

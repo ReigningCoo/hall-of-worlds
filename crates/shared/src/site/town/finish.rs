@@ -100,6 +100,7 @@ impl Town {
         let looks: Vec<_> = buildings.iter().map(|b| b.look.clone()).collect();
         let fields = self.add_pens(&looks, area, entrance);
         self.shrink_mills(&mut buildings);
+        self.clear_stray_road();
         SiteLevel {
             level: self.level,
             stairs: Vec::new(),

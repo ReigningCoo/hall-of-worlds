@@ -37,7 +37,7 @@ pub(super) fn after_blow(
             critical: false,
             how: shared::combat::HarmKind::Poison,
         };
-        wound_mob(world, place, target, &coating, by, tick);
+        wound_mob(world, place.0, target, &coating, by, tick);
     }
     true
 }

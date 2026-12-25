@@ -26,6 +26,19 @@ fn harm_is_taken_away_and_healing_added_in_whole_points_rounded_up() {
 }
 
 #[test]
+fn bleeding_shows_tenths() {
+    let bleed = |milli| {
+        words(&Told {
+            amount: Points(milli),
+            ..number(What::Harm(HarmKind::Bleed), false, true)
+        })
+    };
+    assert_eq!(bleed(200), "-0.2");
+    assert_eq!(bleed(250), "-0.3");
+    assert_eq!(bleed(1000), "-1.0");
+}
+
+#[test]
 fn each_kind_has_its_own_colour() {
     let kinds = [
         What::Harm(HarmKind::Blow),

@@ -12,7 +12,7 @@ Everyone has one Magic ability, which opens the design panel. Spells are not abi
 
 - **A spell is up to 10 steps in order.** Each step holds either *wheres* (how the magic gets somewhere) or *effects* (what it does), never both. A spell that starts with effects lands them on its caster.
 - **What a step hits is where the next step starts.** Missile, then Surround, then Fire: the missile finds a creature, and the fire burns the ring round it.
-- A later where that hits nobody leads on from the place it ended. A first step that hits nobody makes the spell fizzle, unless its first effect can do something to a place, such as Fire at a fireplace.
+- A later where that hits nobody leads on from the place it ended. A Point ends nowhere, so one that finds nobody ends the spell. A first step that hits nobody makes the spell fizzle, unless its first effect can do something to a place, such as Fire at a fireplace.
 - A spell can't end on a where, as that would do nothing.
 - A step holds at most 5 wheres and at most 100 effects. The same part again makes it stronger, exactly as casting it twice would. The panel shows each one added and never a count (owner).
 
@@ -27,7 +27,7 @@ Everyone has one Magic ability, which opens the design panel. Spells are not abi
 | **Point** | exactly the target, at once, up to 8 cells away | one more creature, the nearest on the same side | 20.8% |
 
 - They open in that order. The number open is the cube root of six times the Magic percentage, rounded down. Every effect is open from the start.
-- A missile flies to the spot its target stood on when it was sent, so it can be stepped out of the way of, and anyone who steps into its way is hit.
+- A missile flies to the spot its target stood on when it was sent, so it can be stepped out of the way of, and anyone who steps into its way is hit. Walls stop missiles and beams; fog and steam only hide what is behind them.
 - Nothing reaches through walls. Ranges, arcs and speeds are first guesses.
 
 ### Wheres in one step, or in several
@@ -39,7 +39,8 @@ Everyone has one Magic ability, which opens the design panel. Spells are not abi
 ### Filters: Self, Friend and Enemy
 
 - They go on the first where only, and cost nothing.
-- **Self means "ignore my target and do me instead"** (owner). It aims the first where at the caster and limits nothing it hits, so Self with Surround is a ring round the caster whoever is targeted.
+- **Self means "ignore my target and do me instead"** (owner). It aims the first where at the caster and limits nothing it hits, so Self with Surround is a ring round the caster whoever is targeted. With Point it adds the caster to those picked: friends, or enemies with Enemy set too.
+- **Self can't go on Touch, Missile or Beam** (owner), as they never hit their own caster. The panel greys it and says why. A spell saved with it before that stays in the book, but can't be cast until it is changed.
 - **Friend and Enemy** take the target if it is on that side, else the nearest on that side in reach, else the spell fizzles. They also limit what the first step can hit, letting missiles and beams pass everyone else.
 - A player's friends are their group and the companions on their side; enemies are creatures unfriendly to them; everyone else is neutral.
 
@@ -53,7 +54,7 @@ There are 18, each with its own skill. Each counts for more the better that skil
 | **Fire** | harm on the same line; lights a fireplace with kindling in it; dries the wet | cold, which also harms |
 | **Water** | wets for 30 seconds, halving fire's harm; puts fires out | ice: slows by a third for 10 seconds, and freezes water to walk on for a minute |
 | **Air** | knocks away 1 to 2 cells, at most 5 | pulls in |
-| **Earth** | holds still for 3 seconds | Stoneskin: 15% to 30% less harm from blows |
+| **Earth** | holds still for 3 seconds | Stoneskin: 15% to 30% less harm from blows, never more than 75% off with everything worn (owner) |
 | **Poison** | harm over 10 seconds | cures poison |
 | **Curse** | the target's blows do 15% to 30% less harm | lifts curses, on what is worn too |
 | **Illusion** | 25% to 50% more Defence | ends illusions |
@@ -65,22 +66,22 @@ There are 18, each with its own skill. Each counts for more the better that skil
 | **Teleport** | the next move goes at once to a place in sight, in a clear line, within 10 cells | held from teleporting |
 | **Light** | glows for 2 minutes, 6 to 12 cells, at most 16 | darkness: no light of one's own |
 | **Identify** | tells whether what is worn is magical, blessed or cursed; finds secret doors and traps near where it lands | hides it again |
-| **Mana** | hands over half to all of the spell's cost, shared by those hit | drains it, giving back at most the cost |
+| **Mana** | hands over half to all of the spell's cost, shared by those hit | drains it, giving it back; all of a spell's Manas together give and give back at most the cost |
 | **Void** | reverses every effect after it in its step | |
 
-- Where no time is given it is 30 seconds. What takes away (Stoneskin, Curse, slow, weakness) never passes 75%.
+- Where no time is given it is 30 seconds. What takes away (Stoneskin, Curse, slow, weakness) never passes 75%. What adds (Blessing, Illusion, Warding, Haste) at most doubles (owner).
 - **A second Void puts things back.** A step of Void alone dispels: each takes one count's time off whichever spell effect would end soonest. It touches only what spells did, never food, potions, coatings or fungi.
 - **There is no hit or miss in combat,** which is why Illusion raises Defence and Curse softens blows, not a chance to miss.
 - **Mixtures.** Fire with Water is steam: half as much harm again as fire, fires put out, and a cloud nobody sees through for 5 seconds a pair. Water with Air is fog: harmless cover for 20 seconds a pair, thicker with more but never as thick as steam. A mixture not in the table simply does each of its parts.
 - **Casting a lasting effect again** adds its time to what is left and keeps the stronger of the two. Strength never adds up across casts.
 - Mobs keep spells' effects as players do, but can't be made wet, lit, floated or teleported.
-- What a spell leaves on a place (ice, a cloud) is kept by the server for its time and never saved. Fog as a rule is in [movement and senses](movement-senses.md).
+- What a spell leaves on a place (ice, a cloud) is kept by the server for its time and never saved, and comes and goes for creatures there whether or not a player is. Ice cast on ice lasts longer. Creatures walk on it too, and one it thaws under is in the water by the same rule as players (owner). Fog as a rule is in [movement and senses](movement-senses.md).
 
 ## Resisting
 
 - **Harm is shared out, never all or nothing.** What gets through is power ÷ (power + resistance), where resistance is Aura with the Warding skill. It is the way Defence shares a blow, and works the same for poison, drained Mana and how far Air pushes.
 - **What can't be shared is a contest** at the same odds: being held still, Calm and Fear against Will with Warding; chills, curses, slowing and weakness against Aura with Warding.
-- Taking an effect away is never resisted.
+- Taking an effect away is never resisted. Whoever was held still by it can act at once.
 - **A player's spells never take the caster or any other player below 1 Health.** They can still hurt friends, so where a ring lands matters.
 - Mobs cast through exactly the same steps and rules, from a list of spells the server keeps, so what a player learns by watching them is true. Theirs do a quarter of the harm and can kill. See [mobs](mobs.md).
 
@@ -88,17 +89,17 @@ There are 18, each with its own skill. Each counts for more the better that skil
 
 - **An effect costs 5 Mana less the cube root of its skill's percentage,** and never under 1: 5 untrained, 3 at 8%, 1 from 64%. Each effect in a step after the first adds 1 more.
 - **A where costs its place in the order (1 to 5) for each one of it,** and 1 more for each after the first. Its own Form skill takes off up to half, never leaving under 1. So Touch with Heal is never cheaper than Heal.
-- **Steps multiply together,** and so do wheres merged in a step. Untrained, Heal costs 5, two Heals 11, a Healing Missile 10, and Missile, Heal, Surround, Fire 150. A new character has about 20, so long spells come with Mana grown and skills learned.
+- **Steps multiply together,** and so do wheres merged in a step. Effect steps with no where between them cost as if they were one step (owner). Untrained, Heal costs 5, two Heals 11, a Healing Missile 10, and Missile, Heal, Surround, Fire 150. A new character has about 20, so long spells come with Mana grown and skills learned.
 - Filters are free.
 - **Mana is paid all at once when the first step lands.** A spell called off, or one that fizzles, costs only the time.
 
-Mana is the real limit on a spell. The caps on steps, wheres and effects only keep one spell to what a server can work through and a screen can draw. For the same reason one step passes on at most 500 hits, the nearest to where the spell was aimed, and at most 200 of its wheres are drawn (first guess, for the owner to check).
+Mana is the real limit on a spell. The caps on steps, wheres and effects only keep one spell to what a server can work through and a screen can draw. For the same reason one step passes on at most 500 hits, the nearest to where the spell was aimed, and at most 200 of its wheres and missiles are drawn (first guess, for the owner to check).
 
 ## Casting
 
 - A spell winds up before its first step, and moving or Esc calls it off until then. After that its steps run by themselves whatever the caster does.
 - Effects land with the where that carried them. The next where after an effect comes a second later, falling to half a second at 100% Magic. The wind-up quickens the same way.
-- **A spell with no where can be cast anywhere,** on the world map and in the Hall too, on the caster alone. One with a where needs a level to stand on. In [The Way Inn](way-inn.md) no spell reaches anyone but its caster.
+- **A spell with no where can be cast anywhere,** on the world map and in the Hall too, on the caster alone. One with a where, in any step, needs a level to stand on. In [The Way Inn](way-inn.md) no spell reaches anyone but its caster.
 - **By itself:** a spell that only helps is cast when its target is down to a quarter of their Health. One that only harms is cast when an enemy targeted is in reach. One that does both, or neither, is cast only by hand, as no rule could guess when it is wanted.
 
 ## Skills and practice
@@ -139,7 +140,6 @@ Mana is the real limit on a spell. The caps on steps, wheres and effects only ke
 - **More mixtures.** The owner is to choose them.
 - **Rare effects learned from trainers or books** (Teleport, say). Every effect is open from the start until there are trainers (owner).
 - **Mobs designing spells of their own.** They cast from the server's list, and never yet choose one meant for escaping.
-- **Ice that mobs know about.** Water frozen by a spell carries players but not mobs.
 - **Fire lighting lanterns,** once a lantern can be unlit.
 - **Magical traps** for Identify and Dispel to work on: see [places](places.md).
 

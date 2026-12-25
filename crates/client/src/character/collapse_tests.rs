@@ -11,6 +11,7 @@ fn app() -> App {
         .insert_resource(PlayerSpeed(SPEED))
         .add_message::<FromServer>()
         .add_message::<SpentEnergy>()
+        .add_message::<WorkEnergy>()
         .add_systems(Update, spend_holds);
     app
 }
@@ -55,4 +56,35 @@ fn a_welcome_owes_what_is_left() {
     let welcome = crate::connection::welcome_for_test();
     app.world_mut().write_message(FromServer(welcome));
     assert_eq!(ticks_spent(&mut app, vec![gaze(100, 160)], 150), 10);
+}
+
+/// The ticks given back since last asked.
+fn ticks_back(app: &mut App) -> u64 {
+    let mut work = app.world_mut().resource_mut::<Messages<WorkEnergy>>();
+    work.drain()
+        .map(|work| match work {
+            WorkEnergy::LetGo { ticks } => ticks,
+            _ => 0,
+        })
+        .sum()
+}
+
+#[test]
+fn a_paralysis_cut_short_gives_back_the_rest() {
+    let mut app = app();
+    let paralysis = |end| Effect {
+        source: Source::Spell(PARALYSED),
+        ..gaze(100, end)
+    };
+    assert_eq!(ticks_spent(&mut app, vec![paralysis(220)], 100), 120);
+    assert_eq!(ticks_back(&mut app), 0);
+    // A Void takes 60 off, then a dispel the rest.
+    assert_eq!(ticks_spent(&mut app, vec![paralysis(160)], 110), 0);
+    assert_eq!(ticks_back(&mut app), 60);
+    assert_eq!(ticks_spent(&mut app, Vec::new(), 120), 0);
+    assert_eq!(ticks_back(&mut app), 40);
+    // One that runs its time gives nothing back.
+    assert_eq!(ticks_spent(&mut app, vec![paralysis(160)], 130), 30);
+    assert_eq!(ticks_spent(&mut app, Vec::new(), 160), 0);
+    assert_eq!(ticks_back(&mut app), 0);
 }

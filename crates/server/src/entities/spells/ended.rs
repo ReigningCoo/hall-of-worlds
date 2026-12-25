@@ -1,8 +1,12 @@
 //! Ending the spells laid on a mob: by what an effect undoes, or by Voids.
+//! Let go of by a paralysis, it can act as soon as it could without it.
 
+use shared::bonus::paralysed_for;
+use shared::energy::ticks_cost;
 use shared::id::Id;
 use shared::spell::Ends;
 
+use super::super::Mob;
 use super::find;
 use crate::ServerWorld;
 use crate::storage::SiteId;
@@ -19,6 +23,7 @@ pub(crate) fn end_mob_spells(
     let Some(one) = find(world, place, mob) else {
         return false;
     };
+    let held = paralysed_for(&one.spells.effects, tick);
     let before = one.spells.effects.len();
     (one.spells.effects).retain(|effect| !ends.ends(effect.source));
     let mut ended = one.spells.effects.len() != before;
@@ -26,7 +31,11 @@ pub(crate) fn end_mob_spells(
         one.chilled = None;
         ended = true;
     }
+    let sooner = one.let_go(held, tick);
     one.refresh_spells(tick);
+    if sooner {
+        turn_again(world, place, mob, tick);
+    }
     ended
 }
 
@@ -42,9 +51,38 @@ pub(crate) fn dispel_mob_spells(
     let Some(one) = find(world, place, mob) else {
         return false;
     };
-    let changed = shared::spell::dispel(&mut one.spells.effects, voids, tick);
-    if changed {
-        one.refresh_spells(tick);
+    let held = paralysed_for(&one.spells.effects, tick);
+    if !shared::spell::dispel(&mut one.spells.effects, voids, tick) {
+        return false;
     }
-    changed
+    let sooner = one.let_go(held, tick);
+    one.refresh_spells(tick);
+    if sooner {
+        turn_again(world, place, mob, tick);
+    }
+    true
 }
+
+impl Mob {
+    /// Its paralysis had `before` ticks to go before some spells were ended at
+    /// `tick`: the energy spent on what is no longer to come is given back,
+    /// and a blow it put off comes that much sooner. Whether any was.
+    fn let_go(&mut self, before: u64, tick: u64) -> bool {
+        let after = paralysed_for(&self.spells.effects, tick);
+        let sooner = before.saturating_sub(after);
+        let cost = ticks_cost(sooner, self.speed);
+        self.energy.give_back(tick, self.speed, cost);
+        self.fight.bring_on(sooner);
+        sooner > 0
+    }
+}
+
+/// Moves mob `mob`'s turn to when it can now act.
+fn turn_again(world: &mut ServerWorld, place: (SiteId, u32), mob: Id, tick: u64) {
+    if let Some(population) = world.populations.0.get_mut(&place) {
+        population.turn_again(mob, tick);
+    }
+}
+
+#[cfg(test)]
+mod tests;

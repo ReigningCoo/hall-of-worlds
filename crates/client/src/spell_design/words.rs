@@ -1,8 +1,8 @@
-//! The panel's words: what is wrong with a design, what it costs step by
-//! step, and when a where not yet unlocked unlocks.
+//! The panel's words: what is wrong with a design, what it costs part by
+//! part, and when a where not yet unlocked unlocks.
 
 use shared::skill::{SkillId, Skills, VALUE_SCALE};
-use shared::spell::{DesignError, Spell, Where, step_cost};
+use shared::spell::{DesignError, Spell, Where, cost_factors};
 use shared::vitals::PER_POINT;
 
 use super::piece::where_name;
@@ -28,7 +28,17 @@ pub(super) fn problem_words(error: DesignError) -> String {
         ),
         DesignError::FilterNotFirst => "Filters work only in the first step.".to_owned(),
         DesignError::Locked(place) => format!("{} isn't unlocked yet.", where_name(place)),
+        DesignError::SelfMisses(place) => self_misses_words(place),
     }
+}
+
+/// Why Self can't go on this where first.
+pub(super) fn self_misses_words(place: Where) -> String {
+    format!(
+        "Self can't go on {}: it never hits its own caster. Use it on Surround or Point, \
+         or start with an effect.",
+        where_name(place)
+    )
 }
 
 /// Thousandths of a point as a number of points: whole, or to one place.
@@ -40,16 +50,17 @@ fn points(thousandths: u64) -> String {
     }
 }
 
-/// What it costs: "Costs 10 Mana (2 × 5)", each step's share when there are
-/// several.
+/// What it costs: "Costs 10 Mana (2 × 5)", what is multiplied together
+/// (`spell::cost_factors`: effect steps in a row as one) when there is more
+/// than one.
 pub(super) fn cost_words(spell: &Spell, skills: &Skills, total: u32) -> String {
-    let steps: Vec<String> = (spell.steps.iter())
-        .map(|step| points(step_cost(step, Some(skills))))
+    let factors: Vec<String> = (cost_factors(spell, Some(skills)).into_iter())
+        .map(points)
         .collect();
-    match steps.len() {
+    match factors.len() {
         0 => String::new(),
         1 => format!("Costs {total} Mana."),
-        _ => format!("Costs {total} Mana ({}).", steps.join(" × ")),
+        _ => format!("Costs {total} Mana ({}).", factors.join(" × ")),
     }
 }
 

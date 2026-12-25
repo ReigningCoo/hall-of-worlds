@@ -189,3 +189,63 @@ fn a_scout_sets_off_the_way_its_owner_faces_and_tells_what_it_saw_when_back() {
     );
     assert_eq!(save(&test, id).trick, None);
 }
+
+/// No room for anything more in the player's pack.
+fn nothing_fits(test: &mut TestClient) {
+    let pack = &mut test.client.inventory;
+    pack.items.clear();
+    pack.worn.clear();
+    pack.bag_slots.clear();
+    // What sizes a player's own grid (`strength_room`), not `size`.
+    pack.own_cells = Some(0);
+}
+
+/// Has the wolf fetched `copper` in coins.
+fn fetches(test: &mut TestClient, id: Id, copper: u64) {
+    let coins = shared::item::coin_items(copper, 99, None, &mut crate::ids::new_id);
+    tie_mut(test, id).tricks.fetched = coins;
+}
+
+#[test]
+fn coins_there_is_no_room_for_stay_with_it() {
+    let (mut test, id) = with_wolf();
+    nothing_fits(&mut test);
+    fetches(&mut test, id, 250);
+    kept(&mut test);
+    assert_eq!(test.client.inventory.coins_carried(), 0);
+    assert!(!tie_mut(&mut test, id).tricks.fetched.is_empty());
+}
+
+#[test]
+fn leaving_the_world_its_coins_reach_its_owner_first() {
+    for full in [false, true] {
+        let (mut test, id) = with_wolf();
+        if full {
+            nothing_fits(&mut test);
+        }
+        let before = test.client.inventory.coins_carried();
+        fetches(&mut test, id, 250);
+        super::all_coins_back(&mut test.client, &mut test.world);
+        assert!(tie_mut(&mut test, id).tricks.fetched.is_empty());
+        let carried = test.client.inventory.coins_carried() - before;
+        let boxed = test.client.received_items().is_empty();
+        assert_eq!(
+            (carried, boxed),
+            if full { (0, false) } else { (250, true) }
+        );
+    }
+}
+
+#[test]
+fn the_cell_it_was_told_to_stay_on_is_forgotten_on_another_level() {
+    let (mut test, id) = with_wolf();
+    let (_, spot) = test.world.escortee_at(id).unwrap();
+    tie_mut(&mut test, id).stay = Some(spot.cell());
+    kept(&mut test);
+    assert_eq!(tie_mut(&mut test, id).stay, Some(spot.cell()), "kept here");
+    assert!(crate::sites::put_out(&mut test.client, &mut test.world));
+    kept(&mut test);
+    test.enter_a_castle();
+    kept(&mut test);
+    assert_eq!(tie_mut(&mut test, id).stay, None);
+}

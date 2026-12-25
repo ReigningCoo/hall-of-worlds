@@ -46,6 +46,10 @@ pub struct Companion {
     /// settled with the next day's wage.
     #[serde(default)]
     pub owed_share: u64,
+    /// What gifts to it left over towards its next point of morale, in
+    /// `morale_rules::GIFT_PER_WAGE`ths of a copper (`gifts.rs`).
+    #[serde(default)]
+    pub gifts_left: u64,
     /// The job a hireling was hired for from a board (hireling jobs, owner
     /// 2026-12-17): its default script, and the style a spell job's magic is
     /// rolled in each time it is made. `None` for the rest, and hirelings
@@ -115,6 +119,7 @@ impl Companion {
             training: Vec::new(),
             worked: 0,
             owed_share: 0,
+            gifts_left: 0,
             job: None,
         }
     }

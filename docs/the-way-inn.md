@@ -14,13 +14,15 @@ Nobody remembers the inn being built. It has always been here, somewhere off the
 
 ## Starting here
 
-A new character wakes in their own room upstairs. Garrick Tailor, the innkeeper, comes in to welcome them and tells them about the inn; once they have heard him out, he heads back downstairs, and his first quest begins (see [Garrick's quests](#garricks-quests)). The inn's door opens onto the Hall of Worlds: a marble walkway hanging in a void, with a gate to a different world every few steps along both sides. The first time you leave, you come out somewhere along the Hall, a place of its own for each character.
+A new character wakes in their own room upstairs. Garrick Tailor, the innkeeper, comes in to welcome them and tells them about the inn; once they have heard him out, he heads back downstairs, and his first quest begins (see [Garrick's quests](#garricks-quests)). The inn's door opens onto the Hall of Worlds: a marble walkway hanging in a void, with a gate to a different world every few steps along both sides. The first time you leave, you come out opposite a gate somewhere along the Hall, picked for each character.
 
 ## Finding it again
 
 The way in is hidden. Step off either edge of the Hall's walkway halfway between two gates on that side, or click or tap there, and you walk into the inn's entrance. Stepping off anywhere else does nothing. The marble looks a little worn in front of each way in, and the way in itself glints faintly, like flecks of mica, if you look closely. The inn's entrance door glints the same way from inside.
 
-Every way in leads to the same inn, whichever world you came from. Leaving through the entrance door takes you back to the place in the Hall you came in from.
+Every way in leads to the same inn, whichever world you came from. Leaving through the entrance door takes you out onto the Hall opposite the gate your Astrolabe shows.
+
+**The Astrolabe** is the marble wedge in the foyer, opposite the table. It shows the last gate you went through: its address in runes, and its planet turning in the crystal above them. A golden glow means the gate works; a smeared planet in a cracked crystal means it is broken. Runes you know are filled with gold, and ones you don't are only cut in the stone. Everyone sees their own gate on it. If you die, it is set to the nearest gate that isn't dark to where you fell.
 
 ## Inside
 
@@ -28,7 +30,7 @@ Every way in leads to the same inn, whichever world you came from. Leaving throu
 - **The bar**: at the counter, a drinking vessel you carry is filled from the wine, spirits and casks stored behind it. Drinks poured into your own vessel are free, and the racks fill up again by themselves. The barkeeps also sell a tankard of ale, a cup of cider or a cup of wine, vessel and all: talk to one and press Trade. They buy nothing.
 - **The kitchen, brewing and ageing rooms**: the kitchen is through the open arch behind the bar. The brewing room has a door of its own, and the ageing room is reached through it. They have hearths, an alchemy bench and casks to [cook](cooking), brew and ferment with.
 - **Your own room**: upstairs, a bedroom that is yours alone, with two beds and a chest (larger rooms more beds, chests and a wardrobe). What you leave in it is kept, and it is the same room whichever world you came from. Nobody else sees you in it. You can furnish it with furniture you make ([woodwork](woodwork#furniture-in-your-room)), and your [companions](companions#keeping-companions-at-the-way-inn) wait there when you don't take them along, a hireling by each bed and a pet in each pet basket. Those with you wait there too while you are in the Hall of Worlds or the inn, and hirelings there mend their own things.
-- **Waking after dying**: unless you play on Ironman, you wake in your own bed here when you [die](difficulty#dying), wherever it was.
+- **Waking after dying**: unless you play on Ironman, you wake in your own bed here when you [die](difficulty#dying), wherever it was. On Hard, what you drop on the world map, in the Hall of Worlds or in the inn is in your room's chest.
 - **Larger rooms**: you have one room at a time, and can buy a larger one from Garrick or a barkeep: talk to them and choose one (never a smaller one than you have). You give up your old room, and everything in it moves into the new one: bags on the floor keep their places from the door, and what was in its chests and wardrobe, and furniture you had put down, goes into the new room's chests and wardrobe. Buy it from outside your room, and call any companions kept there first if the new room has no bed or basket for them. A larger room has a bigger bed and more chests. Its door always stands open to you and nobody else, and it is the same room on every world, as your first one is.
 
 The inn is shared with up to 30 other travellers at a time; when it is full, a new copy of it opens. Going in, you join the copy someone in your group is in, if it has room. Anything left lying in its public rooms is cleared away after a couple of minutes, so don't leave things on the floor.

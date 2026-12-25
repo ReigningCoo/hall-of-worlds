@@ -29,7 +29,7 @@ Right-click your companion, or hold a finger on it, for **Stance**, which tells 
 | Stance | What it does |
 | ------ | ------------ |
 | Follow | Keeps close and fights what threatens you; a hireling never chases far from you (the usual one) |
-| Stay here | Waits where it is and guards that spot; still comes along when you change level |
+| Stay here | Waits where it is and guards that spot; still comes along when you change level, and stays near where it arrives |
 | Guard me | Fights only to defend you and your group |
 | Assist | Goes for whoever you last attacked |
 | Free | Fights whatever its kind would fight anyway |
@@ -39,7 +39,7 @@ The same menu has **Companions**, which opens the **Companions panel**; it also 
 
 - **Character**: opens its [Character panel](#a-companions-character-panel).
 - **Rename**: give it a new name.
-- **Dismiss**: send it away for good (asked first). A hireling hands back what you locked on it, into your receive box, and keeps the rest; a pet goes free.
+- **Dismiss**: send it away for good (asked first). A hireling is paid the share of coins you owe them first, from the coins you carry (or your room's chest, if they are kept at the inn), and won't go until you can pay. They hand back what you locked on it, into your receive box, and keeps the rest; a pet goes free.
 - **Leave here** and **Call**: at The Way Inn only (see [Keeping companions at The Way Inn](#keeping-companions-at-the-way-inn)).
 
 ## Giving them things
@@ -95,7 +95,7 @@ Once it knows a trick, set it from the **trick** list in the panel, or from **Tr
 
 | Trick | What it does |
 | ----- | ------------ |
-| Fetch coins | Picks up coins it sees and brings them to you |
+| Fetch coins | Picks up coins it sees and brings them to you, and holds on to them while you have no room |
 | Scout | Runs ahead the way you are facing, comes back and tells you what it saw and where |
 | Search and track | Sniffs out traps and hidden doors near it, and tells you of creatures it smells further off |
 | Guard spot | Stays where it is and fights anything coming near |
@@ -127,7 +127,7 @@ A hireling's wage is paid from the coins you carry: the first day's when you hir
 Morale runs from 0 to 100 and starts at 60. High morale makes a hireling braver, low morale makes them quicker to run. At 0 they leave you, keeping what you gave them.
 
 - **It falls** when you miss a wage, when they are left at low Health, when they are knocked out (more if you were holding back from the fight at the time), and when you take things from them.
-- **Gifts raise it**, up to 75: give them coins or gear through the trade window.
+- **Gifts raise it**, up to 75: give them coins or gear through the trade window. Many small gifts do as much as one large one.
 - **Deeds raise it to 100**: a fight won with them, a quest boss killed, a trap puzzle solved, a quest handed in while they are with you.
 - **Rest brings it back**: while they wait or are kept at The Way Inn and are paid, it drifts back towards 60 each day.
 
