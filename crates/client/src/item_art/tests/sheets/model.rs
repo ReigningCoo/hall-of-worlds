@@ -32,6 +32,10 @@ pub(in crate::item_art::tests) fn built(look: &Look) -> Built {
     let model = CreatureModels::default()
         .model(look, &mut meshes, &mut materials, &mut binds)
         .expect("a body");
+    // Three corners to a triangle, in order, whether or not it shares them.
+    for (mesh, _) in &model.0.parts {
+        meshes.get_mut(mesh).expect("built").duplicate_vertices();
+    }
     Built {
         model,
         meshes,

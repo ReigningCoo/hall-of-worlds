@@ -202,12 +202,13 @@ impl Builder {
     }
 
     /// The ground's height under each vertex reaches the shader as the second
-    /// picture coordinates (`sight_mask.wesl`).
+    /// picture coordinates (`sight_mask.wesl`). Only the graphics card keeps it: a
+    /// change puts a whole new mesh in its place.
     pub(in crate::dungeon_map) fn into_mesh(self) -> Mesh {
         let bases: Vec<[f32; 2]> = self.bases.iter().map(|&base| [base, 0.0]).collect();
         Mesh::new(
             PrimitiveTopology::TriangleList,
-            RenderAssetUsages::default(),
+            RenderAssetUsages::RENDER_WORLD,
         )
         .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, self.positions)
         .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, self.normals)

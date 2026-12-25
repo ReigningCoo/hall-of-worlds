@@ -67,6 +67,7 @@ mod yeast;
 
 use bevy::prelude::*;
 use bevy::render::{ExtractSchedule, Render, RenderApp, RenderSystems};
+use bevy::time::common_conditions::on_real_timer;
 
 pub use blank::BlankLook;
 pub use blunt::BluntLook;
@@ -190,6 +191,10 @@ impl Plugin for ItemArtPlugin {
             .init_resource::<PageCopies>()
             .init_resource::<warm_up::WarmUp>()
             .add_systems(Startup, warm_up::plan_warm_up)
+            .add_systems(
+                PostUpdate,
+                model::drop_unused_models.run_if(on_real_timer(model::LOOK_EVERY)),
+            )
             .add_systems(
                 PostUpdate,
                 (

@@ -104,3 +104,8 @@ The burning from the mithril outwards is the owner's.
 - A grid of things on the ground is at most 255 rows, which is 85 logs. What there is no room for is counted under it ("And 5 more, with no room to show them") and comes into view as things are taken.
 - Letting go of a held press where it was pressed leaves the menu of choices open even if a choice is there, as one is near the window's edges.
 - The list of group members down the left had the effect bar's fault too (a strip across the window took clicks), and was mended with it.
+
+## 2026-12-25: Memory in the inn (Claude's choices, to check)
+
+- A creature's model is dropped once nothing has shown it for a minute, so coming back after longer builds it again. Item pictures are still kept for good, as they would blink when a panel opens.
+- A smooth body's corners are shared between its triangles, which changes nothing seen.

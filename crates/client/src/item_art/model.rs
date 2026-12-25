@@ -13,6 +13,7 @@ pub(super) use pieces::Bends;
 mod posture;
 mod rig;
 mod struck;
+mod unused;
 mod weights;
 
 use std::collections::HashMap;
@@ -24,12 +25,15 @@ use bevy::prelude::*;
 use super::Look;
 use crate::common::{ModelMaterial, ModelMeshes, TokenModel, model_material};
 use mesh::Moves;
+use unused::Kept;
+pub(super) use unused::{LOOK_EVERY, drop_unused_models};
 
-/// Every creature model built so far, by look. Kept for good, as pictures are: the
-/// same outfit is built once, and a changed one is a new look.
+/// The creature models built, by look: the same outfit is built once, and a changed
+/// one is a new look. One nothing shows any more is dropped after a while
+/// (`unused.rs`).
 #[derive(Resource, Default)]
 pub struct CreatureModels {
-    built: HashMap<Look, TokenModel>,
+    built: HashMap<Look, Kept>,
 }
 
 impl CreatureModels {
@@ -42,8 +46,8 @@ impl CreatureModels {
         materials: &mut Assets<ModelMaterial>,
         binds: &mut Assets<SkinnedMeshInverseBindposes>,
     ) -> Option<TokenModel> {
-        if let Some(model) = self.built.get(look) {
-            return Some(model.clone());
+        if let Some(kept) = self.built.get(look) {
+            return Some(kept.model.clone());
         }
         let built = pieces::pieces(look)?;
         let rig = rig::rig_of(&built.layout);
@@ -105,12 +109,13 @@ impl CreatureModels {
             skin: meshes.add(mesh::hull_mesh(&skin, &weigher, bounds)),
             binds: binds.add(SkinnedMeshInverseBindposes::from(rig.inverse_binds())),
             rig,
+            span: span_of(&built.skin, bounds),
             height,
             reach,
             struck,
             held,
         }));
-        self.built.insert(look.clone(), model.clone());
+        self.built.insert(look.clone(), Kept::new(model.clone()));
         Some(model)
     }
 
@@ -119,6 +124,13 @@ impl CreatureModels {
     pub fn len(&self) -> usize {
         self.built.len()
     }
+}
+
+/// The lowest and highest corner of a body's skin and of all it is drawn with.
+fn span_of(skin: &[super::body::Triangle], [low, high, _]: mesh::Bounds) -> [Vec3; 2] {
+    (skin.iter().flatten()).fold([low, high], |[low, high], corner| {
+        [low.min(*corner), high.max(*corner)]
+    })
 }
 
 /// A kind's rig at its usual size, for other modules' tests.
@@ -135,6 +147,8 @@ pub(crate) fn rig_of_layout_for_tests(layout: &shared::body::Layout) -> crate::c
 
 #[cfg(test)]
 mod hem_tests;
+#[cfg(test)]
+mod memory_tests;
 #[cfg(test)]
 mod skinning_tests;
 #[cfg(test)]

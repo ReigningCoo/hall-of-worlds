@@ -1,8 +1,7 @@
 //! Laying a corpse's model down: how far to raise and move it, measured once
-//! from its skin, so it lies on the ground over its place (`common::Lying`,
+//! from its span, so it lies on the ground over its place (`common::Lying`,
 //! which `view3d` draws).
 
-use bevy::mesh::VertexAttributeValues;
 use bevy::prelude::*;
 
 use super::corpses::Corpse;
@@ -47,17 +46,9 @@ type Standing<'w, 's> = Query<
 >;
 
 /// Lays every body's model down once it is built.
-pub(super) fn lay_down(corpses: Standing, meshes: Res<Assets<Mesh>>, mut commands: Commands) {
+pub(super) fn lay_down(corpses: Standing, mut commands: Commands) {
     for (entity, model, fallen, out) in &corpses {
-        let Some(skin) = meshes.get(&model.0.skin) else {
-            continue;
-        };
-        let Some(VertexAttributeValues::Float32x3(points)) =
-            skin.attribute(Mesh::ATTRIBUTE_POSITION)
-        else {
-            continue;
-        };
-        if let Some(lying) = lying_of(points.iter().copied()) {
+        if let Some(lying) = lying_of(model.0.span.map(Vec3::into).into_iter()) {
             let fell = (fallen.map(|fallen| fallen.since)).or(out.and_then(|out| out.fell));
             let lying = match model.0.rig.lies_flat() {
                 true => Lying {
