@@ -248,3 +248,5 @@ The world map's water ripples at the same speed in any weather (a storm makes it
 - Outside, banks are drawn sloping where the water's cells go in steps. Which cells are wet is unchanged.
 - Driders and scorpion men die dropping onto their bellies.
 - Quick move, or a double click, on something on the ground puts it on when there is no room in the pack and it can be worn.
+- Reduce Motion stills the water in every gate, whole or broken.
+- A mill's whole cone is drawn up to its point, not cut by the edge of sight, as other roofs are.

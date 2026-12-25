@@ -14,6 +14,7 @@ use super::super::liquid::LiquidLook;
 use super::Wedge;
 
 mod grass;
+mod like;
 mod params;
 mod radiance;
 mod sway;

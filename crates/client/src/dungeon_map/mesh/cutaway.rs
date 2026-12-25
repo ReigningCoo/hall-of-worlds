@@ -7,7 +7,7 @@ use bevy::prelude::*;
 
 use super::super::WALL_HEIGHT;
 use super::super::walls::Layers;
-use super::{Marks, Surface};
+use super::Marks;
 
 /// How far from the player (in cells, measured between middles) walls in the
 /// way are cut down to `STUB_HEIGHT`, and how far they then rise to their
@@ -52,23 +52,26 @@ fn rise_between(value: f32, near: f32, far: f32) -> f32 {
 }
 
 /// After a wall, door or window's cell is built: whatever of it went into the
-/// see-through layer since `see_through` (vertices, indices) is a side seen
-/// from behind, so the wall stands in the way. That goes into the solid walls,
-/// facing the camera, and the whole cell (since `marks`) is cut down if it is
-/// near the player.
+/// see-through layer since `see_through` (`sizes`) is a side seen from behind,
+/// so the wall stands in the way. That goes into the same surface's solid mesh
+/// (a frame keeps its timber), facing the camera, and the whole cell (since
+/// `marks`) is cut down if it is near the player.
 pub(super) fn settle_in_the_way(
     layers: &mut Layers,
     marks: &Marks,
-    see_through: (usize, usize),
+    see_through: &[(usize, usize)],
     camera: Vec3,
     cut: Option<f32>,
 ) {
     let Layers {
         solid,
-        see_through: through,
+        stairs_through,
         ..
     } = layers;
-    let in_the_way = through.move_facing(see_through, &mut solid[Surface::Wall.index()], camera);
+    let mut in_the_way = false;
+    for ((through, solid), &since) in stairs_through.iter_mut().zip(solid).zip(see_through) {
+        in_the_way |= through.move_facing(since, solid, camera);
+    }
     if let (true, Some(height)) = (in_the_way, cut) {
         marks.each(layers, |builder, from| builder.cut_down(from, height));
     }

@@ -19,10 +19,11 @@ mod memory;
 mod meshes;
 mod surface;
 
+use build::RAISED;
+pub(in crate::dungeon_map) use build::RAISED_NORMAL;
 #[cfg(test)]
 pub use build::build;
 pub use build::build_posed;
-use build::{RAISED, RAISED_NORMAL};
 pub use builder::Builder;
 pub use built::Built;
 pub use casting::Casting;

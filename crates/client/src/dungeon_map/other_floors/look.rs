@@ -64,7 +64,8 @@ fn follow(
     };
     let texture = like.base.base_color_texture.clone();
     let same = materials.get(copy).is_some_and(|had| {
-        had.base.base_color_texture == texture
+        had.extension.uncut_like(&like.extension)
+            && had.base.base_color_texture == texture
             && LinearRgba::from(had.base.base_color) == colour
             && had.base.alpha_mode == alpha_mode
     });
@@ -84,3 +85,6 @@ fn follow(
         *had = made;
     }
 }
+
+#[cfg(test)]
+mod tests;

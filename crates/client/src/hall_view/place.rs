@@ -12,7 +12,8 @@ use super::stone::{GateStone, GateStoneOf, stone_coords};
 use super::visited::{GateWater, WaterMaterials};
 use super::water::GateWaterMaterial;
 use crate::common::{
-    CurrentDungeon, CurrentWorld, DrawnGround, LightSource, MapPosition, SmoothPosition,
+    CurrentDungeon, CurrentWorld, DrawnGround, LightSource, MapPosition, Preferences,
+    SmoothPosition,
 };
 use crate::dungeon_map::{CELL_SIZE, cell_centre};
 use shared::wilderness::SCALE;
@@ -169,13 +170,13 @@ fn wilderness_gates(
 
 /// Runs the water down every gate's opening while gates stand in the Hall, by
 /// sliding its pictures (the shader keeps the time: `water`); still elsewhere,
-/// as on the world map.
+/// as on the world map, and under Reduce Motion.
 pub(super) fn run_water(
     gates: Res<Gates>,
-    waters: Res<WaterMaterials>,
+    (waters, preferences): (Res<WaterMaterials>, Res<Preferences>),
     mut materials: ResMut<Assets<GateWaterMaterial>>,
 ) {
-    let running = !gates.standing.is_empty();
+    let running = !gates.standing.is_empty() && !preferences.graphics.reduce_motion;
     for handle in [&waters.blue, &waters.orange] {
         let stale = materials
             .get(handle)
@@ -196,3 +197,6 @@ fn remove(gates: &mut Gates, commands: &mut Commands) {
         commands.entity(frame).despawn();
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -1,6 +1,6 @@
 //! Giving the scene's materials their pictures: a theme's textures (with
 //! their normal maps and repeat) or a pixel-art tile, for every copy of a
-//! surface (in sight, remembered, stairs in the way, see-through walls).
+//! surface (in sight, remembered, see-through).
 
 use bevy::prelude::*;
 use shared::protocol::LevelKind;
@@ -47,13 +47,6 @@ pub(super) fn dress(
             apply(materials, handle, &given);
         }
     }
-    let wall = give(
-        dressing.picture(Surface::Wall),
-        Surface::Wall,
-        asset_server,
-        queue,
-    );
-    apply(materials, &surfaces.see_through, &wall);
 }
 
 fn give(

@@ -116,7 +116,7 @@ fn walls_seen_side_on_are_in_the_way() {
         None,
     );
     // In the way: solid now (`cutaway`), but still not clicked on.
-    assert!(!meshes.has_see_through);
+    assert!(!any_see_through(&meshes));
     let on_the_wall = meshes
         .solid_faces
         .iter()
@@ -194,6 +194,23 @@ fn door_in_a_wall() -> Level {
     }
     level.set(0, 1, Cell::Door);
     level
+}
+
+/// Whether anything is drawn half see-through, on any surface.
+fn any_see_through(meshes: &DungeonMeshes) -> bool {
+    meshes.has_stairs_through.iter().any(|&has| has)
+}
+
+/// A door seen from behind stands in the way, so is drawn solid: its frame
+/// still in timber, not in the wall's picture.
+#[test]
+fn a_door_in_the_way_keeps_its_timber_frame() {
+    let level = door_in_a_wall();
+    let views = views_from(&level, &[(0, -1)]);
+    let meshes = through_a_door(&views, &views[0].sight, &level);
+    assert!(meshes.has_solid[Surface::Timber.index()]);
+    assert!(meshes.has_solid[Surface::Wall.index()]);
+    assert!(!any_see_through(&meshes));
 }
 
 fn has_point(mesh: &Mesh, point: [f32; 3]) -> bool {
@@ -503,7 +520,7 @@ fn only_what_is_seen_is_built() {
     assert!(meshes.has_solid.iter().any(|&has| has));
     // The south wall's inner sides face away from the camera: in the way,
     // so drawn solid (`cutaway`), not see-through.
-    assert!(!meshes.has_see_through);
+    assert!(!any_see_through(&meshes));
     assert!(!meshes.solid_faces.is_empty());
     // In a plain room everything is in sight, so nothing is only
     // remembered. (The short wall above has a far side, drawn as memory.)
@@ -570,7 +587,7 @@ fn only_what_is_seen_is_built() {
         None,
     );
     assert!(meshes.has_solid.iter().all(|&has| !has));
-    assert!(!meshes.has_see_through);
+    assert!(!any_see_through(&meshes));
 
     // Remembered, but out of sight: drawn in the memory meshes only.
     let meshes = build(
