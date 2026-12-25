@@ -15,7 +15,7 @@ The client never says where the player is. It sends intents: a step on the world
 The one rule for a move on a level:
 
 - It must end where the creature has footing.
-- Someone left out of their depth, over deep water or a hole when ice thaws or a Levitate ends, makes their own way to the side however far it is: over more of the same only, at half the pace, wading counted too. Nobody can go in from the side this way.
+- Someone left out of their depth, over deep water or a hole when ice thaws or a Levitate ends, makes their own way to the side however far it is: over more of the same only, at half the pace, wading counted too. Nobody can go in from the side this way. A click picks the side that is quickest for where they are going, not simply the nearest.
 - A line along the edge between two cells is beside whichever has footing. If neither has, it goes over them.
 - The circle swept along the line must stay at least half its radius from everything that blocks.
 - A jump is a single move over exactly one cell that can be jumped (liquid, a hole or a fence), at most two cells diagonally.

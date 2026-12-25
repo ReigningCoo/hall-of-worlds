@@ -74,7 +74,7 @@ The burning from the mithril outwards is the owner's.
 ## 2026-12-25: Moving (Claude's choices, to check)
 
 - Someone left in deep water or over a hole gets out by themselves, at half the pace on top of wading (first guess), instead of being put on the side. Going out over the last cell is part of it, no longer a jump.
-- A journey clicked from there goes to the nearest side first, up to 40 cells off.
+- A journey clicked from there goes out over whichever side, up to 40 cells off, makes the whole way quickest, so not onto an islet with no way on. If the place clicked can't be reached, it goes to the reachable ground nearest it.
 - A walk that brushes under 8 units of a trapped cell's corner doesn't count as going into it.
 - A developer's teleport sets off no traps, so they can still be placed and looked at.
 

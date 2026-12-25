@@ -188,3 +188,24 @@ fn a_route_from_deep_water_goes_ashore_first() {
     let across = route(&level, Size::Medium, m(6, 0), m(-6, 0));
     assert!(!across.reached);
 }
+
+/// The nearest ground may have no way on: the shore is swum to instead, from
+/// two cells off the islet and from right beside it.
+#[test]
+fn a_route_from_deep_water_passes_an_islet_by() {
+    let mut level = room(7);
+    for x in -4..=4 {
+        for y in -7..=7 {
+            level.set(x, y, Cell::Water);
+        }
+    }
+    level.set(0, 2, Cell::Floor);
+    for from in [m(0, 0), m(0, 1)] {
+        let path = route(&level, Size::Medium, from, m(6, 0));
+        assert!(path.reached, "{:?}", path.spots);
+        assert!(!path.spots.contains(&m(0, 2)), "{:?}", path.spots);
+        // The islet itself can still be gone to.
+        let islet = route(&level, Size::Medium, from, m(0, 2));
+        assert_eq!(islet.spots, vec![from, m(0, 2)]);
+    }
+}
