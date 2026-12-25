@@ -122,7 +122,7 @@ A design cuts its cloth with the Shears and sews it with the Needle and a little
 | Surcoats, tabards and cloaks | Cloth |
 | Padded armour: padded gloves and chausses, arming caps and vests, padding for the torso, arms and legs | Cloth, quilted in layers: more layers with more Sewing |
 
-Leather clothes and leather armour are leatherworkers' work, not tailors'.
+Leather clothes and leather armour are made with [Leatherwork](leatherwork), not Tailoring.
 
 ### Finishing
 

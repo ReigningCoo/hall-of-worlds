@@ -53,11 +53,11 @@ Your own body never wears: claws, teeth and hide work the same however much you 
 Food, herbs, fungi, meat, hides and other animal parts, ointments, pastes and potions go off with time. The popup shows how fresh one is and roughly how long it has left: "Fresh 80%, spoils in about 5 hours".
 
 - **Its clock** runs while you carry it, by your time playing, and while it lies on the ground, by real time. Food, herbs and animal parts go off faster where it is warm; ointments, pastes and potions don't mind.
-- **Food that is less fresh** does less when eaten: less healing, a shorter Well Fed and shorter effects. Poisons keep all their strength.
+- **Food that is less fresh** does less when eaten: less healing, a shorter [Well Fed](cooking#eating) and shorter effects. Poisons keep all their strength.
 - **Materials that are less fresh** make poorer work: a quality step worse as they go stale, in every craft.
 - **At 0%** a stack that is counted, such as herbs or fruit, spoils whole. Pieces of meat, hides and organs each have their own clock, so they come off a stack one at a time as they rot. Food turns into **Rotten Food**; hides and other animal parts, herbs, ointments and pastes into **Waste**; and potions into a **Spoiled Potion**.
 
-**Salting:** drop Salt onto raw meat or a raw hide in your inventory to salt it. Salted meat lasts much longer, and a salted hide stops rotting until it is tanned. Dried noodles, finished cheese and other preserved food last longer too.
+**Salting:** drop Salt onto raw meat or a raw hide in your inventory to salt it. Salted meat lasts much longer, and a salted hide stops rotting until it is [tanned](leatherwork#tanning). Dried noodles, finished cheese and other preserved food last longer too.
 
 **Maturing:** nothing goes off while it is still getting better. Drink ageing in a sealed cask, green wood seasoning, dough proving and yeast developing don't decay; decay starts once that has finished. Their own lines in the popup are kept apart from freshness.
 
@@ -74,7 +74,7 @@ Each kind of item is mended its own way, with its own tools, and some ways use u
 | Sharpening | Metal blades | A **Whetstone**, or a Forge's Grindstone | | Smithing's Precision |
 | Peening | Plate and other metal armour, blunt heads | A smith's hammer, with a Forge's Anvil or a Small Anvil | | Smithing's Power |
 | Mending mail | Mail and other ring armour | Mail Pliers | Rings | Smithing's Precision |
-| Stitching | Leather, cloth, footwear, bags | An Awl | Thread | Leatherwork's Stitching |
+| Stitching | Leather, cloth, footwear, bags | An Awl | Thread | [Leatherwork](leatherwork)'s Stitching |
 | Carving | Wood, bone and the like: shafts, staves, wooden shields | A Chisel or Drawknife | A plank | Woodwork's Carving |
 
 Blacksmiths sell the Whetstone. How much comes back depends on your skill: half of what is missing with none, all of it when you are skilled. Repair never goes past the ceiling. The more it brings back, the longer it takes, with a progress bar while you work. Repairing wears the tools a little.

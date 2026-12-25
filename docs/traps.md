@@ -109,7 +109,7 @@ Blacksmiths sell the traps Smithing makes, and leatherworkers snares and tripwir
 
 | Trap | Made by | Weight | Takes up |
 | ---- | ------- | ------ | -------- |
-| Snare | Leatherwork | 100 g | 1 × 1 |
+| Snare | [Leatherwork](leatherwork) | 100 g | 1 × 1 |
 | Tripwire | Leatherwork | 100 g | 1 × 1 |
 | Jaw Trap | [Smithing](smithing) | 3 kg | 2 × 2 |
 | Spike Trap | Smithing | 4 kg | 2 × 2 |

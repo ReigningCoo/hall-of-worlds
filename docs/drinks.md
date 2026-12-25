@@ -6,7 +6,7 @@ parent: Gameplay
 
 # Drinks
 
-Ale, cider, perry and wines are fermented in [casks](casks) with [yeast](yeast), using the **Ferment** ability. A game day is one real hour, so a cask of cider takes about a day and a half of real time.
+Ale, cider, perry and wines are fermented in [casks](casks) with [yeast](yeast), using the **Ferment** ability. For food, see [Cooking](cooking). A game day is one real hour, so a cask of cider takes about a day and a half of real time.
 
 ## What ferments
 
