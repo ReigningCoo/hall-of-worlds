@@ -15,7 +15,7 @@ use bevy::prelude::*;
 use shared::item::ItemKind;
 use shared::part::HeadOf;
 use shared::recipe::Entry;
-use shared::woodwork::PRODUCTS;
+use shared::woodwork::{OPTIONS, PRODUCTS};
 
 use crate::craft_panel::DraftWriter;
 
@@ -57,6 +57,7 @@ impl Default for Plans {
     /// The writer keeps trap kinds to Woodwork's own pieces.
     fn default() -> Self {
         let mut writer = DraftWriter::default();
+        writer.table = Some(OPTIONS);
         writer.only = crate::craft_panel::trap_only(shared::trap::TrapCraft::Woodwork);
         Self {
             document: None,
@@ -82,5 +83,7 @@ pub(super) fn kinds() -> Vec<ItemKind> {
     kinds
 }
 
+#[cfg(test)]
+mod options_tests;
 #[cfg(test)]
 mod tests;

@@ -20,6 +20,25 @@ Continue on the startup menu goes straight back to the character you played last
 
 Every kind that stands in one place can be played: birdfolk, dwarves, elves, goblins, halflings, humans, kobolds, lizardfolk, minotaurs and orcs. Each kind has its own looks to choose from, such as hair, skin, coat or feathers, and height. Looks never change what you can do.
 
+## Your first clothes
+
+You start dressed in the plain clothes of your people, made in your size. They are yours to keep, and no two characters' are cut quite alike.
+
+| People | What you wear |
+| --- | --- |
+| Birdfolk | A loincloth, linen trousers and a blue wool vest |
+| Dwarf | A linen shirt, braies, black wool trousers, a brown leather vest and black boots |
+| Elf | A white linen shirt, braies, brown wool hose, a green linen tunic and shoes |
+| Goblin | A loincloth, brown linen trousers, a hemp tunic, a green wool hood and brown shoes |
+| Halfling | A white linen shirt, braies, brown wool trousers, a yellow wool vest and sandals |
+| Human | A shirt, braies, trousers and shoes, of any cloth and colour |
+| Kobold | A loincloth, a red wool skirt and a brown leather vest |
+| Lizardfolk | A loincloth, a green linen skirt and a linen shawl |
+| Minotaur | A loincloth, a brown wool skirt and a red wool tunic |
+| Orc | A loincloth, brown wool trousers, a black leather vest and brown boots |
+
+Birdfolk, kobolds, lizardfolk and minotaurs have feet no shoe fits, and a birdfolk's wings fit no sleeves. See [Clothing](clothing), [Underclothing](underclothing) and [Footwear](footwear).
+
 ## Attributes
 
 You have nine attributes, in three rows:

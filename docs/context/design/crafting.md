@@ -48,6 +48,7 @@ A thing made in stages is a **work piece** in between: a blank, or unfired Green
 To make a designed thing a player first writes a **draft**: the kind, its size, and any options. Drafts are kept in the recipe book, 100 a craft, so one craft never pushes out another's. Each craft names the tab itself (owner): Plans in Woodwork, Templates in Leatherwork, Designs in Tailoring and Jewellery, Patterns in Smithing, Forms in Glassblowing and Pottery, the Codex in Alchemy.
 
 - **Anyone may draft anything.** A draft beyond the crafter's skill shows a note and is never locked.
+- **A draft's page offers only what its craft can make:** the options one of its tools decides, and the constructions of armour it works. A mail coat's links or a scale coat's scales are offered once its construction is chosen.
 - **Options belong to tools** (owner). Each is decided by the one tool that would really do it: the anvil a blade's shape, the vise an armour's style. An option whose tool isn't in the row is left to chance rather than refused.
 
 ## Quenches and finishes

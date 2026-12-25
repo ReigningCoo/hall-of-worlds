@@ -1,11 +1,10 @@
 //! A draft writer's extra dropdowns (`draft_extra_0` to `_7`, tailoring
-//! plan PR 3b-3): shown for the options `extra_options` finds for the kind,
-//! the rest hidden; a choice asks its value (`extra_asking`).
+//! plan PR 3b-3): shown for the options found for the kind
+//! (`garment_options.rs`, `field_options.rs`), the rest hidden; a choice asks its value (`extra_asking`).
 
-use shared::item::ItemKind;
 use shared::item_form::RollRequest;
 
-use super::extra_options::{ExtraOption, MOST_EXTRA, extra_asking, extra_options};
+use super::extra_options::{ExtraOption, MOST_EXTRA, extra_asking};
 use crate::dom::Dom;
 
 /// An extra dropdown's id in `form`.
@@ -13,17 +12,14 @@ fn extra_id(form: &str, at: usize) -> String {
     format!("{form}/draft_extra_{at}")
 }
 
-/// Shows the extra dropdowns for `kind`, letting go of asked values no
-/// longer possible in `request`; `shown` is what they were last given and
-/// becomes what they are now.
+/// Shows the extra dropdowns for the options there are `now`; `shown` is
+/// what they were last given and becomes `now`.
 pub(super) fn show_extras(
     dom: &mut Dom,
     form: &str,
-    kind: Option<ItemKind>,
-    request: &mut RollRequest,
+    now: Vec<ExtraOption>,
     shown: &mut Vec<ExtraOption>,
 ) {
-    let now = kind.map_or_else(Vec::new, |kind| extra_options(kind, request));
     for at in 0..MOST_EXTRA {
         let id = extra_id(form, at);
         let option = now.get(at);
@@ -36,7 +32,7 @@ pub(super) fn show_extras(
             dom.set_options(&id, all.enumerate().map(|(at, n)| (at.to_string(), n)));
         }
         let selected = (option.chosen)
-            .and_then(|chosen| option.values.iter().position(|&(at, _)| at == chosen))
+            .and_then(|chosen| option.values.iter().position(|&(value, _)| value == chosen))
             .map_or(0, |at| at + 1);
         dom.set(&id, "value", &selected.to_string());
     }

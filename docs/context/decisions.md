@@ -429,3 +429,24 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - Swimming out of one's depth in one line ends at the first ground met: a line may not cross an islet and go on into the water, as nobody may step in from the islet. Routes go round.
 - Water frozen by a spell is drawn with snow's picture tinted blue, the same everywhere, not the place's own floor.
 - The client asks only its own built-in server to allow Server Options' difficulties, never one it joins, even where the player's role may set them there.
+
+## 2026-12-25: First clothes for every people (Claude's choices, for the owner to check)
+
+All Common, in the wearer's size, and theirs to keep. What isn't said (the cut, and the cloth where none is named) is rolled, but every shirt ends at the hip: longer ones hung out over the trousers.
+
+- **Human** (as before, but for the shirt's length): shirt, braies, trousers, shoes, of any cloth and colour.
+- **Halfling:** white linen shirt, braies, brown wool trousers, yellow wool vest, plain leather sandals.
+- **Dwarf:** undyed linen shirt, braies, black wool trousers, brown leather vest, black leather boots.
+- **Elf:** white linen shirt, braies, brown wool hose, green linen tunic, plain leather shoes.
+- **Orc:** loincloth, brown wool trousers, black leather vest, brown leather boots.
+- **Goblin:** loincloth, brown linen trousers, undyed hemp tunic, green wool hood, brown leather shoes.
+- **Kobold:** loincloth, red wool skirt, brown leather vest. No footwear fits.
+- **Lizardfolk:** loincloth, green linen skirt, undyed linen shawl. No footwear fits.
+- **Minotaur:** loincloth, brown wool skirt, red wool tunic. No footwear fits.
+- **Birdfolk:** loincloth, undyed linen trousers, blue wool vest. No footwear fits, nor sleeves.
+
+## 2026-12-25: More dropdowns when writing a craft's draft (Claude's choices, for the owner to check)
+
+- **A choice is offered only where one of the craft's tools decides it**, and names that tool ("Any toe (Round Knife)").
+- **A mail, scale or plate coat's own choices wait** until how it is made is chosen.
+- **Patterns, Templates and Designs offer only what their craft makes:** its constructions of armour, and in the first two its metals or leathers, and no felted boots. Before, they offered some that could never be made.

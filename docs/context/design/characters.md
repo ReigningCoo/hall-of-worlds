@@ -48,6 +48,7 @@ Nine, in a grid. Each row is one side of a creature, each column one way of bein
 
 ### Making one
 
+- **Every people starts dressed** in a small outfit of its own style, in its size, made only of pieces its body can wear (owner): no footwear for those on toes, hooves or talons, and no sleeves for wings.
 - An account has up to 8 characters, a guest 1. A name to suit the people is suggested.
 - If the server turns a character down for something the player can put right, such as a name already taken, the screen comes back with everything they chose and the reason under the name.
 

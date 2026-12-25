@@ -14,9 +14,11 @@ mod show;
 use bevy::prelude::*;
 use shared::item::ItemKind;
 use shared::recipe::Entry;
-use shared::smithing::Blank;
+use shared::smithing::{Blank, OPTIONS};
+use shared::stock::Stock;
+use shared::trap::TrapCraft;
 
-use crate::craft_panel::DraftWriter;
+use crate::craft_panel::{DraftWriter, constructions_only, materials_only, trap_only};
 
 pub(super) use answer::answer_patterns;
 #[cfg(any(test, all(feature = "debug-api", not(target_arch = "wasm32"))))]
@@ -53,10 +55,18 @@ pub(super) struct Patterns {
 }
 
 impl Default for Patterns {
-    /// The writer keeps trap kinds to Smithing's own pieces.
+    /// The writer keeps to the trap pieces, constructions of armour and
+    /// metals Smithing works.
     fn default() -> Self {
         let mut writer = DraftWriter::default();
-        writer.only = crate::craft_panel::trap_only(shared::trap::TrapCraft::Smithing);
+        writer.table = Some(OPTIONS);
+        writer.only = trap_only(TrapCraft::Smithing);
+        writer.only.extend(constructions_only(|construction| {
+            Blank::for_construction(construction).is_some()
+        }));
+        writer
+            .only
+            .extend(materials_only(&Stock::Ingot.materials()));
         Self {
             document: None,
             book: None,
@@ -77,5 +87,7 @@ pub(super) fn kinds() -> Vec<ItemKind> {
         .collect()
 }
 
+#[cfg(test)]
+mod options_tests;
 #[cfg(test)]
 mod tests;

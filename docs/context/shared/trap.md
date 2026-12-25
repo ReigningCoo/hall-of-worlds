@@ -58,7 +58,7 @@ Everything re-exported from `trap.rs` above. Through `item_form`: `ItemForm::Tra
 
 ## Used by
 
-- Crafts (PR 10): `smithing` (`trap.rs`, hardware), `woodwork` and `leatherwork` (products, options), `shop` (`traps.rs`), the client's `craft_panel` (`trap_only.rs`); `mob::small_game` feeds `caught`.
+- Crafts (PR 10): `smithing` (`trap.rs`, hardware), `woodwork` and `leatherwork` (products, options), `shop` (`traps.rs`), the client's `craft_panel` (`only_made.rs`); `mob::small_game` feeds `caught`.
 - The server's `sites/traps.rs` (`place_traps`) and `sites/traps/` (the rules in play, knowledge and Search's look), `connections` (`ClientMessage::Trap`, `ServerMessage::Traps`); `protocol` (`ServerMessage::Traps`).
 - `item` and `item_form` (the table of kinds, forms, Give Item); the client's `craft_panel` (`option_value.rs`: Give Item's Trap dropdown).
 
