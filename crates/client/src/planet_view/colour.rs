@@ -3,7 +3,7 @@
 use shared::surface::SurfaceSample;
 
 use super::layer::{Layer, elevation_tint, moisture_tint, plate_tint, temperature_tint};
-use super::planet::Planet;
+use super::planet::Ground;
 use crate::surface_style::{SurfaceKind, SurfaceStyle};
 
 /// How much darker trees make open land, when the ground is all woods.
@@ -22,45 +22,45 @@ pub(super) struct Colouring {
 /// A grid point's colour, and its height in metres from the sea (the sea
 /// itself flat), for the relief.
 pub(super) fn colour_at(
-    planet: &Planet,
+    ground: &Ground,
     style: &SurfaceStyle,
     colouring: Colouring,
     (x, y): (i64, i64),
 ) -> ([u8; 4], f32) {
     let sample = if colouring.broad {
         SurfaceSample {
-            height: planet.surface.broad_height(x, y),
+            height: ground.surface.broad_height(x, y),
             jitter: 0.0,
         }
     } else {
-        planet.surface.sample(x, y)
+        ground.surface.sample(x, y)
     };
-    let metres = planet.surface.metres(sample.height);
+    let metres = ground.surface.metres(sample.height);
     let colour = match colouring.layer {
-        Layer::Surface => surface_colour(planet, style, colouring, (x, y), sample),
+        Layer::Surface => surface_colour(ground, style, colouring, (x, y), sample),
         Layer::Elevation => elevation_tint(metres),
-        Layer::Plates => plate_tint(planet.surface.plate_at(x, y)),
+        Layer::Plates => plate_tint(ground.surface.plate_at(x, y)),
         Layer::Temperature => {
-            temperature_tint(planet.climate.sample(x, y, sample.height).celsius())
+            temperature_tint(ground.climate.sample(x, y, sample.height).celsius())
         }
-        Layer::Moisture => moisture_tint(planet.climate.sample(x, y, sample.height).moisture),
+        Layer::Moisture => moisture_tint(ground.climate.sample(x, y, sample.height).moisture),
     };
     (colour, metres.max(0) as f32)
 }
 
 /// Its colour on level ground, as the world map has it, darker under trees.
 fn surface_colour(
-    planet: &Planet,
+    ground: &Ground,
     style: &SurfaceStyle,
     colouring: Colouring,
     (x, y): (i64, i64),
     sample: SurfaceSample,
 ) -> [u8; 4] {
     let water = colouring.water;
-    let climate = planet.climate.sample(x, y, sample.height);
-    let mut colour = style.ground_colour(sample, climate, water, planet.surface.floor());
+    let climate = ground.climate.sample(x, y, sample.height);
+    let mut colour = style.ground_colour(sample, climate, water, ground.surface.floor());
     if style.kind(sample, climate, water) == SurfaceKind::Land {
-        let trees = planet.vegetation.cover(x, y, sample.height, climate).trees;
+        let trees = ground.vegetation.cover(x, y, sample.height, climate).trees;
         let shade = 1.0 - WOODS_DARKER * trees.clamp(0.0, 1.0);
         for channel in &mut colour[..3] {
             *channel = (*channel as f32 * shade).round() as u8;

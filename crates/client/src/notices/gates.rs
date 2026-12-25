@@ -23,6 +23,9 @@ pub(super) fn gate_words(news: &GateNews) -> Option<String> {
         GateNews::Relight(RelightNews::Done) => "The gate is relit".to_owned(),
         GateNews::Relight(RelightNews::Stopped) => "Relighting stopped".to_owned(),
         GateNews::Relight(RelightNews::NotDark) => "No dark gate here".to_owned(),
-        GateNews::Own { .. } | GateNews::Near(_) | GateNews::Relight(_) => return None,
+        GateNews::Own { .. }
+        | GateNews::Near(_)
+        | GateNews::Relight(_)
+        | GateNews::Astrolabe(_) => return None,
     })
 }

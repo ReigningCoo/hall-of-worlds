@@ -229,6 +229,7 @@ A module's source is `crates/<crate>/src/<module>.rs`, a folder of that name, or
 - `radiance`: light in sites
 - `lightning`, `starfield`, `inn_glints`: flashes; stars; glints on the marble
 - `hall_view`: the Hall's gates
+- `astrolabe`: the Astrolabe in the inn's foyer
 - `planet_view`: the turning globe
 - `plants`: plants and trees as models
 - `minimap`, `map_marks`: the minimap and full map; marks on it

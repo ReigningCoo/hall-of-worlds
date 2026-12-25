@@ -178,7 +178,8 @@ fn seats_match_their_rooms_tables() {
                     | Furniture::Sacks { .. }
                     | Furniture::Bed { .. }
                     | Furniture::Chest { .. }
-                    | Furniture::Wardrobe { .. } => {}
+                    | Furniture::Wardrobe { .. }
+                    | Furniture::Astrolabe => {}
                 }
             }
         }

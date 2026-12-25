@@ -39,15 +39,15 @@ pub(crate) fn move_inn(clients: &mut [Client], i: usize, worlds: &mut ServerWorl
         return true;
     };
     match going {
-        InnMove::In { back, at } => {
+        InnMove::In { at } => {
             let to = at.map_or(Into::Entrance, |(level, spot)| Into::Place(level, spot));
             let instance = instance_for(clients, i);
-            go_in(&mut clients[i], worlds, instance, back, to)
+            go_in(&mut clients[i], worlds, instance, to)
                 && super::folk::greet_in_room(&mut clients[i], worlds.home_mut())
         }
-        InnMove::Wake { back } => {
+        InnMove::Wake => {
             let instance = instance_for(clients, i);
-            go_in(&mut clients[i], worlds, instance, back, Into::Bed)
+            go_in(&mut clients[i], worlds, instance, Into::Bed)
                 && super::folk::greet_in_room(&mut clients[i], worlds.home_mut())
         }
         InnMove::Out => out_of_inn(&mut clients[i], worlds),
@@ -58,7 +58,7 @@ pub(crate) fn move_inn(clients: &mut [Client], i: usize, worlds: &mut ServerWorl
 /// their bed this same tick, before anyone is told or saved anything.
 pub(crate) fn wake_killed(clients: &mut [Client], worlds: &mut ServerWorlds) {
     for i in 0..clients.len() {
-        let killed = matches!(clients[i].inn.moving, Some(InnMove::Wake { .. }));
+        let killed = matches!(clients[i].inn.moving, Some(InnMove::Wake));
         if killed && !clients[i].is_gone() && !move_inn(clients, i, worlds) {
             let world = clients[i].world;
             clients[i].disconnect(worlds.of(world));
@@ -121,20 +121,17 @@ pub(super) fn choose(counts: &BTreeMap<u32, usize>) -> u32 {
 }
 
 /// Into instance `number` of the inn, kept by the home world: inside its
-/// entrance, or elsewhere in it (`to`); to go back to `back` in the Hall on
-/// leaving. A `fresh` one starts as made, whatever an instance of that number
+/// entrance, or elsewhere in it (`to`). A `fresh` one starts as made, whatever an instance of that number
 /// left.
 fn go_in(
     client: &mut Client,
     worlds: &mut ServerWorlds,
     (number, fresh): (u32, bool),
-    back: Spot,
     to: Into,
 ) -> bool {
     let id = SiteId::InnInstance(number);
     leave(client, worlds.of(client.world));
     client.visit = None;
-    client.character.inn_return = Some(back);
     client.unsaved = true;
     client.inn.from = client.inn.from.or(client.world);
     client.world = Some(worlds.home_id());
@@ -209,8 +206,8 @@ fn close_entrance(world: &mut ServerWorld, id: SiteId) {
     }
 }
 
-/// Out of the inn, back to the walkway tile they came in from (or, with none
-/// kept, beside the Hall's first gate), in the world they came from.
+/// Out of the inn into the Hall opposite the gate their Astrolabe is set to
+/// (owner), dark or not, in the world they came from.
 pub(crate) fn out_of_inn(client: &mut Client, worlds: &mut ServerWorlds) -> bool {
     leave(client, worlds.of(client.world));
     super::close_own_room(client, worlds.home_mut());
@@ -219,13 +216,12 @@ pub(crate) fn out_of_inn(client: &mut Client, worlds: &mut ServerWorlds) -> bool
         client.world = Some(from);
     }
     let world = worlds.of(client.world);
-    let back = client.character.inn_return.take();
-    let back = back.unwrap_or_else(|| Spot::middle_of(super::first_way()));
+    let out = client.inn_exit();
     client.unsaved = true;
     crate::quests::tutorial::deed(client, shared::tutorial::Deed::ReachedHall);
     // The home world's clock may not be theirs.
     client.link.send(&ServerMessage::WorldClock(world.time()))
-        && server_hall::enter(client, world, back)
+        && server_hall::enter(client, world, out)
 }
 
 /// Closes the instances nobody is in any more: what was left in them goes.

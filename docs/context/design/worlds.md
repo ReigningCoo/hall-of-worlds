@@ -109,7 +109,7 @@ All the numbers in this section are first guesses, to be tuned by eye.
 
 ## Decided, not built
 
-- **The Astrolabe** (owner): an instrument in the Way Inn's foyer, the only place where a gate's code can be dialled. It sets where you step out of the inn: onto the Hall, directly opposite the chosen gate. A code that is no real gate keeps you in. Not dialling at the gates themselves. See [the endgame](../endgame.md).
+- **Dialling the Astrolabe** (owner): it stands in [the Way Inn's foyer](way-inn.md) and sets where you step out of the inn, directly opposite its gate; it is to be the only place where a gate's code can be dialled. A code that is no real gate keeps you in. Not dialling at the gates themselves. See [the endgame](../endgame.md).
 - **An 8-rune address beyond the Hall** (owner): in [the endgame](../endgame.md), with its open questions.
 - **Tides in the wilderness:** water there should follow the clock as it does on the world map.
 - **Lakes** where a river ends in a low point, instead of the river just stopping.

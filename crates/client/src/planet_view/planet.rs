@@ -12,12 +12,28 @@ use shared::world_gate::WorldGates;
 
 use crate::common::CurrentWorld;
 
-pub(super) struct Planet {
+/// What a planet's picture is coloured from.
+pub(super) struct Ground {
     pub(super) params: WorldParams,
     pub(super) surface: Surface,
     /// By the chosen generator, as the world's own climate is by its own.
     pub(super) climate: Climate,
     pub(super) vegetation: Vegetation,
+}
+
+impl Ground {
+    pub(super) fn new(params: WorldParams) -> Self {
+        Self {
+            surface: Surface::new(&params),
+            climate: Climate::new(&params),
+            vegetation: Vegetation::new(&params),
+            params,
+        }
+    }
+}
+
+pub(super) struct Planet {
+    pub(super) ground: Ground,
     pub(super) gates: WorldGates,
     /// Its suns and moons when it isn't the current world; the current world's
     /// are taken from it, as the debug tools may have swapped them.
@@ -26,15 +42,11 @@ pub(super) struct Planet {
 
 impl Planet {
     pub(super) fn new(world: &CurrentWorld, seed: Seed, generator: SurfaceGenerator) -> Self {
-        let params = WorldParams::with_generator(seed, generator);
-        let surface = Surface::new(&params);
+        let ground = Ground::new(WorldParams::with_generator(seed, generator));
         Self {
-            gates: WorldGates::find(&params, &surface),
-            surface,
-            climate: Climate::new(&params),
-            vegetation: Vegetation::new(&params),
+            gates: WorldGates::find(&ground.params, &ground.surface),
+            ground,
             own_sky: (seed != world.params.seed).then(|| Celestial::from_seed(seed)),
-            params,
         }
     }
 

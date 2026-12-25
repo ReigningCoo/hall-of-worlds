@@ -26,9 +26,10 @@ use shared::protocol::LevelKind;
 
 use crate::common::{CurrentDungeon, GameView};
 use crate::view3d::View3dSystems;
+pub use ease::Ease;
 pub use gate::GateModel;
 pub use looks::BrokenLooks;
-pub use stone::{GateStone, GateStoneMaterial, GateStoneOf, stone_coords};
+pub use stone::{GateStone, GateStoneMaterial, GateStoneOf, VeinParams, stone_coords};
 pub use visited::{GateWater, VisitedGates};
 
 pub struct HallViewPlugin;

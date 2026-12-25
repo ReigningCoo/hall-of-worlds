@@ -44,6 +44,42 @@ impl Fill {
     pub(super) fn done(self) -> bool {
         self.pass > RELIEF_PASS
     }
+
+    /// Whether every colour is in.
+    pub(super) fn coloured(self) -> bool {
+        self.pass >= RELIEF_PASS
+    }
+
+    /// The colours' next rows, as many as fit in `budget`: `paint` is given
+    /// each pixel to work out and all those to give its colour to.
+    pub(super) fn colours(
+        &mut self,
+        budget: Duration,
+        size: UVec2,
+        mut paint: impl FnMut(UVec2, &mut dyn Iterator<Item = usize>),
+    ) {
+        let started = Instant::now();
+        while !self.coloured() && started.elapsed() < budget {
+            let Fill { pass, row } = *self;
+            let block = PASSES[pass];
+            for column in pass_columns(pass, row, size.x) {
+                let across = column..(column + block).min(size.x);
+                let mut pixels = (row..(row + block).min(size.y)).flat_map(|down| {
+                    across
+                        .clone()
+                        .map(move |across| (down * size.x + across) as usize)
+                });
+                paint(UVec2::new(column, row), &mut pixels);
+            }
+            self.row += block;
+            if self.row >= size.y {
+                *self = Fill {
+                    pass: pass + 1,
+                    row: 0,
+                };
+            }
+        }
+    }
 }
 
 /// The picture's size for a world `width` grid points round.
@@ -117,37 +153,23 @@ pub(super) fn fill_texture(
         return;
     };
     let size = globe.size;
-    let width = globe.planet.surface.width();
+    let width = globe.planet.ground.surface.width();
     let colouring = Colouring {
         layer: globe.layer,
-        water: globe.planet.params.sea_level,
+        water: globe.planet.ground.params.sea_level,
         broad: width >= size.x as i64 * BROAD_FROM,
     };
-    let started = Instant::now();
-    while globe.fill.pass < RELIEF_PASS && started.elapsed() < FRAME_BUDGET {
-        let Fill { pass, row } = globe.fill;
-        let block = PASSES[pass];
-        for column in pass_columns(pass, row, size.x) {
-            let at = ground_at(column, row, size, width);
-            let (colour, metres) = colour_at(&globe.planet, &style, colouring, at);
-            for down in row..(row + block).min(size.y) {
-                for across in column..(column + block).min(size.x) {
-                    let pixel = (down * size.x + across) as usize;
-                    data[pixel * 4..pixel * 4 + 4].copy_from_slice(&colour);
-                    globe.heights[pixel] = metres;
-                }
-            }
+    let heights = &mut globe.heights;
+    globe.fill.colours(FRAME_BUDGET, size, |at, pixels| {
+        let at = ground_at(at.x, at.y, size, width);
+        let (colour, metres) = colour_at(&globe.planet.ground, &style, colouring, at);
+        for pixel in pixels {
+            data[pixel * 4..pixel * 4 + 4].copy_from_slice(&colour);
+            heights[pixel] = metres;
         }
-        globe.fill.row += block;
-        if globe.fill.row >= size.y {
-            globe.fill = Fill {
-                pass: pass + 1,
-                row: 0,
-            };
-            if globe.fill.pass == RELIEF_PASS {
-                stamp_gates(&globe.planet.gates, size, width, data);
-            }
-        }
+    });
+    if globe.fill.pass == RELIEF_PASS {
+        stamp_gates(&globe.planet.gates, size, width, data);
     }
 }
 
@@ -160,7 +182,7 @@ fn fill_relief(globe: &mut Globe, images: &mut Assets<Image>) {
     let Some(data) = image.data.as_mut() else {
         return;
     };
-    let circumference = globe.planet.surface.width() as f32 * 1000.0;
+    let circumference = globe.planet.ground.surface.width() as f32 * 1000.0;
     let started = Instant::now();
     while globe.fill.row < globe.size.y && started.elapsed() < FRAME_BUDGET {
         relief_row(

@@ -62,11 +62,11 @@ fn dying_anywhere_ends_in_their_own_bed() {
     woke(&test, &told);
     assert_eq!(test.client.world_position(), at, "from the world map");
     // In the inn itself, however often, with the same way out.
-    let back = test.client.character.inn_return;
+    let back = test.client.endgame.saved.astrolabe;
     assert!(back.is_some());
     let told = killed(&mut test);
     woke(&test, &told);
-    assert_eq!(test.client.character.inn_return, back);
+    assert_eq!(test.client.endgame.saved.astrolabe, back);
     assert_eq!(test.client.endgame.saved.deaths.count, 2);
 
     let mut test = TestClient::new();
@@ -89,7 +89,7 @@ fn dying_in_the_hall_steps_out_again_near_there() {
     crate::hall::enter(&mut test.client, &mut test.world, at);
     let told = killed(&mut test);
     woke(&test, &told);
-    let (x, y) = test.client.character.inn_return.unwrap().cell();
+    let (x, y) = test.client.inn_exit().cell();
     assert_eq!(y, 2);
     assert!((x - 1003).abs() <= shared::hall::GATE_SPACING);
     assert!(shared::hall::inn_way_behind(x, y).is_some());

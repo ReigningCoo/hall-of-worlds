@@ -53,6 +53,7 @@ impl Plugin for Floors {
             .init_resource::<GlowingCells>()
             .init_resource::<Daylight>()
             .init_resource::<RadianceLight>()
+            .init_resource::<crate::common::ModelsLitBy>()
             .init_resource::<models::ModelPlace>()
             .init_resource::<GridAsk>()
             .init_resource::<ProbeGrid>()

@@ -277,6 +277,38 @@ fn cells(rect: crate::site::Rect) -> impl Iterator<Item = (i64, i64)> {
         .flat_map(move |y| (rect.x..rect.x + rect.width).map(move |x| (x, y)))
 }
 
+/// The Astrolabe stands across the foyer from the table: solid, seen over, and
+/// with room to pass for all who come in.
+#[test]
+fn the_astrolabe_stops_steps_but_leaves_room_to_pass() {
+    use crate::clearance::check_segment;
+    use crate::creature::Size;
+    use crate::spot::Spot;
+
+    let ground = floor(GROUND);
+    let piece = astrolabe();
+    let foyer = &room_of(GROUND, RoomKind::Foyer)[0];
+    for (x, y) in piece.cells() {
+        assert!(foyer.contains(x, y));
+        assert!(!ground.level.is_walkable(x, y));
+        assert_eq!(ground.level.cell(x, y), Cell::Floor, "seen over");
+        // From straight in front, one can't step onto it.
+        let front = Spot::middle_of((x - 1, y));
+        assert!(ground.level.is_walkable(x - 1, y));
+        let onto = check_segment(&ground.level, Size::Medium, front, Spot::middle_of((x, y)));
+        assert!(onto.is_none());
+    }
+    let past = |size: Size| {
+        let (from, to) = (Spot::middle_of(ARRIVAL), Spot::middle_of(ARCHWAY));
+        check_segment(&ground.level, size, from, to)
+    };
+    for size in [Size::Small, Size::Medium, Size::Large] {
+        let passage = past(size).expect("a way past");
+        assert_eq!(passage.squeeze_per_mille, 1000, "{size:?}");
+    }
+    assert!(past(Size::Huge).is_some());
+}
+
 /// Prints both floors (run with `cargo test -p shared print_inn --
 /// --ignored --nocapture`): `#` wall, `+` door (`L` locked), `=` window,
 /// `<` the stairs, `.` floor, rooms by a letter each.

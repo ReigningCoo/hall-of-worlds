@@ -77,7 +77,7 @@ fn planet(
             .save(&path)
             .map_err(|error| refused(format!("can't save {path}: {error}")))?;
     }
-    let width = globe.planet.surface.width();
+    let width = globe.planet.ground.surface.width();
     let shown = |spot| {
         let (node, transform) = nodes.get(showing.image).ok()?;
         let camera = places.get(globe.scene.camera).ok()?;

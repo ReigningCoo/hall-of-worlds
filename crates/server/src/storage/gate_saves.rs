@@ -49,6 +49,10 @@ pub struct EndgameSave {
     /// by its seed: a rune each time, so never more of these than runes.
     #[serde(default)]
     pub learnt: BTreeMap<u32, u64>,
+    /// The Hall gate their Astrolabe is set to (`GatePlace::number`), which
+    /// they step out of The Way Inn opposite.
+    #[serde(default)]
+    pub astrolabe: Option<u32>,
     /// Their deaths, as Garrick speaks of them.
     #[serde(default)]
     pub deaths: DeathsSave,

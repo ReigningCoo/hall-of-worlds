@@ -935,6 +935,11 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             learnt: Some(31),
         }),
         ServerMessage::Gates(GateNews::Dark),
+        ServerMessage::Gates(GateNews::Astrolabe(ChosenGate {
+            place: 175_562_835,
+            state: crate::dark_gate::GateState::Dark,
+            open: false,
+        })),
         ServerMessage::EntitySeen(EntityLook {
             id: Id(uuid::Uuid::from_u128(4)),
             kind: CreatureKind::Giant,

@@ -25,7 +25,8 @@ pub use code::{CODE_LENGTH, GateCode, RUNES, SEPARATOR};
 pub use design::GateDesign;
 pub use glyph::{GLYPH_HEIGHT, GLYPH_WIDTH, RUNE_STROKES, SEPARATOR_STROKES, Stroke};
 pub use inn_way::{
-    INN_WAY_OFFSET, inn_way, inn_way_behind, inn_way_front, inn_way_near, inn_way_opposite,
+    INN_WAY_OFFSET, gate_across, inn_exit, inn_way, inn_way_behind, inn_way_front, inn_way_near,
+    inn_way_opposite,
 };
 pub use level::{LEVEL_ROWS, LEVEL_TOP, cell, level};
 pub use place::{GatePlace, Side};

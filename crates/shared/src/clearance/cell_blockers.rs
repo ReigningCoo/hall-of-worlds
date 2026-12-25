@@ -17,8 +17,11 @@
 //!   hash (`Level::trunk_at`, `tree::trunk_spot`), a fruit plant with a trunk
 //!   (`Level::has_trunk`) at the middle of whatever cell it grows on; not
 //!   once felled, until it is grown again (`Level::stands_tree`).
+//! - Furniture that blocks (the Astrolabe: `Furniture::blocks_moves`) is a box
+//!   from its wall to `FURNITURE_FRONT` short of its cells' front, as drawn.
 
 use super::{Blocker, Shape};
+use crate::door::Side;
 use crate::dungeon::{CELL_UNITS, Cell, Level, WALL_HALF_UNITS, WallShape};
 use crate::spot::{CELL_SPAN, HALF_SPAN, Spot};
 
@@ -39,6 +42,9 @@ pub const FENCE_HALF: i64 = 12;
 
 /// A tree trunk's radius, in units.
 pub const TRUNK_RADIUS: i64 = 30;
+
+/// How far short of its cells' front furniture that blocks stands.
+pub const FURNITURE_FRONT: i64 = 60;
 
 /// Units here for one of `WallShape::reach`'s.
 const REACH_SCALE: i64 = CELL_SPAN / CELL_UNITS;
@@ -108,6 +114,18 @@ pub fn cell_blockers(level: &Level, x: i64, y: i64, out: &mut Vec<Blocker>) {
             at: level.trunk_at(x, y),
             radius: TRUNK_RADIUS,
         }));
+    } else if level.furniture_blocks(x, y)
+        && let Some(piece) = level.furniture_at(x, y)
+    {
+        let h = HALF_SPAN;
+        let front = h - FURNITURE_FRONT;
+        let (low, high) = match piece.facing {
+            Side::North => ((-h, -front), (h, h)),
+            Side::South => ((-h, -h), (h, front)),
+            Side::West => ((-front, -h), (h, h)),
+            Side::East => ((-h, -h), (front, h)),
+        };
+        out.push(solid(boxed(middle, low, high)));
     }
 }
 
