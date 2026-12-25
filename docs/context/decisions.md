@@ -31,3 +31,7 @@ Players 4 blocks (256 cells) apart or nearer are in one live area, which grows t
 ## 2026-12-24: The wilderness's creatures drop what they carry
 
 Those of the wilderness's own, such as bandits in ambush, leave the weapons, armour, potions and coins they were made with when they die, as a site's do. This adds loot to the wilderness.
+
+## 2026-12-25: A site's levels are made once per entry, not kept
+
+Going into a site makes each level it needs once, shared by everything that looks at it (`MadeLevels`), then lets them go. They aren't kept with the visit, which would cost the server memory for every player for no gain once inside. A test counts the levels made on going into a castle.
