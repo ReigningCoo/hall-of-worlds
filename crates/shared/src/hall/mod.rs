@@ -3,7 +3,7 @@
 //! few tiles on both sides. Not made by any generator: everything here is a
 //! fixed rule of the place, the same for everyone.
 //!
-//! Each gate leads to one of the 16 World Gates of one planet, and that pair
+//! Each gate leads to one of the 8 World Gates of one planet, and that pair
 //! (the planet's seed and which of its gates) is the gate's address. Places
 //! along the Hall and addresses map to each other both ways, so a player
 //! coming through any World Gate can be put at the right gate here. Players
