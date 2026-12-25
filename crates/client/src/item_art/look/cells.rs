@@ -42,6 +42,7 @@ impl Look {
             Self::Furniture(form) => super::super::furniture::cells(form),
             Self::Part(part) => part.cells,
             Self::Lace(_) => (1, 1),
+            Self::Trap(trap) => trap.piece.cells(),
             Self::Sheath(sheath) => sheath.cells,
             Self::Blank(blank) => blank.cells,
             Self::JewelBlank(blank) => blank.cells,

@@ -41,7 +41,8 @@ pub struct ModelLight {
     pub rays: Option<Handle<Image>>,
 }
 
-/// 16 bytes, as WebGL 2 needs a multiple of 16: `x` 1 when lit by radiance.
+/// 16 bytes, as WebGL 2 needs a multiple of 16: `x` 1 when lit by radiance,
+/// otherwise `yzw` the least light it takes (`set_fill`).
 #[derive(ShaderType, Clone, Copy, Debug, Default, PartialEq)]
 pub struct ModelLightParams {
     pub on: Vec4,
@@ -67,6 +68,17 @@ impl ModelLight {
             light: self.light.clone()?,
             rays: self.rays.clone()?,
         })
+    }
+
+    /// The least light it takes while Bevy's lights light it, linear RGB.
+    pub fn fill(&self) -> Vec3 {
+        let on = self.params.on;
+        Vec3::new(on.y, on.z, on.w)
+    }
+
+    /// Sets `fill`: the world map's figures' (`world_map::figure_light`).
+    pub fn set_fill(&mut self, fill: Vec3) {
+        self.params.on = Vec4::new(self.params.on.x, fill.x, fill.y, fill.z);
     }
 
     /// Lights the piece by radiance, or by Bevy's lights again (`None`).

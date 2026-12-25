@@ -7,6 +7,7 @@ use std::f32::consts::PI;
 use bevy::prelude::*;
 use shared::body::{Role, Side};
 
+use super::pointed::point_bones;
 use crate::animation::pose::Pose;
 use crate::common::Rig;
 use crate::common::rig::{JointRole, RigJoint};
@@ -37,21 +38,7 @@ pub(super) fn belly_up(pose: &mut Pose, rig: &Rig, back: f32, fallen: f32) {
     pose.turn(0, Quat::from_rotation_z(PI * over));
     // Its back on the ground at the end.
     pose.lift.y = (back - rig.joints[0].from.y) * over;
-    // Each joint's own turn is what is left of its bone's after the one before's.
-    let mut whole = vec![Quat::IDENTITY; rig.joints.len()];
-    for (at, joint) in rig.joints.iter().enumerate() {
-        let before = joint.parent.map_or(Quat::IDENTITY, |parent| whole[parent]);
-        whole[at] = match target(rig, joint) {
-            Some(way) => {
-                let rest = (joint.to - joint.from).normalize_or(way);
-                Quat::IDENTITY.slerp(Quat::from_rotation_arc(rest, way), drawn)
-            }
-            None => before,
-        };
-        if joint.parent.is_some() {
-            pose.turn(at, before.inverse() * whole[at]);
-        }
-    }
+    point_bones(pose, rig, drawn, |_, joint| target(rig, joint));
 }
 
 /// Which way a bone points in the end, for a leg's or a tail's.

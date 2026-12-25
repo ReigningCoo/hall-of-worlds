@@ -30,6 +30,7 @@ pub(in crate::item_art) fn rig_of(layout: &Layout) -> Rig {
         rig.swept = Kind::of(layout).swept();
     }
     rig.on_its_back = arthropods::back_height(layout);
+    rig.on_its_belly = arthropods::belly_height(layout);
     rig.posture = super::posture::posture_of(layout);
     rig.amble = !rig.sprawl
         && layout.parts.feet == Feet::Plantigrade

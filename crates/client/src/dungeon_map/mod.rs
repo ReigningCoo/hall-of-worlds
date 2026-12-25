@@ -37,6 +37,7 @@ mod ground_hit;
 mod ground_shade;
 mod holes;
 mod liquid;
+mod lit_as_ground;
 mod mesh;
 mod mess;
 mod other_floors;

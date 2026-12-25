@@ -203,3 +203,25 @@ fn a_belt_bag_goes_on_the_belt_or_moves_as_usual() {
         .unwrap();
     assert_eq!(aim, Target::Drop { allowed: true });
 }
+
+#[test]
+fn from_the_ground_onto_the_body_with_no_room_in_the_pack() {
+    let mut inventory = Inventory::default();
+    let full = (100..2000).any(|n| {
+        let stone = Item::new(id(n), ItemKind::Stone);
+        let ids = &mut shared::id::stand_ins();
+        inventory.give(stone, StackLimits::NONE, ids).is_err()
+    });
+    assert!(full);
+    let quick = |kind| {
+        let from = QuickFrom::Ground(Box::new(Item::new(id(9), kind)));
+        quick_target(&inventory, &from, &[], LIMITS, (true, false)).unwrap()
+    };
+    let (held, aim) = quick(ItemKind::Ring).unwrap();
+    let at = WearAt::Usual;
+    assert_eq!(held.id, id(9));
+    assert_eq!(aim, Target::Body { allowed: true, at });
+    // What can't be worn is refused as it was.
+    let why = QuickRefused::Move(MoveRefused::NoRoom);
+    assert_eq!(quick(ItemKind::Key).unwrap_err(), why);
+}

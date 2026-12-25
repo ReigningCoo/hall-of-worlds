@@ -15,7 +15,7 @@ use super::{
     STAR_LONG, STAR_OUTLINE, STAR_SHORT, WEAVE_PIXELS,
 };
 use crate::common::{CasterMaterial, ModelMaterial, lit_material};
-use crate::view3d::{XRAY_WHITE, XrayMaterial};
+use crate::view3d::XrayMaterial;
 
 /// How big a look's sparkle is drawn.
 pub(super) fn sparkle_scale(load: Load) -> f32 {
@@ -184,7 +184,7 @@ pub(super) fn make_assets(
             cull_mode: None,
             ..default()
         }),
-        xray_fill: xray.add(XrayMaterial::fill(XRAY_WHITE)),
-        xray_outline: xray.add(XrayMaterial::outline(XRAY_WHITE)),
+        xray_fill: xray.add(XrayMaterial::white_fill()),
+        xray_outline: xray.add(XrayMaterial::white_outline()),
     });
 }

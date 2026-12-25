@@ -45,7 +45,8 @@ impl QuickRefused {
 ///
 /// - From the ground: into the own grid (or a tied holder that takes it first, a
 ///   keyring for keys: `Inventory::route_for`), on the first stack it all fits
-///   on, or else the first place it fits (as `Inventory::give`).
+///   on, or else the first place it fits (as `Inventory::give`); with no room
+///   there, onto the body, if it can be worn.
 /// - From the own grid (or a bag tied to the belt, part of it): into the bag
 ///   panel opened or raised last (`open_bags`, the last is the latest) that it
 ///   may go in, the same way; with no bag panel open, onto the ground, as on the
@@ -67,7 +68,10 @@ pub(in crate::inventory) fn quick_target(
     (has_ground, god): (bool, bool),
 ) -> Option<Result<(Held, Target), QuickRefused>> {
     let id = match from {
-        QuickFrom::Ground(item) => return Some(into_new(inventory, item, limits)),
+        QuickFrom::Ground(item) => {
+            let kept = into_new(inventory, item, limits);
+            return Some(kept.or_else(|why| onto_body(inventory, item, god, limits).ok_or(why)));
+        }
         QuickFrom::Carried(id) => *id,
         QuickFrom::Stock { .. } => return None,
     };
@@ -182,6 +186,20 @@ fn into_carried(
         allowed: true,
     };
     Ok((held, aim))
+}
+
+/// Something not carried put straight on, as let go on the clothes: `None` if it
+/// can't be.
+fn onto_body(
+    inventory: &Inventory,
+    item: &Item,
+    god: bool,
+    limits: StackLimits,
+) -> Option<(Held, Target)> {
+    let at = WearAt::Usual;
+    let new = (item.id, Some(item));
+    super::super::wear_note::try_wearing(inventory, new, at, god, limits).ok()?;
+    Some((held(item.id), Target::Body { allowed: true, at }))
 }
 
 /// Something not carried into the own grid, the same way.

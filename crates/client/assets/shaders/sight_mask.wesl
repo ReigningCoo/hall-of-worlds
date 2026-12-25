@@ -140,13 +140,60 @@ fn ground_repeat(kind: i32) -> f32 {
     return mask.ground_repeat[kind / 4][kind % 4];
 }
 
-// The outside ground at a place: each of the four cells round it its own
-// kind's texture, blended by how near their middles are (the borders
-// wandering), with its normal map's bump. `uv` is in world units; `plain`
-// the last mip level only.
+// The outside ground at a place: the kinds of the four cells round it, blended
+// by how near their middles are (the borders wandering), with their normal
+// maps' bump. `uv` is in world units; `plain` the last mip level only.
 struct Ground {
     colour: vec3<f32>,
     bump: vec3<f32>,
+}
+
+// Shifts of a repeated picture by whole steps of a slow noise, so its repeats
+// don't line up (Inigo Quilez's texture repetition): how many repeats the
+// noise takes to change, and how many shifts it goes through.
+const SHIFT_REPEATS: f32 = 5.0;
+const SHIFTS: f32 = 8.0;
+
+// The shift of a step of the noise, in repeats.
+fn picture_shift(whole: f32) -> vec2<f32> {
+    return vec2<f32>(hash(vec2<f32>(whole, 7.0)), hash(vec2<f32>(whole, 19.0)));
+}
+
+// One kind's texture at a place, its repeats hidden unless it lines up.
+fn kind_at(kind: i32, uv: vec2<f32>, across: vec2<f32>, down: vec2<f32>) -> Ground {
+    let repeat = ground_repeat(kind);
+    let scale = 1.0 / max(abs(repeat), 1.0);
+    let here = uv * scale;
+    let dx = across * scale;
+    let dy = down * scale;
+    if repeat < 0.0 {
+        return layer_at(kind, here, dx, dy);
+    }
+    let steps = wander(here / SHIFT_REPEATS) * SHIFTS;
+    let whole = floor(steps);
+    // Mostly one shift or the other: blending blurs.
+    let share = smoothstep(0.3, 0.7, steps - whole);
+    if share <= 0.0 {
+        return layer_at(kind, here + picture_shift(whole), dx, dy);
+    }
+    if share >= 1.0 {
+        return layer_at(kind, here + picture_shift(whole + 1.0), dx, dy);
+    }
+    let one = layer_at(kind, here + picture_shift(whole), dx, dy);
+    let other = layer_at(kind, here + picture_shift(whole + 1.0), dx, dy);
+    return Ground(mix(one.colour, other.colour, share), mix(one.bump, other.bump, share));
+}
+
+// A layer's colour and bump. `dx` and `dy` are how `at` changes across the
+// screen, given as this is called from branches.
+fn layer_at(kind: i32, at: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>) -> Ground {
+    let colour = textureSampleGrad(ground_layers, ground_sampler, at, kind, dx, dy);
+    let relief = textureSampleGrad(
+        ground_layers, ground_sampler, at, kind + GROUND_KINDS, dx, dy,
+    );
+    // Stored as plain numbers in an sRGB array: undone.
+    let bump = pow(relief.rgb, vec3<f32>(1.0 / GAMMA)) * 2.0 - 1.0;
+    return Ground(colour.rgb, bump);
 }
 
 fn ground_at(at: vec3<f32>, uv: vec2<f32>, plain: bool) -> Ground {
@@ -158,32 +205,42 @@ fn ground_at(at: vec3<f32>, uv: vec2<f32>, plain: bool) -> Ground {
     let first = floor(moved);
     let t = moved - first;
     let s = t * t * (3.0 - 2.0 * t);
-    let last = max(mask.levels.y - 1.0, 0.0);
-    var ground = Ground(vec3<f32>(0.0), vec3<f32>(0.0));
+    var kinds: array<i32, 4>;
+    var weights: array<f32, 4>;
     for (var corner = 0; corner < 4; corner++) {
         let offset = vec2<i32>(corner % 2, corner / 2);
         let weight = mix(1.0 - s.x, s.x, f32(offset.x)) * mix(1.0 - s.y, s.y, f32(offset.y));
         let kind = ground_kind(vec2<i32>(first) + offset);
-        let scale = 1.0 / max(ground_repeat(kind), 1.0);
-        let here = uv * scale;
-        var colour: vec4<f32>;
-        var relief: vec4<f32>;
-        if plain {
-            colour = textureSampleLevel(ground_layers, ground_sampler, here, kind, last);
-            relief = vec4<f32>(0.5, 0.5, 1.0, 1.0);
-        } else {
-            colour = textureSampleGrad(
-                ground_layers, ground_sampler, here, kind, across * scale, down * scale,
-            );
-            relief = textureSampleGrad(
-                ground_layers, ground_sampler, here, kind + GROUND_KINDS, across * scale,
-                down * scale,
-            );
-            // Stored as plain numbers in an sRGB array: undone.
-            relief = vec4<f32>(pow(relief.rgb, vec3<f32>(1.0 / GAMMA)), relief.a);
+        // Each kind is read once, however many of the cells are it: with the
+        // first of them.
+        var slot = corner;
+        for (var before = corner - 1; before >= 0; before--) {
+            if kinds[before] == kind {
+                slot = before;
+            }
         }
-        ground.colour += colour.rgb * weight;
-        ground.bump += (relief.xyz * 2.0 - 1.0) * weight;
+        kinds[corner] = kind;
+        weights[corner] = 0.0;
+        weights[slot] += weight;
+    }
+    let last = max(mask.levels.y - 1.0, 0.0);
+    var ground = Ground(vec3<f32>(0.0), vec3<f32>(0.0));
+    for (var corner = 0; corner < 4; corner++) {
+        if weights[corner] <= 0.0 {
+            continue;
+        }
+        if plain {
+            let middle = vec2<f32>(0.5);
+            let colour = textureSampleLevel(
+                ground_layers, ground_sampler, middle, kinds[corner], last,
+            );
+            ground.colour += colour.rgb * weights[corner];
+            ground.bump += vec3<f32>(0.0, 0.0, 1.0) * weights[corner];
+        } else {
+            let found = kind_at(kinds[corner], uv, across, down);
+            ground.colour += found.colour * weights[corner];
+            ground.bump += found.bump * weights[corner];
+        }
     }
     return ground;
 }

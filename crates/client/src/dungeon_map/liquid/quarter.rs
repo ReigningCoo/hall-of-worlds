@@ -6,7 +6,7 @@ use shared::dungeon::Level;
 use super::super::mesh::{MEMORY_SHADE, Surface, with_ambient};
 use super::super::walls::{Layer, Layers, Scene, flat_uv};
 use super::{
-    Bed, CHANNEL_HALF, FULL_DEPTH, HALF_CELL, Outline, Point, Rings, bed_at, cell_light,
+    Bank, Bed, CHANNEL_HALF, FULL_DEPTH, HALF_CELL, Outline, Point, Rings, bed_at, cell_light,
     outline_at, surfaces_near,
 };
 
@@ -20,6 +20,8 @@ pub struct Quarter<'a> {
     pub floor: Surface,
     /// Whether to draw the floor beside the liquid.
     pub with_floor: bool,
+    /// How its shore is smoothed, if it is.
+    pub bank: Option<&'a Bank>,
     /// The vertex colour at a point, before shading.
     pub colour: &'a dyn Fn(Vec3) -> Vec3,
 }
@@ -38,9 +40,15 @@ pub fn build_cell(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
             Vec3::splat(MEMORY_SHADE)
         }
     };
-    let (liquid, floor) = surfaces_near(level, (x, y));
-    for quarter in QUARTERS {
-        let Some(outline) = outline_at(level, (x, y), quarter) else {
+    let (liquid, floor) = surfaces_near(level, (x, y), scene.wilderness);
+    let outlines = QUARTERS.map(|quarter| outline_at(level, (x, y), quarter));
+    // In the middle of the water there is no shore.
+    let open = outlines
+        .iter()
+        .all(|&outline| outline == Some(Outline::Full));
+    let bank = (!open).then(|| Bank::of(level, (x, y))).flatten();
+    for (quarter, outline) in QUARTERS.into_iter().zip(outlines) {
+        let Some(outline) = outline else {
             continue;
         };
         let bed = bed_at(level, (x, y), quarter, outline);
@@ -56,6 +64,7 @@ pub fn build_cell(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
             liquid,
             floor,
             with_floor: true,
+            bank: bank.as_ref(),
             colour: &colour,
         };
         drawn.build(layers, bed);
@@ -105,11 +114,15 @@ impl Quarter<'_> {
             }
             return;
         }
+        let rings = self.outline.rings();
         let Rings {
             shore,
             liquid,
             floor,
-        } = self.outline.rings();
+        } = match self.bank {
+            Some(bank) => bank.smooth(self.quarter, rings),
+            None => rings,
+        };
         for i in 0..shore.len() - 1 {
             let water = [shore[i], shore[i + 1], liquid[i + 1], liquid[i]];
             self.surface(layers, water);

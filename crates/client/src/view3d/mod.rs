@@ -31,7 +31,7 @@ pub use scene_shown::SHADOW_VIEW_LAYER;
 use token::TokenAssets;
 pub use token::{
     AFTER_XRAYS, Aloft, ClickedToken, DIAMETER as TOKEN_DIAMETER, HoveredToken, MODEL_SCALE,
-    ModelAnchor, ModelJoint, TURN_SPEED as MODEL_TURN_SPEED, TokenFlash, TokenView, XRAY_WHITE,
+    ModelAnchor, ModelJoint, TURN_SPEED as MODEL_TURN_SPEED, TokenFlash, TokenView, XrayLight,
     XrayMaterial,
 };
 

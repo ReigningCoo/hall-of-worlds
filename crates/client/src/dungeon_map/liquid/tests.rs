@@ -81,7 +81,7 @@ fn water_runs_up_to_ice() {
         }
     }
     all_ice.set(1, 1, Cell::Grass);
-    let (_, floor) = surfaces_near(&all_ice, (0, 0));
+    let (_, floor) = surfaces_near(&all_ice, (0, 0), false);
     assert_eq!(floor, super::super::mesh::Surface::of_flat(Cell::Grass));
 }
 
@@ -169,4 +169,19 @@ fn a_wall_goes_down_only_where_liquid_touches_it() {
     assert_eq!(span(Outline::Full), Some((0.0, HALF_CELL)));
     assert_eq!(span(Outline::AlongSouth), Some((0.0, CHANNEL_HALF)));
     assert_eq!(span(Outline::Round), None);
+}
+
+/// The bed keeps its picture away from the shore, so it has no square patches.
+#[test]
+fn the_bed_is_alike_all_over() {
+    let mut level = Level::new(-9, -9, 19, 19);
+    for y in -9..=9 {
+        for x in -9..=9 {
+            level.set(x, y, Cell::Shallows);
+        }
+    }
+    let ground = super::super::mesh::Surface::Ground;
+    assert_eq!(surfaces_near(&level, (0, 0), true).1, ground);
+    level.set(4, 1, Cell::Grass);
+    assert_eq!(surfaces_near(&level, (0, 0), false).1, ground);
 }

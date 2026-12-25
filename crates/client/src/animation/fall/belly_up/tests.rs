@@ -2,22 +2,8 @@ use shared::body::Layout;
 use shared::creature::CreatureKind;
 
 use super::*;
+use crate::animation::fall::tests::posed;
 use crate::item_art::rig_of_layout_for_tests;
-
-/// Where each joint of a rig is and its bone ends, in this pose.
-fn posed(rig: &Rig, pose: &Pose) -> Vec<[Vec3; 2]> {
-    let mut places: Vec<(Vec3, Quat)> = Vec::new();
-    for (at, joint) in rig.joints.iter().enumerate() {
-        let (from, turn) = joint
-            .parent
-            .map_or((pose.lift, Quat::IDENTITY), |parent| places[parent]);
-        let place = from + turn * rig.rest_local(at);
-        places.push((place, turn * pose.turns[at]));
-    }
-    (places.iter().zip(&rig.joints))
-        .map(|((at, turn), joint)| [*at, *at + *turn * (joint.to - joint.from)])
-        .collect()
-}
 
 fn dead(kind: CreatureKind, fallen: f32) -> (Rig, Vec<[Vec3; 2]>) {
     let rig = rig_of_layout_for_tests(&Layout::of(kind).expect("a body"));

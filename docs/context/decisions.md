@@ -238,3 +238,13 @@ While someone escorted waits by the World Gate the player left the planet by, th
 ## 2026-12-25: Water and rain move at one speed
 
 The world map's water ripples at the same speed in any weather (a storm makes it rougher and greyer, not faster), and the clock moves rain and snow round by one usual fall everywhere. A speed that differs from place to place tears the pattern apart once the game has run for hours.
+
+## 2026-12-25: Looks (Claude's choices, to check, except where marked)
+
+- White edges (doors, stairs, furniture and bags behind something) dim with the light round the player (owner). Creatures' colours don't.
+- Every cloak is green wool, to the calf. A cloak has no form of its own, so what it was made from doesn't show.
+- Clouds on the world map have soft edges in place of square blocks, and figures there take some of the sky's light on their sides.
+- On Low, fog dims light but doesn't glow with it.
+- Outside, banks are drawn sloping where the water's cells go in steps. Which cells are wet is unchanged.
+- Driders and scorpion men die dropping onto their bellies.
+- Quick move, or a double click, on something on the ground puts it on when there is no room in the pack and it can be worn.

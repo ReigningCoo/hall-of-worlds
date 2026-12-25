@@ -7,7 +7,7 @@
 
 use bevy::prelude::*;
 use shared::body::{Feet, Frame, Layout, Role};
-use shared::clothing::Garment;
+use shared::clothing::{Garment, ShawlForm};
 
 use super::Fit;
 use super::sleeve_out::SleeveOut;
@@ -82,7 +82,7 @@ impl Wearer {
                             let model = super::build(form, frame, Fit::Alone);
                             skirt_hem = lowest(skirt_hem, hem_of(&model, frame).0)
                         }
-                        (Garment::Shawl(_), _) => shawl = true,
+                        (Garment::Shawl(worn), _) => shawl |= worn.form != ShawlForm::Cloak,
                         (garment, _) if !on_trunk(garment) => {}
                         (_, Some(frame)) => {
                             let model = super::build(form, frame, Fit::Alone);

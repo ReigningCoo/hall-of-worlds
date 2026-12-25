@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::Face;
 
 use super::super::Shown;
-use crate::view3d::{XRAY_WHITE, XrayMaterial};
+use crate::view3d::XrayMaterial;
 
 /// What was built, each `None` if there is nothing.
 pub struct OutlinedMeshes {
@@ -50,7 +50,7 @@ pub(in crate::dungeon_map) fn spawn_outlined(
         parent.spawn((
             OutlinedPart::Fill,
             empty(),
-            MeshMaterial3d(xray.add(XrayMaterial::fill(XRAY_WHITE))),
+            MeshMaterial3d(xray.add(XrayMaterial::white_fill())),
             NoFrustumCulling,
             NotShadowCaster,
             Visibility::Hidden,
@@ -58,7 +58,7 @@ pub(in crate::dungeon_map) fn spawn_outlined(
         parent.spawn((
             OutlinedPart::Lines,
             empty(),
-            MeshMaterial3d(xray.add(XrayMaterial::outline(XRAY_WHITE))),
+            MeshMaterial3d(xray.add(XrayMaterial::white_outline())),
             NoFrustumCulling,
             NotShadowCaster,
             Visibility::Hidden,

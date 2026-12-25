@@ -14,6 +14,10 @@
 //! 3. the outline (`OUTLINE_ORDER`), the black outline's mesh seen from the
 //!    front: it shows only round the body's fill, as a coloured outline.
 //!
+//! What isn't a creature (`white_fill`, `white_outline`: doors, stairs, bags)
+//! is white, and dims with the light round the player (owner), so it doesn't
+//! glare in the dark; `dungeon_map` hands it radiance's light (`set_light`).
+//!
 //! Where a model is in plain sight, its own front faces are exactly as far as
 //! what is drawn, so nothing of it passes (with a little depth bias to be
 //! sure); the outline's front faces are nearer than the body.
@@ -22,7 +26,8 @@ use bevy::mesh::MeshVertexBufferLayoutRef;
 use bevy::pbr::{MaterialPipeline, MaterialPipelineKey};
 use bevy::prelude::*;
 use bevy::render::render_resource::{
-    AsBindGroup, CompareFunction, RenderPipelineDescriptor, SpecializedMeshPipelineError,
+    AsBindGroup, CompareFunction, RenderPipelineDescriptor, ShaderType,
+    SpecializedMeshPipelineError,
 };
 use bevy::shader::ShaderRef;
 
@@ -48,20 +53,44 @@ pub(super) const XRAY_FIRST: f32 = -20_000.0;
 pub const AFTER_XRAYS: f32 = XRAY_FIRST / 2.0;
 
 /// The colour x-ray outlines are for anything that isn't a token.
-pub const XRAY_WHITE: Color = Color::WHITE;
+const XRAY_WHITE: Color = Color::WHITE;
+
+/// Order matches `struct Xray` in the shader. `lit`'s `x` is 1 while the
+/// colour dims with the light round the player. 32 bytes, as WebGL 2 needs a
+/// multiple of 16.
+#[derive(ShaderType, Clone, Copy, Debug, Default)]
+struct XrayParams {
+    colour: Vec4,
+    lit: Vec4,
+}
+
+/// Radiance's place picture and light, as `common::ModelRadiance` has them.
+#[derive(Clone, Debug, PartialEq)]
+pub struct XrayLight {
+    pub place: Handle<Image>,
+    pub light: Handle<Image>,
+}
 
 /// Draws what is hidden behind something, in one colour.
 #[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
 #[bind_group_data(XrayKey)]
 pub struct XrayMaterial {
     #[uniform(0)]
-    colour: LinearRgba,
+    params: XrayParams,
     /// A picture whose alpha cuts the shape out (an icon's), or none.
     #[texture(1)]
     #[sampler(2)]
     picture: Option<Handle<Image>>,
+    /// Where radiance's light lies and where the player is (`dungeon_map`'s
+    /// `ModelPlace`), and the light, while it dims with it.
+    #[texture(3, sample_type = "float", filterable = false)]
+    place: Option<Handle<Image>>,
+    #[texture(4, sample_type = "float", filterable = false)]
+    light: Option<Handle<Image>>,
     order: f32,
     writes_depth: bool,
+    /// Whether it dims with the light round the player at all.
+    dims: bool,
 }
 
 /// What the pipeline differs by.
@@ -89,6 +118,45 @@ impl XrayMaterial {
         Self::new(colour, FILL_ALPHA, None, FILL_ORDER, true)
     }
 
+    /// A hidden thing's outline that isn't a creature's: white, dimming with
+    /// the light round the player.
+    pub fn white_outline() -> Self {
+        Self {
+            dims: true,
+            ..Self::outline(XRAY_WHITE)
+        }
+    }
+
+    /// Its body, faintly, the same.
+    pub fn white_fill() -> Self {
+        Self {
+            dims: true,
+            ..Self::fill(XRAY_WHITE)
+        }
+    }
+
+    /// Whether `set_light` would change it.
+    pub fn wants_light(&self, light: Option<&XrayLight>) -> bool {
+        let now = self.place.as_ref().zip(self.light.as_ref());
+        self.dims && now != light.map(|given| (&given.place, &given.light))
+    }
+
+    /// Dims it with the light round the player, or shows it whole (`None`:
+    /// the Hall of Worlds). Nothing for one that never dims.
+    pub fn set_light(&mut self, light: Option<&XrayLight>) {
+        if !self.dims {
+            return;
+        }
+        self.params.lit.x = if light.is_some() { 1.0 } else { 0.0 };
+        self.place = light.map(|given| given.place.clone());
+        self.light = light.map(|given| given.light.clone());
+    }
+
+    /// Whether it dims with the light round the player.
+    pub fn dims(&self) -> bool {
+        self.dims
+    }
+
     /// A hidden picture's silhouette in `colour`, cut out by `picture`.
     pub fn picture(colour: Color, picture: Handle<Image>) -> Self {
         Self::new(colour, PICTURE_ALPHA, Some(picture), PICTURE_ORDER, false)
@@ -102,10 +170,16 @@ impl XrayMaterial {
         writes_depth: bool,
     ) -> Self {
         Self {
-            colour: colour.with_alpha(alpha).to_linear(),
+            params: XrayParams {
+                colour: colour.with_alpha(alpha).to_linear().to_vec4(),
+                lit: Vec4::ZERO,
+            },
             picture,
+            place: None,
+            light: None,
             order,
             writes_depth,
+            dims: false,
         }
     }
 }
@@ -149,3 +223,6 @@ impl Material for XrayMaterial {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests;

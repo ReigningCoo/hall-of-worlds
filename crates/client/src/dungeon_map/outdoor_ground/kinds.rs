@@ -3,6 +3,7 @@
 
 use shared::climate::Biome;
 
+use crate::dungeon_map::CELL_SIZE;
 use crate::dungeon_map::textures::Texture;
 use crate::surface_style::SurfaceKind;
 
@@ -98,6 +99,13 @@ impl GroundKind {
         }
     }
 
+    /// How many world units it repeats over, as the shader takes it: less than
+    /// 0 for rows, which have to line up from one repeat to the next.
+    pub fn repeat(self) -> f32 {
+        let units = self.texture().cells * CELL_SIZE;
+        if self == Self::Furrows { -units } else { units }
+    }
+
     /// Its layer in the texture array.
     pub fn layer(self) -> u8 {
         Self::ALL.iter().position(|&kind| kind == self).unwrap_or(0) as u8
@@ -135,3 +143,6 @@ impl GroundKind {
         )
     }
 }
+
+#[cfg(test)]
+mod tests;
