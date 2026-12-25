@@ -34,7 +34,8 @@ fn every_mouth_has_its_passage() {
         assert!(reach.is(8, 8), "seed {seed}: no way in");
         let cornered = |mouth: &Mouth| {
             let (x, y) = mouth.passage[0];
-            x > BOUNDS.2 && y > BOUNDS.3
+            // The west's too, out of bounds on its own side.
+            !(BOUNDS.0..=BOUNDS.2).contains(&x) && y > BOUNDS.3
         };
         assert!(!mouths.iter().any(cornered), "seed {seed}");
         let (before, _, old) = dug(seed, false);

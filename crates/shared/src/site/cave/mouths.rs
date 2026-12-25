@@ -16,7 +16,7 @@ pub(super) struct Mouth {
 /// Digs the cave mouths: outside ground on the south edge (and sometimes the
 /// east or west), as wide as the mouth, with a passage in. Returns where you
 /// arrive from the world map (the middle of the south ground) and the mouths,
-/// south first. A narrow mouth in the furthest corner would start its passage
+/// south first. A narrow mouth in a southern corner would start its passage
 /// out of `bounds` both ways, where nothing can be dug from: `clear` moves it
 /// a cell in (not for caves saved from before, `CORNERED_CAVE_VERSION`).
 pub(super) fn dig_mouths(
