@@ -70,7 +70,10 @@ pub(super) fn let_in(
             Ok(account) => (account.guest, account.discord),
             Err(error) => return client.refuse_for_saves(&error),
         };
+        // One given for a time, and now over, lets nobody in.
+        accounts.roles.held(id, guest, now());
         let follows = !guest && accounts.roles.follows_discord(id);
+        let must_link = !guest && !accounts.roles.in_without_discord(id);
         client.discord.user = user.filter(|_| !guest);
         match user {
             Some(user) if follows => {
@@ -79,12 +82,12 @@ pub(super) fn let_in(
                 logins.ask_member(user);
                 return true;
             }
-            None if follows && !client.makes_characters => {
+            None if must_link && !client.makes_characters => {
                 client.link.send(&ServerMessage::Refused(LINK_FIRST.into()));
                 return false;
             }
             // Told before its characters, so a client doesn't choose one at once.
-            None if follows => {
+            None if must_link => {
                 client.discord.must_link = true;
                 let told = ServerMessage::DiscordLink(DiscordLink::MustLink);
                 return client.link.send(&told)
@@ -97,13 +100,26 @@ pub(super) fn let_in(
 }
 
 /// Starts checking a client's newly linked Discord user, as for one logged in.
-pub(super) fn check_linked(client: &mut Client, user: u64, logins: &Logins) {
-    if logins.requires_member() {
-        client.discord.must_link = false;
-        client.discord.user = Some(user);
-        client.discord.asked = now();
-        logins.ask_member(user);
+/// Whether they can't play until the answer, when they are told it is linked
+/// (`now_linked`).
+pub(super) fn check_linked(client: &mut Client, user: u64, logins: &Logins) -> bool {
+    if !logins.requires_member() {
+        return false;
     }
+    client.discord.user = Some(user);
+    client.discord.asked = now();
+    logins.ask_member(user);
+    client.discord.must_link
+}
+
+/// Lets a client who had to link Discord play, now that the bot has answered.
+/// `false` if the client has gone.
+fn now_linked(client: &mut Client) -> bool {
+    if !std::mem::take(&mut client.discord.must_link) {
+        return true;
+    }
+    let told = ServerMessage::DiscordLink(DiscordLink::Linked);
+    client.link.send(&told)
 }
 
 /// Takes the bot's answers, and asks again about everyone due.
@@ -164,12 +180,12 @@ fn take_answer(
             warn!("Account {} couldn't be checked on Discord: {reason}", id.0);
             return match waiting {
                 Some((id, how)) => in_now(client, id, &how, accounts, world, options, logins),
-                None => true,
+                None => now_linked(client),
             };
         }
         Membership::Refused(reason) => {
             error!("{reason}");
-            if waiting.is_none() {
+            if waiting.is_none() && !client.discord.must_link {
                 return true;
             }
             info!("Account {} was turned away: Discord can't be checked", id.0);
@@ -189,7 +205,7 @@ fn take_answer(
     }
     match waiting {
         Some((id, how)) => in_now(client, id, &how, accounts, world, options, logins),
-        None => true,
+        None => now_linked(client),
     }
 }
 

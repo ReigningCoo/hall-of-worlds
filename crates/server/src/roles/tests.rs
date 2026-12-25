@@ -266,3 +266,27 @@ fn old_debug_tools_permissions_become_each_tool() {
     let rewritten = fs::read_to_string(folder.0.join("roles.ron")).unwrap();
     assert!(!rewritten.contains("DebugTools") && rewritten.contains("Debug(GiveItem)"));
 }
+
+#[test]
+fn whatever_is_in_a_reason_the_audit_log_gets_one_line() {
+    let folder = TestFolder::new();
+    let mut roles = Roles::open(&folder.0, 0).unwrap();
+    let long = format!("spam\nand\u{2028}more {}", "x".repeat(5000));
+    let role = RoleId::new(MODERATOR);
+    let change = Change {
+        to: &role,
+        until: None,
+        reason: &long,
+    };
+    let before = fs::read_to_string(folder.0.join("audit.log")).unwrap_or_default();
+    roles
+        .set_role(Actor::Server, account(1), false, change, 1000)
+        .unwrap();
+    let after = fs::read_to_string(folder.0.join("audit.log")).unwrap();
+    assert_eq!(after.lines().count(), before.lines().count() + 1);
+    let line = after.lines().last().unwrap();
+    assert!(line.contains("spam and more x"), "{line}");
+    assert!(line.chars().count() < 1100);
+    assert_eq!(reason(" a\nb "), "a b");
+    assert_eq!(reason(&long).chars().count(), 200);
+}

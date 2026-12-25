@@ -136,7 +136,7 @@ The data folder holds the server's clocks, a folder for each world (its settings
 
 - **RON files,** because people can read and mend them, and new fields with defaults keep old saves loading. One file per site and character, so saving one doesn't rewrite the rest.
 - **Characters belong to the server, not to a world,** as they move between worlds. Their file says which world they are in and what they know of each.
-- **What has changed is saved every 5 seconds,** and when a player leaves or the game pauses. The server's clocks are saved every 10 seconds, and everything on stopping.
+- **What has changed is saved every 5 seconds,** and at once when a player leaves, two trade, someone hires or clears a camp, or the game pauses. The server's clocks are saved every 10 seconds, and everything on stopping.
 - **A save thread does the writing,** so a slow disk doesn't hold up a tick. It keeps the latest version of each save until it has really been written, retrying after failures, and loads look there first. Stopping waits up to 8 seconds, under the 10 Docker allows.
 - **Broken and unreachable are different.** A save that was read and makes no sense is set aside and started again. One that can't be reached is left alone and the player refused, or a locked file would mean a blank character saved over a good one.
 - **The game hands over whole save structs** and never knows how they are stored, so another way of storing them can be added.

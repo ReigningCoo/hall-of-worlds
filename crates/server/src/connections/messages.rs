@@ -74,6 +74,8 @@ pub(crate) fn handle_messages(
         }
         let world = clients[i].world;
         put_out_of_forgotten_sites(clients, i, worlds.of(world));
+        // Before anyone's next save.
+        super::leaving::drop_deleted(clients, &mut worlds, accounts);
     }
     sites::close_empty_inns(clients, &mut worlds);
     super::cast::run_casts(clients, &mut worlds);

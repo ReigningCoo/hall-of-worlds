@@ -30,6 +30,7 @@ pub(super) fn settle(clients: &mut [Client], world: &mut ServerWorld, i: usize, 
     let tick = world.action_clock.ticks();
     match settled {
         Ok(()) => {
+            world.save_soon = true;
             for k in std::iter::once(i).chain(j) {
                 let client = &mut clients[k];
                 client.update_speed(tick);

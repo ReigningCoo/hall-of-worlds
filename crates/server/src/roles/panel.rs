@@ -3,6 +3,7 @@
 
 use std::fs;
 
+use shared::chat::clean;
 use shared::role::{RoleBadge, RoleId};
 
 use super::Roles;
@@ -31,8 +32,9 @@ impl Roles {
         title: Option<&str>,
         now: u64,
     ) -> Result<(), String> {
-        let name = name.trim();
-        let title = title.map(str::trim).filter(|title| !title.is_empty());
+        let name = clean(name);
+        let title = title.map(clean).filter(|title| !title.is_empty());
+        let (name, title) = (name.as_str(), title.as_deref());
         let fits = |words: &str| (1..=MOST).contains(&words.chars().count());
         if !fits(name) || title.is_some_and(|title| !fits(title)) {
             return Err(format!("names and titles are 1 to {MOST} characters"));

@@ -51,6 +51,8 @@ pub(super) fn clear(world: &mut ServerWorld, chunk: ChunkPos) {
     if world.quests.cleared_camps.insert(chunk) {
         info!("The bandit camp in {chunk:?} is cleared");
         world.save_world();
+        // With whoever's bounty it was.
+        world.save_soon = true;
     }
 }
 

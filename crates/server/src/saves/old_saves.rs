@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
-use super::{FORMAT_FILE, SAVE_FOLDERS, read, write};
+use super::{FORMAT_FILE, LoadError, SAVE_FOLDERS, read, write};
 use crate::storage::{OLDEST_SAVE_FORMAT, SAVE_FORMAT};
 
 /// `save_format.ron`.
@@ -22,10 +22,13 @@ struct FormatSave {
 /// be mixing old saves with new.
 pub(crate) fn set_aside_old_saves(data: &Path) -> Result<(), String> {
     let file = data.join(FORMAT_FILE);
-    // One that makes no sense says nothing, the same as there being none.
-    let format = read::<FormatSave>(&file)
-        .unwrap_or(None)
-        .map(|save| save.format);
+    let format = match read::<FormatSave>(&file) {
+        Ok(save) => save.map(|save| save.format),
+        // One that makes no sense says nothing, the same as there being none.
+        Err(LoadError::Broken(_)) => None,
+        // But it may say these saves are fine: nothing is moved on a guess.
+        Err(LoadError::CantReach(problem)) => return Err(problem),
+    };
     if format.is_none_or(|format| format < OLDEST_SAVE_FORMAT) {
         let found: Vec<_> = SAVE_FOLDERS
             .iter()

@@ -196,9 +196,11 @@ fn both_locked_in_swaps_into_the_receive_boxes() {
     two.tick();
     two.lock(0);
     two.lock(1);
+    two.world.save_soon = false;
     let [first, second] = two.tick();
     assert_eq!(ended(&first), Some(TradeEnd::Exchanged));
     assert_eq!(ended(&second), Some(TradeEnd::Exchanged));
+    assert!(two.world.save_soon, "both saved together");
     for (n, gave, got) in [(0, 11, 12), (1, 12, 11)] {
         let client = two.client(n);
         assert!(client.inventory.find(Id::for_test(gave)).is_none());

@@ -122,3 +122,16 @@ fn a_sheet_saved_with_the_four_old_stats_still_loads() {
         Sheet::new(human).attributes
     );
 }
+
+#[test]
+fn a_format_that_cant_be_read_moves_nothing() {
+    let folder = old_folder();
+    set_aside_old_saves(&folder.0).unwrap();
+    fs::create_dir_all(folder.0.join("characters")).unwrap();
+    // A folder in its place can't be read as a file.
+    fs::remove_file(folder.0.join(FORMAT_FILE)).unwrap();
+    fs::create_dir_all(folder.0.join(FORMAT_FILE)).unwrap();
+    assert!(set_aside_old_saves(&folder.0).is_err());
+    assert!(folder.0.join("characters").exists());
+    assert_eq!(set_aside_folders(&folder.0).len(), 1);
+}
