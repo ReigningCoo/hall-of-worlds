@@ -285,3 +285,14 @@ The world map's water ripples at the same speed in any weather (a storm makes it
 - The menu of choices opened on a building's door, or the quest sign over it, is about that door and the ground in front of it.
 - Closing the trade window before the server has answered calls the trade off.
 - Identify picked while a spell is going waits for it to end; moving forgets it.
+
+## 2026-12-25: Settings, logging in and connecting (Claude's choices, to check)
+
+- Preferences that can't be read are kept as `client.unreadable.ron` before a change saves over them (one copy, the latest), and the game starts with the defaults.
+- A server not heard for 30 seconds, or that doesn't answer for 15 while connecting, is given up on and tried again. 30 seconds is what the server gives a client.
+- Link Discord stays while the player is linking it in the browser, to press again if the page was closed. Change User and Link Discord can also be pressed with no characters yet.
+- The game opens one page in the browser for each login or link the player asks for, and no others.
+- After a tap, the pointer goes back to the mouse as soon as the mouse is moved or clicked.
+- A Display mode or Resolution waiting for Apply stays when other Graphics settings change, and is dropped when Settings is opened again.
+- Full Screen's keys pressed for a waiting key box in Controls don't switch the window.
+- Environment variables that aren't valid text are left out.

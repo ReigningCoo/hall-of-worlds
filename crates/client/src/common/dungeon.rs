@@ -227,7 +227,8 @@ impl CurrentDungeon {
     }
 
     /// Where the player is, for the HUD, e.g. "Castle Ravenhold, floor 2 of 3",
-    /// or "Wilderness: Thornbury" in a poi set into the wilderness.
+    /// or "Wilderness: Thornbury" in a poi set into the wilderness. A basement
+    /// isn't one of the floors counted.
     pub fn describe(&self) -> String {
         let name = self.floor_name(FirstFloor(1));
         if let Some(kind) = self.in_poi.filter(|_| self.is_wilderness()) {
@@ -241,7 +242,7 @@ impl CurrentDungeon {
                 if info.kind.poi().is_some_and(|kind| !kind.is_town())
                     && info.storey(info.index) >= 0 =>
             {
-                format!("{name} of {}", info.levels)
+                format!("{name} of {}", info.levels - u32::from(info.basement))
             }
             _ => name,
         }

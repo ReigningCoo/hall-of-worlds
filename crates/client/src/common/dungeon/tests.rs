@@ -1,6 +1,9 @@
 use shared::door::{Side, Swing};
 use shared::dungeon::{Cell, Level, Sight};
 
+use shared::poi::PoiKind;
+use shared::protocol::{LevelInfo, LevelKind};
+
 use super::CurrentDungeon;
 
 /// A dungeon whose level has a closed door at (5, 5), a locked one at (6, 5)
@@ -40,4 +43,31 @@ fn doors_left_outside_the_window_are_dropped() {
     let level = &dungeon.level;
     assert_eq!(level.swing(5, 5), None);
     assert!(level.is_shut(6, 5) && level.is_locked(6, 5));
+}
+
+#[test]
+fn a_basement_is_not_counted_among_the_floors() {
+    let describe = |index, basement| {
+        let info = LevelInfo {
+            kind: LevelKind::Poi(PoiKind::Castle),
+            ruined: false,
+            building: true,
+            index,
+            levels: 4,
+            basement,
+            bounds: (0, 0, 1, 1),
+            arrival: shared::spot::Spot::default(),
+            entering_site: true,
+            place_name: None,
+            ground: Default::default(),
+        };
+        let dungeon = CurrentDungeon {
+            info: Some(info),
+            ..Default::default()
+        };
+        dungeon.describe()
+    };
+    assert_eq!(describe(2, true), "Castle, floor 3 of 3");
+    assert_eq!(describe(3, true), "Castle, basement");
+    assert_eq!(describe(3, false), "Castle, floor 4 of 4");
 }

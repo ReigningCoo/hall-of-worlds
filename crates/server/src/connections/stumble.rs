@@ -24,7 +24,8 @@ impl Client {
             return Some(to);
         };
         let from = visit.spot();
-        let gait = Gait::of(&self.sheet.skills);
+        // Floating while a Levitate lies on them, as the client has it.
+        let gait = Gait::of_sheet(&self.sheet);
         let landed = veered_move(visit.cells(), self.size(), gait, from, to, veer);
         (landed != from).then_some(landed)
     }

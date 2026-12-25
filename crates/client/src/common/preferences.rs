@@ -4,8 +4,9 @@
 //!   `HOW_PREFERENCES` says.
 //! - Web: in the browser's local storage.
 //!
-//! Anything missing or unreadable is the default, so a new field or an old file
-//! is never an error.
+//! Anything missing is the default, so a new field or an old file is never an
+//! error. If a value can't be read, all are the defaults, and what was saved
+//! is kept beside them (`store::set_aside`).
 
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -157,14 +158,11 @@ pub enum InterfaceSize {
 }
 
 impl Preferences {
-    /// As saved, or the default.
-    fn from_text(text: &str) -> Self {
-        let mut preferences: Self = ron::from_str(text).unwrap_or_else(|error| {
-            warn!("Can't read the saved preferences, so using the defaults: {error}");
-            Self::default()
-        });
+    /// As saved, or an error if any of it can't be read.
+    fn from_text(text: &str) -> Result<Self, ron::error::SpannedError> {
+        let mut preferences: Self = ron::from_str(text)?;
         preferences.online_settings.move_off_old_default();
-        preferences
+        Ok(preferences)
     }
 
     fn to_text(&self) -> String {
@@ -179,14 +177,24 @@ pub(super) fn save_preferences(preferences: Res<Preferences>) {
     }
 }
 
-/// Loads `Preferences` at start.
+/// Loads `Preferences` at start: the defaults if there are none, or if they
+/// can't be read, which are then kept aside before a change saves over them.
 pub(super) fn load_preferences() -> Preferences {
-    store::load().map_or_else(Preferences::default, |text| Preferences::from_text(&text))
+    let Some(text) = store::load() else {
+        return Preferences::default();
+    };
+    Preferences::from_text(&text).unwrap_or_else(|error| {
+        warn!("Can't read the saved preferences, so using the defaults: {error}");
+        store::set_aside();
+        Preferences::default()
+    })
 }
 
 #[cfg(target_arch = "wasm32")]
 mod store {
     const KEY: &str = "hall-of-worlds-preferences";
+    /// What couldn't be read, before it was saved over.
+    const UNREADABLE: &str = "hall-of-worlds-preferences-unreadable";
 
     fn storage() -> Option<web_sys::Storage> {
         web_sys::window()?.local_storage().ok().flatten()
@@ -201,53 +209,16 @@ mod store {
             let _ = storage.set_item(KEY, text);
         }
     }
+
+    pub(super) fn set_aside() {
+        if let (Some(storage), Some(text)) = (storage(), load()) {
+            let _ = storage.set_item(UNREADABLE, &text);
+        }
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-mod store {
-    use std::path::PathBuf;
-    use std::{env, fs, io};
-
-    use bevy::prelude::*;
-
-    /// `HOW_PREFERENCES`, or `Hall of Worlds/client/client.ron` in the user's data
-    /// folder (the app's own on Android: `server::user_data_folder`).
-    pub(in crate::common) fn path() -> Option<PathBuf> {
-        env::var_os("HOW_PREFERENCES").map(Into::into).or_else(|| {
-            server::user_data_folder().map(|folder| {
-                folder
-                    .join("Hall of Worlds")
-                    .join("client")
-                    .join("client.ron")
-            })
-        })
-    }
-
-    pub(super) fn load() -> Option<String> {
-        let path = path()?;
-        match fs::read_to_string(&path) {
-            Ok(text) => Some(text),
-            Err(error) if error.kind() == io::ErrorKind::NotFound => None,
-            Err(error) => {
-                warn!("Can't read {}: {error}", path.display());
-                None
-            }
-        }
-    }
-
-    pub(super) fn save(text: &str) {
-        let Some(path) = path() else {
-            return;
-        };
-        let written = path
-            .parent()
-            .map_or(Ok(()), fs::create_dir_all)
-            .and_then(|()| fs::write(&path, text));
-        if let Err(error) = written {
-            warn!("Can't save preferences in {}: {error}", path.display());
-        }
-    }
-}
+mod store;
 
 /// Native: where the client keeps a file of its own, such as guest tokens:
 /// beside the preferences.

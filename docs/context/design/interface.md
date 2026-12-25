@@ -73,7 +73,7 @@ Items can be written into text. They are kept as `${item:<uuid>}` for one item a
 
 ## Settings
 
-Settings are kept on the player's own device: `client.ron` in the client's data folder (`HOW_PREFERENCES` names another file), or the browser's local storage. A missing or unreadable file means the defaults. Tabs are Gameplay, Controls, Interface, Audio and Graphics.
+Settings are kept on the player's own device: `client.ron` in the client's data folder (`HOW_PREFERENCES` names another file), or the browser's local storage. A missing or unreadable file means the defaults. An unreadable one is copied aside first. Tabs are Gameplay, Controls, Interface, Audio and Graphics.
 
 - **Every on or off setting is a switch**, not a dropdown with On and Off (owner).
 - **Interface size** is Auto or 50% to 300% in steps of 25. Auto calls a 1920 × 1080 window 100% and goes by whichever of width and height is tighter. Enable Touch keeps it at 100% or more, and is always on where touch is the only input. The minimap and full map keep their share of the window instead of following this size.

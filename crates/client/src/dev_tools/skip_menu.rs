@@ -28,7 +28,7 @@ const NOT_STARTING: &[&str] = &[
 ];
 
 pub(super) fn add(app: &mut App) {
-    let names = std::env::vars().map(|(name, _)| name);
+    let names = server::environment_variables().map(|(name, _)| name);
     let skips_menu = server::option_on(VARIABLE, sets_up_start(names));
     if skips_menu {
         app.insert_resource(Session::Playing);

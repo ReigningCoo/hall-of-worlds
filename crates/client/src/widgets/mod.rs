@@ -78,7 +78,7 @@ pub use item::{
     picture_in_square, shown_at, spawn_item_cells, wear_in_slot,
 };
 pub use item_text::{ItemText, Run, StyledRun, item_text, styled_text};
-pub use key_box::{KeyBox, KeyChosen, spawn_key_box};
+pub use key_box::{KeyBox, KeyChosen, KeyWaiting, spawn_key_box};
 pub use moveable::{MoveablePanel, PanelMoved, PanelPlace, PanelResized, PanelTitleOf};
 pub use moveable::{make_resizable, roll_ends, spawn_grip_panel, spawn_moveable_panel};
 pub use new_seed_icon::spawn_new_seed_button;

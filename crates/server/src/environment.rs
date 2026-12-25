@@ -2,6 +2,7 @@
 //! refusal to run on the old variable names, yes-or-no options and secrets.
 
 use std::env;
+use std::ffi::OsString;
 
 use bevy::log::{DEFAULT_FILTER, Level, LogPlugin, warn};
 use shared::difficulty::Difficulties;
@@ -36,6 +37,17 @@ const TRUE_VALUES: [&str; 4] = ["1", "on", "true", "yes"];
 
 /// The values that turn off an option that is on by default.
 const FALSE_VALUES: [&str; 4] = ["0", "off", "no", "false"];
+
+/// Every environment variable that is text. Anyone's may have a name or value
+/// that isn't valid Unicode, which `env::vars` stops the program at: none of
+/// ours needs one, so those are left out.
+pub fn environment_variables() -> impl Iterator<Item = (String, String)> {
+    env::vars_os().filter_map(text_only)
+}
+
+fn text_only((name, value): (OsString, OsString)) -> Option<(String, String)> {
+    Some((name.into_string().ok()?, value.into_string().ok()?))
+}
 
 /// Whether a yes-or-no option is on. Only the values that change it count, in
 /// any case; anything else, or not being set, leaves `default`.

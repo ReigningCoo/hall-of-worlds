@@ -101,22 +101,30 @@ fn preferences_read_back_as_saved() {
             controls
         },
     };
-    assert_eq!(Preferences::from_text(&preferences.to_text()), preferences);
+    assert_eq!(
+        Preferences::from_text(&preferences.to_text()).unwrap(),
+        preferences
+    );
 }
 
 #[test]
-fn unreadable_or_unknown_preferences_are_the_defaults() {
-    assert_eq!(Preferences::from_text("not ron"), Preferences::default());
+fn unknown_preferences_are_left_out_and_unreadable_ones_told() {
+    assert!(Preferences::from_text("not ron").is_err());
+    // A choice only a newer game has.
+    assert!(Preferences::from_text("(touch: true, interface_size: Huge)").is_err());
     let later = "(item_pictures: Some(\"Gems\"), something_new: 3)";
     assert_eq!(
-        Preferences::from_text(later).item_pictures.as_deref(),
+        Preferences::from_text(later)
+            .unwrap()
+            .item_pictures
+            .as_deref(),
         Some("Gems")
     );
 }
 
 #[test]
 fn server_options_saved_on_the_old_default_port_take_the_new_one() {
-    let preferences = Preferences::from_text("(online_settings: (port: 8081))");
+    let preferences = Preferences::from_text("(online_settings: (port: 8081))").unwrap();
     assert_eq!(
         preferences.online_settings.port,
         shared::protocol::DEFAULT_PORT

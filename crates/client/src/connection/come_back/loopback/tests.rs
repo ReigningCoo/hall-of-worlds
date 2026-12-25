@@ -77,8 +77,8 @@ fn anything_else_is_turned_away_and_it_goes_on_listening() {
     }
     let post = format!("POST {} HTTP/1.1\r\n\r\n", good());
     assert!(ask(port, &post).starts_with("HTTP/1.1 404"));
-    // Too long: not read to its end.
-    let long = format!("GET {} HTTP/1.1\r\nX: {}", good(), "x".repeat(8000));
+    // Too long a first line: not read to its end.
+    let long = format!("GET {}&x={} HTTP/1.1\r\n\r\n", good(), "x".repeat(8000));
     assert!(!ask(port, &long).contains("200"));
     assert!(way.receipt().is_none());
     assert!(get(port, &good()).starts_with("HTTP/1.1 200"));
@@ -107,4 +107,12 @@ fn giving_up_closes_the_listener() {
     let (way, port) = waiting();
     drop(way);
     assert!(closes(port));
+}
+
+#[test]
+fn a_browser_with_many_cookies_is_answered() {
+    let (_way, port) = waiting();
+    let cookies = "x".repeat(20_000);
+    let request = format!("GET {} HTTP/1.1\r\nCookie: {cookies}\r\n\r\n", good());
+    assert!(ask(port, &request).starts_with("HTTP/1.1 200"));
 }

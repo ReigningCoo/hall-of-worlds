@@ -76,6 +76,8 @@ struct Tracker {
     landed: Option<f32>,
     /// Where the last tap was, and when.
     last_tap: Option<(Vec2, f32)>,
+    /// Where the mouse was last frame.
+    cursor: Option<Vec2>,
     /// A tap's click is being held down, until the next frame.
     clicking: bool,
 }
@@ -146,6 +148,15 @@ impl Tracker {
             }
             _ => None,
         }
+    }
+
+    /// Forgets the last tap once the mouse is used, `clicked` or moved, so it
+    /// points where it is. Call it before `tapped_point`.
+    fn follow_mouse(&mut self, cursor: Option<Vec2>, clicked: bool) {
+        if cursor.is_some() && (clicked || cursor != self.cursor) {
+            self.last_tap = None;
+        }
+        self.cursor = cursor;
     }
 
     /// What was just tapped, for a while, unless a finger is down again.
@@ -233,6 +244,8 @@ fn read_touches(
     mut tracker: Local<Tracker>,
     time: Res<Time<Real>>,
 ) {
+    // (Not the last tap's own click.)
+    let clicked = !tracker.clicking && mouse.get_just_pressed().next().is_some();
     if tracker.clicking {
         mouse.release(MouseButton::Left);
         tracker.clicking = false;
@@ -248,15 +261,14 @@ fn read_touches(
         mouse.press(MouseButton::Left);
         tracker.clicking = true;
     }
+    let cursor = window.cursor_position();
+    tracker.follow_mouse(cursor, clicked);
     let tapped = tracker.tapped_point(
         reading.position.filter(|_| reading.tap),
         !down.is_empty(),
         now,
     );
-    pointer.0 = reading
-        .position
-        .or(tapped)
-        .or_else(|| window.cursor_position());
+    pointer.0 = reading.position.or(tapped).or(cursor);
     ui_pointer.0 = pointer.0.map(|at| in_interface(at, &ui_scale));
     *gesture = TouchGesture {
         tap: reading.tap,

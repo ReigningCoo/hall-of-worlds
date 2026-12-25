@@ -35,22 +35,32 @@ use phone::Way;
 /// The login (or Discord link) under way in the player's browser, if any:
 /// dropping it stops waiting for it.
 #[derive(Resource, Default)]
-pub(super) struct ComingBack(Option<Way>);
+pub(super) struct ComingBack {
+    way: Option<Way>,
+    /// How many logins the server was asked for and hasn't sent the page of:
+    /// it may open one page for each, and no others.
+    pages_due: u32,
+}
 
 impl ComingBack {
     /// Gets ready for a new login, in place of any other: how the server is
     /// to send it back. An error says why it can't.
     pub(super) fn begin(&mut self) -> Result<ComeBack, String> {
-        self.0 = None;
+        self.way = None;
         let (way, back) = Way::open()?;
-        self.0 = Some(way);
+        self.way = Some(way);
+        self.pages_due += 1;
         Ok(back)
     }
 
     /// The server gave the login this state: only a receipt with it is taken.
-    /// `false` if no login is wanted any more.
+    /// `false` if no login is wanted any more, or none was asked for.
     pub(super) fn expect(&mut self, state: &str) -> bool {
-        let Some(way) = &mut self.0 else {
+        let Some(left) = self.pages_due.checked_sub(1) else {
+            return false;
+        };
+        self.pages_due = left;
+        let Some(way) = &mut self.way else {
             return false;
         };
         way.expect(state);
@@ -59,15 +69,18 @@ impl ComingBack {
 
     /// The login is over, or given up on.
     pub(super) fn stop(&mut self) {
-        self.0 = None;
+        self.way = None;
     }
 }
 
 /// Finishes the login under way once its receipt is here.
 pub(super) fn finish_login(connection: Res<ServerConnection>, mut coming: ResMut<ComingBack>) {
-    let Some(receipt) = coming.0.as_ref().and_then(Way::receipt) else {
+    let Some(receipt) = coming.way.as_ref().and_then(Way::receipt) else {
         return;
     };
     coming.stop();
     connection.link.send(&ClientMessage::FinishLogin(receipt));
 }
+
+#[cfg(all(test, desktop))]
+mod tests;
