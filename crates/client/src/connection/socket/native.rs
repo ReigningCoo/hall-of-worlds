@@ -4,6 +4,7 @@ use shared::protocol::ClientLink;
 
 use super::super::ping::LatestPong;
 use super::super::ping::Pinger;
+use super::super::silence::{SILENT_AFTER, Silence};
 
 /// Native: a link carried over a WebSocket by a thread of its own, and where
 /// the answers to its pings go. The thread ends (and the link reports `Closed`)
@@ -28,6 +29,8 @@ pub(in crate::connection) fn open(
 
     // How long hanging up waits for the last messages to go.
     const LAST_WORDS: Duration = Duration::from_secs(1);
+    // How long connecting may take, and then each answer while setting up.
+    const SET_UP_WITHIN: Duration = Duration::from_secs(15);
 
     let (link, wire) = shared::protocol::wired();
     let (to_link, from_link) = wire.into_parts();
@@ -65,7 +68,7 @@ pub(in crate::connection) fn open(
                 bevy::log::warn!("{url} isn't secure: use wss:// unless a VPN protects it");
                 None
             };
-            let stream = match TcpStream::connect((host.as_str(), port)) {
+            let stream = match super::super::reach::reach(&host, port, SET_UP_WITHIN) {
                 Ok(stream) => stream,
                 Err(error) => {
                     bevy::log::info!("Can't connect to {url}: {error}");
@@ -73,6 +76,10 @@ pub(in crate::connection) fn open(
                 }
             };
             let _ = stream.set_nodelay(true);
+            // A server that takes the connection and says nothing more is
+            // given up on (and `connect` tries again).
+            let _ = stream.set_read_timeout(Some(SET_UP_WITHIN));
+            let _ = stream.set_write_timeout(Some(SET_UP_WITHIN));
             let mut socket = match client_tls_with_config(request, stream, None, connector) {
                 Ok((socket, _)) => socket,
                 Err(HandshakeError::Failure(tungstenite::Error::Http(response)))
@@ -97,11 +104,15 @@ pub(in crate::connection) fn open(
                 bevy::log::warn!("Can't use the connection to the server");
                 return;
             };
+            // From here `carry` never waits, and notices silence itself.
+            let _ = tcp.set_read_timeout(None);
+            let _ = tcp.set_write_timeout(None);
             if let Err(error) = tcp.set_nonblocking(true) {
                 bevy::log::warn!("Can't use the connection to the server: {error}");
                 return;
             }
-            let ended = carry(&mut socket, &from_link, &to_link, &pinger);
+            let silence = Silence::new(SILENT_AFTER);
+            let ended = carry(&mut socket, &from_link, &to_link, &pinger, silence);
             bevy::log::info!("The connection to the server ended: {ended}");
             if matches!(ended, Ended::HungUp) {
                 // What is still waiting goes first, but not for long.

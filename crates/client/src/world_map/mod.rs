@@ -35,6 +35,7 @@ mod bolts;
 mod chunks;
 mod click;
 mod fab;
+mod figure_light;
 mod forget;
 mod gate_picture;
 mod gate_view;
@@ -87,6 +88,7 @@ impl Plugin for WorldMapPlugin {
             .init_resource::<chunks::TerrainChunks>()
             .init_resource::<SpawnedPois>()
             .init_resource::<gates::SpawnedGates>()
+            .init_resource::<gates::GateMeshes>()
             .init_resource::<marks::SpawnedMarks>()
             .init_resource::<mark_disc::MarkDiscs>()
             .init_resource::<PoiMeshes>()
@@ -116,6 +118,7 @@ impl Plugin for WorldMapPlugin {
                 OnExit(GameView::WorldMap),
                 (
                     hide_scene,
+                    figure_light::unlight_figures,
                     pois::despawn_all,
                     gates::despawn_gates,
                     marks::despawn_marks,
@@ -135,6 +138,7 @@ impl Plugin for WorldMapPlugin {
                     (update_terrain, chunks::update_chunks).chain(),
                     sky::update,
                     lights::update,
+                    figure_light::light_figures.after(map_sky::update),
                     pois::spawn_nearby,
                     gates::spawn_gates,
                     marks::sync_marks,

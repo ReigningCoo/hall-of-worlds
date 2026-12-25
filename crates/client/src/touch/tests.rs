@@ -237,3 +237,54 @@ fn only_a_finger_staying_still_is_holding() {
     tracker.read(&slid, &[], false);
     assert_eq!(tracker.still_at(&slid, 2.0), None);
 }
+
+/// Puts the mouse at `at` in the window.
+fn point(app: &mut App, at: Vec2) {
+    let world = app.world_mut();
+    let mut windows = world.query_filtered::<&mut Window, With<PrimaryWindow>>();
+    let mut window = windows.single_mut(world).expect("a window");
+    window.set_cursor_position(Some(at));
+}
+
+fn pointer(app: &App) -> Option<Vec2> {
+    app.world().resource::<PointerPosition>().0
+}
+
+/// An app with the mouse resting at `mouse`, just after a tap at `tap`.
+fn tapped_beside_a_mouse(mouse: Vec2, tap: Vec2) -> App {
+    let mut app = app();
+    // As the input systems do before each frame's touches are read.
+    app.add_systems(First, |mut mouse: ResMut<ButtonInput<MouseButton>>| {
+        mouse.clear();
+    });
+    point(&mut app, mouse);
+    app.update();
+    send(&mut app, TouchPhase::Started, 1, tap);
+    app.update();
+    send(&mut app, TouchPhase::Ended, 1, tap);
+    app.update();
+    app.update();
+    assert_eq!(pointer(&app), Some(tap), "the mouse hasn't been used");
+    app
+}
+
+#[test]
+fn a_mouse_moved_after_a_tap_points_where_it_is() {
+    let mut app = tapped_beside_a_mouse(Vec2::new(200.0, 100.0), Vec2::new(40.0, 30.0));
+    let moved = Vec2::new(210.0, 100.0);
+    point(&mut app, moved);
+    app.update();
+    assert_eq!(pointer(&app), Some(moved));
+}
+
+#[test]
+fn a_mouse_clicked_after_a_tap_clicks_where_it_is() {
+    let resting = Vec2::new(200.0, 100.0);
+    let mut app = tapped_beside_a_mouse(resting, Vec2::new(40.0, 30.0));
+    // Pressed after `First`'s clearing, as by the input systems.
+    app.add_systems(PreUpdate, |mut mouse: ResMut<ButtonInput<MouseButton>>| {
+        mouse.press(MouseButton::Left)
+    });
+    app.update();
+    assert_eq!(pointer(&app), Some(resting));
+}

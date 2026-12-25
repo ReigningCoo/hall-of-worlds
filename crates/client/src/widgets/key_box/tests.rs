@@ -74,3 +74,39 @@ fn a_box_says_what_it_waits_for() {
     assert_eq!(words(&key_box, Some(&waiting)), "Shift + …");
     assert_eq!(words(&KeyBox::default(), None), "");
 }
+
+#[test]
+fn going_to_another_window_binds_nothing() {
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy::input::ButtonState as KeyState;
+    use bevy::input::keyboard::{Key, KeyboardFocusLost, KeyboardInput};
+
+    let mut world = World::new();
+    world.init_resource::<super::super::text_box::PressedThisFrame>();
+    world.init_resource::<super::super::TextFocus>();
+    world.init_resource::<ButtonInput<KeyCode>>();
+    world.init_resource::<Messages<super::super::ButtonPressed>>();
+    world.init_resource::<Messages<KeyboardInput>>();
+    world.init_resource::<Messages<KeyboardFocusLost>>();
+    world.init_resource::<Messages<KeyChosen>>();
+    let key_box = world
+        .spawn((KeyBox::default(), super::super::ButtonState::Normal))
+        .id();
+    let mut waiting = KeyWaiting::default();
+    waiting.start(key_box, Mods::NONE);
+    waiting.step(KeyCode::AltLeft, true);
+    world.insert_resource(waiting);
+    // Alt+Tab: Alt is let go of as the window loses the keyboard.
+    world.write_message(KeyboardInput {
+        key_code: KeyCode::AltLeft,
+        logical_key: Key::Alt,
+        state: KeyState::Released,
+        text: None,
+        repeat: false,
+        window: Entity::PLACEHOLDER,
+    });
+    world.write_message(KeyboardFocusLost);
+    world.run_system_once(take_keys).unwrap();
+    assert!(world.resource::<KeyWaiting>().entity.is_none());
+    assert!(world.resource::<Messages<KeyChosen>>().is_empty());
+}

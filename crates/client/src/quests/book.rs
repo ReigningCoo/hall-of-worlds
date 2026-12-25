@@ -24,6 +24,9 @@ pub struct QuestBook {
     /// The quests whose escortee is with them (`QuestNews::Escort`): their
     /// way is home now, not where they were found.
     pub escorting: Vec<QuestId>,
+    /// The quests whose escortee stayed behind as the player left the planet,
+    /// and the world map point they wait at, by a World Gate.
+    pub at_gates: BTreeMap<QuestId, (i64, i64)>,
 }
 
 /// The signs over the quest bosses in sight, by mob (`QuestNews::Bosses`).
@@ -66,8 +69,8 @@ pub fn done_steps(entry: &LogEntry) -> Vec<bool> {
         .collect()
 }
 
-/// The markers over the doors of the town the player is in (or was last in):
-/// by building.
+/// The markers over the doors of the town the player is in, by building; none
+/// once they have left it (`town` is still the last).
 #[derive(Resource, Default)]
 pub struct DoorMarkers {
     pub town: Option<ChunkPos>,

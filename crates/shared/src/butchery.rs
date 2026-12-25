@@ -33,6 +33,13 @@ pub const CORPSE_LASTS_SECONDS: u64 = 60 * 60;
 /// had, in real seconds, before it is only a bag (combat feedback plan PR 6).
 pub const BODY_LASTS_SECONDS: u64 = 60;
 
+/// Whether a kind is an animal with nothing to butcher (an eagle, a giant
+/// ant): its body lies bare for `BODY_LASTS_SECONDS`, rather than nothing being
+/// left where it fell. A person's body is only there for what they had.
+pub fn lies_bare(kind: crate::creature::CreatureKind) -> bool {
+    !crate::story::is_people(kind) && crate::livestock::Carcass::of_kind(kind).is_none()
+}
+
 /// Butchery practice for one part taken (as picking's Foraging).
 pub const TAKE_PRACTICE: u32 = 8;
 

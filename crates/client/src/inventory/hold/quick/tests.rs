@@ -203,3 +203,52 @@ fn a_belt_bag_goes_on_the_belt_or_moves_as_usual() {
         .unwrap();
     assert_eq!(aim, Target::Drop { allowed: true });
 }
+
+#[test]
+fn from_the_ground_onto_the_body_with_no_room_in_the_pack() {
+    let mut inventory = Inventory::default();
+    let full = (100..2000).any(|n| {
+        let stone = Item::new(id(n), ItemKind::Stone);
+        let ids = &mut shared::id::stand_ins();
+        inventory.give(stone, StackLimits::NONE, ids).is_err()
+    });
+    assert!(full);
+    let quick = |kind| {
+        let from = QuickFrom::Ground(Box::new(Item::new(id(9), kind)));
+        quick_target(&inventory, &from, &[], LIMITS, (true, false)).unwrap()
+    };
+    let (held, aim) = quick(ItemKind::Ring).unwrap();
+    let at = WearAt::Usual;
+    assert_eq!(held.id, id(9));
+    assert_eq!(aim, Target::Body { allowed: true, at });
+    // What can't be worn is refused as it was.
+    let why = QuickRefused::Move(MoveRefused::NoRoom);
+    assert_eq!(quick(ItemKind::Key).unwrap_err(), why);
+}
+
+#[test]
+fn out_of_a_chest_into_the_own_grid_and_into_an_open_one() {
+    let chest = Benches::id_of((3, 4), false);
+    let inventory = carrying(&[ItemKind::Stone, ItemKind::Key]);
+    let out_of = |kind| {
+        let from = QuickFrom::stock(chest, &Item::new(id(9), kind));
+        assert!(matches!(from, QuickFrom::Bench { with, .. } if with == chest));
+        quick_target(&inventory, &from, &[chest], LIMITS, (true, false))
+            .unwrap()
+            .unwrap()
+    };
+    // Onto a stack first, else in a free place.
+    let onto_the_key = Target::Stack {
+        onto: id(2),
+        allowed: true,
+    };
+    assert_eq!(out_of(ItemKind::Key).1, onto_the_key);
+    let (held, aim) = out_of(ItemKind::Ring);
+    assert!(super::super::drop_move(&inventory, held, aim).is_some());
+    // Something carried goes into it while it is open, and on the ground after.
+    let from = QuickFrom::Carried(id(2));
+    let quick = |open: &[Id]| quick_target(&inventory, &from, open, LIMITS, (true, false));
+    assert_eq!(quick(&[chest]).unwrap().unwrap().1, Target::Someone(chest));
+    let ground = Target::Drop { allowed: true };
+    assert_eq!(quick(&[]).unwrap().unwrap().1, ground);
+}

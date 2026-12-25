@@ -4,10 +4,10 @@ use bevy::prelude::*;
 
 use super::super::fullscreen::layer_z;
 use super::super::text_box::{TextBox, spawn_text_box};
-use super::super::{PANEL_EDGE, Pressable, panel};
+use super::super::{Pressable, panel};
 use super::{
-    Dropdown, FONT, GAP, LEAST_WIDTH, LIST_LAYER, List, ListBacking, ListRows, ROW, ROWS,
-    SEARCH_HEIGHT, list_corner,
+    Dropdown, FONT, GAP, LEAST_WIDTH, LIST_LAYER, List, ListBacking, ListRows, PANEL_EDGE,
+    SEARCH_HEIGHT, list_corner, rows_that_fit,
 };
 use crate::dom::{Opaque, OwnPointer};
 
@@ -24,8 +24,7 @@ pub(super) fn spawn_list(
     } else {
         0.0
     };
-    let rows = of.options.len().clamp(1, ROWS) as f32;
-    let height = search_room + rows * (ROW + GAP) + 2.0 * PANEL_EDGE + GAP;
+    let (rows, height) = rows_that_fit(of.options.len(), search_room, window.y);
     let corner = list_corner(place, height, width, window);
     let backing = commands
         .spawn((
@@ -90,6 +89,7 @@ pub(super) fn spawn_list(
         filter: String::new(),
         highlight: None,
         first: 0,
+        rows,
         dragged: 0.0,
         drawn: None,
     }

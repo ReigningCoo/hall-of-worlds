@@ -3,13 +3,14 @@
 //! be run.
 
 use bevy::prelude::*;
-use shared::alchemy::{CERTAIN, Form, OrderRefused, Planned, Product, Refused, Seen, new_mixture};
+use shared::alchemy::{Form, OrderRefused, Planned, Product, Refused, Seen, new_mixture};
 use shared::brewing::stat_row;
 use shared::id::Id;
 use shared::item::{Item, ItemKind, Quality};
 use shared::item_form::ItemForm;
 use shared::potion::{BottleForm, Contents, Dose, Liquid, Water};
 
+pub(super) use crate::craft_panel::chance_words;
 use crate::widgets::row_rgb;
 
 /// What one run makes, as an item to show at its least quality.
@@ -94,16 +95,6 @@ pub(super) fn product_name(planned: &Planned) -> String {
         }
         Product::Ink { bottles: 1 } => format!("A {quality:?} Ink, at least"),
         Product::Ink { bottles } => format!("{bottles} {quality:?} bottles of Ink, at least"),
-    }
-}
-
-/// "Chance 100%", "Chance 12.5%".
-pub(super) fn chance_words(chance: u32) -> String {
-    let whole = chance / (CERTAIN / 100);
-    let tenths = chance % (CERTAIN / 100) / (CERTAIN / 1000);
-    match tenths {
-        0 => format!("Chance {whole}%"),
-        tenths => format!("Chance {whole}.{tenths}%"),
     }
 }
 

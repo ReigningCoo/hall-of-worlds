@@ -11,6 +11,7 @@
 
 mod about;
 mod book;
+mod chance;
 mod draft_book;
 mod draft_extras;
 mod draft_writer;
@@ -19,6 +20,7 @@ mod follow;
 #[cfg(test)]
 mod follow_tests;
 mod footwear_value;
+mod front;
 mod garment_options;
 mod ghost;
 mod inputs;
@@ -45,6 +47,7 @@ use bevy::prelude::*;
 
 pub use about::tool_tip;
 pub use book::{BookPress, BookRow, book_press, show_asking, show_book};
+pub use chance::{chance_words, percent};
 pub use draft_book::{beyond_words, draft_entries, draft_item, draft_row};
 pub use draft_writer::{DraftPress, DraftWriter, draft_press, show_draft_writer, write_ask};
 pub use follow::RunNews;
@@ -80,7 +83,8 @@ impl Plugin for CraftPanelPlugin {
         app.init_resource::<Workers>()
             .forget_on::<OtherCharacter, Workers>()
             .add_plugins(UiMaterialPlugin::<octagon::OctagonMaterial>::default())
-            .add_systems(PostUpdate, octagon::give_octagons);
+            .add_systems(PostUpdate, octagon::give_octagons)
+            .add_systems(Update, front::come_in_front);
     }
 }
 

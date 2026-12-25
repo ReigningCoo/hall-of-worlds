@@ -2,7 +2,8 @@
 //! Selling and Buying boxes at once, nothing changing hands, by one ask the
 //! server never refuses (`TradeAsk::Clear`, owner 2026-12-17: nothing has
 //! left the inventory, so only the marks go). With a character it takes back
-//! the own side and unlocks it.
+//! the own side and unlocks it; with one's own hireling, what is asked of it
+//! too.
 
 use bevy::prelude::*;
 use shared::protocol::{ClientMessage, TradeAsk};
@@ -14,10 +15,13 @@ use crate::dom::{Dom, UiEvent, UiValue};
 use crate::widgets::UiId;
 
 /// Whether there is anything of one's own to cancel: something sold, offered
-/// or bought, or one's side locked in.
+/// or bought (of one's own hireling too), or one's side locked in.
 pub(super) fn cancellable(trading: &Trading) -> bool {
     match &trading.between {
-        Some(between) => between.mine.locked || !between.mine.offers.is_empty(),
+        Some(between) => {
+            let asked = between.hireling && !between.theirs.offers.is_empty();
+            asked || between.mine.locked || !between.mine.offers.is_empty()
+        }
         None => {
             trading.with.is_some() && (!trading.selling.is_empty() || !trading.buying.is_empty())
         }
@@ -31,6 +35,9 @@ pub(super) fn cleared(trading: &mut Trading) {
     trading.buying.clear();
     if let Some(between) = &mut trading.between {
         between.mine = shared::trade::Side::default();
+        if between.hireling {
+            between.theirs = shared::trade::Side::default();
+        }
     }
 }
 

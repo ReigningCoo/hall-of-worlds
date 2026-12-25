@@ -9,13 +9,22 @@ use super::super::sight_lines::SurfaceMaterial;
 use super::super::{Surface, SurfaceMaterials, TOKEN_AMBIENT_BRIGHTNESS};
 use super::{CLOUD_SHADOW, FLASH_LIGHT, OPEN_AMBIENT_BRIGHTNESS};
 
-/// How much darker remembered places are with Remembered Places set to Dim.
-const MEMORY_DIM: f32 = 0.5;
 use crate::common::{
     CurrentDungeon, CurrentWorld, GameClock, Lightning, MapPosition, Preferences, Remembered,
     WorldReturn,
 };
 use crate::player::Player;
+
+/// How much darker remembered places are with Remembered Places set to Dim.
+const MEMORY_DIM: f32 = 0.5;
+
+/// What remembered places' colours are multiplied by with the setting.
+pub(in crate::dungeon_map) fn memory_dim(remembered: Remembered) -> f32 {
+    match remembered {
+        Remembered::Dim => MEMORY_DIM,
+        Remembered::Show | Remembered::Hide => 1.0,
+    }
+}
 
 /// The light outside at the site's place.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
@@ -109,10 +118,7 @@ pub(in crate::dungeon_map) fn tint_outside(
     herbs: Res<HerbMaterials>,
     mut dimmed: Local<f32>,
 ) {
-    let dim = match preferences.graphics.remembered {
-        Remembered::Dim => MEMORY_DIM,
-        Remembered::Show | Remembered::Hide => 1.0,
-    };
+    let dim = memory_dim(preferences.graphics.remembered);
     let flashed = outside.is_changed() || lightning.is_changed();
     if !flashed && !(preferences.is_changed() && *dimmed != dim) {
         return;

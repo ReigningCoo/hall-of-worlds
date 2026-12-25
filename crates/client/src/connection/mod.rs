@@ -18,6 +18,9 @@ mod guest;
 mod ping;
 mod prediction;
 mod probe;
+#[cfg(not(target_arch = "wasm32"))]
+mod reach;
+mod silence;
 mod socket;
 #[cfg(not(target_arch = "wasm32"))]
 mod trust;

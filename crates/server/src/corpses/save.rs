@@ -1,7 +1,7 @@
 //! `CorpseSave`: one body as a level's save keeps it.
 
 use serde::{Deserialize, Serialize};
-use shared::butchery::{BODY_LASTS_SECONDS, CORPSE_LASTS_SECONDS, Corpse};
+use shared::butchery::{BODY_LASTS_SECONDS, CORPSE_LASTS_SECONDS, Corpse, lies_bare};
 use shared::protocol::CorpseLook;
 
 /// A body: what is left to butcher in it (nothing in a person's, `Corpse::bare`),
@@ -21,10 +21,11 @@ impl CorpseSave {
     /// whether anything still lies at its place: emptied of both parts and
     /// loot; with nothing to butcher, once it has lain `BODY_LASTS_SECONDS`
     /// (what it held then shows as a bag); else once it has lain its hour. A
-    /// void creature's, always empty, lies `BODY_LASTS_SECONDS`.
+    /// void creature's, always empty, and an animal's that never had parts lie
+    /// `BODY_LASTS_SECONDS`.
     pub(crate) fn gone(&self, now: u64, loot: bool) -> bool {
         let lain = now.saturating_sub(self.died);
-        if self.look.void {
+        if self.look.void || lies_bare(self.look.kind) {
             return lain >= BODY_LASTS_SECONDS;
         }
         match self.corpse.is_empty() {

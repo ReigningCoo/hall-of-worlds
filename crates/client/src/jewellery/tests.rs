@@ -257,3 +257,23 @@ fn the_bottom_rows_end_is_before_the_join() {
     assert!(!bench.at_end((Row::Top, 1), None));
     assert!(bench.at_end((Row::Top, 1), at(&bench, Row::Join)));
 }
+
+#[test]
+fn a_rough_gem_goes_in_by_the_designs_space_as_by_the_box() {
+    use shared::id::{Id, stand_ins};
+    use shared::item::{Inventory, Item, ItemKind, StackLimits};
+
+    use super::spaces::{Place, drop_in, in_place};
+    let mut carried = Inventory::default();
+    let gem = Item::new(Id::stand_in(9), ItemKind::Gem);
+    carried
+        .give(gem, StackLimits::NONE, &mut stand_ins())
+        .expect("room");
+    for place in [Place::Draft, Place::Input(0, 0)] {
+        let mut bench = bench_of(&[(Tool::Lap, Row::Top)]);
+        assert!(drop_in(&mut bench, (&carried, &[]), place, Id::stand_in(9)));
+        let kind = in_place(&bench, Place::Input(0, 0)).map(|input| input.kind);
+        assert_eq!(kind, Some(Kind::Rough));
+        assert!(bench.draft.is_none());
+    }
+}

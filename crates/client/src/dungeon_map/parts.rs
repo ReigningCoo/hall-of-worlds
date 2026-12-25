@@ -33,15 +33,14 @@ pub struct Shown {
     pub(super) mills: Vec<super::town::MillSails>,
 }
 
-/// The materials of the solid meshes (in `Surface::ALL` order), of the
-/// remembered ones and of the see-through walls, so their pictures can
-/// follow the theme.
+/// The materials of the solid meshes, of the remembered ones and of what is
+/// see-through (each in `Surface::ALL` order), so their pictures can follow the
+/// theme.
 #[derive(Resource)]
 pub(super) struct SurfaceMaterials {
     pub(super) solid: Vec<Handle<SurfaceMaterial>>,
     pub(super) memory: Vec<Handle<SurfaceMaterial>>,
-    pub(super) see_through: Handle<SurfaceMaterial>,
-    /// Of stairs in the way of a viewer, in `Surface::ALL` order.
+    /// Of stairs and town buildings in the way of a viewer.
     pub(super) stairs_through: Vec<Handle<SurfaceMaterial>>,
 }
 
@@ -53,11 +52,7 @@ pub(super) struct SolidPart(pub(super) Surface);
 #[derive(Component)]
 pub(super) struct MemoryPart(pub(super) Surface);
 
-/// The mesh of half see-through walls.
-#[derive(Component)]
-pub(super) struct SeeThroughPart;
-
-/// The mesh of one kind of surface of stairs in the way of a viewer.
+/// The mesh of one kind of surface of what is in the way of a viewer.
 #[derive(Component)]
 pub(super) struct StairsThroughPart(pub(super) Surface);
 

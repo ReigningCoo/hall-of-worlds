@@ -31,6 +31,12 @@ const DARKVISION_LIGHT: Vec3 = Vec3::new(0.32, 0.36, 0.4);
 /// window's middle.
 const WINDOW_OUT: f32 = 0.6;
 
+/// Lights glowing less than this in the scene get no disc: a black pixel there
+/// is a wall, so a disc with no light in it (a stair open to a night sky with
+/// nothing up) would block the light of whoever stands on it. Far too dim to
+/// see, and well over what 8 bits keep (`Tuning::packed`).
+const LEAST_GLOW: f32 = 0.05;
+
 /// One disc, reused frame to frame.
 #[derive(Component)]
 pub(super) struct Disc;
@@ -38,6 +44,13 @@ pub(super) struct Disc;
 /// A light to draw: where (world `x`, `z`), its colour (linear), reach, and
 /// its disc's radius in cells (`Tuning::disc_moving` or `disc_fixed`).
 type Glow = (Vec2, Vec3, u32, f32);
+
+/// How much a light glows in the scene, at `Tuning::strength`; none if too
+/// little to draw (`LEAST_GLOW`).
+fn glow_in_scene(colour: Vec3, reach: u32, cells: f32, strength: f32) -> Option<Vec3> {
+    let glow = colour * strength * disc_gain(reach, cells);
+    (glow.max_element() >= LEAST_GLOW).then_some(glow)
+}
 
 /// Puts a disc on every light, making or hiding discs as their number changes.
 #[allow(clippy::type_complexity)]
@@ -114,10 +127,15 @@ pub(super) fn sync_discs(
         let place = (origin.cell(x, y) + out * WINDOW_OUT) * CELL_SIZE;
         (place, colour, radius, small)
     });
-    let glows: Vec<Glow> = moving.chain(staying).chain(outside).collect();
+    let lit = moving.chain(staying).chain(outside);
+    let glows: Vec<(Vec2, Vec3, f32)> = lit
+        .filter_map(|(place, colour, reach, cells): Glow| {
+            glow_in_scene(colour, reach, cells, tuning.strength).map(|glow| (place, glow, cells))
+        })
+        .collect();
     let mut shown = 0;
     for (mut transform, mut visibility, material) in &mut discs {
-        let Some(&(place, colour, radius, cells)) = glows.get(shown) else {
+        let Some(&(place, glow, cells)) = glows.get(shown) else {
             visibility.set_if_neq(Visibility::Hidden);
             continue;
         };
@@ -127,7 +145,6 @@ pub(super) fn sync_discs(
         let disc = cells * CELL_SIZE;
         let side = square_side(disc, pixel);
         transform.scale = Vec3::new(side, side, 1.0);
-        let glow = colour * tuning.strength * disc_gain(radius, cells);
         let wanted = DiscParams::new(glow, disc, pixel, tuning.packed);
         if materials
             .get(&material.0)
@@ -138,7 +155,7 @@ pub(super) fn sync_discs(
         }
     }
     let square = square.get_or_insert_with(|| meshes.add(Rectangle::new(1.0, 1.0)));
-    for &(place, _, _, cells) in glows.iter().skip(shown) {
+    for &(place, _, cells) in glows.iter().skip(shown) {
         let side = square_side(cells * CELL_SIZE, pixel);
         commands.spawn((
             Disc,

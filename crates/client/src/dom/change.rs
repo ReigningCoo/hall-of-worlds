@@ -6,6 +6,7 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 mod apply;
+pub(super) mod ids;
 mod options;
 mod rows;
 

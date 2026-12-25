@@ -83,7 +83,8 @@ pub fn aura_glow(aura: Aura, mask: AuraMask, node: Node) -> impl Bundle {
     )
 }
 
-/// Order matches `struct Aura` in the shader.
+/// Order matches `struct Aura` in the shader, which pulses by Bevy's clock, so
+/// a material never changes once made.
 #[derive(ShaderType, Clone, Copy, Debug, Default)]
 struct AuraParams {
     first: Vec4,
@@ -92,7 +93,7 @@ struct AuraParams {
     reach: Vec2,
     /// 1 to glow inside the mask, 0 outside it.
     inward: f32,
-    time: f32,
+    spare: f32,
 }
 
 #[derive(Asset, TypePath, AsBindGroup, Debug, Clone)]
@@ -183,32 +184,13 @@ pub(super) fn give_auras(
                         second: LinearRgba::from(second).to_vec4(),
                         reach,
                         inward,
-                        time: 0.0,
+                        spare: 0.0,
                     },
                     mask,
                 })
             })
             .clone();
         commands.entity(entity).try_insert(MaterialNode(material));
-    }
-}
-
-/// Keeps them pulsing, while any are there.
-pub(super) fn pulse_auras(
-    time: Res<Time<Real>>,
-    shown: Query<&InheritedVisibility, With<AuraGlow>>,
-    auras: Res<Auras>,
-    mut materials: ResMut<Assets<AuraMaterial>>,
-) {
-    // Only while any are on show: changing materials every frame made the web
-    // build make new buffers every frame.
-    if !shown.iter().any(|seen| seen.get()) {
-        return;
-    }
-    for handle in auras.materials.values() {
-        if let Some(mut material) = materials.get_mut(handle) {
-            material.params.time = time.elapsed_secs();
-        }
     }
 }
 

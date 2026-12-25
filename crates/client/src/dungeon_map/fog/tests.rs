@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 use shared::dungeon::{Cell, Level};
 
+use super::draw::{WISP_SPAN, wisp_shift};
 use super::field::{CellRect, FogField, Mist};
 use super::slices::{HEIGHTS, covered, slices};
 use super::spell::SpellFog;
@@ -144,4 +145,18 @@ fn slices_cover_fog_and_the_cells_round_it() {
     let mesh = slices(rect(4, 3), &cells, &DrawnGround::default()).unwrap();
     assert_eq!(mesh.count_vertices(), 4 * 4 * HEIGHTS.len());
     assert!(slices(rect(4, 3), &[false; 12], &DrawnGround::default()).is_none());
+}
+
+/// A place on the level has the same wisps whatever is drawn at the origin.
+#[test]
+fn wisps_stay_where_they_are_as_the_origin_moves() {
+    let place = |origin: DrawOrigin| origin.cell(90_010, 40_020) * CELL_SIZE + wisp_shift(origin);
+    let at = |x, y| place(DrawOrigin { x, y });
+    let moved = at(90_064, 40_064) - at(90_000, 40_000);
+    assert!(moved.length() < 0.01, "{moved}");
+    // Over the wrap, by a whole span, which the noise fits whole.
+    let wrap = 23 * WISP_SPAN;
+    let over = at(wrap, 40_000) - at(wrap - 64, 40_000);
+    let span = Vec2::new(WISP_SPAN as f32 * CELL_SIZE, 0.0);
+    assert!((over + span).length() < 0.01, "{over}");
 }

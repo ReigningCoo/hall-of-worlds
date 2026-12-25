@@ -73,6 +73,11 @@ const LOWEST: f32 = 15.0;
 // Drawn units above the sea at an alpha of 1: `BASE_SPAN` in
 // `world_map/sky/base.rs`.
 const BASE_SPAN: f32 = 51.0;
+// How far a drop usually falls, in drawn units: what the clock moves it round
+// by, so its speed is true there and only near it elsewhere. (By its own fall,
+// which differs from place to place, neighbours would drift apart as the clock
+// runs, and all of them jump as the cloud base moves.)
+const USUAL_FALL: f32 = 35.0;
 
 @vertex
 fn vertex(in: Vertex) -> Output {
@@ -128,7 +133,7 @@ fn vertex(in: Vertex) -> Output {
     // From the cloud base (alpha), which is above the ground wherever
     // anything falls.
     let fall = max(sky.sea_level + cell.a * BASE_SPAN - LOWEST, 1.0);
-    let height = LOWEST + fall * fract(in.seed.y - globals.time * speed / fall);
+    let height = LOWEST + fall * fract(in.seed.y - globals.time * speed / USUAL_FALL);
     let view_right = view.world_from_view[0].xyz;
     let place = vec3<f32>(ground.x, height, ground.y)
         + view_right * in.corner.x * size.x

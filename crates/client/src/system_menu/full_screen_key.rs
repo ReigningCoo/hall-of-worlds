@@ -1,7 +1,7 @@
 //! Full Screen's keys (Alt+Enter at first; native): between windowed and the
 //! full screen mode last used, straight away, as that mode was kept once
-//! already. Not while typing, or while the Graphics page is asking whether to keep
-//! what was applied.
+//! already. Not while typing or choosing a key in Controls, or while the
+//! Graphics page is asking whether to keep what was applied.
 
 use bevy::input::ButtonState;
 use bevy::input::keyboard::{KeyboardFocusLost, KeyboardInput};
@@ -9,7 +9,7 @@ use bevy::prelude::*;
 
 use super::SystemMenu;
 use crate::common::{Action, DisplayInUse, Mods, Preferences, RememberWindow};
-use crate::widgets::TextFocus;
+use crate::widgets::{KeyWaiting, TextFocus};
 
 /// Before the widgets and the menu, which take the keys while open. The
 /// modifiers are followed by their own presses, as the open menu lets go of
@@ -19,7 +19,7 @@ pub(super) fn toggle_full_screen(
     mut events: MessageReader<KeyboardInput>,
     mut focus_lost: MessageReader<KeyboardFocusLost>,
     mut keys: ResMut<ButtonInput<KeyCode>>,
-    focus: Res<TextFocus>,
+    (focus, waiting): (Res<TextFocus>, Res<KeyWaiting>),
     menu: Res<SystemMenu>,
     remember: Res<RememberWindow>,
     mut in_use: ResMut<DisplayInUse>,
@@ -48,7 +48,8 @@ pub(super) fn toggle_full_screen(
             toggle = true;
         }
     }
-    if !toggle || focus.0.is_some() || *menu == SystemMenu::KeepGraphics {
+    let typing = focus.0.is_some() || waiting.is_waiting();
+    if !toggle || typing || *menu == SystemMenu::KeepGraphics {
         return;
     }
     in_use.0 = in_use.0.toggled(preferences.window.last_full_screen);
@@ -56,3 +57,6 @@ pub(super) fn toggle_full_screen(
         preferences.window.keep(in_use.0);
     }
 }
+
+#[cfg(test)]
+mod tests;

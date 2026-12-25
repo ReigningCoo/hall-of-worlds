@@ -243,6 +243,79 @@ What it is and does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - Losing the connection takes away what only the server could answer: a trade request, a group invite, naming a pet (it keeps the name it came with) and the pressing and fermenting dialogs.
 - Moving to another world turns Sneak, Search and Detect Traps off.
 
+## 2026-12-25: Someone left behind by a World Gate is marked there
+
+While someone escorted waits by the World Gate the player left the planet by, the world map marks that gate for their quest, on the land, on the maps and as the followed quest's dot, not the place they were first found.
+
+## 2026-12-25: Water and rain move at one speed
+
+The world map's water ripples at the same speed in any weather (a storm makes it rougher and greyer, not faster), and the clock moves rain and snow round by one usual fall everywhere. A speed that differs from place to place tears the pattern apart once the game has run for hours.
+
+## 2026-12-25: Looks (Claude's choices, to check, except where marked)
+
+- White edges (doors, stairs, furniture and bags behind something) dim with the light round the player (owner). Creatures' colours don't.
+- Every cloak is green wool, to the calf. A cloak has no form of its own, so what it was made from doesn't show.
+- Clouds on the world map have soft edges in place of square blocks, and figures there take some of the sky's light on their sides.
+- On Low, fog dims light but doesn't glow with it.
+- Outside, banks are drawn sloping where the water's cells go in steps. Which cells are wet is unchanged.
+- Driders and scorpion men die dropping onto their bellies.
+- Quick move, or a double click, on something on the ground puts it on when there is no room in the pack and it can be worn.
+- Reduce Motion stills the water in every gate, whole or broken.
+- A mill's whole cone is drawn up to its point, not cut by the edge of sight, as other roofs are.
+
+## 2026-12-25: Small things from the playtest (Claude's choices, to check, except where marked)
+
+- A cellar quest's button reads "Accept and go down" (owner).
+- Animals with nothing to butcher, such as eagles and giant ants, leave a body for a minute, whether or not they had anything on them.
+- Swimming creatures lie in the water rather than walking on its bed.
+- Damage numbers for one creature rise in columns side by side instead of on top of each other.
+- Quick move, or a double click, with a chest or other furniture open goes between it and the pack, before any open bag.
+- What is picked is told as "Picked 3 × Mesquite pod", with no plural worked out.
+- Chances of success are shown as at most 100%.
+- What is dropped on the Jewellery design's space goes into the first step's next free box.
+- A craft's panel comes in front of the Character panel that opens with it.
+- The inn's folk may be a cell further off for the server than for the client, as they may have walked on.
+- A popup shown by pointing closes when the mouse leaves the window.
+- Chat tabs that don't fit on one row go onto more.
+- The full map closes when the player is killed.
+- The cook's quest says a Range or a Hearth, as the inn's kitchen has both.
+- A server of the same version but another build is refused as an older or newer build of it.
+
+## 2026-12-25: Furniture, plants and the wilderness redrawn (Claude's choices, to check)
+
+- Only a click on a ripe plant, or Pick in the menu of choices, picks it. Walk here, or any other journey that ends there, doesn't.
+- A campfire's light shows before the fire itself has been seen, as candles' does.
+- The whole wilderness is drawn with one stone and one floor, on every planet, so they don't change as the player walks.
+- Remembered Places on Hide and Dim also applies to what is drawn as models: beds, chests, hangings, tools, bottles, trees, fungi and known traps.
+
+## 2026-12-25: Controls and panels (Claude's choices, to check)
+
+- A text box with no limit of its own holds 1,000 characters, or 20,000 over several lines. The certificate box holds 20,000.
+- A key box waiting for a key stops waiting when the player goes to another window.
+- An open Butcher panel no longer counts as playing: with nothing else done, playtime stops and the idle are sent away as usual.
+- A finger that lands on a slider moves only that slider until it lifts, and the page doesn't scroll with it.
+- The menu of choices opened on a building's door, or the quest sign over it, is about that door and the ground in front of it.
+- Closing the trade window before the server has answered calls the trade off.
+- Identify picked while a spell is going waits for it to end; moving forgets it.
+
+## 2026-12-25: Settings, logging in and connecting (Claude's choices, to check)
+
+- Preferences that can't be read are kept as `client.unreadable.ron` before a change saves over them (one copy, the latest), and the game starts with the defaults.
+- A server not heard for 30 seconds, or that doesn't answer for 15 while connecting, is given up on and tried again. 30 seconds is what the server gives a client.
+- Link Discord stays while the player is linking it in the browser, to press again if the page was closed. Change User and Link Discord can also be pressed with no characters yet.
+- The game opens one page in the browser for each login or link the player asks for, and no others.
+- After a tap, the pointer goes back to the mouse as soon as the mouse is moved or clicked.
+- A Display mode or Resolution waiting for Apply stays when other Graphics settings change, and is dropped when Settings is opened again.
+- Full Screen's keys pressed for a waiting key box in Controls don't switch the window.
+- Environment variables that aren't valid text are left out.
+
+## 2026-12-25: Work done every frame, and memory (Claude's choices, to check)
+
+- The glow of magical, blessed and cursed things stands still while the game is paused, as fog, rain and water do.
+- Pois' pictures on the maps are drawn at a few sizes and shrunk to the size shown, so zooming in and out doesn't draw them over and over. Once kept pictures pass 24 MB, those not on the map are forgotten.
+- The world map keeps up to 256 pois' models before forgetting those not in reach.
+- Native builds take graphics memory in small blocks (`MemoryHints::MemoryUsage`). Measured in The Way Inn: about 1 GB less, at the same speed. Memory still isn't given back on leaving.
+
 ## 2026-12-25: Choosing on the Astrolabe (Claude's choices, for the owner to check)
 
 What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolabe)).

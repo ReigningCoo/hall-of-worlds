@@ -57,8 +57,32 @@ pub(in crate::widgets) struct List {
     pub(super) highlight: Option<usize>,
     /// The first of those on show that is drawn.
     pub(super) first: usize,
+    /// How many are drawn at once: as many as the window had room for.
+    pub(super) rows: usize,
+    /// How far the wheel and fingers have moved it, short of a row.
     pub(super) dragged: f32,
-    pub(super) drawn: Option<(Vec<usize>, usize, Option<usize>)>,
+    pub(super) drawn: Option<Drawn>,
+}
+
+/// What an open list has drawn, to know when to draw it again: also when its
+/// dropdown is given other options, or the same ones in another order.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct Drawn {
+    pub(super) rows: Vec<Row>,
+    /// Which of those on show the first row is, and how many there are.
+    pub(super) first: usize,
+    pub(super) count: usize,
+}
+
+/// One row of an open list.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct Row {
+    /// The option, by its index.
+    pub(super) at: usize,
+    pub(super) words: String,
+    pub(super) greyed: bool,
+    pub(super) highlighted: bool,
+    pub(super) icon: Option<Handle<Image>>,
 }
 
 /// A dropdown, with `node` for its size and where it goes.

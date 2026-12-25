@@ -1,6 +1,7 @@
 //! The followed quest's dots for the maps (owner): one for every objective
 //! that can be done now. On the world map, each open step's poi or town, or
-//! the giver's town once every step is done; on a level, the cells the server
+//! the giver's town once every step is done, or the World Gate someone
+//! escorted waits by; on a level, the cells the server
 //! sends (`QuestNews::Dots`: stairs towards the objective, the giver's door, a
 //! poi in the wilderness), as it decides what may be known there. In The Way
 //! Inn, where no town quest leads, whoever of its folk wants the player
@@ -8,12 +9,12 @@
 //! followed on a planet, the gate to go back to the inn by (`InnWayBack`).
 
 use bevy::prelude::*;
-use shared::poi::ChunkPos;
 use shared::protocol::{AnyQuest, LogEntry, QuestState};
-use shared::quest::{QuestId, Target};
+use shared::quest::QuestId;
 use std::collections::BTreeMap;
 
-use super::{InnBook, InnDots, InnWayBack, MarkLook, QuestBook, done_steps, followed_quest};
+use super::step_places::{StepPlace, step_places};
+use super::{InnBook, InnDots, InnWayBack, MarkLook, QuestBook, followed_quest};
 use crate::common::{CurrentWorld, GameView, QUEST_YELLOW};
 
 /// The cells of the level the player is on that each quest's dots go on, as
@@ -61,9 +62,11 @@ pub(super) fn find_tracked_dots(
         Some(entry) => TrackedDots {
             rgb: MarkLook::new(entry.kind, false).rgb,
             places: match (view.get(), world) {
-                (GameView::WorldMap, Some(world)) => (world_chunks(entry).into_iter())
-                    .filter_map(|chunk| world.pois.poi_in(chunk))
-                    .map(|poi| (poi.x, poi.y))
+                (GameView::WorldMap, Some(world)) => (world_places(entry, &book).into_iter())
+                    .filter_map(|place| match place {
+                        StepPlace::Poi(chunk) => world.pois.poi_in(chunk).map(|poi| (poi.x, poi.y)),
+                        StepPlace::Gate(gate) => Some(gate),
+                    })
                     .collect(),
                 (GameView::Dungeon, _) => level.0.get(&entry.id).cloned().unwrap_or_default(),
                 _ => Vec::new(),
@@ -75,26 +78,16 @@ pub(super) fn find_tracked_dots(
     }
 }
 
-/// The chunks of the world map a quest's objectives that can be done now are
-/// in: each open step's poi or town (none for the wilds round a town), or the
-/// giver's town when only handing in is left.
-pub(super) fn world_chunks(entry: &LogEntry) -> Vec<ChunkPos> {
+/// Where on the world map a quest's objectives that can be done now are: each
+/// open step's place (`step_places`), or the giver's town when only handing in
+/// is left.
+pub(super) fn world_places(entry: &LogEntry, book: &QuestBook) -> Vec<StepPlace> {
     match entry.state {
-        QuestState::Ready => vec![entry.id.town],
+        QuestState::Ready => vec![StepPlace::Poi(entry.id.town)],
         QuestState::Taken => {
-            let done = done_steps(entry);
-            let mut chunks: Vec<ChunkPos> = (entry.steps.iter().enumerate())
-                .filter(|(i, step)| !done[*i] && step.is_open(&done))
-                .filter_map(|(_, step)| match step.target {
-                    // A quest's own dungeon is entered in its giver's town.
-                    Target::Poi { chunk, .. }
-                    | Target::Town { chunk }
-                    | Target::Dungeon { chunk, .. } => Some(chunk),
-                    Target::Wilds { .. } => None,
-                })
-                .collect();
-            chunks.dedup();
-            chunks
+            let mut places = step_places(entry, book);
+            places.dedup();
+            places
         }
         _ => Vec::new(),
     }

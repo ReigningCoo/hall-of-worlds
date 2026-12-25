@@ -22,7 +22,7 @@ Crafting benches and all furniture with places on the client (crafting benches p
 
 ## Depends on
 
-- `common` (`Benches`, `BenchHere`, `CurrentDungeon`, `SpotPosition`, `Facing`, `FaceTowards`, `GameView`, `GaveItem`, `TookItem`, `HeldStock`, `HeldOverGifts`, `PointerSystems`), `dungeon_map` (`BenchClicked`), `player` (`Player`, `Arrived`, `TakeStep`, `Walking`, `TravelTo`, `PlayerSystems`), `connection` (`FromServer`), `dom`, `widgets` (`StockGrid`, `StockGridNode`, `StockOf`, `UiId`, `show_stock_aim`), `inventory` (`Carried`), `shared::crafting_bench`, `shared::bar`, `shared::protocol` (`BenchNews`, `BenchAsk::Pour`), `connection` (`ToServer`).
+- `common` (`Benches`, `BenchHere`, `CurrentDungeon`, `SpotPosition`, `Facing`, `FaceTowards`, `GameView`, `GaveItem`, `TookItem`, `HeldStock`, `HeldOverGifts`, `FabSystems`), `dungeon_map` (`BenchClicked`), `player` (`Player`, `Arrived`, `TakeStep`, `Walking`, `TravelTo`, `PlayerSystems`), `connection` (`FromServer`), `dom`, `widgets` (`StockGrid`, `StockGridNode`, `StockOf`, `UiId`, `show_stock_aim`), `inventory` (`Carried`), `shared::crafting_bench`, `shared::bar`, `shared::protocol` (`BenchNews`, `BenchAsk::Pour`), `connection` (`ToServer`).
 
 ## Used by
 

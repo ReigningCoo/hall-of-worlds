@@ -3,7 +3,6 @@
 //! kitchen, and why a process can't be run.
 
 use bevy::prelude::*;
-use shared::alchemy::CERTAIN;
 use shared::cooking::{
     Dishes, Heat, Ingredients, OrderRefused, Output, Refused, Tool, WellFed, well_fed_ticks,
 };
@@ -15,6 +14,7 @@ use shared::lang::Lang;
 
 use super::kitchen::{KitchenNow, Place};
 use crate::common::bonus_line;
+pub(super) use crate::craft_panel::chance_words;
 
 /// An output as an item to show at `quality`.
 pub(super) fn output_item(output: &Output, quality: Quality) -> Item {
@@ -70,16 +70,6 @@ pub(super) fn output_lines(output: &Output, lang: &Lang) -> Vec<String> {
 pub(super) fn output_colour(output: &Output) -> Color {
     let [r, g, b] = tint(&output.portions, &output.history, Ingredients::built_in());
     Color::srgb_u8(r, g, b)
-}
-
-/// "Chance 100%", "Chance 12.5%".
-pub(super) fn chance_words(chance: u32) -> String {
-    let whole = chance / (CERTAIN / 100);
-    let tenths = chance % (CERTAIN / 100) / (CERTAIN / 1000);
-    match tenths {
-        0 => format!("Chance {whole}%"),
-        tenths => format!("Chance {whole}.{tenths}%"),
-    }
 }
 
 /// Where the player is cooking, under the grid.

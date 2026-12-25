@@ -55,16 +55,20 @@ pub(super) fn inline_item(token: &Token, index: usize, side: f32) -> impl Bundle
     )
 }
 
-/// Says which items are on show, to be asked after if need be.
+/// Says which items are on show, to be asked after if need be. What is in a
+/// closed panel (`Display::None`) still counts as visible, but its writing is
+/// laid out with no size.
 pub(in crate::widgets) fn want_inline_items(
     mut known: ResMut<KnownItems>,
     time: Res<Time<Real>>,
-    items: Query<(&InlineItem, &InheritedVisibility)>,
+    items: Query<(&InlineItem, &InheritedVisibility, &ChildOf)>,
+    writing: Query<&ComputedNode>,
 ) {
     let now = time.elapsed_secs_f64();
-    for (inline, visible) in &items {
+    for (inline, visible, held) in &items {
         if let Inline::Item(id) = inline.what
             && visible.get()
+            && (writing.get(held.parent())).is_ok_and(|node| node.size().min_element() > 0.0)
         {
             // Not a change to what is known: only noted for asking.
             known.bypass_change_detection().want(id, now);

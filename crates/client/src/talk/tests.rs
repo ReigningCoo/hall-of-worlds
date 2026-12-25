@@ -94,3 +94,15 @@ fn new_hints_and_good_words_are_worded_in_full() {
         assert!(!words.contains('{') && !words.is_empty(), "{words}");
     }
 }
+
+#[test]
+fn taking_a_cellar_quest_says_it_goes_down() {
+    use shared::lang::{Lang, Language};
+    use shared::story::PlaceKind;
+
+    let lang = Lang::new(Language::English);
+    let words = |place| detail::accept_words(place, &lang);
+    assert_eq!(words(None), "Accept");
+    assert_eq!(words(Some(PlaceKind::Cave)), "Accept");
+    assert_eq!(words(Some(PlaceKind::Cellar)), "Accept and go down");
+}

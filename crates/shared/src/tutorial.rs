@@ -30,9 +30,11 @@ pub use spell::given_spell;
 pub const TUTORIAL_DISH: &str = "egg_drop_soup";
 
 /// How near (cells, any way: the larger of the two) the player must be to
-/// talk to one of the inn's folk. The server checks it; the client walks
-/// into it first.
+/// talk to one of the inn's folk: the client walks into it first.
 pub const TALK_CELLS: i64 = 2;
+/// How near the server asks for: a step more, as the folk walk about, and may
+/// have taken one the client hasn't heard of yet.
+pub const TALK_CELLS_ALLOWED: i64 = TALK_CELLS + 1;
 
 #[cfg(test)]
 mod tests;

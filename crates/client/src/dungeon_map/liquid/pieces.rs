@@ -45,20 +45,21 @@ impl Quarter<'_> {
         );
     }
 
-    /// The side of the channel along a piece of shore, facing the liquid at
-    /// `towards`. It keeps the picture's scale, starting again from the top at
-    /// the floor, so it is never stretched.
+    /// The side of the channel along a piece of shore, facing `inwards`, at
+    /// right angles to it: the shader lays the picture along the side by that,
+    /// and would stretch it if it were askew. The picture keeps its scale,
+    /// starting again from the top at the floor.
     pub(super) fn side(
         &self,
         layers: &mut Layers,
         surface: Surface,
         (a, b): (Point, Point),
-        towards: Point,
+        inwards: Point,
         bed: Bed,
     ) {
         let (sx, sz) = self.quarter;
         let length = Vec2::new(b.0 - a.0, b.1 - a.1).length();
-        let inwards = Vec3::new(sx * (towards.0 - a.0), 0.0, sz * (towards.1 - a.1)).normalize();
+        let inwards = Vec3::new(sx * inwards.0, 0.0, sz * inwards.1).normalize_or_zero();
         let start = (a.0 + a.1) / CELL_SIZE;
         let u1 = start + length / CELL_SIZE;
         let (depth_a, depth_b) = (bed.depth(a), bed.depth(b));

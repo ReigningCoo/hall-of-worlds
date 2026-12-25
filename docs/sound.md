@@ -57,7 +57,7 @@ Each key's entry has:
 
 | Field | Meaning |
 | --- | --- |
-| `files` | The sound files, by their paths in `assets/`. One is picked at random each time |
+| `files` | The sound files, by their paths in `assets/`. One is picked at random each time. A file that is missing or can't be played is left out, with a warning in the log |
 | `gain` | How loud it plays: 1 is as recorded (if left out), 0.5 half that |
 | `pitch` | How far the pitch may stray each time, as a share: 0.05 is up to 5% higher or lower. 0 if left out |
 | `channel` | Which volume in Settings it goes by: `Effects` (if left out), `Ambience` or `Interface` |

@@ -65,8 +65,10 @@ pub(in crate::widgets) fn show_selections(
             continue;
         };
         let edited = current(text_box, cursor);
-        let spots = labels.spots(band.0, &edited);
-        let (Some((from, to)), Some(spots)) = (edited.selection(), spots) else {
+        // Its places are worked out only for a selection.
+        let selected =
+            (edited.selection()).and_then(|places| Some((places, labels.spots(band.0, &edited)?)));
+        let Some(((from, to), spots)) = selected else {
             visibility.set_if_neq(Visibility::Hidden);
             continue;
         };

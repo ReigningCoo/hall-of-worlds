@@ -18,7 +18,7 @@ use super::sight_lines::SightLines;
 use super::theme::Theme;
 use super::viewers;
 use super::wild_ground::Wild;
-use super::{MemoryPart, SeeThroughPart, Shown, SolidPart, StairsThroughPart};
+use super::{MemoryPart, Shown, SolidPart, StairsThroughPart};
 use crate::common::{
     CurrentDungeon, DrawnGround, HallBend, MapPosition, OtherLevels, PlayerCone, Preferences,
     Remembered, SharesSight, ViewStats,
@@ -40,22 +40,11 @@ pub(super) fn update_meshes(
     player: Single<Ref<MapPosition>, With<Player>>,
     sharers: Query<Ref<MapPosition>, (With<SharesSight>, Without<Player>)>,
     camera: Single<&Transform, With<ViewCamera>>,
-    mut solid: Query<
-        (&SolidPart, &Mesh3d, &mut Visibility),
-        (Without<SeeThroughPart>, Without<MemoryPart>),
-    >,
-    mut memory: Query<
-        (&MemoryPart, &Mesh3d, &mut Visibility),
-        (Without<SeeThroughPart>, Without<SolidPart>),
-    >,
-    see_through: Single<(&Mesh3d, &mut Visibility), With<SeeThroughPart>>,
+    mut solid: Query<(&SolidPart, &Mesh3d, &mut Visibility), Without<MemoryPart>>,
+    mut memory: Query<(&MemoryPart, &Mesh3d, &mut Visibility), Without<SolidPart>>,
     mut stairs_through: Query<
         (&StairsThroughPart, &Mesh3d, &mut Visibility),
-        (
-            Without<SeeThroughPart>,
-            Without<SolidPart>,
-            Without<MemoryPart>,
-        ),
+        (Without<SolidPart>, Without<MemoryPart>),
     >,
     mut meshes: ResMut<Assets<Mesh>>,
     mut stats: ResMut<ViewStats>,
@@ -229,17 +218,6 @@ pub(super) fn update_meshes(
         true,
         through,
     );
-    let (see_through_mesh, mut see_through_visibility) = see_through.into_inner();
-    see_through_visibility.set_if_neq(if built.has_see_through {
-        Visibility::Inherited
-    } else {
-        Visibility::Hidden
-    });
-    if built.has_see_through
-        && let Some(mut stored) = meshes.get_mut(&see_through_mesh.0)
-    {
-        *stored = built.see_through;
-    }
     let ms = start.elapsed().as_secs_f32() * 1000.0;
     let place = dungeon.describe();
     let at_door = (dungeon.door_facing(player.x, player.y)).map_or(String::new(), |b| {

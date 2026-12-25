@@ -5,7 +5,7 @@ The lantern on screen (lantern task PR 6; rules in `shared::lantern`, the server
 ## Files
 
 - `crates/client/src/lantern/mod.rs`: `LanternPlugin`, `AT` (where the panel opens: right of the Character panel). Tests in `tests.rs`.
-- `burn.rs`: `Activity` (when the player last sent something other than a ping or an item look-up, by the real clock), `note_activity`, `burn_locally` (while a lantern held or tied has oil and the player did something in the last 5 minutes, as the server counts playtime: `Inventory::burn_lanterns` on `inventory::Carried` once 36 s, a millilitre, has passed).
+- `burn.rs`: `Activity` (when the player last sent something other than what happens by itself (a ping, an item look-up, an open Butcher panel's `Look`), by the game's clock, which stops while paused), `note_activity`, `burn_locally` (while a lantern held or tied has oil and the player did something in the last 5 minutes, as the server counts playtime: `Inventory::burn_lanterns` on `inventory::Carried` once 36 s, a millilitre, has passed).
 - `light.rs`: `follow_lantern` (the player's `common::LightSource` from `Sheet::light_reach`, the lantern's `Inventory::light_reach` or a spell's Light, none under Darkness (magic plan PR 13): 10 cells in `common::LANTERN_COLOUR` while lit, else 0: no light).
 - `markup.rs`: `LANTERN` (`lantern/panel`, the slots `lantern/lamp` and `lantern/fill`, the words `lantern/oil`, `lantern/left`, `lantern/fill_words`).
 - `panel.rs`: `LanternPanel` (one open, for one lantern), `LampSlot`, `FillSlot`, `open_panel` (on `common::OpenLantern`), `bind_panel`, `close_panel` (its button, or the lantern no longer carried), `close_on_escape`, `show_panel` (again whenever `Carried` changes: the lantern, a faint bottle of oil in the drop space).
@@ -18,7 +18,7 @@ The lantern on screen (lantern task PR 6; rules in `shared::lantern`, the server
 
 ## Depends on
 
-- `common` (`OpenLantern`, `LightSource`, `LANTERN_COLOUR`, `PointerSystems`), `inventory` (`Carried`), `player` (`Player`, `PlayerSystems`), `connection` (`ToServer`), `dom` (`Dom`, `SlotShown`, `SlotThing`, `Dropped`, `HeldObject`, `HoldObjects`, `DomInput`, `UiEvent`, `document`, `top_strip`), `widgets` (`UiId`), `shared::lantern`, `shared::potion`.
+- `common` (`OpenLantern`, `LightSource`, `LANTERN_COLOUR`, `FabSystems`), `inventory` (`Carried`), `player` (`Player`, `PlayerSystems`), `connection` (`ToServer`), `dom` (`Dom`, `SlotShown`, `SlotThing`, `Dropped`, `HeldObject`, `HoldObjects`, `DomInput`, `UiEvent`, `document`, `top_strip`), `widgets` (`UiId`), `shared::lantern`, `shared::potion`.
 
 ## Used by
 

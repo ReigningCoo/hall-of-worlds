@@ -6,7 +6,7 @@
 
 use bevy::prelude::*;
 use shared::lantern::SECONDS_PER_ML;
-use shared::protocol::ClientMessage;
+use shared::protocol::{ButcherAsk, ClientMessage};
 
 use crate::connection::ToServer;
 use crate::inventory::Carried;
@@ -15,7 +15,8 @@ use crate::inventory::Carried;
 /// seconds: the server's `ACTIVE_FOR`, 5 minutes.
 const ACTIVE_FOR: f64 = 5.0 * 60.0;
 
-/// When the player last did something, by the real clock, and the seconds
+/// When the player last did something, by the game's clock (which stops while
+/// single player is paused, as the server's does), and the seconds
 /// burnt not yet taken from the oil.
 #[derive(Resource, Default)]
 pub(super) struct Activity {
@@ -26,7 +27,7 @@ pub(super) struct Activity {
 /// Notes the player doing something: anything sent but what happens by itself.
 pub(super) fn note_activity(
     mut sent: MessageReader<ToServer>,
-    time: Res<Time<Real>>,
+    time: Res<Time>,
     mut activity: ResMut<Activity>,
 ) {
     if sent.read().any(|ToServer(message)| shows_activity(message)) {
@@ -36,17 +37,20 @@ pub(super) fn note_activity(
 
 /// Whether sending this is the player doing something, as the server's
 /// `playtime::shows_activity` reads it, near enough: it puts the oil right.
-fn shows_activity(message: &ClientMessage) -> bool {
+pub(super) fn shows_activity(message: &ClientMessage) -> bool {
     !matches!(
         message,
-        ClientMessage::Ping { .. } | ClientMessage::LookUpItems(_)
+        ClientMessage::Ping { .. }
+            | ClientMessage::LookUpItems(_)
+            | ClientMessage::Butcher(ButcherAsk::Look { .. })
+            | ClientMessage::SetPaused(_)
     )
 }
 
 /// Burns the lanterns held or tied by the playtime passing, a millilitre at a
 /// time.
 pub(super) fn burn_locally(
-    time: Res<Time<Real>>,
+    time: Res<Time>,
     mut activity: ResMut<Activity>,
     mut carried: ResMut<Carried>,
 ) {

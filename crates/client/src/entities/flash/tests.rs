@@ -1,3 +1,4 @@
+use bevy::prelude::*;
 use shared::body::Side;
 use shared::combat::{DamageType, Struck};
 use shared::hit_location::PartKind;
@@ -5,7 +6,11 @@ use shared::id::Id;
 use shared::protocol::{Landed, ServerMessage};
 use shared::vitals::Points;
 
-use super::{Harmed, harmed, was_critical};
+use super::super::Others;
+use super::{Harmed, flash_harmed, harmed, was_critical};
+use crate::common::Fallen;
+use crate::connection::FromServer;
+use crate::view3d::TokenFlash;
 
 fn hit(target: Option<Id>, harm: Points) -> ServerMessage {
     hit_on(target, harm, None)
@@ -100,4 +105,23 @@ fn critical_hits_are_marked() {
         kind: shared::combat::HarmKind::Blow,
     };
     assert!(was_critical(&seen));
+}
+
+/// The blow that killed someone is told after they have gone.
+#[test]
+fn the_fallen_flash_for_the_blow_that_killed_them() {
+    let mob = Id::for_test(1);
+    let mut app = App::new();
+    app.init_resource::<Others>()
+        .add_message::<FromServer>()
+        .add_systems(Update, flash_harmed);
+    let token = app.world_mut().spawn(Fallen {
+        id: mob,
+        since: 0.0,
+    });
+    let token = token.id();
+    app.world_mut()
+        .write_message(FromServer(hit(Some(mob), Points::whole(2))));
+    app.update();
+    assert!(app.world().entity(token).contains::<TokenFlash>());
 }

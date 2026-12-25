@@ -30,7 +30,7 @@ pub(in crate::widgets) struct Edited {
     pub anchor: usize,
     /// Items written in count as one place each (a box that takes items).
     pub items: bool,
-    /// The most places it may have (`TextBox::max_length`): typing past it is
+    /// The most places it may have (`TextBox::most`): typing past it is
     /// cut short.
     pub limit: Option<usize>,
 }

@@ -20,7 +20,8 @@ pub(super) struct FogParams {
     /// The player's place (world `x`, `z`), 1 when the fog drifts (0 under
     /// Reduce Motion), 1 when lit by radiance.
     pub(super) viewer: Vec4,
-    /// How many slices there are; the rest unused.
+    /// How many slices there are, then where the drawing origin is on the
+    /// level (`draw::wisp_shift`), for the wisps; the last unused.
     pub(super) slices: Vec4,
 }
 

@@ -1,12 +1,10 @@
 use std::collections::HashMap;
 
-use bevy::prelude::*;
 use shared::dungeon::{Cell, Level};
 use shared::fungus::{Fungi, FungusPatch};
 use shared::herb::STAGES;
 
 use super::fungi::{fungus_lights, groups};
-use super::{FixedLight, glow_grid};
 
 /// A room of floor from -9 to 9 each way, walled round.
 fn room() -> Level {
@@ -77,45 +75,4 @@ fn only_full_grown_glowing_patches_give_light() {
     assert_eq!(fungus_lights(&level, 0).len(), 1);
     level.set_fungus_picked(0, 0, Some(0));
     assert!(fungus_lights(&level, 0).is_empty());
-}
-
-#[test]
-fn many_lights_of_one_colour_are_no_brighter_than_the_nearest() {
-    let level = room();
-    let light = |cell| FixedLight {
-        cell,
-        radius: 3,
-        colour: Vec3::new(0.0, 0.5, 0.0),
-    };
-    let one = glow_grid(&level, &[light((0, 0))]);
-    let three = glow_grid(&level, &[light((0, 0)), light((1, 0)), light((-1, 0))]);
-    assert_eq!(three.at(0, 0), one.at(0, 0));
-    assert_eq!(three.at(0, 0), Vec3::new(0.0, 0.5, 0.0));
-    // Further out, the nearest of them counts.
-    assert!(three.at(3, 0).y > one.at(3, 0).y);
-    // Another colour adds to it.
-    let red = FixedLight {
-        colour: Vec3::new(0.5, 0.0, 0.0),
-        ..light((0, 0))
-    };
-    let mixed = glow_grid(&level, &[light((0, 0)), red]);
-    assert_eq!(mixed.at(0, 0), Vec3::new(0.5, 0.5, 0.0));
-}
-
-#[test]
-fn walls_block_fixed_lights() {
-    let mut level = room();
-    for y in -9..=9 {
-        level.set(2, y, Cell::Wall);
-    }
-    let glow = glow_grid(
-        &level,
-        &[FixedLight {
-            cell: (0, 0),
-            radius: 4,
-            colour: Vec3::ONE,
-        }],
-    );
-    assert!(glow.at(1, 0).x > 0.0);
-    assert_eq!(glow.at(3, 0), Vec3::ZERO);
 }

@@ -7,7 +7,8 @@
 mod capture;
 mod show;
 
-pub(super) use capture::{KeyWaiting, take_keys};
+pub use capture::KeyWaiting;
+pub(super) use capture::take_keys;
 pub(super) use show::show_key_boxes;
 
 use bevy::prelude::*;

@@ -36,6 +36,7 @@ pub(super) fn prepare_stamps(
     (zoom, dots): (f32, f32),
     (sprites, asset_server, images): (&mut ResMut<Sprites>, &AssetServer, &Assets<Image>),
 ) -> (Vec<Stamp>, bool) {
+    sprites.start_redraw();
     let mut stamps = Vec::new();
     let mut busy = false;
     let mut prepare = |path: String, part, pixels: f32, at, opacity| {

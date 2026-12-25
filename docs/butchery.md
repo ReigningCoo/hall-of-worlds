@@ -6,7 +6,7 @@ parent: Gameplay
 
 # Butchery
 
-An animal you kill leaves its body where it fell: farm animals, wild herds and wolves alike. People leave a body too if they had anything on them, holding what they wore and carried. Back to [Gameplay](gameplay).
+An animal you kill leaves its body where it fell: farm animals, wild herds and wolves alike. People leave a body too if they had anything on them, holding what they wore and carried. A few animals, such as eagles and giant ants, have nothing on them to take, and their bodies are gone after a minute. Back to [Gameplay](gameplay).
 
 ## What a body holds
 

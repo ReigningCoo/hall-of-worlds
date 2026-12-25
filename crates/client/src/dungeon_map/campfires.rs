@@ -5,6 +5,8 @@
 //! carries a warm `LightSource`, so it lights the ground and tokens round it
 //! as a carried light does (`update_meshes`, `lights.rs`). Embers (nothing
 //! left, about to go out) glow faintly, without flames.
+//! A fire's model is drawn once its cell has been seen; its light shines from
+//! the start, as candles' does (cells are sent a little before they are seen).
 
 use std::collections::HashMap;
 
@@ -12,7 +14,7 @@ use bevy::prelude::*;
 use shared::campfire::LIGHT_CELLS;
 
 use super::cell_centre;
-use super::{CELL_SIZE, DungeonScene};
+use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{
     CurrentDungeon, DrawOrigin, DrawnGround, GroundShade, LightSource, MapPosition, Preferences,
     SmoothPosition,
@@ -37,6 +39,8 @@ struct Drawn {
     /// The drawing origin it was placed from.
     origin: DrawOrigin,
     pieces: u8,
+    /// Whether its cell has been seen, so its model is drawn.
+    seen: bool,
     /// The ground under its middle, in tenths of a unit.
     ground: i32,
 }
@@ -46,6 +50,8 @@ struct Drawn {
 pub(super) struct DrawnFires {
     fires: HashMap<(i64, i64), (Entity, Drawn)>,
     parts: Option<FireParts>,
+    /// What was seen last time.
+    looks: Option<u64>,
 }
 
 /// A flame, flickering: how tall it stands, where its foot is, and where in
@@ -57,18 +63,21 @@ pub(super) struct Flame {
     pub(super) phase: f32,
 }
 
-/// Draws the level's fires again when its cells or the ground change.
+/// Draws the level's fires again when what is seen, its cells or the ground
+/// change.
 pub(super) fn update_campfires(
     mut commands: Commands,
     scene: Single<Entity, With<DungeonScene>>,
-    (dungeon, heights): (Res<CurrentDungeon>, Res<DrawnGround>),
+    (dungeon, shown, heights): (Res<CurrentDungeon>, Res<Shown>, Res<DrawnGround>),
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut drawn: ResMut<DrawnFires>,
 ) {
-    if !dungeon.is_changed() && !heights.is_changed() {
+    let unchanged = !dungeon.is_changed() && !heights.is_changed();
+    if drawn.looks == Some(shown.looks) && unchanged {
         return;
     }
+    drawn.looks = Some(shown.looks);
     let parts = (drawn.parts)
         .get_or_insert_with(|| FireParts::new(&mut meshes, &mut materials))
         .clone();
@@ -79,6 +88,7 @@ pub(super) fn update_campfires(
         let now = Drawn {
             origin: heights.origin,
             pieces,
+            seen: dungeon.remembered.is_seen(x, y),
             ground: (ground * 10.0).round() as i32,
         };
         if let Some((entity, was)) = drawn.fires.remove(&(x, y)) {
@@ -105,12 +115,14 @@ pub(super) fn update_campfires(
                 position,
                 SmoothPosition::from(position),
                 light,
-                GroundShade::Round {
-                    radius: SHADE_RADIUS,
-                },
             ))
             .id();
-        spawn_fire(&mut commands, fire, &parts, ((x, y), pieces), false);
+        if now.seen {
+            commands.entity(fire).insert(GroundShade::Round {
+                radius: SHADE_RADIUS,
+            });
+            spawn_fire(&mut commands, fire, &parts, ((x, y), pieces), false);
+        }
         commands.entity(*scene).add_child(fire);
         keep.insert((x, y), (fire, now));
     }
@@ -139,3 +151,6 @@ pub(super) fn flicker_flames(
         transform.translation.y = flame.base + height / 2.0;
     }
 }
+
+#[cfg(test)]
+mod tests;

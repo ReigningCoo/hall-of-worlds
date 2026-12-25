@@ -14,7 +14,7 @@ use super::super::hold::QuickFrom;
 use super::super::panels::{ItemCell, OpenGrids};
 use super::super::split::{PickRow, Split, SplitCell, Splitting};
 use super::super::{Carried, DOUBLE_PRESS_SECONDS, Hand, HeldBy, Holding};
-use crate::common::{GROUND, OpenLantern, StockCell};
+use crate::common::{OpenLantern, StockCell};
 use crate::dom::Dom;
 use crate::dom::HeldObject;
 use crate::widgets::ButtonPressed;
@@ -82,8 +82,7 @@ pub(super) fn take_presses(
         // A double click on anything else: back where it was, and a quick move,
         // as two taps (owner, 2026-12-21).
         let from = match holding.stock.clone() {
-            Some((with, item)) if with == GROUND => QuickFrom::Ground(Box::new(item)),
-            Some((with, _)) => QuickFrom::Stock { with, item: id },
+            Some((with, item)) => QuickFrom::stock(with, &item),
             None => QuickFrom::Carried(id),
         };
         holding.put_back(object);
@@ -134,19 +133,15 @@ pub(super) fn take_presses(
         }
         if let Ok(cell) = stock_cells.get(press.0) {
             if tapped {
-                // Two taps on something on the ground, not a bag: a quick move.
+                // Two taps on something on the ground or in a chest: a quick move;
+                // in a trade window's grids, into or out of the trade.
                 let id = cell.item.id;
                 let again = last_press
                     .is_some_and(|(last, when)| last == id && now - when < DOUBLE_PRESS_SECONDS);
                 *last_press = Some((id, now));
                 // (A bag on the ground can't be opened: it comes too.)
-                if again && cell.with == GROUND {
-                    holding.quick = Some(QuickFrom::Ground(Box::new(cell.item.clone())));
-                    *last_press = None;
-                } else if again && cell.with != GROUND {
-                    // In a trade window's grids: into or out of the trade.
-                    let (with, item) = (cell.with, id);
-                    holding.quick = Some(QuickFrom::Stock { with, item });
+                if again {
+                    holding.quick = Some(QuickFrom::stock(cell.with, &cell.item));
                     *last_press = None;
                 }
                 continue;

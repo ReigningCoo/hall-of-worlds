@@ -15,8 +15,10 @@ use crate::common::Preferences;
 use crate::dungeon_map::radiance_floors::{Grid, ProbeGrid};
 use crate::dungeon_map::{CELL_SIZE, fog::FogPicture};
 
-/// The longest step through fog, in cells (`fog.wesl` takes at most 32).
+/// The longest step through fog, in cells (`fog.wesl` takes at most 32), and
+/// where it only dims light (Low), as thin edges then matter less.
 const STEP: f32 = 0.5;
+const PLAIN_STEP: f32 = 1.0;
 
 /// Order matches `fog.wesl`; 64 bytes. Rectangles in world `x`, `z` as min
 /// and size: the fog field's, and the one last frame's light was made over.
@@ -65,7 +67,7 @@ pub(super) fn tune(
         scatter: tuning.scatter,
         gain: tuning.gain.max(0.01),
         least: preferences.graphics.least_light(),
-        step: STEP * CELL_SIZE,
+        step: step_for(tuning.scatter) * CELL_SIZE,
         packed: if tuning.packed { 1.0 } else { 0.0 },
         ..default()
     };
@@ -84,4 +86,9 @@ pub(super) fn tune(
             material.fog_field = field.clone();
         }
     }
+}
+
+/// The longest step in cells for fog scattering this share of light.
+fn step_for(scatter: f32) -> f32 {
+    if scatter > 0.0 { STEP } else { PLAIN_STEP }
 }

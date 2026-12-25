@@ -11,7 +11,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::Face;
 use shared::furniture::Held;
 
-use super::{CELL_SIZE, DungeonScene};
+use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{Benches, CurrentDungeon, DrawOrigin, DrawnGround};
 
 /// The most logs drawn in one place, however many pieces it holds.
@@ -41,20 +41,25 @@ pub(super) struct DrawnBasketLogs {
     places: HashMap<((i64, i64), usize), (Entity, Drawn)>,
     log: Option<(Handle<Mesh>, Handle<StandardMaterial>)>,
     woods: HashMap<[u8; 3], Handle<StandardMaterial>>,
+    /// What was seen last time.
+    looks: Option<u64>,
 }
 
-/// Draws the baskets' kindling again when the benches, the level or the
-/// ground change.
+/// Draws the baskets' kindling again when what is seen, the benches, the
+/// level or the ground change.
 pub(super) fn update_basket_logs(
     mut commands: Commands,
     scene: Single<Entity, With<DungeonScene>>,
-    (dungeon, heights, benches): (Res<CurrentDungeon>, Res<DrawnGround>, Res<Benches>),
+    (dungeon, shown): (Res<CurrentDungeon>, Res<Shown>),
+    (heights, benches): (Res<DrawnGround>, Res<Benches>),
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
     mut drawn: ResMut<DrawnBasketLogs>,
 ) {
-    if !dungeon.is_changed() && !heights.is_changed() && !benches.is_changed() {
+    let unchanged = !dungeon.is_changed() && !heights.is_changed() && !benches.is_changed();
+    if drawn.looks == Some(shown.looks) && unchanged {
         return;
     }
+    drawn.looks = Some(shown.looks);
     let (mesh, outline) = (drawn.log)
         .get_or_insert_with(|| {
             let mesh = meshes.add(Cylinder::new(RADIUS * CELL_SIZE, LENGTH * CELL_SIZE));

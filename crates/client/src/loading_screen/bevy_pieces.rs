@@ -77,6 +77,21 @@ fn piece(
     })
 }
 
+/// The renderer as Bevy sets it up, but taking graphics memory in blocks of 8 to
+/// 64 MB, not 128 to 256: about 1 GB less in The Way Inn, at the same speed. The
+/// web's is the browser's to share out.
+fn render_plugin() -> bevy::render::RenderPlugin {
+    use bevy::render::settings::{MemoryHints, RenderCreation, WgpuSettings};
+    let mut settings = WgpuSettings::default();
+    if cfg!(not(target_arch = "wasm32")) {
+        settings.memory_hints = MemoryHints::MemoryUsage;
+    }
+    bevy::render::RenderPlugin {
+        render_creation: RenderCreation::Automatic(Box::new(settings)),
+        ..default()
+    }
+}
+
 /// Bevy's plugins in steps of about 100 to 250 ms each on the web (as
 /// measured in `docs/context/optimisations.md`), each step marked.
 pub fn bevy_steps(settings: BevySettings) -> Vec<Step> {
@@ -104,7 +119,7 @@ pub fn bevy_steps(settings: BevySettings) -> Vec<Step> {
             // The renderer starts before the window is made (`page_canvas`).
             #[cfg(target_arch = "wasm32")]
             super::page_canvas::lend_canvas(t.app);
-            t.take::<bevy::render::RenderPlugin>();
+            t.set(render_plugin());
         }),
         piece("how-bevy-3", &taken, |t| {
             t.take::<ImagePlugin>().take::<bevy::mesh::MeshPlugin>();

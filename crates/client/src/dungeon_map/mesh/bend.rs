@@ -22,7 +22,6 @@ impl DungeonMeshes {
         let built = (self.solid.iter_mut())
             .chain(&mut self.memory)
             .chain(&mut self.stairs_through)
-            .chain([&mut self.see_through])
             .chain(
                 [&mut outlined.black, &mut outlined.fill, &mut outlined.lines]
                     .into_iter()

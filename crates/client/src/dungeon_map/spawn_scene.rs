@@ -7,12 +7,13 @@ use bevy::prelude::*;
 use bevy::render::render_resource::Face;
 
 use super::mesh::Surface;
+use super::pictures::memory_look;
 use super::sight_lines::{MaskSide, SightMask, SurfaceMaterial};
 use super::textures::MipQueue;
 use super::theme::Theme;
 use super::{
-    BLEND_DEPTH_BIAS, DungeonScene, MEMORY_ALPHA, MemoryPart, SEE_THROUGH_ALPHA, SeeThroughPart,
-    SolidPart, StairsThroughPart, SurfaceMaterials,
+    BLEND_DEPTH_BIAS, DungeonScene, MemoryPart, SEE_THROUGH_ALPHA, SolidPart, StairsThroughPart,
+    SurfaceMaterials,
 };
 use crate::common::GameView;
 
@@ -79,17 +80,10 @@ pub(super) fn spawn_scene(
     let memory: Vec<_> = Surface::ALL
         .iter()
         .map(|&surface| {
+            let (alpha, alpha_mode) = memory_look(surface, false);
             let base = StandardMaterial {
-                // A fade's opacity is its corners' own.
-                base_color: Color::srgba(1.0, 1.0, 1.0, memory_alpha(surface)),
-                // Solid even as memory: a whole town is remembered at once,
-                // and blended meshes wouldn't sort (nor would a table's
-                // legs under its top).
-                alpha_mode: if surface.is_town() || surface == Surface::Furniture {
-                    AlphaMode::Opaque
-                } else {
-                    AlphaMode::Blend
-                },
+                base_color: Color::srgba(1.0, 1.0, 1.0, alpha),
+                alpha_mode,
                 depth_bias: match surface {
                     Surface::Wall
                     | Surface::Town
@@ -107,17 +101,6 @@ pub(super) fn spawn_scene(
             surface_materials.add(material)
         })
         .collect();
-    let see_through = surface_materials.add(masked(
-        StandardMaterial {
-            base_color: Color::srgba(1.0, 1.0, 1.0, SEE_THROUGH_ALPHA),
-            unlit: true,
-            alpha_mode: AlphaMode::Blend,
-            // These sides face away from the camera, so they are back faces.
-            cull_mode: None,
-            ..default()
-        },
-        MaskSide::InSight,
-    ));
     // Back faces stay culled, so a model doesn't show its far side as well.
     let stairs_through: Vec<_> = Surface::ALL
         .iter()
@@ -163,13 +146,6 @@ pub(super) fn spawn_scene(
             NotShadowCaster,
         ));
     }
-    commands.entity(scene).with_child((
-        SeeThroughPart,
-        Mesh3d(meshes.add(Mesh::from(Cuboid::from_length(0.0)))),
-        MeshMaterial3d(see_through.clone()),
-        NoFrustumCulling,
-        NotShadowCaster,
-    ));
     for (&surface, material) in Surface::ALL.iter().zip(&stairs_through) {
         commands.entity(scene).with_child((
             StairsThroughPart(surface),
@@ -246,7 +222,6 @@ pub(super) fn spawn_scene(
     let surfaces = SurfaceMaterials {
         solid,
         memory,
-        see_through,
         stairs_through,
     };
     super::dress::dress(
@@ -272,16 +247,6 @@ pub(super) fn load_tile(asset_server: &AssetServer, path: &'static str) -> Handl
             settings.sampler = ImageSampler::nearest();
         })
         .load(path)
-}
-
-/// A surface's opacity when remembered: a fade (a mill's sails) keeps its
-/// corners' own.
-fn memory_alpha(surface: Surface) -> f32 {
-    if surface == Surface::TownBlend {
-        1.0
-    } else {
-        MEMORY_ALPHA
-    }
 }
 
 /// A liquid's surface drawn by its look (`liquid.wesl`) rather than a picture.

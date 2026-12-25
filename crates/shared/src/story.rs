@@ -56,7 +56,7 @@ use crate::creature::CreatureKind;
 
 /// Whether this kind is a people, with families and family names, rather than
 /// an animal. Every kind is listed, so a new one has to be decided on.
-fn is_people(kind: CreatureKind) -> bool {
+pub(crate) fn is_people(kind: CreatureKind) -> bool {
     use CreatureKind::*;
     match kind {
         Alpaca | BactrianCamel | Boar | Cattle | Chicken | Coo | Deer | Donkey | Dromedary

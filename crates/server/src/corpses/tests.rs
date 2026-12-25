@@ -162,6 +162,13 @@ fn bodies_go_by_what_is_left_in_them() {
     assert!(body.gone(died, false));
     assert!(!body.gone(died + lasts - 1, true));
     assert!(body.gone(died + lasts, true));
+    // An animal's that never had parts lies its minute, empty or not.
+    let mut eagle = body.clone();
+    eagle.look.kind = CreatureKind::Eagle;
+    for loot in [false, true] {
+        assert!(!eagle.gone(died + lasts - 1, loot));
+        assert!(eagle.gone(died + lasts, loot));
+    }
     // Parts left: its hour, whatever it holds.
     let animal = Carcass::of_kind(CreatureKind::Cattle).expect("cattle");
     let cow = CorpseSave {
@@ -171,6 +178,37 @@ fn bodies_go_by_what_is_left_in_them() {
     assert!(!cow.gone(died + lasts, false));
     assert!(!cow.gone(died + lasts, true));
     assert!(cow.gone(died + shared::butchery::CORPSE_LASTS_SECONDS, true));
+}
+
+#[test]
+fn an_animal_with_nothing_to_butcher_still_leaves_a_body() {
+    let (mut test, _) = by_a_cow(now());
+    let visit = test.client.visit.as_ref().unwrap();
+    let (site, index, at) = (visit.id(), visit.index(), visit.spot());
+    for (id, kind, left) in [
+        (91, CreatureKind::Eagle, true),
+        (92, CreatureKind::Hawk, true),
+        (93, CreatureKind::Goblin, false),
+    ] {
+        let id = Id::for_test(id);
+        let shown = leave::Shown {
+            kind,
+            gender: Gender::Female,
+            appearance: Default::default(),
+            stage: Stage::Adult,
+            heading: Default::default(),
+            void: false,
+        };
+        lie(
+            (&mut test.world, site, index),
+            (id, at),
+            shown,
+            None,
+            Vec::new(),
+        );
+        let bodies = &test.world.site(site).levels[&index].corpses;
+        assert_eq!(bodies.contains_key(&id), left, "{kind:?}");
+    }
 }
 
 #[test]

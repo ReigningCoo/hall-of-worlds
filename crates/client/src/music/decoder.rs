@@ -10,6 +10,7 @@ use std::time::Duration;
 use bevy::audio::Source;
 use rustysynth::Synthesizer;
 
+use super::held::Held;
 use super::sequencer::Sequencer;
 use super::stream::{Command, MusicEvent, Shared};
 
@@ -26,6 +27,10 @@ pub struct MusicDecoder {
     sequencer: Sequencer,
     /// The sequencer's events, before they reach the synthesizer.
     due: Vec<MusicEvent>,
+    /// The notes held now, sounding or not.
+    held: Held,
+    /// The last block was silent, so the synthesizer has no notes.
+    silent: bool,
     left: Vec<f32>,
     right: Vec<f32>,
     /// The next sample in the block (left and right count separately).
@@ -41,6 +46,8 @@ impl MusicDecoder {
             shared,
             sequencer: Sequencer::new(SAMPLE_RATE),
             due: Vec::new(),
+            held: Held::default(),
+            silent: false,
             left: vec![0.0; block],
             right: vec![0.0; block],
             at: 2 * block,
@@ -50,7 +57,8 @@ impl MusicDecoder {
 
     /// Plays the events and commands waiting, then renders the next block
     /// between the sequencer's events (or only moves it on while the music
-    /// is silent, to save the work).
+    /// is silent, to save the work: the synthesizer then gets no notes, as it
+    /// only ends them by rendering, and starts those held once it is heard).
     fn next_block(&mut self) {
         self.at = 0;
         let Some(synth) = self.synth.as_mut() else {
@@ -71,8 +79,15 @@ impl MusicDecoder {
             self.sequencer.attacked();
         }
         events.append(&mut taken(&self.shared.events));
-        play(synth, &mut events);
         let silent = self.gain == 0.0 && self.shared.target_gain() == 0.0;
+        if silent != self.silent {
+            synth.note_off_all(true);
+            if !silent {
+                play(synth, self.held.notes());
+            }
+            self.silent = silent;
+        }
+        send(synth, &mut events, &mut self.held, silent);
         let block = self.left.len();
         let mut done = 0;
         while done < block {
@@ -89,7 +104,7 @@ impl MusicDecoder {
             }
             done += samples;
             self.sequencer.advance(samples, &mut self.due);
-            play(synth, &mut self.due);
+            send(synth, &mut self.due, &mut self.held, silent);
         }
         self.shared.set_tune(self.sequencer.tune_now());
     }
@@ -103,9 +118,20 @@ fn taken<T>(queue: &std::sync::Mutex<Vec<T>>) -> Vec<T> {
     }
 }
 
-/// Plays MIDI events on the synthesizer, emptying the list.
-fn play(synth: &mut Synthesizer, events: &mut Vec<MusicEvent>) {
+/// Sends MIDI events to the synthesizer, emptying the list: while `silent`
+/// all but the notes, which are only followed.
+fn send(synth: &mut Synthesizer, events: &mut Vec<MusicEvent>, held: &mut Held, silent: bool) {
     for event in events.drain(..) {
+        held.follow(&event);
+        if !(silent && event.command == 0x90) {
+            play(synth, &[event]);
+        }
+    }
+}
+
+/// Plays MIDI events on the synthesizer.
+fn play(synth: &mut Synthesizer, events: &[MusicEvent]) {
+    for event in events {
         synth.process_midi_message(
             i32::from(event.channel),
             i32::from(event.command),

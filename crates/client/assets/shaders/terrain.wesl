@@ -186,14 +186,16 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         water = 1.0 - in.color.a;
     }
     if water > 0.001 {
-        // Two layers of slow ripples, rougher and greyer under a storm.
+        // Two layers of slow ripples, rougher and greyer under a storm. They
+        // move at one speed everywhere and always: a speed that differs from
+        // place to place, times a clock that has run for long, tears the
+        // pattern into fine lines.
         let rough = above.g;
-        let speed = 0.25 + 0.75 * above.r + rough;
         // Still with Reduce Motion (`still.y` 0).
         let time = globals.time * sky.still.y;
         let wrapped = place.xz % 4096.0;
-        let small = smooth_noise(TURN * wrapped / 6.0 + vec2<f32>(time * 0.11, time * 0.07) * speed);
-        let large = smooth_noise(TURN * TURN * wrapped / 19.0 - vec2<f32>(time * 0.05, time * -0.03) * speed);
+        let small = smooth_noise(TURN * wrapped / 6.0 + vec2<f32>(time * 0.055, time * 0.035));
+        let large = smooth_noise(TURN * TURN * wrapped / 19.0 - vec2<f32>(time * 0.025, time * -0.015));
         let ripple = small * 0.55 + large * 0.45;
         let strength = 0.16 + 0.4 * rough;
         var moving = colour * (1.0 + (ripple - 0.5) * 2.0 * strength);

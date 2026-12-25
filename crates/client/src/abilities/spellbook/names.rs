@@ -8,7 +8,7 @@ use shared::spell::SpellKey;
 use super::super::peace::Peace;
 use super::super::spells::{can_cast, spell_look};
 use crate::character::CharacterSheet;
-use crate::common::{OwnVitals, Wording};
+use crate::common::{OwnVitals, Wording, can_cast_spell};
 use crate::dom::{AbilityThing, KnownAbilities};
 
 /// A spell's name for `<object type="ability" for="…">`.
@@ -30,6 +30,18 @@ pub(in crate::abilities) fn name_spells(
     mut named_for: Local<Vec<(SpellKey, bool, Option<String>)>>,
 ) {
     let now = time.elapsed_secs_f64();
+    // Between changes to the book only whether each can be cast can change, as
+    // Mana comes back: looked at without copying the book.
+    let spells = &sheet.0.spellbook;
+    if !sheet.is_changed()
+        && !wording.is_changed()
+        && named_for.len() == spells.iter().count()
+        && (spells.iter().zip(&*named_for)).all(|(kept, &(_, usable, _))| {
+            can_cast_spell(&kept.spell, &sheet.0, (&vitals, now), peace.0) == usable
+        })
+    {
+        return;
+    }
     let standing: Vec<(SpellKey, bool, Option<String>)> = (sheet.0.spellbook.iter())
         .map(|kept| {
             let key = SpellKey::of(&kept.spell);

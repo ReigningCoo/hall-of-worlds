@@ -10,9 +10,10 @@ use shared::site::BuildingLook;
 use super::ground_hit::Ground;
 use super::mesh::WallFace;
 use super::{CELL_SIZE, WALL_HEIGHT, cell_centre};
+use crate::common::DoorSigns;
 
-/// The building whose door the ray hits before any other solid wall piece.
-pub fn door_clicked(
+/// The building whose door the ray hits (`door_under` finds its sign too) before any other solid wall piece.
+fn door_clicked(
     ray: Ray3d,
     buildings: &[BuildingLook],
     solid_faces: &[WallFace],
@@ -44,6 +45,21 @@ pub fn door_clicked(
         .iter()
         .any(|face| hits_face(ray.origin, direction, face).is_some_and(|d| d < distance - 0.5));
     (!blocked).then_some(building)
+}
+
+/// The building whose door is under the ray, for a click, the hover box and
+/// the menu of choices alike: by its quest sign first, which is drawn over
+/// everything, else by the door itself.
+pub(super) fn door_under(
+    ray: Ray3d,
+    signs: &DoorSigns,
+    buildings: &[BuildingLook],
+    solid_faces: &[WallFace],
+    ground: Ground,
+) -> Option<u16> {
+    signs
+        .hit(ray)
+        .or_else(|| door_clicked(ray, buildings, solid_faces, ground))
 }
 
 /// The seen walkable cell the ray first lands on, if no solid wall side is hit

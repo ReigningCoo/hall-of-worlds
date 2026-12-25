@@ -15,8 +15,8 @@ use crate::dom::{UiEvent, UiValue};
 use crate::minimap::{FullMap, FullMapClick};
 use crate::player::{Player, TravelTo};
 
-/// A popup closed itself (a press elsewhere, Esc): the click that pressed
-/// elsewhere opens no other.
+/// A press elsewhere closed a popup and is still down, or was let go this
+/// frame: the click it makes opens no other. (Esc closing one is no press.)
 #[derive(Resource, Default)]
 pub(super) struct JustClosed(pub(super) bool);
 
@@ -29,6 +29,7 @@ pub(super) fn open_on_click(
     world: Option<Res<CurrentWorld>>,
     mut popup: ResMut<MarkPopup>,
     mut closed: ResMut<JustClosed>,
+    mouse: Res<ButtonInput<MouseButton>>,
 ) {
     for click in clicks.read() {
         if std::mem::take(&mut closed.0) {
@@ -59,6 +60,10 @@ pub(super) fn open_on_click(
             MarkPopup::Closed
         };
     }
+    // A press that became a drag makes no click.
+    if !mouse.pressed(MouseButton::Left) {
+        closed.0 = false;
+    }
 }
 
 /// Where the player is, for Travel Here in the wilderness.
@@ -74,7 +79,7 @@ pub(super) fn press_popup(
     marks: Res<MapMarks>,
     full_map: Res<FullMap>,
     mut preferences: ResMut<Preferences>,
-    mut closed: ResMut<JustClosed>,
+    (mut closed, mouse): (ResMut<JustClosed>, Res<ButtonInput<MouseButton>>),
     mut to_server: MessageWriter<ToServer>,
     mut travel: MessageWriter<TravelTo>,
     (dungeon, world, player): (Res<CurrentDungeon>, Option<Res<CurrentWorld>>, PlayerAt),
@@ -93,7 +98,7 @@ pub(super) fn press_popup(
         if name == "box" && event.value == UiValue::Closed {
             if *popup != MarkPopup::Closed {
                 *popup = MarkPopup::Closed;
-                closed.0 = true;
+                closed.0 = mouse.pressed(MouseButton::Left);
             }
             continue;
         }
@@ -143,9 +148,6 @@ pub(super) fn press_popup(
     if close {
         *popup = MarkPopup::Closed;
     }
-    if !full_map.open {
-        closed.0 = false;
-    }
 }
 
 /// Where Travel Here goes for a mark: its world map point, or in the
@@ -159,3 +161,6 @@ pub(super) fn travel_target(mark: &MapMark, wild: Option<(i64, i64)>) -> (i64, i
     let across = near_way_round((x - from) as f64, width * SCALE) as i64;
     (from + across, y)
 }
+
+#[cfg(test)]
+mod tests;

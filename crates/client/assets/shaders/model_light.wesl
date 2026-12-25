@@ -16,7 +16,8 @@ import bevy_pbr::render::{
 };
 
 struct ModelLight {
-    // `x` 1 when lit by radiance.
+    // `x` 1 when lit by radiance; otherwise `yzw` the least light it takes
+    // (the world map's figures: `world_map/figure_light.rs`).
     on: vec4<f32>,
 }
 
@@ -142,6 +143,11 @@ fn with_ambient(p: Place, light: vec3<f32>) -> vec3<f32> {
     return min(lit, max(vec3<f32>(1.0), sky));
 }
 
+// How much lighter or darker a face is than the light on it, for its shape.
+fn shape_of(normal: vec3<f32>) -> f32 {
+    return SHAPE_LEAST + SHAPE_RANGE * max(dot(normal, normalize(KEY_LIGHT)), 0.0);
+}
+
 // The light on a model's fragment at `at` facing `normal`: what radiance sends
 // from above where it stands, blended towards what comes at its side by how
 // upright the face is, less the sun's in shadow, shaped by the key light.
@@ -155,7 +161,7 @@ fn model_light(world: vec4<f32>, normal: vec3<f32>, on_screen: vec2<f32>) -> vec
         let front = at + facing * probe_spacing(p);
         light = mix(light, radiance_towards(p, front, facing), flat);
     }
-    let shape = SHAPE_LEAST + SHAPE_RANGE * max(dot(normal, normalize(KEY_LIGHT)), 0.0);
+    let shape = shape_of(normal);
     var shade = 0.0;
     if p.sun_shade.r + p.sun_shade.g + p.sun_shade.b > 0.0 {
         shade = shaded(world, normal, on_screen, OWN_SHADOW);
@@ -172,15 +178,17 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         pbr_input.material.base_color,
     );
     var out: FragmentOutput;
+    var normal = normalize(in.world_normal);
+    if !is_front {
+        normal = -normal;
+    }
     if model.on.x > 0.5 {
-        var normal = normalize(in.world_normal);
-        if !is_front {
-            normal = -normal;
-        }
         let lit = pbr_input.material.base_color.rgb * model_light(in.world_position, normal, in.position.xy);
         out.color = vec4<f32>(lit + pbr_input.material.emissive.rgb, pbr_input.material.base_color.a);
     } else {
         out.color = apply_pbr_lighting(pbr_input);
+        let least = pbr_input.material.base_color.rgb * model.on.yzw * shape_of(normal);
+        out.color = vec4<f32>(max(out.color.rgb, least), out.color.a);
     }
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
     return out;

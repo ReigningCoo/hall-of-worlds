@@ -229,8 +229,11 @@ fn lines_go_to_their_tabs() {
     chat.choose(1);
     assert!(!chat.tabs[1].unread);
     assert_eq!(tab_words(&chat.tabs[1].key, true), "\u{2022} Ann");
+    take(&mut chat, &line(ChatKind::Say, "Mara", "hi"), &lang, 0);
+    assert!(chat.tabs[0].unread);
     chat.close(1);
     assert_eq!((chat.tabs.len(), chat.chosen), (1, 0));
+    assert!(!chat.tabs[0].unread, "shown in its place");
     chat.close(0);
     assert_eq!(chat.tabs.len(), 1, "Global stays");
 }

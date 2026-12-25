@@ -143,3 +143,61 @@ fn values_run_along_the_track_and_stop_at_its_ends() {
     assert_eq!(value_at(50.0, 100.0, 200.0), 0.0);
     assert_eq!(value_at(900.0, 100.0, 200.0), 1.0);
 }
+
+/// A finger that landed at `start` (in the window) and moved this frame.
+fn sliding(app: &mut App, start: Vec2, at: Vec2) {
+    app.world_mut().resource_mut::<UiPointer>().0 = Some(at);
+    *app.world_mut().resource_mut::<TouchGesture>() = TouchGesture {
+        drag: Vec2::new(1.0, 1.0),
+        drag_start: start,
+        first_finger: Some(at),
+        ..default()
+    };
+}
+
+#[test]
+fn a_finger_keeps_its_slider_and_nothing_scrolls_with_it() {
+    let (mut app, slider) = test();
+    app.add_systems(Update, drag_sliders);
+    let start = Vec2::new(200.0, 55.0);
+    sliding(&mut app, start, Vec2::new(153.5, 70.0));
+    app.update();
+    assert_eq!(value(&app, slider), 0.25);
+    let drag = |app: &App| app.world().resource::<TouchGesture>().drag;
+    assert_eq!(drag(&app), Vec2::ZERO, "taken");
+
+    // The slider is moved from under where the finger landed: still its.
+    let away = UiGlobalTransform::from(Affine2::from_translation(Vec2::new(200.0, 400.0)));
+    app.world_mut().entity_mut(slider).insert(away);
+    sliding(&mut app, start, Vec2::new(200.0, 80.0));
+    app.update();
+    assert_eq!(value(&app, slider), 0.5);
+
+    // One that landed on the page scrolls it, wherever the slider goes.
+    let page = Vec2::new(200.0, 200.0);
+    sliding(&mut app, page, Vec2::new(153.5, 210.0));
+    app.update();
+    let here = UiGlobalTransform::from(Affine2::from_translation(page));
+    app.world_mut().entity_mut(slider).insert(here);
+    sliding(&mut app, page, Vec2::new(153.5, 220.0));
+    app.update();
+    assert_eq!(value(&app, slider), 0.5);
+    assert_ne!(drag(&app), Vec2::ZERO, "left for the page");
+}
+
+#[test]
+fn a_disabled_slider_stays_where_it_is() {
+    let (mut app, slider) = test();
+    app.world_mut()
+        .entity_mut(slider)
+        .insert(ButtonState::Disabled);
+    app.add_systems(Update, (drag_sliders, hold_sliders));
+    app.world_mut()
+        .resource_mut::<ButtonInput<MouseButton>>()
+        .press(MouseButton::Left);
+    app.world_mut().write_message(ButtonPressed(slider));
+    let at = Vec2::new(153.5, 55.0);
+    sliding(&mut app, at, at);
+    app.update();
+    assert_eq!(value(&app, slider), 0.5);
+}

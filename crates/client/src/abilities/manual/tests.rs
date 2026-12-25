@@ -1,8 +1,9 @@
 use bevy::prelude::*;
 use shared::ability::{Ability, BarThing};
 use shared::id::Id;
-use shared::protocol::ClientMessage;
+use shared::protocol::{ClientMessage, SpellbookAsk};
 
+use super::super::approach::Going;
 use super::{Manual, ask_wanted};
 use crate::common::{OwnAbility, OwnVitals, Target};
 use crate::connection::ToServer;
@@ -33,6 +34,7 @@ fn app(own: OwnAbility) -> App {
         .add_message::<ToServer>()
         .add_message::<crate::common::FaceTowards>()
         .add_message::<crate::player::Approach>()
+        .add_message::<crate::player::StopApproach>()
         .add_systems(Update, ask_wanted);
     app
 }
@@ -190,10 +192,10 @@ fn the_next_waits_for_the_last_asked_for_and_is_not_swapped_for_it() {
     );
 }
 
-#[test]
-fn a_target_out_of_reach_is_walked_up_to_first() {
+/// Attack chosen on someone ten cells off, and the walk up to them asked for.
+fn walking_up() -> App {
     use crate::common::{Other, SpotPosition};
-    use crate::player::{Approach, Approached, Player};
+    use crate::player::{Approached, Player};
     use shared::spot::Spot;
     let mut app = app(OwnAbility::default());
     app.add_message::<Approached>().add_systems(
@@ -213,21 +215,70 @@ fn a_target_out_of_reach_is_walked_up_to_first() {
     app.world_mut()
         .spawn((other, SpotPosition(Spot::new(2400, 0))));
     app.update();
+    app
+}
+
+/// Every approach asked for since the last two frames.
+fn approaches(app: &App) -> Vec<crate::player::Approach> {
+    let approaches = app.world().resource::<Messages<crate::player::Approach>>();
+    approaches.get_cursor().read(approaches).copied().collect()
+}
+
+#[test]
+fn a_target_out_of_reach_is_walked_up_to_first() {
+    use crate::player::{Approach, Approached};
+    let mut app = walking_up();
     assert!(sent(&mut app).is_empty(), "nothing is asked for yet");
-    let approaches = app.world().resource::<Messages<Approach>>();
-    let asked: Vec<Approach> = approaches.get_cursor().read(approaches).copied().collect();
+    let asked = approaches(&app);
     assert!(matches!(asked[..], [Approach { target, .. }] if target == Id::for_test(1)));
     let manual = app.world().resource::<Manual>();
     assert_eq!(manual.queued, [BarThing::from(Ability::Attack)]);
-    assert_eq!(manual.approaching, Some(Id::for_test(1)));
+    let going = manual.approaching.expect("walking up");
+    assert_eq!(going, Going::of(Ability::Attack.into(), &asked[0]));
     // Given up: the attack goes with it.
     app.world_mut().write_message(Approached {
         target: Id::for_test(1),
+        number: asked[0].number,
         reached: false,
     });
     app.update();
     let manual = app.world().resource::<Manual>();
     assert!(manual.queued.is_empty() && manual.approaching.is_none());
+}
+
+#[test]
+fn taking_it_back_on_the_way_stops_the_walk() {
+    use crate::player::StopApproach;
+    let mut app = walking_up();
+    app.world_mut()
+        .resource_mut::<Manual>()
+        .press(Ability::Attack);
+    app.update();
+    assert!(app.world().resource::<Manual>().approaching.is_none());
+    let stops = app.world().resource::<Messages<StopApproach>>();
+    assert_eq!(stops.len(), 1);
+}
+
+#[test]
+fn another_chosen_on_the_way_is_kept_when_the_first_walk_ends() {
+    use crate::player::{Approach, Approached};
+    let mut app = walking_up();
+    let old = approaches(&app)[0];
+    // As Ranged Attack picked in the menu, out of range (`fab::take_chosen`).
+    let shot = BarThing::from(Ability::RangedAttack);
+    let new = Approach::new(old.target, 1200);
+    let mut manual = app.world_mut().resource_mut::<Manual>();
+    manual.queued.push_front(shot);
+    manual.approaching = Some(Going::of(shot, &new));
+    app.world_mut().write_message(Approached {
+        target: old.target,
+        number: old.number,
+        reached: false,
+    });
+    app.update();
+    let manual = app.world().resource::<Manual>();
+    assert_eq!(manual.queued, [shot, Ability::Attack.into()]);
+    assert_eq!(manual.approaching, Some(Going::of(shot, &new)));
 }
 
 /// Full Health and Mana, told now.
@@ -395,4 +446,31 @@ fn a_spell_waits_for_the_one_still_going_but_nothing_else_does() {
 #[test]
 fn a_toggle_needs_no_target() {
     assert_eq!(super::aim(Ability::Search, None), Some(None));
+}
+
+#[test]
+fn a_spell_at_an_item_waits_for_the_one_still_going() {
+    let mut app = app(OwnAbility {
+        casting: true,
+        ..default()
+    });
+    let item = Id::for_test(8);
+    let BarThing::Spell(key) = BarThing::heal() else {
+        panic!("Heal is a spell");
+    };
+    app.insert_resource(Manual {
+        at_item: Some((key, item)),
+        ..default()
+    })
+    .add_systems(Update, super::super::fab::ask_at_item);
+    app.update();
+    assert!(sent(&mut app).is_empty());
+    assert!(app.world().resource::<Manual>().holds(0.0));
+    app.world_mut().resource_mut::<OwnAbility>().casting = false;
+    app.update();
+    let asked = SpellbookAsk::CastAtItem { spell: key, item };
+    assert_eq!(sent(&mut app), [ClientMessage::Spellbook(asked)]);
+    let manual = app.world().resource::<Manual>();
+    assert_eq!(manual.at_item, None);
+    assert_eq!(manual.sent, Some(BarThing::Spell(key)));
 }

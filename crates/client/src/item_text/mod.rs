@@ -36,7 +36,7 @@ fn look_up_items(
         match carried.0.find_within(id) {
             Some(item) => known.set(id, KnownItem::Found(Box::new(item.alone()), now)),
             None => {
-                known.set(id, KnownItem::Asked(now));
+                known.ask(id, now);
                 ask.push(id);
             }
         }

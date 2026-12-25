@@ -10,7 +10,7 @@ use shared::campfire::LIGHT_CELLS;
 
 use super::campfires::{FIRE_LIGHT, FireParts, spawn_fire};
 use super::furniture::firebox;
-use super::{CELL_SIZE, DungeonScene};
+use super::{CELL_SIZE, DungeonScene, Shown};
 use crate::common::{
     Benches, CurrentDungeon, DrawOrigin, DrawnGround, LightSource, MapPosition, SmoothPosition,
 };
@@ -25,20 +25,25 @@ const PIECES: u8 = 3;
 pub(super) struct DrawnHearthFires {
     fires: HashMap<(i64, i64), (Entity, (i32, DrawOrigin))>,
     parts: Option<FireParts>,
+    /// What was seen last time.
+    looks: Option<u64>,
 }
 
-/// Draws the hearths' fires again when the benches, the level or the ground
-/// change.
+/// Draws the hearths' fires again when what is seen, the benches, the level
+/// or the ground change.
 pub(super) fn update_hearth_fires(
     mut commands: Commands,
     scene: Single<Entity, With<DungeonScene>>,
-    (dungeon, heights, benches): (Res<CurrentDungeon>, Res<DrawnGround>, Res<Benches>),
+    (dungeon, shown): (Res<CurrentDungeon>, Res<Shown>),
+    (heights, benches): (Res<DrawnGround>, Res<Benches>),
     (mut meshes, mut materials): (ResMut<Assets<Mesh>>, ResMut<Assets<StandardMaterial>>),
     mut drawn: ResMut<DrawnHearthFires>,
 ) {
-    if !dungeon.is_changed() && !heights.is_changed() && !benches.is_changed() {
+    let unchanged = !dungeon.is_changed() && !heights.is_changed() && !benches.is_changed();
+    if drawn.looks == Some(shown.looks) && unchanged {
         return;
     }
+    drawn.looks = Some(shown.looks);
     let parts = (drawn.parts)
         .get_or_insert_with(|| FireParts::new(&mut meshes, &mut materials))
         .clone();

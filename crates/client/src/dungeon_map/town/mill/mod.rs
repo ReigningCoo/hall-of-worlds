@@ -8,6 +8,7 @@
 use bevy::prelude::*;
 use shared::site::BuildingLook;
 
+use super::super::mesh::RAISED_NORMAL;
 use super::super::outlined::{OUTLINE_WIDTH, add_face, grown_face};
 use super::super::walls::{Layer, Layers, Scene};
 use super::super::{CELL_SIZE, WALL_HEIGHT};
@@ -59,6 +60,19 @@ fn middle_and_reach(building: &BuildingLook, origin: DrawOrigin) -> (Vec3, f32) 
     (middle, half_cells * CELL_SIZE + WALL_OUT)
 }
 
+/// A cone's `normal` leaning back just enough to count as a top
+/// (`RAISED_NORMAL`), which the edge of sight doesn't cut: on a mill as narrow
+/// as these the cone is too steep to. Still facing mostly out, so its picture
+/// keeps to its slope.
+fn as_top(normal: Vec3) -> Vec3 {
+    let up = RAISED_NORMAL + 0.05;
+    if normal.y >= up {
+        return normal;
+    }
+    let out = Vec3::new(normal.x, 0.0, normal.z).normalize_or_zero();
+    out * (1.0 - up * up).sqrt() + Vec3::Y * up
+}
+
 /// The mill's roof and sails, over the building drawn as usual.
 pub(super) fn build_mill(
     layers: &mut Layers,
@@ -102,7 +116,8 @@ pub(super) fn build_mill(
             };
             let lit = 0.7 + 0.3 * normal.dot(LIT_FROM.normalize()).max(0.0);
             let uvs = paint.corners([(0.0, 1.0), (1.0, 1.0), (1.0, 0.0), (0.0, 0.0)]);
-            emit(layers, scene, layer, corners, normal, uvs, [shade * lit; 4]);
+            let top = as_top(normal);
+            emit(layers, scene, layer, corners, top, uvs, [shade * lit; 4]);
             if layer != Layer::SeeThrough {
                 let hull = grown_face(corners, normal, OUTLINE_WIDTH);
                 add_face(&mut layers.outlined.black, hull, normal);

@@ -8,7 +8,7 @@ use super::grid::{Looks, Shading};
 use super::lines::MapRivers;
 use super::overlay::{MarksLayer, Under};
 use super::projection::Projection;
-use super::redraw::{FILLING_SECONDS, KeptLand, Redraw};
+use super::redraw::{Filling, KeptLand, Redraw};
 use super::sprites::Sprites;
 use super::world::WorldTiles;
 use super::{
@@ -31,8 +31,8 @@ pub(super) fn draw_maps(
     mut sprites: ResMut<Sprites>,
     mut layer: ResMut<MarksLayer>,
     mut last: Local<Option<DrawnFrom>>,
-    mut pending: Local<bool>,
-    (mut since, mut since_filled): (Local<f32>, Local<f32>),
+    mut filling: Local<Filling>,
+    mut since: Local<f32>,
     (mut kept, mut frame, mut painted): (Local<KeptLand>, Local<FrameCache>, Local<Vec<u8>>),
 ) {
     let Sources {
@@ -120,7 +120,8 @@ pub(super) fn draw_maps(
         || marks.is_changed()
         || ground.is_changed();
     let due = on_the_clock && *since >= REDRAW_SECONDS;
-    let why = Redraw::of(last.as_ref(), &now, (*pending, world_changed, due));
+    let was_filling = filling.pending;
+    let why = Redraw::of(last.as_ref(), &now, (was_filling, world_changed, due));
     if why == Redraw::No {
         return;
     }
@@ -184,13 +185,10 @@ pub(super) fn draw_maps(
         busy |= tiles.fill(world, &style, grid_box, units, budget);
         busy |= rivers.fill(world, grid_box, budget);
     }
-    *pending = busy;
     // Still filling in: painted now and then, not every frame.
-    *since_filled += time.delta_secs();
-    if why == Redraw::Filling && *since_filled < FILLING_SECONDS {
+    if !filling.paint_now(why, busy, time.delta_secs()) {
         return;
     }
-    *since_filled = 0.0;
     *since = 0.0;
     *last = Some(now.clone());
 
@@ -209,8 +207,8 @@ pub(super) fn draw_maps(
     };
     // On the clock with nothing else changed, the minimap's land is as it was:
     // only its frame and sky are painted again. (In sites, what is remembered
-    // may have changed.)
-    let reuse = why == Redraw::Clock && view == GameView::WorldMap && !full.open;
+    // may have changed, and while filling in there is more land to paint.)
+    let reuse = why == Redraw::Clock && !was_filling && view == GameView::WorldMap && !full.open;
     if !(reuse && kept.restore(&now, canvas.pixels)) {
         let [red, green, blue] = PARCHMENT;
         canvas.fill([red, green, blue, 255]);
@@ -283,9 +281,10 @@ pub(super) fn draw_maps(
         inside: (!full.open).then(|| (projection.middle, clip - minimap_border(&window))),
         mark: zoom * dots,
         other_floor: on_other_floor.then_some(player_is_up),
-        wrap: (view == GameView::WorldMap)
-            .then(|| world.as_deref().map(|world| world.surface.width()))
-            .flatten(),
+        wrap: world.as_deref().and_then(|world| {
+            let wild = dungeon.is_wilderness();
+            super::overlay::wrap_of(view, wild, world.surface.width())
+        }),
     });
     super::store::store(&mut images, picture, size, &mut painted);
 }

@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
 
-use super::decor::DecorMeshes;
+use super::decor::{DecorMeshes, turn_of};
 use super::ground_hit::Ground;
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
@@ -40,7 +40,10 @@ impl Plugin for TrapMapPlugin {
             .init_resource::<DrawnTraps>()
             .add_systems(
                 Update,
-                (update_traps.after(crate::player::PlayerSystems::Travel))
+                update_traps
+                    .after(crate::player::PlayerSystems::Travel)
+                    // Before `remembered_models`, which follows it.
+                    .before(super::hide_unseen_tokens)
                     .run_if(in_state(crate::common::GameView::Dungeon)),
             );
     }
@@ -104,7 +107,7 @@ fn update_traps(
             lit: in_sight,
             look: want.look,
             at: (want.place.translation * 10.0).round().as_ivec3(),
-            turn: (Vec4::from(want.place.rotation) * 100.0).round().as_ivec4(),
+            turn: turn_of(want.place.rotation),
         };
         if let Some((entity, was)) = drawn.drawn.remove(&want.key) {
             if was == now {

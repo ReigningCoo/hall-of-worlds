@@ -21,6 +21,16 @@ use crate::player::Player;
 /// For each patch's own seed: where its plants stand and which they are.
 const PATCHES: Seed = Seed::new(0x68_6572_6273);
 
+/// The patch's own seed at `at` on the level: with the site's `place` on the
+/// world map, but in the wilderness from its cell alone, as those are counted
+/// across the planet and `place` moves with the player.
+pub(super) fn patch_seed(wilderness: bool, place: MapPosition, (x, y): (i64, i64)) -> u64 {
+    match wilderness {
+        true => PATCHES.derive("wilderness").at(&[x, y]),
+        false => PATCHES.at(&[place.x, place.y, x, y]),
+    }
+}
+
 /// What a drawn patch shows, to tell when it must be drawn again.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Drawn {
@@ -99,7 +109,7 @@ pub(in crate::dungeon_map) fn update_herbs(
         let Some(def) = table.get(&now_drawn.herb) else {
             continue;
         };
-        let seed = PATCHES.at(&[place.0.x, place.0.y, x, y]);
+        let seed = patch_seed(dungeon.is_wilderness(), place.0, (x, y));
         let patch = commands
             .spawn((Transform::IDENTITY, Visibility::Inherited))
             .id();

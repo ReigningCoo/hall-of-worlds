@@ -1,10 +1,13 @@
 //! What can be seen of what a creature wears: the pieces a character's picture is
 //! drawn with, which others are told of.
 
+use std::borrow::Cow;
+
 use serde::{Deserialize, Serialize};
 
 use super::coverage;
-use crate::item::{Inventory, Item, Quality};
+use crate::clothing::ClothingForm;
+use crate::item::{Inventory, Item, ItemKind, Quality};
 use crate::item_form::ItemForm;
 
 /// One worn thing as others see it: its form, how well made it looks, and the
@@ -70,11 +73,16 @@ impl ItemForm {
     }
 }
 
-/// Its form, if a picture or model draws it: worn, or held in a hand.
-fn drawn(item: &Item) -> Option<&ItemForm> {
+/// Its form, if a picture or model draws it: worn, or held in a hand. A cloak
+/// has none, so it is shown as every cloak looks.
+fn drawn(item: &Item) -> Option<Cow<'_, ItemForm>> {
+    if item.kind == ItemKind::Cloak {
+        return Some(Cow::Owned(ItemForm::Clothing(ClothingForm::CLOAK)));
+    }
     item.form
         .as_ref()
         .filter(|form| form.drawn_worn() || form.drawn_held())
+        .map(Cow::Borrowed)
 }
 
 impl Inventory {

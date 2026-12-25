@@ -83,7 +83,13 @@ pub(super) fn read_server(
         if let Some(end) = super::tricks::bar_end(news) {
             bars.write(end);
         }
-        if let Some(words) = take(&mut owned, news, &wording.0) {
+        // Only news of what is owned changes them: what reads them draws
+        // itself again, and would close a list being chosen from.
+        let words = take(owned.bypass_change_detection(), news, &wording.0);
+        if matches!(news, CompanionNews::All(_) | CompanionNews::Changed(_)) {
+            owned.set_changed();
+        }
+        if let Some(words) = words {
             notify.write(Notify(words));
         }
     }

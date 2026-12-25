@@ -50,14 +50,7 @@ pub(super) fn apply_theme(
     let solid = in_hall || has_floors_below(dungeon.info.as_ref());
     for (surface, handle) in Surface::ALL.iter().zip(&surfaces.memory) {
         if let Some(mut material) = materials.get_mut(handle) {
-            let (alpha, mode) = if *surface == Surface::TownBlend {
-                // Fading by its corners' own opacity, solid or not.
-                (1.0, AlphaMode::Blend)
-            } else if solid || matches!(surface, Surface::Town | Surface::Furniture) {
-                (1.0, AlphaMode::Opaque)
-            } else {
-                (MEMORY_ALPHA, AlphaMode::Blend)
-            };
+            let (alpha, mode) = memory_look(*surface, solid);
             if material.base.alpha_mode != mode || material.base.base_color.alpha() != alpha {
                 material.base.alpha_mode = mode;
                 material.base.base_color.set_alpha(alpha);
@@ -80,6 +73,21 @@ pub(super) fn apply_theme(
     }
 }
 
+/// A surface's opacity when remembered, and how it is drawn: half see-through,
+/// or solid everywhere if `solid`. A town's surfaces and furniture are always
+/// solid: a whole town is remembered at once, and blended meshes wouldn't sort
+/// (nor would a table's legs under its top).
+pub(super) fn memory_look(surface: Surface, solid: bool) -> (f32, AlphaMode) {
+    if surface == Surface::TownBlend {
+        // Fading by its corners' own opacity, solid or not.
+        (1.0, AlphaMode::Blend)
+    } else if solid || surface.is_town() || surface == Surface::Furniture {
+        (1.0, AlphaMode::Opaque)
+    } else {
+        (MEMORY_ALPHA, AlphaMode::Blend)
+    }
+}
+
 /// The Hall of Worlds' marble takes a little of the Hall's hue where the player
 /// is (`shared::hall::hue`); any other floor is as drawn.
 fn floor_tint(kind: Option<LevelKind>) -> Color {
@@ -88,3 +96,6 @@ fn floor_tint(kind: Option<LevelKind>) -> Color {
         _ => Color::WHITE,
     }
 }
+
+#[cfg(test)]
+mod tests;

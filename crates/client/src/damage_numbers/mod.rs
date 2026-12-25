@@ -3,6 +3,7 @@
 //! on. See `docs/context/client/damage_numbers.md`.
 
 mod look;
+mod place;
 mod show;
 mod spawn;
 mod told;

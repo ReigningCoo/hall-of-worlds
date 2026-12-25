@@ -39,8 +39,7 @@ pub(super) fn plain_pictures(
         .solid
         .iter()
         .chain(&surfaces.memory)
-        .chain(&surfaces.stairs_through)
-        .chain([&surfaces.see_through]);
+        .chain(&surfaces.stairs_through);
     for handle in all.clone() {
         let Some(material) = materials.get(handle) else {
             continue;

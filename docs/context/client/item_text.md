@@ -4,7 +4,7 @@ Finding out what items written into text are (`${item:<uuid>}`, `shared::item_te
 
 ## Files
 
-- `crates/client/src/item_text/mod.rs`: `ItemTextPlugin`; `look_up_items` (`PostUpdate`, after everything showing items has said which it wants: what the player carries is filled in at once from `Carried` (`Inventory::find_within`, the item alone), the rest asked of the server with `LookUpItems` in batches of `MOST_LOOKED_UP`), `read_answers` (`ItemsLookedUp` into `KnownItems`).
+- `crates/client/src/item_text/mod.rs`: `ItemTextPlugin`; `look_up_items` (`PostUpdate`, after everything showing items has said which it wants: what the player carries is filled in at once from `Carried` (`Inventory::find_within`, the item alone), the rest asked of the server with `LookUpItems` in batches of `MOST_LOOKED_UP`), `read_answers` (`ItemsLookedUp` into `KnownItems`). Asked again (`KnownItems::ask`), what was known of an item stays on show until the answer.
 
 ## Public API
 

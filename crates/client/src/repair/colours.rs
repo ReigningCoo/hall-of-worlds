@@ -19,17 +19,31 @@ pub(super) fn row_colour(effectiveness: u16) -> Color {
     condition_colour(effectiveness).with_alpha(WASH)
 }
 
+/// Every slot, with its id and what it is named for.
+type Slots<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Entity,
+        &'static UiId,
+        &'static mut SlotShown,
+        Option<&'static ItemName>,
+    ),
+>;
+
 /// Puts each row's item in its slot, shrunk to one place whatever its
-/// shape, named for its popup.
+/// shape, named for its popup: when the rows change, and once their slots are
+/// there.
 pub(super) fn fill_slots(
     panel: Res<RepairPanel>,
-    mut slots: Query<(Entity, &UiId, &mut SlotShown, Option<&ItemName>)>,
+    mut slots: ParamSet<(Query<(), Added<SlotShown>>, Slots)>,
     mut commands: Commands,
 ) {
-    if panel.document.is_none() {
+    let new = !slots.p0().is_empty();
+    if panel.document.is_none() || !(panel.is_changed() || new) {
         return;
     }
-    for (entity, id, mut slot, named) in &mut slots {
+    for (entity, id, mut slot, named) in &mut slots.p1() {
         if id.parts() != ("repair", "picture") {
             continue;
         }

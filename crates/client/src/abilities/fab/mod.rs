@@ -28,7 +28,7 @@ pub(super) use chosen::take_chosen;
 pub(super) use extinguish::{extinguish_chosen, offer_extinguish};
 pub(super) use fight::offer_fighting;
 pub(super) use here::{here_chosen, offer_here};
-pub(super) use item::{identify_chosen, offer_identify};
+pub(super) use item::{ask_at_item, identify_chosen, offer_identify};
 pub(super) use level::{level_chosen, offer_level};
 pub(super) use relight::{offer_relight, relight_chosen};
 pub(super) use tame::offer_tame;

@@ -2,6 +2,8 @@
 //! spell chosen by hand): routes towards where they stand, routing again as
 //! they move, and stops as soon as they are within reach (owner, 2026-11-27).
 
+use std::sync::atomic::{AtomicU32, Ordering};
+
 use bevy::prelude::*;
 use shared::combat::{Body, distance, within};
 use shared::dungeon::Level;
@@ -22,14 +24,30 @@ const REROUTE: u64 = 120;
 pub struct Approach {
     pub target: Id,
     pub reach: u64,
+    /// Which approach it is, no two alike: one may take the place of another
+    /// towards the same target.
+    pub number: u32,
+}
+
+impl Approach {
+    pub fn new(target: Id, reach: u64) -> Self {
+        static NEXT: AtomicU32 = AtomicU32::new(0);
+        Self {
+            target,
+            reach,
+            number: NEXT.fetch_add(1, Ordering::Relaxed),
+        }
+    }
 }
 
 /// How an approach ended: `reached` once within reach; otherwise given up (the
 /// target gone from sight or the level, no way nearer) or called off (keys,
-/// the pad, a click elsewhere, `StopApproach`).
+/// the pad, a click elsewhere, `StopApproach`, another approach asked for).
 #[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Approached {
     pub target: Id,
+    /// The `Approach`'s own.
+    pub number: u32,
     pub reached: bool,
 }
 
@@ -41,6 +59,7 @@ pub struct StopApproach;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Approaching {
     target: Id,
+    number: u32,
     reach: u64,
     /// Where the target stood when the route was last found.
     routed_to: Option<Spot>,
@@ -111,14 +130,21 @@ pub(super) fn approach(
         if let Some(going) = travel.approach.take() {
             approached.write(Approached {
                 target: going.target,
+                number: going.number,
                 reached,
             });
         }
     };
-    if let Some(&Approach { target, reach }) = asked.read().last() {
+    for &Approach {
+        target,
+        reach,
+        number,
+    } in asked.read()
+    {
         end(&mut travel, false);
         travel.approach = Some(Approaching {
             target,
+            number,
             reach,
             routed_to: None,
             apart: u64::MAX,

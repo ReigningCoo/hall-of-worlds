@@ -4,7 +4,7 @@ The Way Inn's tutorial, told as quests from Garrick Tailor, the innkeeper (tutor
 
 ## Files
 
-- `crates/shared/src/tutorial.rs`: `mod` lines, re-exports, `TUTORIAL_DISH` (`egg_drop_soup`: a Boiled Egg's recipe asks 10 ml of water, which the Cooking panel can't measure out, adding a 100 ml bottle at a time), `TALK_CELLS` (2: how near, any way, the player must be to talk to the inn's folk; the server checks it, the client walks into it).
+- `crates/shared/src/tutorial.rs`: `mod` lines, re-exports, `TUTORIAL_DISH` (`egg_drop_soup`: a Boiled Egg's recipe asks 10 ml of water, which the Cooking panel can't measure out, adding a 100 ml bottle at a time), `TALK_CELLS` (2: how near, any way, the player must be to talk to the inn's folk; the client walks into it), `TALK_CELLS_ALLOWED` (one more: what the server allows, as they may have walked on).
 - `tutorial/quest.rs`: `InnQuest` (the chain's order, `chain`, `next`, `key`, `is_offered`, `is_story`).
 - `tutorial/chapter.rs`: `Chapter`, `TutorialStep`, `Handout`; `InnQuest::chapter` (every quest's steps, chest, handout, spell and reward).
 - `tutorial/deed.rs`: `Deed`, `Whose`.

@@ -23,6 +23,9 @@ pub enum ShawlForm {
     Capelet,
     /// A long hanging strip (late medieval).
     Tippet,
+    /// How a cloak (`ItemKind::Cloak`) looks, down the back to the calf
+    /// (`ClothingForm::CLOAK`). Never a shawl's own form: not among `FORMS`.
+    Cloak,
 }
 
 /// How far it hangs.
@@ -112,6 +115,7 @@ impl Shawl {
             ShawlForm::Dupatta => vec![(Cotton, 50), (Silk, 40), (Linen, 10)],
             ShawlForm::Capelet => vec![(Wool, 70), (Silk, 10), (Linen, 10), (Fur, 10)],
             ShawlForm::Tippet => vec![(Fur, 50), (Silk, 25), (Wool, 25)],
+            ShawlForm::Cloak => vec![(Wool, 100)],
         }
     }
 
@@ -131,6 +135,7 @@ impl Shawl {
             ShawlForm::Dupatta => "Dupatta",
             ShawlForm::Capelet => "Capelet",
             ShawlForm::Tippet => "Tippet",
+            ShawlForm::Cloak => "Cloak",
         }
     }
 
@@ -153,6 +158,7 @@ impl Shawl {
             (ShawlForm::Capelet, _) => 220,
             (ShawlForm::Tippet, ShawlLength::Knee) => 150,
             (ShawlForm::Tippet, _) => 100,
+            (ShawlForm::Cloak, _) => 900,
         };
         let collar = match self.collar {
             ShawlCollar::None => 0,

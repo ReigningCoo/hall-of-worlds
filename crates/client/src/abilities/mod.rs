@@ -142,6 +142,7 @@ impl Plugin for AbilitiesPlugin {
                         fab::relight_chosen,
                         fab::here_chosen,
                         fab::identify_chosen,
+                        fab::ask_at_item,
                         fab::act_on_arrival,
                     )
                         .chain(),

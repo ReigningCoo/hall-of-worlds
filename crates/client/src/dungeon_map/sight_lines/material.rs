@@ -14,6 +14,7 @@ use super::super::liquid::LiquidLook;
 use super::Wedge;
 
 mod grass;
+mod like;
 mod params;
 mod radiance;
 mod sway;
@@ -228,7 +229,8 @@ impl SightMask {
     }
 
     /// Draws the surface as the outside ground from `layers`, each layer
-    /// repeating every so many world units, with `levels` mip levels.
+    /// repeating every so many world units (`GroundKind::repeat`), with
+    /// `levels` mip levels.
     pub fn set_ground_layers(&mut self, layers: Handle<Image>, repeats: [f32; 16], levels: u32) {
         self.params.levels.y = levels as f32;
         for (vector, four) in self.params.ground_repeat.iter_mut().zip(repeats.chunks(4)) {

@@ -37,6 +37,7 @@ mod ground_hit;
 mod ground_shade;
 mod holes;
 mod liquid;
+mod lit_as_ground;
 mod mesh;
 mod mess;
 mod other_floors;
@@ -49,6 +50,7 @@ mod rack_casks;
 pub mod radiance_floors;
 mod rain;
 mod rampart;
+mod remembered_models;
 mod shots;
 mod sight_lines;
 mod spell_fx;
@@ -106,10 +108,7 @@ pub use inn_way_click::InnWayClicked;
 use lights::sync_lights;
 pub(crate) use liquid::SURFACE_DROP;
 pub use parts::Shown;
-use parts::{
-    DungeonScene, MemoryPart, SeeThroughPart, SolidPart, StairsThroughPart, SurfaceMaterials,
-    TokenLight,
-};
+use parts::{DungeonScene, MemoryPart, SolidPart, StairsThroughPart, SurfaceMaterials, TokenLight};
 use pictures::apply_theme;
 use showing::{hide_scene, hide_unseen_tokens, show_scene};
 use spawn_scene::{load_tile, spawn_scene};
@@ -124,7 +123,7 @@ const WALL_HEIGHT: f32 = CELL_SIZE;
 /// The dull light everywhere, as a fraction of full light.
 const AMBIENT_LIGHT: f32 = 0.1;
 
-/// Opacity of wall sides facing away from the camera.
+/// Opacity of stairs and town buildings in the way of a viewer.
 const SEE_THROUGH_ALPHA: f32 = 0.5;
 /// Opacity of what is remembered but out of sight.
 const MEMORY_ALPHA: f32 = 0.5;
@@ -167,7 +166,6 @@ impl Plugin for DungeonMapPlugin {
             .init_resource::<tree_flash::TreeFlashes>()
             .init_resource::<vegetable_plants::DrawnVegetables>()
             .init_resource::<fungi::DrawnFungi>()
-            .init_resource::<fixed_lights::FixedLights>()
             .init_resource::<fixed_lights::SpellLights>()
             .init_resource::<campfires::DrawnFires>()
             .init_resource::<hearth_fires::DrawnHearthFires>()

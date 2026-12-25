@@ -131,6 +131,34 @@ pub(super) fn show_bar(
     mut slots: Query<(&SlotNode, &mut AbilitySlotShown)>,
     mut shown: Local<Option<Shown>>,
 ) {
+    // Whether what a slot holds can be used now. A potion's and a spell's
+    // change with time alone.
+    let usable_now = |held: Option<BarSlot>| match held.map(|held| held.thing) {
+        Some(BarThing::Ability(ability)) => usable(ability, &carried, &sheet, (&here, *peace)),
+        Some(BarThing::Potion(potion)) => {
+            let count = carried.0.count_of_potion(potion);
+            let now = clock.now(time.elapsed_secs_f64());
+            can_drink(potion, count, &sheet.0, now)
+        }
+        Some(BarThing::Spell(key)) => {
+            can_cast(key, &sheet.0, (&vitals, time.elapsed_secs_f64()), peace.0)
+        }
+        _ => true,
+    };
+    let timed = |held: Option<BarSlot>| {
+        held.is_some_and(|held| matches!(held.thing, BarThing::Potion(_) | BarThing::Spell(_)))
+    };
+    let character = carried.is_changed() || sheet.is_changed() || here.is_changed();
+    let switched = toggles.0.is_changed() || toggles.1.is_changed() || toggles.2.is_changed();
+    let using = peace.is_changed() || manual.is_changed() || panels.is_changed() || switched;
+    let chosen = bar.is_changed() || preferences.is_changed() || aim.is_changed();
+    if !(character || using || chosen || wording.is_changed())
+        && let Some(was) = &*shown
+        && (bar.0.slots.iter().zip(&was.usable))
+            .all(|(&held, &usable)| !timed(held) || usable_now(held) == usable)
+    {
+        return;
+    }
     let keys = (0..BAR_SLOTS as u8)
         .map(|slot| {
             let [first, _] = preferences.controls.keys(Action::UseSlot(slot));
@@ -171,22 +199,7 @@ pub(super) fn show_bar(
             .iter()
             .map(|held| held.map_or(0, |held| count_of(held.thing, &carried.0)))
             .collect(),
-        usable: (bar.0.slots.iter())
-            .map(|held| match held.map(|held| held.thing) {
-                Some(BarThing::Ability(ability)) => {
-                    usable(ability, &carried, &sheet, (&here, *peace))
-                }
-                Some(BarThing::Potion(potion)) => {
-                    let count = carried.0.count_of_potion(potion);
-                    let now = clock.now(time.elapsed_secs_f64());
-                    can_drink(potion, count, &sheet.0, now)
-                }
-                Some(BarThing::Spell(key)) => {
-                    can_cast(key, &sheet.0, (&vitals, time.elapsed_secs_f64()), peace.0)
-                }
-                _ => true,
-            })
-            .collect(),
+        usable: bar.0.slots.iter().map(|&held| usable_now(held)).collect(),
     };
     if shown.as_ref() == Some(&now) {
         return;

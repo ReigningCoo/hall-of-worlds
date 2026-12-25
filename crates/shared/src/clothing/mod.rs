@@ -81,6 +81,22 @@ pub struct ClothingForm {
 }
 
 impl ClothingForm {
+    /// How every cloak looks: green wool. A cloak is no clothing of this sort
+    /// and has no form of its own (`ItemKind::Cloak`), so only looks use this,
+    /// never an item.
+    pub const CLOAK: Self = Self {
+        garment: Garment::Shawl(Shawl {
+            form: ShawlForm::Cloak,
+            length: ShawlLength::Knee,
+            collar: ShawlCollar::None,
+        }),
+        material: Material::Wool,
+        weave: Weave::Plain,
+        pattern: Pattern::Plain,
+        dye: Dye::Green,
+        contrast: None,
+    };
+
     /// Which kind of clothing it is.
     pub fn piece(&self) -> ClothingPiece {
         self.garment.piece()

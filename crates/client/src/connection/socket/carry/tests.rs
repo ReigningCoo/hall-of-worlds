@@ -3,6 +3,7 @@ use std::sync::mpsc::channel;
 use std::thread;
 
 use super::super::super::ping::LatestPong;
+use super::super::super::silence::SILENT_AFTER;
 use super::*;
 
 /// The most any wait in a test may take.
@@ -41,7 +42,8 @@ fn messages_arrive_whole_however_slowly_they_are_taken() {
     let (to_link, from_socket) = channel();
     let carrying = thread::spawn(move || {
         let pinger = Pinger::new(LatestPong::default());
-        carry(&mut client, &from_link, &to_link, &pinger)
+        let silence = Silence::new(SILENT_AFTER);
+        carry(&mut client, &from_link, &to_link, &pinger, silence)
     });
     // More than the network holds at once, while the server isn't reading.
     let large: Vec<u8> = (0..8_000_000_u32).map(|n| (n % 251) as u8).collect();
@@ -67,7 +69,20 @@ fn an_ending_says_why() {
     let (to_link, _from_socket) = channel();
     server.close(None).unwrap();
     let pinger = Pinger::new(LatestPong::default());
-    let ended = carry(&mut client, &from_link, &to_link, &pinger);
+    let silence = Silence::new(SILENT_AFTER);
+    let ended = carry(&mut client, &from_link, &to_link, &pinger, silence);
     assert!(matches!(ended, Ended::Closed(None)), "{ended}");
     assert_eq!(ended.to_string(), "the server closed it");
+}
+
+#[test]
+fn a_server_that_says_nothing_is_given_up_on() {
+    // Still connected, but never answering a ping.
+    let (mut client, _server) = pair();
+    let (_to_socket, from_link) = channel();
+    let (to_link, _from_socket) = channel();
+    let pinger = Pinger::new(LatestPong::default());
+    let silence = Silence::new(Duration::from_millis(200));
+    let ended = carry(&mut client, &from_link, &to_link, &pinger, silence);
+    assert!(matches!(ended, Ended::Silent), "{ended}");
 }

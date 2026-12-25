@@ -19,7 +19,7 @@ use super::{Builder, DungeonMeshes, LightGrid, View, build_cell_at, copy_as_memo
 /// floor, is a top (of a wall or a roof), which the mask doesn't cut, as sight
 /// stops at the wall below it. Match `sight_mask.wesl`.
 pub(super) const RAISED: f32 = 1.0;
-pub(super) const RAISED_NORMAL: f32 = 0.5;
+pub(in crate::dungeon_map) const RAISED_NORMAL: f32 = 0.5;
 
 /// Builds the meshes for everything in `sight` (all the views combined), lit
 /// by `light`, and for the rest of `remembered` (which includes what is in
@@ -114,16 +114,13 @@ pub fn build_posed(
             }
             let before = sizes(&layers.solid);
             let marks = Marks::of(&layers);
-            let through = (
-                layers.see_through.positions.len(),
-                layers.see_through.indices.len(),
-            );
+            let through = sizes(&layers.stairs_through);
             build_cell_at(&mut layers, &scene, stairs, (x, y));
             if level.is_wall(x, y) || level.is_opening(x, y) {
                 // Measured from its ground, on sloping land.
                 let camera = scene.camera - Vec3::Y * scene.ground(x, y);
                 let cut = player.and_then(|player| cut_height(player, (x, y), toward_camera));
-                settle_in_the_way(&mut layers, &marks, through, camera, cut);
+                settle_in_the_way(&mut layers, &marks, &through, camera, cut);
             }
             marks.drape(&mut layers, |at| scene.surface(at));
             // Walls' cells too: liquid runs on under their feet.
@@ -143,7 +140,6 @@ pub fn build_posed(
     let Layers {
         solid,
         memory,
-        see_through,
         stairs_through,
         solid_faces,
         outlined,
@@ -154,8 +150,6 @@ pub fn build_posed(
         solid: solid.into_iter().map(Builder::into_mesh).collect(),
         has_memory: memory.iter().map(|b| !b.indices.is_empty()).collect(),
         memory: memory.into_iter().map(Builder::into_mesh).collect(),
-        has_see_through: !see_through.indices.is_empty(),
-        see_through: see_through.into_mesh(),
         has_stairs_through: stairs_through
             .iter()
             .map(|b| !b.indices.is_empty())

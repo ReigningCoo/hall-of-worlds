@@ -35,9 +35,9 @@ pub use servers::{ChosenServer, HomeServer, SavedServer};
 
 use bevy::prelude::*;
 
-// Split into files (`cargo xtask lint` keeps files small).
 mod account_role;
 mod action_tick;
+pub mod asset_file;
 mod audio;
 mod bench_ghost;
 mod benches;

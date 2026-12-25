@@ -38,6 +38,15 @@ pub(crate) struct EscortSeen {
     pub(super) refused: BTreeSet<QuestId>,
 }
 
+/// A player's quests with an escortee under way, as their client is told.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(super) struct Escorting {
+    /// Those with them.
+    with: Vec<QuestId>,
+    /// Those waiting by a World Gate, and the world map point they wait at.
+    at_gates: Vec<(QuestId, (i64, i64))>,
+}
+
 /// Every tick, for one player in a group of `size` at most: their escorts
 /// met (looked for only when they have `arrived` on another level), joining,
 /// following, staying behind and seen home, their time and morale. `false`
@@ -67,7 +76,7 @@ pub(super) fn keep_escorts(
         };
         sent &= keep_one(client, world, &quest, (state, size));
     }
-    sent && super::escort_mood::count_time(client, world) && tell_gait(client)
+    sent && super::escort_mood::count_time(client, world) && tell_escorts(client)
 }
 
 /// Whether the player is on the deepest level of a site (not a quest's own
@@ -203,19 +212,28 @@ pub(crate) fn world_gait(client: &Client) -> shared::movement::Gait {
     }
 }
 
-/// Tells the client whom they escort and have with them, and the gait that
-/// sets, when it changes.
-fn tell_gait(client: &mut Client) -> bool {
-    let with: Vec<QuestId> = (client.character.quests.taken.iter())
-        .filter(|(_, progress)| progress.escort == Some(EscortAt::With))
-        .map(|(&id, _)| id)
-        .collect();
-    if client.quest_seen.escorting.as_ref() == Some(&with) {
+/// Tells the client whom they escort and have with them, the gait that sets,
+/// and who waits for them by a World Gate, when it changes.
+fn tell_escorts(client: &mut Client) -> bool {
+    let mut now = Escorting::default();
+    for (&id, progress) in &client.character.quests.taken {
+        match progress.escort {
+            Some(EscortAt::With) => now.with.push(id),
+            Some(EscortAt::AtGate { x, y }) => now.at_gates.push((id, (x, y))),
+            _ => {}
+        }
+    }
+    if client.quest_seen.escorting.as_ref() == Some(&now) {
         return true;
     }
-    client.quest_seen.escorting = Some(with.clone());
+    client.quest_seen.escorting = Some(now.clone());
+    let Escorting { with, at_gates } = now;
     let gait = (!with.is_empty()).then_some(shared::movement::Gait::UNSKILLED);
-    let news = QuestNews::Escort { gait, with };
+    let news = QuestNews::Escort {
+        gait,
+        with,
+        at_gates,
+    };
     client.link.send(&ServerMessage::Quest(news))
 }
 

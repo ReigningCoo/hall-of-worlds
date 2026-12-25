@@ -1,8 +1,10 @@
 use shared::id::Id;
 use shared::spot::Spot;
 
+use super::super::overlay::wrap_of;
 use super::super::projection::Projection;
 use super::*;
+use crate::common::GameView;
 
 fn under(other_floor: Option<bool>, wrap: Option<i64>) -> Under {
     Under {
@@ -57,4 +59,17 @@ fn none_on_another_floor_nor_for_the_player() {
     let me = self::group(&[(1, Spot::new(0, 0))]);
     let shown = group_marks(&me, (0.0, 0.0), &under(None, None), false);
     assert!(shown.places.is_empty());
+}
+
+#[test]
+fn in_the_wilderness_mates_across_the_seam_are_the_near_way_round_in_cells() {
+    // A planet 100 points round: 1,600 cells. A mate just west of the seam.
+    let wrap = wrap_of(GameView::Dungeon, true, 100);
+    assert_eq!(wrap, Some(1_600));
+    let group = group(&[(2, Spot::middle_of((1_598, 5)))]);
+    let marks = group_marks(&group, (3.0, 5.0), &under(None, wrap), false);
+    assert_eq!(marks.places, vec![(-2, 5)]);
+    // A site's cells and the Hall's go round no planet.
+    assert_eq!(wrap_of(GameView::Dungeon, false, 100), None);
+    assert_eq!(wrap_of(GameView::WorldMap, false, 100), Some(100));
 }

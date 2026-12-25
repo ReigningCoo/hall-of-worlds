@@ -1,6 +1,7 @@
 use bevy::ecs::system::RunSystemOnce;
 
 use super::*;
+use crate::common::TouchGesture;
 use crate::dom::build::tests::{built, find};
 use crate::dom::input::laid;
 use crate::dom::{Template, UiEvent, UiValue};
@@ -13,6 +14,7 @@ static POPUP: Template = html!(
 
 /// A frame with Esc just pressed: who was told they closed.
 fn escape(app: &mut App) -> Vec<UiId> {
+    app.init_resource::<hover::ByFinger>();
     let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
     keys.release(KeyCode::Escape);
     keys.clear();
@@ -27,6 +29,7 @@ fn escape(app: &mut App) -> Vec<UiId> {
 
 /// A frame with the left button just pressed away from everything.
 fn press_elsewhere(app: &mut App) -> Vec<UiId> {
+    app.init_resource::<hover::ByFinger>();
     app.world_mut().resource_mut::<UiPointer>().0 = Some(Vec2::splat(900.0));
     let mut mouse = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
     mouse.release(MouseButton::Left);
@@ -119,6 +122,7 @@ fn a_hover_popup_closes_once_the_pointer_leaves_it_and_its_subject() {
     let mut app = built(&HOVER);
     app.init_resource::<KeptOpen>();
     app.init_resource::<Time<Real>>();
+    app.insert_resource(hover::ByFinger(true, None));
     let popup = find(&mut app, "h/box");
     assert!(app.world().get::<Popup>(popup).unwrap().hover);
     let away = Some(Vec2::splat(900.0));
@@ -127,9 +131,13 @@ fn a_hover_popup_closes_once_the_pointer_leaves_it_and_its_subject() {
     // On its subject: it stays.
     long_ago(&mut app, popup);
     assert!(hover_frame(&mut app, away, true).is_empty());
-    // No pointer (a finger lifted): it stays.
+    // A finger lifted: it stays.
     long_ago(&mut app, popup);
     assert!(hover_frame(&mut app, None, false).is_empty());
+    // The mouse gone out of the window: it has left.
+    app.insert_resource(hover::ByFinger(false, None));
+    long_ago(&mut app, popup);
+    assert_eq!(hover_frame(&mut app, None, false).len(), 1);
     // Locked: it stays.
     long_ago(&mut app, popup);
     app.world_mut().get_mut::<Popup>(popup).unwrap().locked = true;
@@ -159,6 +167,33 @@ fn a_popup_under_a_menu_leaves_it_esc() {
     assert!(!keys.just_pressed(KeyCode::Escape));
 }
 
+#[test]
+fn only_a_popup_that_just_hovers_leaves_esc_to_what_is_behind_it() {
+    let mut app = built(&HOVER);
+    let popup = find(&mut app, "h/box");
+    let left = |app: &App| {
+        let keys = app.world().resource::<ButtonInput<KeyCode>>();
+        keys.just_pressed(KeyCode::Escape)
+    };
+    let closed = vec![UiId::new("h", "box")];
+    // The mouse on what it is about: it closes, and so does the panel behind.
+    app.world_mut().resource_mut::<UiPointer>().0 = Some(Vec2::splat(900.0));
+    assert_eq!(escape(&mut app), closed);
+    assert!(left(&app), "left for the panel");
+
+    // Locked: it has Esc to itself.
+    app.world_mut().get_mut::<Popup>(popup).unwrap().locked = true;
+    assert_eq!(escape(&mut app), closed);
+    assert!(!left(&app));
+
+    // Left open by a finger lifted: the same.
+    app.world_mut().get_mut::<Popup>(popup).unwrap().locked = false;
+    app.world_mut().resource_mut::<UiPointer>().0 = None;
+    app.insert_resource(hover::ByFinger(true, None));
+    assert_eq!(escape(&mut app), closed);
+    assert!(!left(&app));
+}
+
 /// Whether a press on the popup's top takes hold of it (and so is taken).
 fn takes_hold(app: &mut App) -> bool {
     app.world_mut().resource_mut::<UiPointer>().0 = Some(Vec2::new(50.0, 65.0));
@@ -185,4 +220,25 @@ fn a_popup_isnt_taken_hold_of_through_what_covers_it() {
     let over = laid(Vec2::ZERO, Vec2::splat(500.0), 2);
     app.world_mut().spawn((over, crate::dom::parts::Solid));
     assert!(!takes_hold(&mut app));
+}
+
+#[test]
+fn whether_a_finger_pointed_last_is_kept_once_it_is_lifted() {
+    let mut world = World::new();
+    world.init_resource::<hover::ByFinger>();
+    let mut frame = |at: Option<Vec2>, first_finger: Option<Vec2>| {
+        world.insert_resource(UiPointer(at));
+        world.insert_resource(TouchGesture {
+            first_finger,
+            ..default()
+        });
+        world.run_system_once(hover::note_finger).unwrap();
+        world.resource::<hover::ByFinger>().0
+    };
+    let at = Some(Vec2::splat(10.0));
+    assert!(frame(at, at));
+    assert!(frame(at, None), "a tap's place, still pointed at");
+    assert!(frame(None, None), "lifted");
+    assert!(!frame(Some(Vec2::splat(20.0)), None), "the mouse");
+    assert!(!frame(None, None), "gone out of the window");
 }

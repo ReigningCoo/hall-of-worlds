@@ -121,6 +121,9 @@ pub struct Rig {
     /// How high the top of its back is, in millimetres, for what ends on its back when
     /// it dies (an insect, a spider, a scorpion).
     pub on_its_back: Option<f32>,
+    /// How high its belly is as it stands, in millimetres, for what drops onto it when it
+    /// dies (a drider, a scorpion man).
+    pub on_its_belly: Option<f32>,
     /// How far back a bird sweeps its open wings' ends, over the usual.
     pub swept: f32,
     /// How it carries itself, over whatever it does.
@@ -129,10 +132,25 @@ pub struct Rig {
 
 impl Rig {
     /// Whether dying leaves it lying as it is rather than tipped onto its side: a snake,
-    /// an ooze or a slime, which has no side to tip onto, or an insect, which rolls over
-    /// onto its back by itself (`animation`).
+    /// an ooze or a slime, which has no side to tip onto, or an insect or a drider, which
+    /// roll over onto their backs or drop onto their bellies by themselves (`animation`).
     pub fn lies_flat(&self) -> bool {
-        (self.slither && !self.swims) || self.jelly || self.on_its_back.is_some()
+        (self.slither && !self.swims)
+            || self.jelly
+            || self.on_its_back.is_some()
+            || self.on_its_belly.is_some()
+    }
+
+    /// How high what lies flat reaches, in millimetres, one `tall` as it stands: one on
+    /// its belly as high as the person on it begins.
+    pub fn flat_height(&self, tall: f32) -> f32 {
+        let hips = (self.joints.iter())
+            .find(|joint| joint.upper && joint.role == JointRole::Trunk)
+            .map(|joint| joint.from.y);
+        match (self.on_its_belly, hips) {
+            (Some(belly), Some(hips)) => (hips - belly) * 1.5,
+            _ => tall,
+        }
     }
 
     /// The joint whose bone is this body part.

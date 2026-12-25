@@ -9,8 +9,12 @@ use shared::protocol::LoginReceipt;
 
 use super::super::receipt_in::receipt_in;
 
-/// The most of a request that is read.
-const MOST_READ: usize = 4096;
+/// The longest a request's first line may be.
+const LONGEST_LINE: usize = 4096;
+
+/// The most of a request that is read: a browser may send many cookies here,
+/// as other programs on this computer have set them for the same address.
+const MOST_READ: usize = 256 * 1024;
 
 /// How long a browser has to send it.
 const SEND_WITHIN: Duration = Duration::from_secs(2);
@@ -18,8 +22,8 @@ const SEND_WITHIN: Duration = Duration::from_secs(2);
 /// Answers a connection with a plain page: the receipt it brought, if it is
 /// for the login with this `state`.
 pub(super) fn answer(mut stream: TcpStream, state: Option<&str>) -> Option<LoginReceipt> {
-    let request = read(&mut stream)?;
-    let receipt = state.and_then(|state| receipt_asked(&request, state));
+    let line = read(&mut stream)?;
+    let receipt = state.and_then(|state| receipt_asked(&line, state));
     let (status, said) = match receipt {
         Some(_) => (
             "200 OK",
@@ -45,33 +49,51 @@ pub(super) fn answer(mut stream: TcpStream, state: Option<&str>) -> Option<Login
     receipt
 }
 
-/// The request's headers, if they come soon enough and aren't too long.
+/// The request's first line, if it comes soon enough and isn't too long. The
+/// headers after it are read too, as a browser may not show the answer to a
+/// request it hasn't finished sending, but nothing depends on them.
 fn read(stream: &mut TcpStream) -> Option<String> {
     let until = Instant::now() + SEND_WITHIN;
     // Windows gives it the listener's setting.
     stream.set_nonblocking(false).ok()?;
     stream.set_write_timeout(Some(SEND_WITHIN)).ok()?;
-    let mut request = Vec::new();
-    let mut part = [0; 1024];
-    while !request.windows(4).any(|end| end == b"\r\n\r\n") {
-        let left = until.checked_duration_since(Instant::now())?;
-        stream
-            .set_read_timeout(Some(left.max(Duration::from_millis(1))))
-            .ok()?;
-        let read = stream.read(&mut part).ok().filter(|read| *read > 0)?;
-        request.extend_from_slice(&part[..read]);
-        if request.len() > MOST_READ {
+    let mut request: Vec<u8> = Vec::new();
+    let line = loop {
+        if let Some(end) = request.windows(2).position(|end| end == b"\r\n") {
+            break String::from_utf8(request[..end].to_vec()).ok()?;
+        }
+        if request.len() > LONGEST_LINE {
             return None;
         }
+        read_more(stream, &mut request, until)?;
+    };
+    // Only the end of what came before may be part of the blank line.
+    let mut looked = 0;
+    while !request[looked..].windows(4).any(|end| end == b"\r\n\r\n") {
+        looked = request.len().saturating_sub(3);
+        if request.len() > MOST_READ || read_more(stream, &mut request, until).is_none() {
+            break;
+        }
     }
-    String::from_utf8(request).ok()
+    Some(line)
+}
+
+/// Reads what has come next onto the end of `request`: `None` if nothing does
+/// before `until`.
+fn read_more(stream: &mut TcpStream, request: &mut Vec<u8>, until: Instant) -> Option<()> {
+    let mut part = [0; 1024];
+    let left = until.checked_duration_since(Instant::now())?;
+    stream
+        .set_read_timeout(Some(left.max(Duration::from_millis(1))))
+        .ok()?;
+    let read = stream.read(&mut part).ok().filter(|read| *read > 0)?;
+    request.extend_from_slice(&part[..read]);
+    Some(())
 }
 
 /// The receipt in a request for `/login`, if it has this `state` too.
-fn receipt_asked(request: &str, state: &str) -> Option<LoginReceipt> {
-    let query = request
-        .lines()
-        .next()?
+fn receipt_asked(line: &str, state: &str) -> Option<LoginReceipt> {
+    let query = line
         .strip_prefix("GET /login?")?
         .strip_suffix(" HTTP/1.1")?;
     receipt_in(query, state)

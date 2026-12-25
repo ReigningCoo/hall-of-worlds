@@ -106,7 +106,8 @@ impl<'a> Tile<'a> {
         outline: Outline,
         foot: &[Patch],
     ) {
-        let (liquid, floor) = surfaces_near(self.scene.level, (self.x, self.y));
+        let (liquid, floor) =
+            surfaces_near(self.scene.level, (self.x, self.y), self.scene.wilderness);
         let straight = outline.straight_shore();
         if let Some((east, south)) = straight {
             let mut dry = foot.to_vec();
@@ -124,6 +125,7 @@ impl<'a> Tile<'a> {
             liquid,
             floor,
             with_floor: straight.is_none(),
+            bank: None,
             colour: &|point| self.colour(layer, point, 1.0),
         };
         drawn.build_in_wall(layers);

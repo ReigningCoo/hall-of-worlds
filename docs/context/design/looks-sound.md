@@ -45,7 +45,7 @@ Third-party art may be used under open licences, including those that ask for cr
 - **Vegetation is painted** by the ground's shader. Woods stand on ground raised by 2.5 units (1.5 more for rainforest), cleared round rivers, roads and places. Not layered shells, which showed as layers, and not single trees, which were too many to draw.
 - **Places are small coloured models** on white bases, towns' octagonal. A larger town's lights glow wider at night (owner). World Gates stand 18 points tall, in marble veined with mithril, and turn to face the camera. The player's own marks are flat discs.
 - **Figures** stand at their own point, their middle at the ground there (owner).
-- **Clouds** are one sheet at the cloud base, in blocks of about 8 pixels. Peaks rise through it, land inside it is fogged, and rain falls from its underside.
+- **Clouds** are one sheet at the cloud base, soft-edged. Peaks rise through it, land inside it is fogged, and rain falls from its underside.
 - **At night** a soft glow keeps the land round the player readable.
 
 ## Sites and the wilderness
@@ -121,7 +121,7 @@ All light drawn in sites and the wilderness comes from **radiance cascades**: a 
 - **Fog** dims light passing through and scatters some of it, so lamps have a halo.
 - **Nothing is quite black:** a surface keeps a tenth of its colour. Brightness is the player's setting.
 
-**Settings:** Low is for phones and is the default there. It has fewer probes, no bounce, no fog in the light and no shadows from creatures. Medium is the default elsewhere. High doubles the detail. There is no higher level: a finer picture made the largest scenes coarser. Where a device can't draw to pictures of decimal numbers, every level falls back to Low in eight bits.
+**Settings:** Low is for phones and is the default there. It has fewer probes, no bounce, no light caught in fog (fog only dims it) and no shadows from creatures. Medium is the default elsewhere. High doubles the detail. There is no higher level: a finer picture made the largest scenes coarser. Where a device can't draw to pictures of decimal numbers, every level falls back to Low in eight bits.
 
 Tried and left out: the "bilinear fix" from the later paper costs twice as much and shows nothing here (it is still a debug switch), and lengthening the rays wasn't needed.
 
@@ -146,7 +146,7 @@ Every creature is a 3D model made in code from its body in the shared rules, so 
 - **The same count of rings on every body** (10 a trunk, 8 a head) so that a shapeshifter can pass smoothly from any body to any other.
 - **Smooth bodies, hard gear:** skins are one blended surface, shaded smoothly. What is worn is soft or hard by its make and not by where it is worn: cloth, leather, padding and mail are smooth, while plate, scales and fittings keep their edges.
 - **Limits:** an animal's skin takes at most about three times the triangles plain tubes would, and a model is built in milliseconds, so crowds are cheap.
-- **Memory:** a model's meshes are kept only on the graphics card, and a model nothing has shown for a minute is dropped, so a phone or tablet can hold a room full of people.
+- **Memory:** a model's meshes are kept only on the graphics card, and a model nothing has shown for a minute is dropped, so a phone or tablet can hold a room full of people. Native builds take graphics memory in small blocks (`MemoryHints::MemoryUsage`).
 - **Turning:** a creature turns to its new heading at two turns a second, at once under Reduce Motion.
 
 ### Animals

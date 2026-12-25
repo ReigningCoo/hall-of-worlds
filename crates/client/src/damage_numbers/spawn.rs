@@ -3,8 +3,9 @@
 use bevy::prelude::*;
 
 use super::look::{brightest, colour, size, words};
+use super::place::Place;
 use super::told::{Told, Whose, told};
-use crate::common::{Other, Preferences};
+use crate::common::{Fallen, Other, Preferences};
 use crate::connection::FromServer;
 use crate::player::Player;
 use crate::view3d::{MODEL_SCALE, ModelAnchor, TokenView};
@@ -13,8 +14,6 @@ use crate::view3d::{MODEL_SCALE, ModelAnchor, TokenView};
 const NO_MODEL_HEIGHT: f32 = 1700.0;
 /// How far over the head a number starts, as a share of the model's height.
 const OVER_HEAD: f32 = 0.5;
-/// Which way numbers drift in turn, so several at once spread apart.
-const SIDES: [f32; 4] = [1.0, -1.0, 0.5, -0.5];
 
 /// A number floating over a token.
 #[derive(Component)]
@@ -25,8 +24,8 @@ pub(super) struct Number {
     pub above: f32,
     /// When it started, in seconds.
     pub born: f64,
-    /// Which way it drifts, from -1 to 1.
-    pub side: f32,
+    /// Where it starts, clear of the token's other numbers.
+    pub place: Place,
     pub critical: bool,
     /// Its colour at its brightest.
     pub colour: Color,
@@ -36,6 +35,12 @@ pub(super) struct Number {
 #[derive(Component)]
 pub(super) struct NumberText;
 
+/// The other players, and the bodies of the dead, among the tokens.
+type Bodies<'w, 's> = (
+    Query<'w, 's, (Entity, &'static Other)>,
+    Query<'w, 's, (Entity, &'static Fallen)>,
+);
+
 /// Starts a number for each harm or healing told, over a token in sight.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn spawn_numbers(
@@ -43,12 +48,19 @@ pub(super) fn spawn_numbers(
     preferences: Res<Preferences>,
     time: Res<Time>,
     player: Query<Entity, With<Player>>,
-    others: Query<(Entity, &Other)>,
+    (others, fallen): Bodies,
     tokens: Query<(Entity, &TokenView)>,
     models: Query<&ModelAnchor>,
+    numbers: Query<&Number>,
     mut turn: Local<usize>,
     mut commands: Commands,
 ) {
+    let now = time.elapsed_secs_f64();
+    // The places taken over each token and how long ago, by numbers showing
+    // and those started here.
+    let mut taken: Vec<(Entity, (Place, f32))> = (numbers.iter())
+        .map(|number| (number.token, (number.place, (now - number.born) as f32)))
+        .collect();
     for FromServer(message) in from_server.read() {
         let Some(told) = told(message).filter(|_| preferences.combat.damage_numbers) else {
             continue;
@@ -56,7 +68,11 @@ pub(super) fn spawn_numbers(
         let owner = match told.whose {
             Whose::Player => player.single().ok(),
             Whose::Other(id) => {
-                (others.iter()).find_map(|(e, other)| (other.id == id).then_some(e))
+                let alive = (others.iter()).find_map(|(e, other)| (other.id == id).then_some(e));
+                // The blow that killed them, told with their death.
+                alive.or_else(|| {
+                    (fallen.iter()).find_map(|(e, fallen)| (fallen.id == id).then_some(e))
+                })
             }
         };
         let Some((token, view)) =
@@ -67,20 +83,31 @@ pub(super) fn spawn_numbers(
         let height = (models.get(view.model_anchor()).ok())
             .and_then(|anchor| anchor.model())
             .map_or(NO_MODEL_HEIGHT, |model| model.0.height);
-        let side = SIDES[*turn % SIDES.len()];
+        let over: Vec<(Place, f32)> = (taken.iter())
+            .filter(|(of, _)| *of == token)
+            .map(|(_, place)| *place)
+            .collect();
+        let place = Place::free(&over, *turn);
+        taken.push((token, (place, 0.0)));
         *turn += 1;
         start(
             &mut commands,
             &told,
             (token, height * MODEL_SCALE),
-            side,
-            time.elapsed_secs_f64(),
+            place,
+            now,
         );
     }
 }
 
 /// Spawns one number over `token`, whose model is `tall` 3D units.
-fn start(commands: &mut Commands, told: &Told, (token, tall): (Entity, f32), side: f32, now: f64) {
+fn start(
+    commands: &mut Commands,
+    told: &Told,
+    (token, tall): (Entity, f32),
+    place: Place,
+    now: f64,
+) {
     let colour = colour(told.what).with_alpha(brightest(told.own));
     let mut font = TextFont::from_font_size(size(told));
     if told.critical {
@@ -90,7 +117,7 @@ fn start(commands: &mut Commands, told: &Told, (token, tall): (Entity, f32), sid
         token,
         above: tall * (1.0 + OVER_HEAD),
         born: now,
-        side,
+        place,
         critical: told.critical,
         colour,
     };

@@ -7,7 +7,7 @@ use bevy::prelude::*;
 use shared::ability::{Ability, BAR_SLOTS, BarThing};
 use shared::ranged::shot_range;
 
-use super::super::approach::MARGIN;
+use super::super::approach::{Going, MARGIN};
 use super::super::manual::Manual;
 use super::super::own_bar::OwnBar;
 use super::{ATTACK, CAST_SLOT, RANGED, TAME};
@@ -58,11 +58,9 @@ pub(in crate::abilities) fn take_chosen(
             Some(range) => {
                 manual.queued.retain(|&one| one != thing);
                 manual.queued.push_front(thing);
-                manual.approaching = Some(id);
-                approach.write(Approach {
-                    target: id,
-                    reach: range.saturating_sub(MARGIN),
-                });
+                let going = Approach::new(id, range.saturating_sub(MARGIN));
+                manual.approaching = Some(Going::of(thing, &going));
+                approach.write(going);
             }
             None if !manual.queued.contains(&thing) => manual.queued.push_back(thing),
             None => {}

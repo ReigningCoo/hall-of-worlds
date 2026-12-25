@@ -19,9 +19,11 @@ pub(super) enum Outcome {
     Chosen(Option<Binding>),
 }
 
-/// The box waiting for a key, if any, and what is held so far.
+/// The box waiting for a key, if any, and what is held so far. While one waits,
+/// a key pressed is only for it: whatever reads keys before the widgets do
+/// asks `is_waiting`.
 #[derive(Resource, Default, Debug)]
-pub(in crate::widgets) struct KeyWaiting {
+pub struct KeyWaiting {
     pub(in crate::widgets) entity: Option<Entity>,
     pub(super) held: Mods,
     /// A modifier pressed with nothing after it yet, which letting go binds.
@@ -29,6 +31,21 @@ pub(in crate::widgets) struct KeyWaiting {
 }
 
 impl KeyWaiting {
+    // (Only native builds read keys that early.)
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    pub fn is_waiting(&self) -> bool {
+        self.entity.is_some()
+    }
+
+    /// One waiting, for other modules' tests.
+    #[cfg(test)]
+    pub(crate) fn for_test() -> Self {
+        Self {
+            entity: Some(Entity::PLACEHOLDER),
+            ..Self::default()
+        }
+    }
+
     pub(super) fn start(&mut self, entity: Entity, held: Mods) {
         *self = Self {
             entity: Some(entity),
@@ -95,8 +112,10 @@ pub(in crate::widgets) fn take_keys(
         None if noted.0 => waiting.entity = None,
         None => {}
     }
+    // Going to another window stops it: Alt let go on the way (Alt+Tab) comes
+    // with the same news, and isn't a key chosen.
     if focus_lost.read().count() > 0 {
-        waiting.held = Mods::NONE;
+        waiting.entity = None;
     }
     let Some(entity) = waiting.entity else {
         return;

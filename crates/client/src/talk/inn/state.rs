@@ -85,12 +85,14 @@ pub(in crate::talk) struct Asking(pub(in crate::talk) Option<Pending>);
 /// Asks waiting on coming within reach of `mob`.
 pub(in crate::talk) struct Pending {
     pub(in crate::talk) mob: Id,
+    /// The `player::Approach` walking there.
+    pub(in crate::talk) walk: u32,
     pub(in crate::talk) reached: bool,
     pub(in crate::talk) asks: Vec<InnAsk>,
 }
 
 /// Whether the player at `from` is near enough to talk to someone at `to`:
-/// within `TALK_CELLS` cells any way, as the server checks.
+/// within `TALK_CELLS` cells any way (the server allows a step more).
 pub(in crate::talk) fn near_folk(from: Spot, to: Spot) -> bool {
     let ((x, y), (tx, ty)) = (from.cell(), to.cell());
     (x - tx).abs().max((y - ty).abs()) <= TALK_CELLS

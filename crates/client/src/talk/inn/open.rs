@@ -9,7 +9,7 @@ use shared::id::Id;
 use shared::protocol::{ClientMessage, InnAsk, QuestAsk};
 use shared::spot::Spot;
 
-use super::state::{APPROACH, Asking, Pending, near_folk};
+use super::state::{APPROACH, Asking, InnTalks, Pending, near_folk};
 use crate::common::{ClickMode, Occupied, Other, SpotPosition};
 use crate::connection::ToServer;
 use crate::player::{Approach, Approached, Player};
@@ -42,15 +42,14 @@ pub(in crate::talk) fn ask_folk(
         asking.0 = None;
         send(asks, to_server);
     } else {
+        let going = Approach::new(mob, APPROACH);
         asking.0 = Some(Pending {
             mob,
+            walk: going.number,
             reached: false,
             asks,
         });
-        approach.write(Approach {
-            target: mob,
-            reach: APPROACH,
-        });
+        approach.write(going);
     }
 }
 
@@ -81,15 +80,28 @@ pub(in crate::talk) fn follow_click(
 }
 
 /// The walk up to them ended: within reach, the asks go next frame; given
-/// up or called off, they are forgotten.
+/// up or called off, they are forgotten. Either way their panel is as though
+/// opened from where the player is now, so it stays until the answer comes,
+/// or for asking again, however far they had wandered.
 pub(in crate::talk) fn on_approached(
     mut approached: MessageReader<Approached>,
     mut asking: ResMut<Asking>,
+    player: Single<&SpotPosition, With<Player>>,
+    mut open: ResMut<InnTalks>,
 ) {
-    for &Approached { target, reached } in approached.read() {
-        let Some(pending) = asking.0.as_mut().filter(|p| p.mob == target) else {
+    for &Approached {
+        target,
+        number,
+        reached,
+    } in approached.read()
+    {
+        // (Not one that asking them again took the place of.)
+        let Some(pending) = asking.0.as_mut().filter(|p| p.walk == number) else {
             continue;
         };
+        if let Some(talk) = open.of(target) {
+            talk.opened_at = player.0.cell();
+        }
         if reached {
             pending.reached = true;
         } else {
@@ -109,3 +121,6 @@ pub(in crate::talk) fn ask_when_near(
         send(pending.asks, &mut to_server);
     }
 }
+
+#[cfg(test)]
+mod tests;

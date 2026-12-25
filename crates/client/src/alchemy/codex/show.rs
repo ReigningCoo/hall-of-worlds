@@ -55,6 +55,13 @@ pub(in crate::alchemy) fn show_codex(
     let Some(book_form) = codex.book.filter(|book| entities.contains(*book)) else {
         return;
     };
+    // Drawn already, and nothing the list goes by has changed since.
+    let drawn = (codex.drawn_for).is_some_and(|(form, ..)| form == book_form);
+    let changed =
+        codex.is_changed() || bench.is_changed() || sheet.is_changed() || table.is_changed();
+    if drawn && !changed {
+        return;
+    }
     let skills = AlchemySkills::of(&sheet.0.skills);
     let book: Vec<Entry> = (sheet.0.book.listed())
         .filter(|entry| in_codex(entry))

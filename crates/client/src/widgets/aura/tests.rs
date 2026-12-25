@@ -6,7 +6,6 @@ use shared::item::{ItemKind, Made, Quality};
 #[test]
 fn no_system_asks_for_what_another_of_its_parameters_has() {
     IntoSystem::into_system(give_auras).initialize(&mut World::new());
-    IntoSystem::into_system(pulse_auras).initialize(&mut World::new());
 }
 
 #[test]

@@ -3,6 +3,7 @@
 //! changes (its cells, the plants by them, their ground, the drawing origin
 //! or the setting). A few are built a frame, nearest the player first.
 
+use std::cell::LazyCell;
 use std::collections::{BTreeSet, HashMap};
 
 use bevy::light::NotShadowCaster;
@@ -30,7 +31,7 @@ use crate::player::Player;
 const MARGIN: i64 = 4;
 
 /// The most chunks built in a frame.
-const BUILDS_PER_FRAME: usize = 6;
+pub(super) const BUILDS_PER_FRAME: usize = 6;
 
 /// A chunk of grass drawn under the scene.
 #[derive(Component)]
@@ -54,10 +55,14 @@ struct Drawn {
 pub(super) struct Chunks {
     drawn: HashMap<(i64, i64), Drawn>,
     grounds: u64,
+    /// Whether some were left for the next frame: they are looked at again
+    /// then, even if nothing changes.
+    left: bool,
 }
 
 impl Chunks {
     fn clear(&mut self, commands: &mut Commands) {
+        self.left = false;
         for (_, drawn) in self.drawn.drain() {
             if let Some(entity) = drawn.entity {
                 commands.entity(entity).despawn();
@@ -97,6 +102,15 @@ fn wanted_chunks(
         }
     }
     wanted
+}
+
+/// Keeps this frame's builds of `waiting`, the nearest by `far`: whether any
+/// were left out.
+pub(super) fn keep_nearest<T>(waiting: &mut Vec<T>, far: impl Fn(&T) -> i64) -> bool {
+    waiting.sort_by_key(far);
+    let left = waiting.len() > BUILDS_PER_FRAME;
+    waiting.truncate(BUILDS_PER_FRAME);
+    left
 }
 
 /// Keeps the chunks over the mask's area drawn, building a few a frame.
@@ -142,8 +156,9 @@ pub(super) fn update_chunks(
             commands.entity(entity).despawn();
         }
     }
-    let looked_again = dungeon.is_changed() || ground_map.is_changed();
-    let plants = plant_cells(&dungeon.level);
+    let looked_again = dungeon.is_changed() || ground_map.is_changed() || chunks.left;
+    // Gathered only once a chunk needs looking at.
+    let plants = LazyCell::new(|| plant_cells(&dungeon.level));
     let mut to_build = Vec::new();
     for chunk in wanted {
         let known = (chunks.drawn.get(&chunk))
@@ -162,8 +177,8 @@ pub(super) fn update_chunks(
         let far = (middle.0 - player.x).abs().max((middle.1 - player.y).abs());
         to_build.push((far, chunk, cells, print));
     }
-    to_build.sort_by_key(|(far, ..)| *far);
-    for (_, chunk, cells, print) in to_build.into_iter().take(BUILDS_PER_FRAME) {
+    chunks.left = keep_nearest(&mut to_build, |(far, ..)| *far);
+    for (_, chunk, cells, print) in to_build {
         let mut blades: Vec<Blade> = Vec::new();
         for (at, grass) in cells {
             cell_blades(at, grass, keep, &plants, clumps_of, &mut blades);

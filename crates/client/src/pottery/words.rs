@@ -4,7 +4,7 @@
 //! what a form takes.
 
 use bevy::prelude::*;
-use shared::craft::{CERTAIN, Draft, Planned};
+use shared::craft::{Draft, Planned};
 use shared::creature::CreatureKind;
 use shared::id::{Id, stand_ins};
 use shared::item::Item;
@@ -47,14 +47,7 @@ pub(super) fn product_name(item: &Item) -> String {
 
 /// "Chance 87.5%".
 pub(super) fn chance_words(chance: u32, lang: &Lang) -> String {
-    // Skill past certain shows as certain, never over 100%.
-    let chance = chance.min(CERTAIN);
-    let whole = chance / (CERTAIN / 100);
-    let tenths = chance % (CERTAIN / 100) / (CERTAIN / 1000);
-    let percent = match tenths {
-        0 => format!("{whole}"),
-        tenths => format!("{whole}.{tenths}"),
-    };
+    let percent = crate::craft_panel::percent(chance);
     written(lang.render("pottery-chance", &Args::new().text("percent", percent)))
 }
 

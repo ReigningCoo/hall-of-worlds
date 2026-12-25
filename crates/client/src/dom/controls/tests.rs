@@ -225,3 +225,62 @@ fn a_textarea_is_a_text_box_of_several_lines() {
     let wanted = UiValue::Text("Two\nlines".into());
     assert_eq!(events, [("b/notes".to_owned(), wanted)]);
 }
+
+#[test]
+fn a_labels_writing_fades_with_its_control_and_comes_back() {
+    let mut app = built();
+    let label = {
+        let world = app.world_mut();
+        let mut labels = world.query_filtered::<&Children, With<LabelFor>>();
+        labels.single(world).unwrap()[0]
+    };
+    let shown = |app: &App| app.world().get::<TextColor>(label).unwrap().0;
+    app.update();
+    let usual = shown(&app);
+    let (tick, _) = control(&mut app, "a/tick");
+    app.world_mut()
+        .entity_mut(tick)
+        .insert(ButtonState::Disabled);
+    app.update();
+    app.update();
+    assert!(shown(&app).alpha() < usual.alpha());
+    app.world_mut()
+        .entity_mut(tick)
+        .insert(ButtonState::default());
+    app.update();
+    app.update();
+    assert_eq!(shown(&app), usual);
+}
+
+static BARS: Template = html!(
+    "bars",
+    r#"<form id="t">
+        <tab-bar id="plain"><option>One</option><option>Two</option></tab-bar>
+        <span nowrap>
+            <tab-bar id="filling" fills><option>One</option><option>Two</option></tab-bar>
+            <button id="beside">X</button>
+        </span>
+    </form>"#
+);
+
+#[test]
+fn only_a_tab_bar_that_fills_puts_its_tabs_on_more_rows() {
+    let mut app = app();
+    app.world_mut().spawn(document(&BARS));
+    app.update();
+    let mut node = |id: &str| {
+        let bar = find(&mut app, id);
+        app.world().get::<Node>(bar).expect("a node").clone()
+    };
+    let plain = node("t/plain");
+    let usual = Node::default();
+    assert_eq!(
+        (plain.flex_wrap, plain.min_width),
+        (usual.flex_wrap, usual.min_width)
+    );
+    let filling = node("t/filling");
+    assert_eq!(
+        (filling.flex_wrap, filling.min_width),
+        (FlexWrap::Wrap, px(0))
+    );
+}

@@ -82,10 +82,6 @@ fn vertex(in: Vertex) -> Output {
 // The thickest cloud still lets this much of the map show.
 const MOST_OPAQUE: f32 = 0.3;
 
-// Grid units across each block of cloud, for a chunky, low-resolution look:
-// about 8 screen pixels in the starting view.
-const BLOCK: f32 = 2.5;
-
 fn hash(p: vec2<f32>) -> f32 {
     return fract(sin(dot(p, vec2<f32>(127.1, 311.7))) * 43758.5453);
 }
@@ -114,11 +110,9 @@ const TURN: mat2x2<f32> = mat2x2<f32>(0.8, 0.6, -0.6, 0.8);
 
 @fragment
 fn fragment(in: Output) -> @location(0) vec4<f32> {
-    // The whole block takes the look of its middle.
-    let place = (floor(in.place / BLOCK) + 0.5) * BLOCK;
-    let cell = sky_at(place);
+    let cell = sky_at(in.place);
 
-    let wrapped = place % 4096.0;
+    let wrapped = in.place % 4096.0;
     let detail = smooth_noise(TURN * wrapped / 26.0) * 0.6 + smooth_noise(TURN * TURN * wrapped / 11.0) * 0.4;
     let thickness = smoothstep(0.2, 0.85, cell.r + (detail - 0.5) * 0.4);
 

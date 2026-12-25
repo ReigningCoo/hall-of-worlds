@@ -59,6 +59,12 @@ pub(in crate::cooking) fn show_recipes(
     let Some(book_form) = recipes.book.filter(|book| entities.contains(*book)) else {
         return;
     };
+    // Drawn already, and nothing the list goes by has changed since.
+    let drawn = (recipes.drawn_for).is_some_and(|(form, ..)| form == book_form);
+    let changed = recipes.is_changed() || bench.is_changed() || sheet.is_changed();
+    if drawn && !changed {
+        return;
+    }
     let skills = CookingSkills::of(&sheet.0.skills);
     let cooking = |entry: &&Entry| entry.craft() == Craft::Cooking;
     let book: Vec<Entry> = sheet.0.book.listed().filter(cooking).cloned().collect();

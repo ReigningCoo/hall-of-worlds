@@ -61,8 +61,9 @@ pub(super) fn bind_graphics(bound: &mut EntityCommands, id: &UiId) {
 }
 
 /// Shows the page again on opening Settings (dropping choices not applied),
-/// when how the window is shown, or the monitor it is on, changes, and when
-/// the other Graphics settings change (`GraphicsShown`).
+/// and when how the window is shown, or the monitor it is on, changes. When
+/// only the other Graphics settings change (`GraphicsShown`), the Window
+/// section is left as it is, with any choices waiting for Apply.
 #[allow(clippy::too_many_arguments)]
 pub(in crate::system_menu) fn show_graphics_page(
     in_use: Res<DisplayInUse>,
@@ -96,7 +97,8 @@ pub(in crate::system_menu) fn show_graphics_page(
     let moved = was.is_some_and(|(_, was_on)| was_on != on);
     let holding = mouse.pressed(MouseButton::Left) || touches.iter().next().is_some();
     let options = shown.needs_showing(&preferences.graphics, holding);
-    if was.is_some() && !opening && !moved && !in_use.is_changed() && !options {
+    let window_too = was.is_none() || opening || moved || in_use.is_changed();
+    if !window_too && !options {
         return;
     }
     if was.is_none() {
@@ -107,12 +109,15 @@ pub(in crate::system_menu) fn show_graphics_page(
         prefs: Some(preferences.graphics),
         stale: false,
     };
+    options::show_options(&mut dom, &preferences.graphics);
+    if !window_too {
+        return;
+    }
     form.0 = in_use.0;
     let monitor = on.and_then(|on| monitors.get(on).ok());
     let (entries, labels) = window::resolution_entries(monitor);
     window::show_window(&mut dom, in_use.0, &entries, labels);
     resolutions.0 = entries;
-    options::show_options(&mut dom, &preferences.graphics);
 }
 
 /// Takes the choices, applies them on Apply, and shows what can be used.
@@ -156,3 +161,6 @@ pub(in crate::system_menu) fn use_graphics_page(
         window::show_usable(&mut dom, usable);
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -6,11 +6,12 @@
 use bevy::prelude::*;
 
 use super::hold::{QuickFrom, quick_target};
+use super::hold_items::chest_open;
 use super::panels::OpenGrids;
 use super::{Carried, Holding, Stacks};
 use crate::common::{
-    FabCategory, FabChosen, FabIcon, FabItem, FabItemPlace, FabMenu, FabState, FabTarget, GameView,
-    Trading, fab_slot,
+    Benches, FabCategory, FabChosen, FabIcon, FabItem, FabItemPlace, FabMenu, FabState, FabTarget,
+    GameView, TakesGifts, Trading, fab_slot,
 };
 
 const KEY: &str = "item.quick";
@@ -50,6 +51,10 @@ fn quick_from(target: &FabTarget, trading: &Trading) -> Option<QuickFrom> {
             Some(QuickFrom::Carried(id))
         }
         FabItemPlace::Ground => Some(QuickFrom::Ground(Box::new(target.item()?.clone()))),
+        // Out of a chest, or any furniture holding things.
+        FabItemPlace::Stock(with) if Benches::at_of(with).is_some() => {
+            Some(QuickFrom::stock(with, target.item()?))
+        }
         // Another grid's only moves in and out of a trade.
         FabItemPlace::Stock(with) if trading.with.is_some() => {
             Some(QuickFrom::Stock { with, item: id })
@@ -58,12 +63,12 @@ fn quick_from(target: &FabTarget, trading: &Trading) -> Option<QuickFrom> {
     }
 }
 
-/// Offers Quick move on items carried, on the ground or in a trade.
+/// Offers Quick move on items carried, on the ground, in a chest or in a trade.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn offer_quick(
     mut menu: ResMut<FabMenu>,
     carried: Res<Carried>,
-    open: Res<OpenGrids>,
+    (open, takes): (Res<OpenGrids>, Query<&TakesGifts>),
     view: Res<State<GameView>>,
     stacks: Res<Stacks>,
     trading: Res<Trading>,
@@ -80,7 +85,7 @@ pub(super) fn offer_quick(
         && match &from {
             QuickFrom::Carried(id) => in_grid(*id),
             QuickFrom::Stock { .. } => true,
-            QuickFrom::Ground(_) => false,
+            QuickFrom::Ground(_) | QuickFrom::Bench { .. } => false,
         };
     // A locked one is never put into a trade (companions' home plan PR 2).
     let locked = target.item().is_some_and(shared::item::Item::holds_locked);
@@ -92,7 +97,8 @@ pub(super) fn offer_quick(
         false => {
             // Only sites have ground.
             let has_ground = *view.get() == GameView::Dungeon;
-            let bags = open.bags_open();
+            let mut bags = open.bags_open();
+            bags.extend(chest_open(takes.iter()));
             match quick_target(&carried.0, &from, &bags, stacks.0, (has_ground, god.0)) {
                 Some(Ok(_)) => FabState::Ready,
                 Some(Err(why)) => FabState::Unable(why.words()),

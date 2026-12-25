@@ -1,6 +1,6 @@
 //! Giving the scene's materials their pictures: a theme's textures (with
 //! their normal maps and repeat) or a pixel-art tile, for every copy of a
-//! surface (in sight, remembered, stairs in the way, see-through walls).
+//! surface (in sight, remembered, see-through).
 
 use bevy::prelude::*;
 use shared::protocol::LevelKind;
@@ -47,13 +47,6 @@ pub(super) fn dress(
             apply(materials, handle, &given);
         }
     }
-    let wall = give(
-        dressing.picture(Surface::Wall),
-        Surface::Wall,
-        asset_server,
-        queue,
-    );
-    apply(materials, &surfaces.see_through, &wall);
 }
 
 fn give(
@@ -113,12 +106,17 @@ fn apply(materials: &mut Assets<SurfaceMaterial>, handle: &Handle<SurfaceMateria
 }
 
 /// The seed a site's textures are picked by: where it is on the world map (the
-/// Hall by where the player came in), so each site keeps its look.
+/// Hall by where the player came in), so each site keeps its look; the
+/// wilderness has one for all of it, as `place` moves with the player there.
 pub(super) fn site_seed(kind: Option<LevelKind>, place: MapPosition) -> Seed {
     let seed = Seed::new(0x7e47_0e5e_d0c5_17e5);
     match kind {
         Some(LevelKind::Hall { origin }) => Seed::new(seed.derive("hall").at(&[origin])),
         Some(LevelKind::Inn) => seed.derive("inn"),
+        Some(LevelKind::Wilderness) => seed.derive("wilderness"),
         _ => Seed::new(seed.derive("site").at(&[place.x, place.y])),
     }
 }
+
+#[cfg(test)]
+mod tests;

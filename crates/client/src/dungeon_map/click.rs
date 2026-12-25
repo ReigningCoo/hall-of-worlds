@@ -7,6 +7,7 @@ use shared::spot::Spot;
 
 use super::Shown;
 use super::ground_hit::Ground;
+use super::herbs::PickPlant;
 use super::inn_way_click::InnWayClicked;
 use crate::common::{
     AimedAt, ClickMode, CreateMobOrder, CurrentDungeon, DoorSigns, DrawnGround, FurnitureClicked,
@@ -18,9 +19,8 @@ use crate::traps::{KnownTraps, SafetyClicked, TrapAim, TrapPicked};
 use crate::view3d::{ClickedToken, ViewCamera};
 
 /// A left click on a seen (or remembered) walkable cell sends the player
-/// travelling there (in
-/// a straight line for now: walls don't stop travel until there is
-/// pathfinding). Clicks on clickable tokens are left to `site`; so is using
+/// travelling there, to pick what grows on it if it is ready (`PickPlant`).
+/// Clicks on clickable tokens are left to `site`; so is using
 /// stairs, by arriving on their cell. In Teleport Mode it asks the server to teleport
 /// the player there, and in Change Cell Mode it changes the cell (floor, wall,
 /// door, window, and round again) to try walls out (dev tools); in Mob Mode it
@@ -45,7 +45,7 @@ pub(super) fn pick_on_click(
     order: Res<CreateMobOrder>,
     (heights, bend, signs): (Res<DrawnGround>, Res<HallBend>, Res<DoorSigns>),
     player: Single<&MapPosition, With<Player>>,
-    mut travel: MessageWriter<TravelTo>,
+    (mut travel, mut pick): (MessageWriter<TravelTo>, MessageWriter<PickPlant>),
     (mut door_clicked, mut bench_clicked, mut use_astrolabe): (
         MessageWriter<DoorClicked>,
         MessageWriter<BenchClicked>,
@@ -129,9 +129,8 @@ pub(super) fn pick_on_click(
         safety.write(SafetyClicked { x, y, part });
         return;
     }
-    let door = (signs.hit(ray)).or_else(|| {
-        super::picking::door_clicked(ray, &dungeon.buildings, &shown.solid_faces, ground)
-    });
+    let (buildings, walls) = (&dungeon.buildings, &shown.solid_faces);
+    let door = super::picking::door_under(ray, &signs, buildings, walls, ground);
     if let Some(building) = door
         && *mode != ClickMode::Teleport
     {
@@ -164,6 +163,8 @@ pub(super) fn pick_on_click(
     }
     let front = door.and_then(|id| dungeon.buildings.iter().find(|b| b.id == id));
     let front = front.map(|b| (b.door.0 + b.faces.0, b.door.1 + b.faces.1));
+    // Beside a standing tree the player asked for the tree, not what grows there.
+    let mut by_tree = false;
     let picked = front
         .or_else(|| super::gate_picking::gate_clicked(ray, level, seen, walls, ground))
         .or_else(|| super::fruit_picking::fruit_clicked(ray, level, seen, walls, ground))
@@ -172,7 +173,10 @@ pub(super) fn pick_on_click(
             let tree = super::tree_picking::tree_clicked(ray, level, seen, walls, ground)?;
             match level.is_walkable(tree.0, tree.1) || *mode == ClickMode::Teleport {
                 true => Some(tree),
-                false => super::herbs::beside_trunk(&dungeon, &player, tree),
+                false => {
+                    by_tree = true;
+                    super::herbs::beside_trunk(&dungeon, &player, tree)
+                }
             }
         })
         .or_else(|| super::picking::pick(ray, level, seen, walls, ground));
@@ -185,6 +189,9 @@ pub(super) fn pick_on_click(
             to_server.write(ToServer(ClientMessage::DevTeleport { x, y }));
         } else {
             travel.write(TravelTo { x, y });
+            if !by_tree {
+                pick.write(PickPlant { x, y });
+            }
         }
     }
 }

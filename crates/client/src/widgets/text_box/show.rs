@@ -8,6 +8,7 @@ use bevy::ui::UiGlobalTransform;
 
 use super::units::units;
 use super::{RaisesKeyboard, TextBox, TextBoxChar, TextBoxLabel, TextBoxSuffix};
+use crate::widgets::ButtonState;
 use crate::widgets::item_text::{InlineHeight, spawn_inline_item};
 use crate::widgets::soft_keyboard;
 use crate::widgets::theme::HINT_TEXT;
@@ -111,6 +112,7 @@ pub(in crate::widgets) fn place_soft_keyboard(
             &UiGlobalTransform,
             &InheritedVisibility,
             Option<&TextBox>,
+            Option<&ButtonState>,
         ),
         Or<(With<TextBox>, With<RaisesKeyboard>)>,
     >,
@@ -118,7 +120,10 @@ pub(in crate::widgets) fn place_soft_keyboard(
     // Not a box that can't be typed in.
     let places = places
         .iter()
-        .filter(|(_, _, visible, text_box)| visible.get() && !text_box.is_some_and(|b| b.read_only))
+        .filter(|(_, _, visible, text_box, state)| {
+            let fixed = text_box.is_some_and(|text_box| text_box.read_only);
+            visible.get() && !fixed && !state.is_some_and(|state| state.is_disabled())
+        })
         .map(|(node, transform, ..)| {
             // In the browser's pixels, the window's logical ones.
             let scale = node.inverse_scale_factor * ui_scale.0;

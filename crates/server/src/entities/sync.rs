@@ -89,7 +89,8 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                         (at.x, at.y)
                     }
                     None if here.is_some() => (someone.spot.x, someone.spot.y),
-                    None => someone.position,
+                    // The near side of the planet's seam from them.
+                    None => near_side(me, someone.position, width),
                 };
                 let look = EntityLook {
                     id: someone.id,
@@ -227,8 +228,18 @@ fn hall_gap(a: Spot, b: (i64, i64)) -> i64 {
         .max((a.1 - b.1).abs())
 }
 
+/// `at` on the world map as someone at `from` counts it: `x` brought the near
+/// way round the planet, past the seam where that is nearer.
+fn near_side(from: (i64, i64), at: (i64, i64), width: i64) -> (i64, i64) {
+    let across = (at.0 - from.0 + width / 2).rem_euclid(width) - width / 2;
+    (from.0 + across, at.1)
+}
+
 /// How far apart on the world map, the nearer way round the planet.
 fn world_gap(a: (i64, i64), b: (i64, i64), width: i64) -> i64 {
     let dx = (a.0 - b.0).rem_euclid(width);
     dx.min(width - dx).max((a.1 - b.1).abs())
 }
+
+#[cfg(test)]
+mod tests;

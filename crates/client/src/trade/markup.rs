@@ -74,6 +74,7 @@ pub(super) static TRADE: Template = html!(
       </footer>
     </container>
     <p id="said" class="warning" hidden/>
+    <p id="settled" hidden/>
     <template id="coin_gold">
       <span id="coin_gold" class="joined" nowrap valign="middle">
         <img class="gold" src="icon:delapouite/token" width="16" height="16"/>

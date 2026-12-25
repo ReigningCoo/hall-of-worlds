@@ -49,7 +49,9 @@ pub fn outline_at(level: &Level, (x, y): (i64, i64), quarter: (f32, f32)) -> Opt
 
 /// The liquid and the floor round the corners of `(x, y)`, for its sides and
 /// bed: the first of each found, nearest first (never ice, which is no shore).
-pub fn surfaces_near(level: &Level, (x, y): (i64, i64)) -> (Surface, Surface) {
+/// Far from any shore the bed is the same as nearer it: the ground in the
+/// wilderness (`outside`), otherwise the nearest floor within `FAR` cells.
+pub fn surfaces_near(level: &Level, (x, y): (i64, i64), outside: bool) -> (Surface, Surface) {
     const NEAR: [(i64, i64); 9] = [
         (0, 0),
         (0, -1),
@@ -65,10 +67,35 @@ pub fn surfaces_near(level: &Level, (x, y): (i64, i64)) -> (Surface, Surface) {
     let liquid = cells()
         .find(|cell| cell.looks_liquid())
         .map_or(Surface::Water, Surface::of_flat);
+    let far = if outside {
+        Surface::Ground
+    } else {
+        Surface::Floor
+    };
     let floor = cells()
-        .find(|&cell| cell.is_open() && !flows_to(cell))
-        .map_or(Surface::Floor, Surface::of_flat);
+        .find(|&cell| is_shore(cell))
+        .or_else(|| (!outside).then(|| shore_further(level, (x, y))).flatten())
+        .map_or(far, Surface::of_flat);
     (liquid, floor)
+}
+
+/// How far away a bed looks for the floor it is like.
+const FAR: i64 = 6;
+
+/// Whether a cell is floor beside liquid.
+fn is_shore(cell: Cell) -> bool {
+    cell.is_open() && !flows_to(cell)
+}
+
+/// The nearest shore, ring by ring past the cells next to `(x, y)`.
+fn shore_further(level: &Level, (x, y): (i64, i64)) -> Option<Cell> {
+    (2..=FAR).find_map(|ring| {
+        let round = (-ring..=ring).flat_map(|dy| (-ring..=ring).map(move |dx| (dx, dy)));
+        round
+            .filter(|(dx, dy)| dx.abs().max(dy.abs()) == ring)
+            .map(|(dx, dy)| level.cell(x + dx, y + dy))
+            .find(|&cell| is_shore(cell))
+    })
 }
 
 /// The light on a liquid cell at a point (`local`, from the cell's middle):

@@ -20,7 +20,7 @@ Place (woodwork plan PR 6, owner 2026-12-01): putting furniture carried as items
 
 ## Depends on
 
-- `common` (`ClickMode`, `PlacingGhost`, `FurnitureClicked`, `CurrentDungeon`, `SpotPosition`, `GameView`, `PointerSystems`), `inventory` (`Carried`, `GroundInReach`), `player` (`Player`), `connection` (`ToServer`), `dom`; shared `inn` (`may_place`, `own_room_at`, `PlaceRefused`), `furniture` (`FurnitureForm::piece`), `door` (`Side`), `protocol` (`BenchAsk::Own`, `FurnitureAsk`, `LevelKind`).
+- `common` (`ClickMode`, `PlacingGhost`, `FurnitureClicked`, `CurrentDungeon`, `SpotPosition`, `GameView`, `FabSystems`), `inventory` (`Carried`, `GroundInReach`), `player` (`Player`), `connection` (`ToServer`), `dom`; shared `inn` (`may_place`, `own_room_at`, `PlaceRefused`), `furniture` (`FurnitureForm::piece`), `door` (`Side`), `protocol` (`BenchAsk::Own`, `FurnitureAsk`, `LevelKind`).
 
 ## Used by
 

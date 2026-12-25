@@ -8,7 +8,7 @@
 
 use bevy::prelude::*;
 
-use crate::common::PointerSystems;
+use crate::common::FabSystems;
 use crate::dom::{DomInput, HoldObjects};
 use crate::player::PlayerSystems;
 
@@ -36,7 +36,7 @@ impl Plugin for LanternPlugin {
                 PreUpdate,
                 (
                     panel::close_on_escape
-                        .after(PointerSystems)
+                        .after(FabSystems::Use)
                         .before(DomInput::Front),
                     fill::drop_oil.after(HoldObjects),
                 ),

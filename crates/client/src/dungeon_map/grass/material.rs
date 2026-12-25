@@ -1,13 +1,11 @@
 //! Grass's one material: the plants' colours (unlit, cut at the edge of
 //! sight), both sides drawn, with grass's vertex stage thinning blades by
-//! the camera's distance; lit by radiance as the ground is, else tinted by
-//! the outside light as the plants are.
+//! the camera's distance; lit as the ground is (`lit_as_ground`).
 
 use bevy::prelude::*;
 
 use super::super::herbs::HerbMaterials;
-use super::super::mesh::Surface;
-use super::super::parts::SurfaceMaterials;
+use super::super::lit_as_ground::LitAsGround;
 use super::super::sight_lines::{GrassThinning, SurfaceMaterial, load_grass_vertex};
 use crate::view3d::AFTER_XRAYS;
 
@@ -29,6 +27,7 @@ pub(super) fn make_grass_material(
     asset_server: Res<AssetServer>,
     herbs: Res<HerbMaterials>,
     mut materials: ResMut<Assets<SurfaceMaterial>>,
+    mut lit: ResMut<LitAsGround>,
 ) {
     load_grass_vertex(&asset_server);
     let Some(mut material) = materials.get(&herbs.fill).cloned() else {
@@ -42,38 +41,7 @@ pub(super) fn make_grass_material(
     material.base.alpha_mode = AlphaMode::Blend;
     material.base.depth_bias = AFTER_XRAYS;
     material.extension.set_grass(THINNING);
-    commands.insert_resource(GrassMaterial(materials.add(material)));
-}
-
-/// Keeps grass lit as the ground is (radiance), or tinted as the plants are
-/// when radiance is not lighting the level.
-pub(super) fn follow_light(
-    mut changed: MessageReader<AssetEvent<SurfaceMaterial>>,
-    grass: Option<Res<GrassMaterial>>,
-    (surfaces, herbs): (Res<SurfaceMaterials>, Res<HerbMaterials>),
-    mut materials: ResMut<Assets<SurfaceMaterial>>,
-) {
-    let ground = &surfaces.solid[Surface::Ground.index()];
-    let followed = |id: AssetId<SurfaceMaterial>| id == ground.id() || id == herbs.fill.id();
-    let moved = changed.read().any(|event| match event {
-        AssetEvent::Added { id } | AssetEvent::Modified { id } => followed(*id),
-        _ => false,
-    });
-    let Some(grass) = grass.filter(|_| moved) else {
-        return;
-    };
-    let (Some(ground), Some(plants)) = (materials.get(ground), materials.get(&herbs.fill)) else {
-        return;
-    };
-    let ground = ground.extension.clone();
-    let tint = plants.base.base_color;
-    let Some(mut material) = materials.get_mut(&grass.0) else {
-        return;
-    };
-    material.extension.light_like(&ground);
-    material.base.base_color = if ground.radiance_lit() {
-        Color::WHITE
-    } else {
-        tint
-    };
+    let material = materials.add(material);
+    lit.0.push(material.clone());
+    commands.insert_resource(GrassMaterial(material));
 }

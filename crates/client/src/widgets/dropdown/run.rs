@@ -1,6 +1,6 @@
 //! Opening a pressed dropdown, and its keys, typing and choices.
 
-use bevy::input::mouse::AccumulatedMouseScroll;
+use bevy::input::mouse::{AccumulatedMouseScroll, MouseScrollUnit};
 use bevy::prelude::*;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::PrimaryWindow;
@@ -78,16 +78,11 @@ pub(in crate::widgets) fn run_dropdowns(
             list.highlight = next_highlight(list.highlight, shown.len(), shown.len(), step);
         }
     }
-    let wheel = scroll.delta.y;
-    if wheel != 0.0 {
-        list.highlight = None;
-        list.first = if wheel > 0.0 {
-            list.first.saturating_sub(1)
-        } else {
-            list.first + 1
-        };
-    }
-    list.dragged += in_interface(gesture.drag, &ui_scale).y;
+    let wheel = match scroll.unit {
+        MouseScrollUnit::Line => scroll.delta.y * DRAG_PER_ROW,
+        MouseScrollUnit::Pixel => scroll.delta.y,
+    };
+    list.dragged += wheel + in_interface(gesture.drag, &ui_scale).y;
     while list.dragged.abs() >= DRAG_PER_ROW {
         list.highlight = None;
         if list.dragged > 0.0 {
@@ -98,7 +93,7 @@ pub(in crate::widgets) fn run_dropdowns(
             list.dragged += DRAG_PER_ROW;
         }
     }
-    list.first = window_start(list.first, list.highlight, shown.len());
+    list.first = window_start(list.first, list.highlight, shown.len(), list.rows);
 
     let mut choice = None;
     if keys.just_pressed(KeyCode::Enter) || keys.just_pressed(KeyCode::NumpadEnter) {

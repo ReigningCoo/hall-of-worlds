@@ -98,6 +98,10 @@ pub(super) fn node_for(tag: Tag, attrs: &Attrs, around: &Around) -> Node {
             if fills && attrs.width.is_none() {
                 node.flex_grow = 1.0;
                 node.min_width = px(PROGRESS_LEAST);
+            } else if tag == Tag::TabBar && attrs.fills {
+                // Its tabs go onto more rows rather than push what is beside
+                // them out.
+                node.min_width = px(0);
             } else if attrs.width.is_none() {
                 // Its own size: never squeezed by a neighbour that fills.
                 node.flex_shrink = 0.0;

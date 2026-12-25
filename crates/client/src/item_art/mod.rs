@@ -60,6 +60,7 @@ mod stock_glass;
 mod tack;
 mod tanning;
 mod tool;
+mod trap;
 mod under;
 mod vegetable;
 mod vessel;

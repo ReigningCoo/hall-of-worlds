@@ -60,7 +60,8 @@ pub use accounts::new_guest_token;
 pub use connections::{Connections, IDLE_MINUTES};
 pub use embedded::{EmbeddedServer, start_embedded};
 pub use environment::{
-    difficulties_from_environment, log_plugin, option_on, upnp_from_environment,
+    difficulties_from_environment, environment_variables, log_plugin, option_on,
+    upnp_from_environment,
 };
 #[cfg(feature = "listen")]
 pub use network::{

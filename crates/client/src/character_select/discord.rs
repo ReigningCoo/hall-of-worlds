@@ -3,8 +3,9 @@
 //! leads there too, and why not in red if linking didn't work. Pressing it
 //! sends `LoginChoice::LinkDiscord` (`presses`, seen here too), and the server's page opens
 //! in the browser (`connection`); until the server answers, this says to
-//! finish there. While the server says it must be linked (`MustLink`), Play
-//! is greyed and "+" does nothing (`LinkFirst`), until it is.
+//! finish there, or to press again if no page opened or it was closed. While
+//! the server says it must be linked (`MustLink`), Play is greyed (`info`) and
+//! "+" does nothing (`LinkFirst`), until it is.
 
 use bevy::prelude::*;
 use shared::protocol::DiscordLink;
@@ -42,7 +43,6 @@ pub(super) fn show_discord(
             Some(DiscordLink::Failed(_)) => {}
             _ => first.0 = false,
         }
-        dom.set_flag("character_select/play", "disabled", first.0);
     } else if !linking.is_changed() {
         return;
     }
@@ -67,8 +67,9 @@ fn shown(discord: Option<&DiscordLink>, linking: bool) -> (bool, Option<String>,
     match discord {
         Some(DiscordLink::Linked) => (false, Some("Discord linked".into()), None),
         _ if linking => {
-            let said = "Log in with Discord in your browser to link it.";
-            (false, Some(said.into()), None)
+            let said = "Log in with Discord in your browser to link it. \
+                If no page is open, press Link Discord again.";
+            (true, Some(said.into()), None)
         }
         Some(DiscordLink::CanLink) => (true, None, None),
         Some(DiscordLink::MustLink) => {
