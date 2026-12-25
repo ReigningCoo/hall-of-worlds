@@ -30,7 +30,7 @@ impl Inventory {
 
     /// The id of the carried or worn stack with this item on it (above its
     /// bottom one).
-    pub(super) fn stack_holding(&self, id: Id) -> Option<Id> {
+    pub(super) fn stack_with(&self, id: Id) -> Option<Id> {
         let carried = self.stacks_where(|_| true).map(|(stack, _)| stack);
         let mut stacks = carried.chain(&self.worn).chain(&self.bag_slots);
         stacks.find(|stack| stack.has_above(id)).map(|s| s.id)

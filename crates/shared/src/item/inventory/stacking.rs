@@ -115,7 +115,7 @@ impl Inventory {
         if self.find(id).is_some() {
             return self.find_mut(id);
         }
-        let stack = self.stack_holding(id)?;
+        let stack = self.stack_with(id)?;
         let above = &mut self.find_mut(stack)?.above;
         above.iter_mut().find(|one| one.id == id)
     }
