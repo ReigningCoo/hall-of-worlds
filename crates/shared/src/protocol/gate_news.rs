@@ -15,11 +15,14 @@ pub enum GateNews {
     /// other gate is whole. Soon after `Welcome`, and whenever these change.
     Near(Vec<BrokenGate>),
     /// The runes the character knows and whether they have won: after
-    /// `Welcome`, and when either changes. `learnt` is a rune just learnt, by
+    /// `Welcome`, and when any of it changes. `learnt` is a rune just learnt, by
     /// crossing back through a gate as it recovered.
     Own {
         runes: KnownRunes,
         won: bool,
+        /// Whether dark gates work for them: they have won, and so has everyone
+        /// in their group.
+        past: bool,
         learnt: Option<u8>,
     },
     /// The gate the player tried to go through is dark: they haven't moved.
@@ -31,11 +34,27 @@ pub enum GateNews {
     Astrolabe(ChosenGate),
     /// The address they have put on it is no gate's: until `Astrolabe` again.
     NoGate(GateCode),
+    /// What came of trying an address longer than a gate's.
+    Beyond(BeyondNews),
     /// What they asked of it can't be done, never why. It shows what it did.
     Unmoved,
     /// They tried the inn's door with no gate on it: they haven't moved, and it
     /// is set back to the last gate (`Astrolabe`).
     ShutIn,
+}
+
+/// What comes of trying the key to what lies beyond the Hall. Never the runes,
+/// nor how near they were.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum BeyondNews {
+    /// Something answers. It leads nowhere yet.
+    Answers,
+    Silent,
+    /// Not tried: they have tried too often, and may again in this many action
+    /// ticks.
+    Resting {
+        ticks: u32,
+    },
 }
 
 /// The gate a character's Astrolabe is set to: they step out of the inn

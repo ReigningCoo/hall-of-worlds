@@ -30,6 +30,11 @@ pub enum DebugTool {
     Alignment,
     /// Has Won: the character counts as having finished the main story.
     HasWon,
+    /// Know Every Rune: the character knows all the gates' runes, or none.
+    KnowRunes,
+    /// Dial the Key: what lies beyond the Hall answers, without showing the
+    /// server's key.
+    DialKey,
     // Mobs.
     CreateMob,
     ExamineMob,
@@ -73,7 +78,7 @@ pub enum DebugTool {
 }
 
 impl DebugTool {
-    pub const ALL: [Self; 42] = [
+    pub const ALL: [Self; 44] = [
         Self::ShowDebugInfo,
         Self::LightningNow,
         Self::SunsAndMoons,
@@ -91,6 +96,8 @@ impl DebugTool {
         Self::LearnSkills,
         Self::Alignment,
         Self::HasWon,
+        Self::KnowRunes,
+        Self::DialKey,
         Self::CreateMob,
         Self::ExamineMob,
         Self::KillMob,
@@ -119,9 +126,13 @@ impl DebugTool {
     ];
 
     /// Only for Owners and Admins by default, and not given by
-    /// `HOW_DEBUG_TOOLS`: they change the world for everyone in it.
+    /// `HOW_DEBUG_TOOLS`: they change the world for everyone in it, or use
+    /// the server's secret.
     pub fn admin_only(self) -> bool {
-        matches!(self, Self::WorldTime | Self::FreezeMobs | Self::DarkGates)
+        matches!(
+            self,
+            Self::WorldTime | Self::FreezeMobs | Self::DarkGates | Self::DialKey
+        )
     }
 
     /// Whether Moderators have it by default, as well as Developers (who have

@@ -35,6 +35,8 @@ impl DebugAction {
             Self::LearnSkills | Self::Herbs => DebugTool::LearnSkills,
             Self::Alignment => DebugTool::Alignment,
             Self::HasWon => DebugTool::HasWon,
+            Self::KnowEveryRune => DebugTool::KnowRunes,
+            Self::DialTheKey => DebugTool::DialKey,
             Self::CreateMob => DebugTool::CreateMob,
             Self::ExamineMob => DebugTool::ExamineMob,
             Self::FreezeMobs => DebugTool::FreezeMobs,

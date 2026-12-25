@@ -4,6 +4,7 @@
 //! gates near them. The rules are `shared::dark_gate`'s and `shared::rune`'s.
 
 mod astrolabe;
+mod beyond;
 mod choosing;
 mod crossing;
 mod dev;
@@ -24,6 +25,8 @@ pub(crate) use tell::tell_of_gates;
 
 #[cfg(test)]
 mod astrolabe_tests;
+#[cfg(test)]
+mod beyond_tests;
 #[cfg(test)]
 mod choosing_tests;
 #[cfg(test)]

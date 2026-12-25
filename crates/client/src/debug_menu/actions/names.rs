@@ -23,6 +23,8 @@ impl DebugAction {
             Self::GiveItem => "Give Item",
             Self::GodMode => "God Mode",
             Self::HasWon => "Has Won",
+            Self::KnowEveryRune => "Know Every Rune",
+            Self::DialTheKey => "Dial the Key",
             Self::ExamineMob => "Examine Mob",
             Self::ItemPictures => "Item Pictures",
             Self::KeyForThisDoor => "Key for This Door",

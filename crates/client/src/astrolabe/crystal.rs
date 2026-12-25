@@ -21,7 +21,7 @@ const START: f32 = 0.3;
 #[derive(ShaderType, Clone, Copy, Debug, Default, PartialEq)]
 pub(super) struct CrystalParams {
     /// `x`: turns a second (0 still), `y`: 1 with a gate to show, `z`: where
-    /// round it starts.
+    /// round it starts, `w`: 1 while something beyond the Hall answers.
     look: Vec4,
     /// `Ease::uniform`s.
     smear: Vec4,
@@ -37,7 +37,7 @@ impl CrystalParams {
                 if still { 0.0 } else { TURNS },
                 if there { 1.0 } else { 0.0 },
                 START,
-                0.0,
+                if look.answers { 1.0 } else { 0.0 },
             ),
             smear: look.smear.uniform(),
             cracks: look.cracks.uniform(),

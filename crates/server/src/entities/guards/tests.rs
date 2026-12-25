@@ -239,6 +239,28 @@ fn nobody_past_dark_gates_meets_guards() {
 }
 
 #[test]
+fn someone_past_dark_gates_never_arrives_among_guards_there_for_another() {
+    let mut test = by_the_gate(ServerWorld::new(WorldSeed::new(SEED)));
+    let (dark, _) = dark_gate(&test.world);
+    let off_gate = |test: &TestClient| {
+        let at = test.client.visit.as_ref().unwrap().position();
+        cells_apart(at, gate_cell(&test.world, dark, at.0).unwrap())
+    };
+    let held_back = off_gate(&test);
+    // As another player would find it, had they stayed.
+    test.client.endgame.saved.won = true;
+    test.client.visit = None;
+    test.client.character.world_position = test.world.gate_position(dark).unwrap();
+    test.send(&[ClientMessage::Down]);
+    assert_eq!(off_gate(&test), held_back);
+    // The guards gone, straight to the gate's own ground.
+    leave(&mut test);
+    test.world.populations.0.clear();
+    explore(&mut test);
+    assert!(off_gate(&test) < held_back);
+}
+
+#[test]
 fn one_killed_leaves_only_a_body_and_no_record_of_it() {
     let mut test = by_the_gate(ServerWorld::new(WorldSeed::new(SEED)));
     let id = guards(&test)[0].id;

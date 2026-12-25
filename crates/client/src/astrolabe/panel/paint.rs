@@ -3,6 +3,7 @@
 
 use bevy::prelude::*;
 use shared::hall::GateCode;
+use shared::protocol::BeyondNews;
 use shared::world::WorldSeed;
 
 use super::pictures::{PanelPicture, PanelPictures, RuneLook};
@@ -85,6 +86,17 @@ fn picture_of(open: &Open, shown: &Shown, name: &str, row: Option<usize>) -> Opt
         let rune = *shown.code.0.get(at)?;
         let changing = matches!(shown.more, More::Runes { at: chosen, .. } if chosen == at);
         return Some(PanelPicture::Rune(rune, look(shown, rune, changing)));
+    }
+    if let Some(at) = numbered(name, "place") {
+        let More::Longer(longer) = shown.more else {
+            return None;
+        };
+        let look = match shown.answer {
+            Some(BeyondNews::Answers) => RuneLook::Glowing,
+            _ => RuneLook::Known,
+        };
+        let rune = *longer.0.get(at)?;
+        return Some(rune.map_or(PanelPicture::Empty, |rune| PanelPicture::Rune(rune, look)));
     }
     let rune = numbered(name, "pick")? as u8;
     Some(PanelPicture::Rune(rune, RuneLook::Glowing))

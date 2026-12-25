@@ -8,9 +8,11 @@
 
 mod beyond;
 mod known;
+mod tries;
 
-pub use beyond::{BEYOND_LENGTH, BeyondKey};
+pub use beyond::{BEYOND_LENGTH, BeyondKey, TriedKey};
 pub use known::KnownRunes;
+pub use tries::{TRIES, TRY_EVERY, try_key};
 
 #[cfg(test)]
 mod tests;

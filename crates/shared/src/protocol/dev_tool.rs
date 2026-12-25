@@ -47,6 +47,8 @@ impl ClientMessage {
             Self::DevTraps(DevTraps::SetHere { .. }) => DebugTool::SetTrapHere,
             Self::DevGates(DevGates::Relight | DevGates::Skip { .. }) => DebugTool::DarkGates,
             Self::DevGates(DevGates::Won(_)) => DebugTool::HasWon,
+            Self::DevGates(DevGates::Runes(_)) => DebugTool::KnowRunes,
+            Self::DevGates(DevGates::DialKey) => DebugTool::DialKey,
             Self::DevBackToStart
             | Self::DevEnterSite { .. }
             | Self::DevRevealPois

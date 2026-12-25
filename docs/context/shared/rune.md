@@ -4,14 +4,16 @@ Runes as knowledge: which of the 32 a character knows, what crossing a recoverin
 
 ## Files
 
-- `crates/shared/src/rune.rs`: `pub use`s. In `rune/`: `known.rs` (`KnownRunes`), `beyond.rs` (`BeyondKey`, `BEYOND_LENGTH` 8).
+- `crates/shared/src/rune.rs`: `pub use`s. In `rune/`: `known.rs` (`KnownRunes`), `beyond.rs` (`BeyondKey`, `TriedKey`, `BEYOND_LENGTH` 8), `tries.rs` (`try_key`, `TRY_EVERY`, `TRIES`).
 
 ## Public API
 
 A rune is its index in `hall::RUNES`, as in a `GateCode`.
 
 - `KnownRunes` (saved; 32 bits, none by default): `knows(rune)`, `learn(rune)`, `iter()` in `RUNES`' order, `first_unknown(GateCode)` (from the left: what crossing that gate teaches; `None` if all are known), `can_change(from, to)` (the Astrolabe's rule: both known).
-- `BeyondKey([u8; 8])`: `new(server seed)`, 8 different runes, the same every time for a server; `can_be_dialled(KnownRunes)`, once all 8 are known.
+- `BeyondKey([u8; 8])`: `new(server seed)`, 8 different runes, the same every time for a server; `can_be_dialled(KnownRunes)`, once all 8 are known; `is(TriedKey)`, yes or no.
+- `TriedKey([u8; 8])` (sent by clients): what a player tries. `can_be_tried(KnownRunes)`: all known, none twice.
+- `try_key(whole, now)`: a try spent, 5 together and then one each 10 minutes of action time; `whole` is saved with the character.
 
 ## Depends on
 
@@ -19,10 +21,10 @@ A rune is its index in `hall::RUNES`, as in a `GateCode`.
 
 ## Used by
 
-- The server's `dark_gates` (`KnownRunes`, saved with a character's `EndgameSave`), `protocol` (`GateNews::Own`) and the client's `common::OwnEndgame`; `astrolabe` (`can_change`). Nothing uses `BeyondKey` yet.
+- The server's `dark_gates` (`KnownRunes`, saved with a character's `EndgameSave`), `protocol` (`GateNews::Own`) and the client's `common::OwnEndgame`; `astrolabe` (`can_change`). The server's `dark_gates` alone holds a `BeyondKey` (`store.rs`), for tries (`beyond.rs`).
 
 ## Notes
 
-- **The key is secret** until a character can dial it: it needs the server's secret seed, never a planet's, and `BeyondKey` can't be serialized on purpose, so sending or saving one takes a deliberate step. Its `Debug` hides it.
+- **The key is secret,** and never told to anyone, whoever dials it: it needs the server's secret seed, never a planet's, and `BeyondKey` can't be serialized on purpose, so sending or saving one takes a deliberate step. Its `Debug` hides it, and `TriedKey`'s hides what was tried, as asks are logged.
 - 8 runes, one more than a gate's code, so it is never mistaken for a gate.
 - A golden test holds one seed's key: changing how it is made changes every server's.

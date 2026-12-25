@@ -129,15 +129,17 @@ Alignment itself is in [characters](characters.md). For quests:
 
 ## The endgame story
 
-Something wants to take over the Hall. The whole plan, with every decision, is in [endgame](../endgame.md). The shape is decided, and the first part, up to dialling an address beyond the Hall, is the part being built.
+Something wants to take over the Hall. The whole plan, with every decision, is in [endgame](../endgame.md). The shape is decided, and the first part, up to dialling an address beyond the Hall, is built.
 
 - **Dark gates** are shared by everyone on a server. One gate on each planet is dark, guarded on the planet side by void creatures and a boss. It is relit from there over about an hour, and 24 hours later another on that planet goes dark. Their state is kept outside any planet's data, because the Hall and the planet both read it.
-- **The story is personal.** A character's victory rewinds the threat for them alone, as a time loop, and the shared world never changes under anyone. Winners still see a dark gate's marble damaged, but it works for them.
+- **The lore** (owner): the Stewards, a vanished order, built the Hall and kept the inn, and now the Hall is failing. It is our own throughout.
+- **The first sight of a dark gate** begins the quest to ask Garrick about it (owner), in the Hall, on a planet or in the Astrolabe's crystal.
+- **The story is personal.** A character's victory rewinds the threat for them alone, as a time loop, and the shared world never changes under anyone. Winners still see a dark gate's marble damaged, but it works for them (owner): a clue that something is still going on, never a block. Dying is part of the loop: see [the Way Inn](way-inn.md).
 - **Runes are knowledge**, not items: they can't be traded, dropped or lost. One is learnt by crossing back through a gate during its hour of recovery. Known and unknown runes are drawn differently everywhere.
-- **The Astrolabe** in The Way Inn's foyer sets where one steps out onto the Hall (built, with the panel for choosing). A character who knows all eight runes of the one address beyond the Hall can dial it.
-- **Together:** a group sees broken gates and void creatures while any member hasn't finished the story. Void creatures go further: if anyone near could see them they are there for everyone near, so that strangers can help each other (owner).
+- **The Astrolabe** in The Way Inn's foyer sets where one steps out onto the Hall (built, with the panel for choosing). A character who knows all eight runes of the one address beyond the Hall can dial it, and something answers.
+- **Together:** a group's members may each be at a different stage (owner), and it sees broken gates and void creatures while any of them hasn't finished the story. Void creatures go further: if anyone near could see them they are there for everyone near, so that strangers can help each other (owner).
 
-Already in the game: the Hall's staggered gates, the gates' veins of mithril, and the void creatures' look, which nothing in play uses yet. The places beyond the Hall, the last fight and the enemy itself are not designed.
+All of the above is in the game, except that only the debug menu makes a character a winner. The places beyond the Hall, the last fight and the enemy itself are not designed.
 
 ## Decided, not built
 

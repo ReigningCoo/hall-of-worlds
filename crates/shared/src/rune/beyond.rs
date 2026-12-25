@@ -1,4 +1,6 @@
-//! The key to what lies beyond the Hall.
+//! The key to what lies beyond the Hall, and trying one.
+
+use serde::{Deserialize, Serialize};
 
 use super::KnownRunes;
 use crate::hall::RUNES;
@@ -36,5 +38,31 @@ impl BeyondKey {
     /// (owner).
     pub fn can_be_dialled(self, known: KnownRunes) -> bool {
         self.0.iter().all(|&rune| known.knows(rune))
+    }
+
+    /// Whether these runes are it: all of them or not, never how nearly.
+    pub fn is(self, tried: TriedKey) -> bool {
+        self.0 == tried.0
+    }
+}
+
+/// Eight runes a player puts on the Astrolabe, perhaps the key.
+#[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TriedKey(pub [u8; BEYOND_LENGTH]);
+
+/// Never its runes: they may be the key's.
+impl core::fmt::Debug for TriedKey {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str("TriedKey(secret)")
+    }
+}
+
+impl TriedKey {
+    /// Whether a character who knows these runes may try it: each known, and
+    /// none twice.
+    pub fn can_be_tried(self, known: KnownRunes) -> bool {
+        let runes = &self.0;
+        let once = |at: usize| !runes[..at].contains(&runes[at]);
+        (0..runes.len()).all(|at| known.knows(runes[at]) && once(at))
     }
 }

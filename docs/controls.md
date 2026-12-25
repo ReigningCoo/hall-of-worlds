@@ -22,6 +22,7 @@ The keys below are the ones the game starts with. To change them, open Settings,
 | Open or close doors: closes the open doors beside you, or if none are open, opens the closed door you face (or else one beside you) | O | Not yet |
 | Talk to someone in a town: their quests, for a shop a Trade button that opens the trade window, and at an Inn or Tavern a Hirelings tab to [hire](companions#hiring) someone (a "!" over a door has a quest for you, a "?" one to hand in, a grey "?" one of theirs you are still doing, a grey "!" one for later) | Click their door, and walk there | Tap the door |
 | Talk to someone at [The Way Inn](the-way-inn): Garrick Tailor's quests, the cook's and barkeep's words, and a barkeep's Trade button | Click them, and walk up to them | Tap them |
+| Use the Astrolabe in The Way Inn's foyer, to [choose which gate you step out opposite](dark-gates#using-the-astrolabe) | Click it, and walk up to it | Tap it |
 | Turn to face a place | Right-click it (the menu of choices opens there) | Hold a finger on it |
 | Turn left or right (a tap turns an eighth, holding keeps turning) | Choose keys for Turn Left and Turn Right in Settings, Controls (none to begin with), or the movement pad's curved arrows | The movement pad's curved arrows |
 
@@ -31,7 +32,7 @@ In the wilderness you walk the land between places on foot, 16 steps to each ste
 
 You can't change floors in a fight: for 10 seconds after you last attack or are attacked, stairs, Up, Down and the edge of a map do nothing. Walking onto stairs then leaves you standing on them, and Up or Down takes them once the fight is over.
 
-Relighting a dark World Gate takes 10 seconds beside it. Moving, being hurt or Esc stops it. Void creatures guard it, all watching the same way, so you can fight them or sneak round behind them.
+Relighting a dark World Gate takes 10 seconds beside it. Moving, being hurt or Esc stops it. Void creatures guard it, all watching the same way, so you can fight them or sneak round behind them. See [Dark gates and runes](dark-gates).
 
 How fast you go depends on your kind of creature, what you carry, and the ground: the heavier the load, the slower everything is.
 

@@ -87,3 +87,46 @@ fn changing_a_rune_needs_both_known() {
     assert!(known.can_change(3, 9) && known.can_change(9, 3));
     assert!(!known.can_change(3, 4) && !known.can_change(4, 3));
 }
+
+#[test]
+fn a_key_is_tried_with_eight_different_runes_all_known() {
+    let mut known = KnownRunes::default();
+    (0..8).for_each(|rune| known.learn(rune));
+    assert!(TriedKey([7, 6, 5, 4, 3, 2, 1, 0]).can_be_tried(known));
+    assert!(
+        !TriedKey([7, 6, 5, 4, 3, 2, 1, 1]).can_be_tried(known),
+        "twice"
+    );
+    assert!(
+        !TriedKey([7, 6, 5, 4, 3, 2, 1, 8]).can_be_tried(known),
+        "unknown"
+    );
+    assert!(!TriedKey([7, 6, 5, 4, 3, 2, 1, 200]).can_be_tried(known));
+}
+
+#[test]
+fn only_the_key_itself_is_it_and_what_is_tried_is_never_shown() {
+    let key = BeyondKey::new(Seed::new(5));
+    assert!(key.is(TriedKey(key.0)));
+    let mut near = key.0;
+    near.swap(0, 7);
+    assert!(!key.is(TriedKey(near)));
+    assert_eq!(format!("{:?}", TriedKey(near)), "TriedKey(secret)");
+}
+
+#[test]
+fn a_few_tries_come_together_and_then_one_at_a_time() {
+    let now = 1_000_000;
+    let mut whole = 0;
+    for _ in 0..TRIES {
+        whole = try_key(whole, now).expect("has tries");
+    }
+    assert_eq!(try_key(whole, now), Err(TRY_EVERY));
+    assert_eq!(try_key(whole, now + TRY_EVERY - 1), Err(1));
+    let later = now + TRY_EVERY;
+    whole = try_key(whole, later).expect("one is back");
+    assert_eq!(try_key(whole, later), Err(TRY_EVERY));
+    // Never more of them for having waited longer.
+    let long_after = whole + 1_000 * TRY_EVERY;
+    assert_eq!(try_key(whole, long_after), Ok(long_after + TRY_EVERY));
+}

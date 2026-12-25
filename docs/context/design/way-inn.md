@@ -30,6 +30,8 @@ It is one fixed place written in code, as the Hall is, with no generator and no 
   - The hands go round all 8 gates of the planet shown, including ones never visited.
   - A rune they know glows and can be changed for another they know, so any change takes two. While it is being changed it glows red in a frame. The runes they don't know are never offered.
 - **An address that is no gate's** turns the crystal black and keeps them in the inn while it stands (owner). Leaving the Astrolabe puts back the last gate, however they leave it: closing the panel, walking off, logging out or dying. Trying the door does too, so it stops them only once.
+- **An address longer than any gate's** (owner: eight different runes, the same for everyone on a server, for a character who knows all eight). Once a character knows eight runes, whichever they are, the panel offers eight empty places to fill and dial. If it is the one, something plainly answers: gold light in the black crystal, and words. It leads nowhere yet, so they leave the inn as ever.
+- **The server alone knows it.** A try is answered yes or no, never how near it was, and it is never shown or logged. A character has 5 tries, then one more each 10 minutes, kept between sessions, so it can't be searched for (first guess). How anyone comes to know it is an open question of the [endgame](../endgame.md).
 - It stops steps, like no other furniture, and leaves room for the largest folk to pass.
 
 ## The layout
@@ -150,7 +152,7 @@ A fixed chain teaches the game a step at a time. It is always optional, and it i
 
 ## Decided, not built
 
-- **Dialling the address beyond the Hall** on the Astrolabe: part of the [endgame](../endgame.md).
+- **Somewhere for the address beyond the Hall to lead**, and how its runes are found out: part of the [endgame](../endgame.md).
 - **A successor to Garrick**, seen only by characters who have finished the main story: see the [endgame](../endgame.md).
 - **Real food and drink** served to patrons, once cooking by mobs exists.
 - **Varied floors**, such as flagstones in the kitchen and inlay in the suites. This needs a floor kept per cell and not per level.

@@ -32,6 +32,7 @@ pub(super) fn gate_words(news: &GateNews) -> Option<String> {
         | GateNews::Relight(_)
         | GateNews::Astrolabe(_)
         | GateNews::NoGate(_)
+        | GateNews::Beyond(_)
         | GateNews::Unmoved => return None,
     })
 }

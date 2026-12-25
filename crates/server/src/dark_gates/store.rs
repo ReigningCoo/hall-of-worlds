@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use shared::dark_gate::{DarkGates, GateState, PlanetGates, Relit};
 use shared::hall::GateAddress;
 use shared::rng::Seed;
+use shared::rune::{BeyondKey, TriedKey};
 
 use super::secret::server_seed;
 use crate::clock::ActionClock;
@@ -17,6 +18,7 @@ pub(crate) struct GateStore(Arc<Inner>);
 
 struct Inner {
     gates: DarkGates,
+    beyond: BeyondKey,
     clock: ActionClock,
     storage: Storage,
     kept: Mutex<GatesSave>,
@@ -42,6 +44,7 @@ impl GateStore {
     fn new(seed: Seed, clock: ActionClock, storage: Storage, kept: GatesSave) -> Self {
         Self(Arc::new(Inner {
             gates: DarkGates::new(seed),
+            beyond: BeyondKey::new(seed),
             clock,
             storage,
             kept: Mutex::new(kept),
@@ -79,6 +82,11 @@ impl GateStore {
     /// The last time a gate of this planet was relit, if ever.
     pub fn last_relit(&self, planet: u32) -> Option<Relit> {
         self.kept().relit.get(&planet).copied()
+    }
+
+    /// Whether these runes are this server's key to what lies beyond the Hall.
+    pub(super) fn is_key(&self, tried: TriedKey) -> bool {
+        self.0.beyond.is(tried)
     }
 
     /// Relights a gate for everyone, saved at once. Whether it was dark.

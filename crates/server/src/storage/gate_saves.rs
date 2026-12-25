@@ -53,6 +53,10 @@ pub struct EndgameSave {
     /// they step out of The Way Inn opposite.
     #[serde(default)]
     pub astrolabe: Option<u32>,
+    /// The tick of action time at which they have all their tries at the key
+    /// beyond the Hall again (`shared::rune::try_key`).
+    #[serde(default)]
+    pub tries_whole: u64,
     /// Their deaths, as Garrick speaks of them.
     #[serde(default)]
     pub deaths: DeathsSave,

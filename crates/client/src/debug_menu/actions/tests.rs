@@ -29,6 +29,7 @@ fn facts(view: GameView) -> Facts {
         detecting: false,
         god_mode: false,
         has_won: false,
+        knows_runes: false,
         truesight: false,
         freezing: false,
         teleporting: false,
