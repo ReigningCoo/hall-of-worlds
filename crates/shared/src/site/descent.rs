@@ -1,13 +1,13 @@
 //! Where stairs down lead on the level below.
 
-use super::{Exit, Site, Stairs, StairsDirection};
+use super::{Exit, MadeLevels, Stairs, StairsDirection};
 use crate::dungeon::Level;
 
-impl Site {
+impl MadeLevels<'_> {
     /// The way `stairs` on level `index` (`level`) go down, as a grid step
     /// from their top end to their bottom end, agreeing with the matching
-    /// stairs on the level they lead to (generated again to look). Only for
-    /// looks: both ends of a staircase are drawn running the same way.
+    /// stairs on the level they lead to (as generated). Only for looks: both ends
+    /// of a staircase are drawn running the same way.
     pub fn stairs_descend(&self, index: u32, level: &Level, stairs: Stairs) -> (i64, i64) {
         let other = match stairs.to {
             Exit::Level(to) => {
@@ -17,12 +17,11 @@ impl Site {
                     .iter()
                     .find(|s| s.to == Exit::Level(index))
                     .map(|s| (s.x, s.y));
-                back.map(|cell| (other.level, cell))
+                back.map(|cell| (&other.level, cell))
             }
             Exit::WorldMap => None,
         };
         let here = Some((level, (stairs.x, stairs.y)));
-        let other = other.as_ref().map(|(level, cell)| (level, *cell));
         match stairs.direction {
             StairsDirection::Down => descent_way(here, other),
             StairsDirection::Up => descent_way(other, here),
