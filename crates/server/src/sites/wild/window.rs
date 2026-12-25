@@ -6,7 +6,7 @@ use shared::mob::Floor;
 use shared::movement::FlatGround;
 use shared::poi::ChunkPos;
 use shared::protocol::SeenStairs;
-use shared::site::{BuildingLook, FieldLook, SiteLevel, Stairs};
+use shared::site::{BuildingLook, FieldLook, MadeLevels, SiteLevel, Stairs};
 use shared::wilderness::{BLOCK_SIZE, BlockPos, SCALE};
 use std::collections::BTreeSet;
 
@@ -157,9 +157,10 @@ fn add_doors(world: &mut ServerWorld, window: &mut Window) {
         if !placed.is_some_and(|level| level.locks_placed && level.traps.is_some())
             && let Some(site) = crate::sites::enter::make_site(world, &poi, mirror.id)
         {
-            let (first, at) = (site.level(mirror.index), Floor::of(&site, mirror.index));
-            crate::sites::ensure_locks(world, (mirror.id, &poi), at, &first);
-            crate::sites::traps::ensure_traps(world, (mirror.id, &poi, &site), at, &first);
+            let (levels, at) = (MadeLevels::new(&site), Floor::of(&site, mirror.index));
+            let first = levels.level(mirror.index);
+            crate::sites::ensure_locks(world, (mirror.id, &poi), at, first);
+            crate::sites::traps::ensure_traps(world, (mirror.id, &poi, &levels), at, first);
         }
         let site = DoorSite {
             id: mirror.id,

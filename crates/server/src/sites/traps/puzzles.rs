@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 
 use shared::mob::Floor;
 use shared::poi::Poi;
-use shared::site::{Exit, Site, SiteLevel};
+use shared::site::{Exit, MadeLevels, Site, SiteLevel};
 use shared::trap::{PuzzleFloor, SetTrap, TrapSite, has_puzzles, place_puzzles};
 
 use super::{locked_doors, place_level};
@@ -33,16 +33,17 @@ pub(super) fn whole_site(
 /// puzzles across them.
 pub(super) fn place_site(
     world: &mut ServerWorld,
-    (id, poi, site): (SiteId, &Poi, &Site),
+    (id, poi, made): (SiteId, &Poi, &MadeLevels),
     (trap_site, index): (TrapSite, u32),
     site_level: &SiteLevel,
 ) {
+    let site = made.site();
     let mut levels = Vec::new();
     let mut makers = Vec::new();
     for other in 0..site.levels() {
         let level = match other == index {
             true => site_level.clone(),
-            false => with_changes(world, (id, site), other),
+            false => with_changes(world, (id, other), made),
         };
         let floor = Floor::of(site, other);
         crate::sites::ensure_locks(world, (id, poi), floor, &level);
@@ -79,9 +80,13 @@ pub(super) fn place_site(
     }
 }
 
-/// Level `index` of `site` with players' changes to its cells.
-fn with_changes(world: &mut ServerWorld, (id, site): (SiteId, &Site), index: u32) -> SiteLevel {
-    let mut level = site.level(index);
+/// Level `index` of a site with players' changes to its cells.
+fn with_changes(
+    world: &mut ServerWorld,
+    (id, index): (SiteId, u32),
+    made: &MadeLevels,
+) -> SiteLevel {
+    let mut level = made.level(index).clone();
     if let Some(saved) = world.site(id).levels.get(&index) {
         for (&(x, y), &cell) in &saved.changes {
             level.level.set(x, y, cell);

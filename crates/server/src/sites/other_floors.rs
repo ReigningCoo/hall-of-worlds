@@ -6,6 +6,7 @@
 use shared::dungeon::{Level, Sight};
 use shared::floor_sight;
 use shared::protocol::{RememberedLevel, SeenStairs, ServerMessage, level_chunk};
+use shared::site::MadeLevels;
 
 use super::levels::level_of;
 use super::remembered::mirror_of_first;
@@ -39,6 +40,7 @@ pub(super) fn floors_of(
     client: &Client,
     world: &mut ServerWorld,
     new: &NewVisit,
+    levels: &MadeLevels,
     index: u32,
 ) -> Vec<OtherFloor> {
     let site = &new.site;
@@ -50,7 +52,7 @@ pub(super) fn floors_of(
     (0..storeys)
         .filter(|&other| other != index)
         .map(|other| {
-            let (level, stairs, doors) = level_of(world, new, other);
+            let (level, stairs, doors) = level_of(world, new, levels, other);
             let mirrors = mirror_of_first(world, new, other, &level);
             let sent = memory.and_then(|levels| levels.get(&other)).cloned();
             OtherFloor {

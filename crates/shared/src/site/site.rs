@@ -196,6 +196,8 @@ impl Site {
     /// `furnishings::furnish_rooms`; a Dev Area's building brings its own).
     pub fn level(&self, index: u32) -> SiteLevel {
         assert!(index < self.levels(), "no level {index}");
+        #[cfg(debug_assertions)]
+        Self::count_level();
         if let Plan::Saved(area) = &self.plan {
             return super::saved::level(area, index);
         }
