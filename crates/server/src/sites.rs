@@ -137,6 +137,12 @@ pub(crate) struct Visit {
     /// from `view_from`, and only again once the player has moved.
     view: Sight,
     view_from: Option<(i64, i64)>,
+    /// The player has turned since what they see was worked out
+    /// (`Client::look_round`).
+    turned: bool,
+    /// A quest dungeon level's stage door, worked out the first time it is
+    /// asked for, as finding it floods the level once a door.
+    stage: std::sync::OnceLock<Option<(i64, i64)>>,
     /// Its cells that are another map's too.
     mirrors: Vec<Mirror>,
     /// In the wilderness, which live area's mobs are about the player

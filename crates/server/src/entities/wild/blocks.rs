@@ -10,14 +10,14 @@ use std::time::Instant;
 use super::super::let_go::leave_carried;
 use super::super::{Doing, Mob, Population, dressed};
 use super::core::Core;
+use super::share::Claims;
 use super::{AREA_BLOCKS, Area, WILD_BLOCK_KEPT, place, resets, site_mobs, trails};
 use crate::ServerWorld;
 use crate::sites::{AreaGround, Sides};
 use crate::storage::SiteId;
 
 /// Centres `area` on `core` (a player in it at `at`): its level is made round
-/// them, and it lets go of the blocks it no longer needs, with the mobs
-/// standing in them. `take_in` gives it the rest.
+/// them. Which blocks it holds, and who stands in them, is `share`'s to say.
 pub(super) fn centre(world: &mut ServerWorld, area: u32, core: Core, at: (i64, i64)) {
     let block = world.wilderness.wild.block_of(at.0, at.1);
     let sides = Sides {
@@ -31,17 +31,8 @@ pub(super) fn centre(world: &mut ServerWorld, area: u32, core: Core, at: (i64, i
         relief,
         mirrors,
     } = crate::sites::area_level(world, at, sides);
-    let columns = world.wilderness.wild.block_columns();
     let areas = &mut world.wilderness.areas;
     areas.areas.insert(area, Area { core, at, mirrors });
-    let mut wanted = core.blocks(columns);
-    let held = held_by(world, area);
-    for &block in held.difference(&wanted) {
-        world.wilderness.areas.owner.remove(&block);
-        resets::been_near(world, block);
-    }
-    let areas = &world.wilderness.areas;
-    wanted.retain(|block| areas.owner.get(block).is_none_or(|&owner| owner == area));
     let population = world
         .populations
         .0
@@ -49,16 +40,6 @@ pub(super) fn centre(world: &mut ServerWorld, area: u32, core: Core, at: (i64, i
         .or_insert_with(|| empty(level.clone()));
     population.level = level;
     population.relief = Some(relief);
-    // Those standing outside what it holds now are kept with their block.
-    let wild = &world.wilderness.wild;
-    let (staying, leaving): (Vec<Mob>, Vec<Mob>) = std::mem::take(&mut population.mobs)
-        .into_iter()
-        .partition(|mob| wanted.contains(&wild.block_of(mob.position.0, mob.position.1)));
-    population.mobs = staying;
-    population
-        .due
-        .retain(|(_, id)| population.mobs.iter().any(|mob| mob.id == *id));
-    keep(world, leaving);
 }
 
 /// The blocks `area` holds.
@@ -68,20 +49,17 @@ fn held_by(world: &ServerWorld, area: u32) -> BTreeSet<BlockPos> {
     held.map(|(&block, _)| block).collect()
 }
 
-/// `area` takes in every block it needs that nobody holds, with the mobs
-/// kept there or made new, and the mobs kept in blocks it holds already.
-pub(super) fn take_in(world: &mut ServerWorld, area: u32) {
-    let Some(&Area { core, at, .. }) = world.wilderness.areas.areas.get(&area) else {
+/// `area` takes in the blocks `claims` gives it that nobody holds, with the
+/// mobs kept there or made new, and the mobs kept in those it holds already.
+pub(super) fn take_in(world: &mut ServerWorld, area: u32, claims: &Claims) {
+    let Some(&Area { at, .. }) = world.wilderness.areas.areas.get(&area) else {
         return;
     };
     let seed = world.pois_seed().derive("wild mobs");
-    for block in core.blocks(world.wilderness.wild.block_columns()) {
+    let its = claims.iter().filter(|&(_, &claimed)| claimed == area);
+    for (&block, _) in its {
         let areas = &mut world.wilderness.areas;
-        let taken = match areas.owner.get(&block) {
-            Some(&owner) if owner != area => continue,
-            Some(_) => false,
-            None => areas.owner.insert(block, area).is_none(),
-        };
+        let taken = areas.owner.insert(block, area).is_none();
         let back = areas.kept.remove(&block).map(|(mobs, _)| mobs);
         let new = match taken {
             true => {
@@ -114,7 +92,6 @@ pub(super) fn join(world: &mut ServerWorld, from: u32, to: u32) {
     for owner in areas.owner.values_mut().filter(|owner| **owner == from) {
         *owner = to;
     }
-    world.traps.moved(place(from), place(to));
     let Some(gone) = world.populations.0.remove(&place(from)) else {
         return;
     };
@@ -144,7 +121,7 @@ pub(super) fn close(world: &mut ServerWorld, area: u32) {
 
 /// Mobs let go of by an area, kept with the block each stands in, from now;
 /// companions for their owners to take up this tick (`parted.rs`).
-fn keep(world: &mut ServerWorld, mobs: Vec<Mob>) {
+pub(super) fn keep(world: &mut ServerWorld, mobs: Vec<Mob>) {
     let now = Instant::now();
     let maps = &mut world.wilderness;
     // Someone escorted isn't kept: it comes back by its quester (`escortee`);
@@ -225,16 +202,21 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
     resets::reset_if_due(world, seed, block, &plan);
     let made_at = world.made_now();
     let saved = world.site(SiteId::Wilderness).levels.get(&0);
-    let dead = saved.map(|level| level.dead.clone()).unwrap_or_default();
-    let records: BTreeMap<_, _> = saved.map(|level| level.records.clone()).unwrap_or_default();
+    // Each of its own, looked up: the whole wilderness's are kept together.
+    let plan: Vec<_> = (plan.into_iter())
+        .filter(|spawn| saved.is_none_or(|level| !level.dead.contains(&spawn.number)))
+        .map(|spawn| {
+            let id = wild_mob_id(seed, spawn.number);
+            let record = saved.and_then(|level| level.records.get(&id)).cloned();
+            (spawn, id, record)
+        })
+        .collect();
     // Into the frame of the player the area is round.
     let turns = (at.0 - block.x * shared::wilderness::BLOCK_SIZE + width / 2).div_euclid(width);
     let mut mobs: Vec<Mob> = plan
         .into_iter()
-        .filter(|spawn| !dead.contains(&spawn.number))
-        .map(|spawn| {
-            let id = wild_mob_id(seed, spawn.number);
-            let record = records.get(&id);
+        .map(|(spawn, id, record)| {
+            let record = record.as_ref();
             let carrying = record
                 .and_then(|record| record.gear.clone())
                 .unwrap_or_else(|| {

@@ -1,20 +1,22 @@
 //! Telling players what lies on furniture with places (benches' tools, cask
-//! racks' casks, fireplaces' kindling): a piece's when its cells have been
-//! sent on the visit (so unseen pieces stay unknown), and again when it
-//! changes, or when a hearth or fireplace goes out or is lit. Food in a Range's storage and casks on a rack are
+//! racks' casks, fireplaces' kindling): a piece's once the player has seen it
+//! (cells are sent before that, as what walls stand beside and what is near
+//! sight), and again when it changes, or when a hearth or fireplace goes out or is lit. Food in a Range's storage and casks on a rack are
 //! settled to now as they are told (`settle_held`).
 
-use shared::furniture::Holder;
+use shared::furniture::{Holder, Piece};
 use shared::protocol::{BenchNews, SeenBench, ServerMessage, level_chunk};
 
 use super::{BenchKey, bench_tools, fireside, settle_held};
 use crate::ServerWorld;
 use crate::connections::Client;
+use crate::sites::Visit;
 use crate::sites::campfires::fire_now;
+use crate::storage::CellMasks;
 
 /// Every tick: sends each player what lies on every piece with places on
-/// their level whose cell they have been sent and haven't been told of, and
-/// on those that changed this tick.
+/// their level that they have seen and haven't been told of, and on those that
+/// changed this tick.
 pub(crate) fn share_benches(clients: &mut [Client], world: &mut ServerWorld) {
     let changes: Vec<BenchKey> = std::mem::take(&mut world.bench_changes);
     let now = fire_now(world);
@@ -23,28 +25,30 @@ pub(crate) fn share_benches(clients: &mut [Client], world: &mut ServerWorld) {
         let Some(visit) = &mut client.visit else {
             continue;
         };
-        let sent = |visit: &super::Visit, (x, y): (i64, i64)| {
-            let (chunk, bit) = level_chunk(x, y);
-            (visit.sent.get(&chunk)).is_some_and(|mask| mask & (1 << bit) != 0)
-        };
+        let memory =
+            (client.character.memory.get(&visit.id)).and_then(|levels| levels.get(&visit.index));
         // The client lets go of cells the wilderness's window moves off.
         let kept: Vec<_> = (visit.benches_sent.iter())
             .map(|(&place, &lit)| (place, lit))
-            .filter(|&((at, _), _)| sent(visit, at))
+            .filter(|&((at, _), _)| visit.was_sent(at))
             .collect();
         visit.benches_sent = kept.into_iter().collect();
         let mut seen = Vec::new();
         let level = &visit.level.level;
         let pieces = level.furniture().chain(level.furniture_on_top());
-        for piece in pieces.filter(|p| Holder::of(p.furniture).is_some()) {
-            if !sent(visit, piece.at) {
-                continue;
-            }
-            let Some(bench) = visit.held_by(piece) else {
-                continue;
-            };
+        let pieces: Vec<Piece> = (pieces.filter(|p| Holder::of(p.furniture).is_some()))
+            .filter(|piece| visit.was_sent(piece.at))
+            .copied()
+            .collect();
+        for piece in pieces {
             let place = (piece.at, piece.furniture.stands_on_furniture());
             let told = visit.benches_sent.get(&place).copied();
+            if told.is_none() && !has_seen(visit, memory, &piece) {
+                continue;
+            }
+            let Some(bench) = visit.held_by(&piece) else {
+                continue;
+            };
             let lit = match bench.holder {
                 Holder::Bench(craft) => {
                     craft.is_fired() && bench_tools(world, bench.key, craft).is_lit(now)
@@ -77,4 +81,15 @@ pub(crate) fn share_benches(clients: &mut [Client], world: &mut ServerWorld) {
             .link
             .send(&ServerMessage::Bench(BenchNews::Tools(told)));
     }
+}
+
+/// Whether the player has seen any of `piece`: a cell of it is among those they
+/// remember of the level, or in sight now (a town's cells aren't remembered,
+/// being known from the start).
+fn has_seen(visit: &mut Visit, memory: Option<&CellMasks>, piece: &Piece) -> bool {
+    let remembered = |visit: &Visit, (x, y): (i64, i64)| {
+        let (chunk, bit) = level_chunk(visit.kept_at(x), y);
+        (memory.and_then(|memory| memory.get(&chunk))).is_some_and(|mask| mask & (1 << bit) != 0)
+    };
+    (piece.cells()).any(|(x, y)| remembered(visit, (x, y)) || visit.can_see(x, y))
 }

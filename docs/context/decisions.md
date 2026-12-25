@@ -26,7 +26,7 @@ A bottle has a quality apart from what is in it, with its own price, and keeps i
 
 ## 2026-12-24: Players near each other share the wilderness's creatures
 
-Players 4 blocks (256 cells) apart or nearer are in one live area, which grows to hold them all, where each used to have their own unless they stood in the middle of another's. Two areas can't both hold a block, so with one each, some of the land round a player had no creatures in it for them. An area's players may be at most 6 blocks across, as its level is made whole; a crowd spread wider has several, and still sees each other.
+Players 4 blocks (256 cells) apart or nearer are in one live area, which grows to hold them all, where each used to have their own unless they stood in the middle of another's. Two areas can't both hold a block, so with one each, some of the land round a player had no creatures in it for them. An area's players may be at most 6 blocks across (5 to come together, so stepping to and fro at the edge changes nothing), as its level is made whole; a crowd spread wider has several, and still sees each other. It is cut where its players stand furthest apart, and each block goes to the area of the player nearest it, so up to three players always have every creature round them. Four or more standing in a long line may still have creatures just past the cut that they can't see. Spells, shots and nets under way go on as areas join and part.
 
 ## 2026-12-24: The wilderness's creatures drop what they carry
 

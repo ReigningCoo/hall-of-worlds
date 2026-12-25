@@ -230,6 +230,8 @@ pub(super) fn enter_level(
         loaded,
         view,
         view_from: None,
+        turned: false,
+        stage: Default::default(),
         place: Place::Site {
             poi,
             site: Box::new(site),

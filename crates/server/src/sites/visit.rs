@@ -90,6 +90,16 @@ impl Visit {
         self.view.is_seen(x, y)
     }
 
+    /// The player has turned: what they see is to be worked out again.
+    pub(crate) fn turn(&mut self) {
+        self.turned = true;
+    }
+
+    /// Whether they have turned since it was.
+    pub(crate) fn has_turned(&self) -> bool {
+        self.turned
+    }
+
     /// Which site it is.
     pub(crate) fn id(&self) -> SiteId {
         self.id

@@ -21,7 +21,7 @@ use super::Cast;
 use super::caster::Caster;
 use super::run::{PASSES, is_due, pass};
 use crate::combat::ticks_for;
-use crate::entities::{Acted, mob_caster};
+use crate::entities::{Acted, MobPlaces, mob_caster};
 use crate::storage::SiteId;
 use crate::{ServerWorld, ServerWorlds};
 
@@ -45,6 +45,17 @@ impl MobCasts {
     /// Whether the mob `id` has a spell under way.
     pub(crate) fn casting(&self, id: Id) -> bool {
         self.0.contains_key(&id)
+    }
+
+    /// The wilderness's live areas have changed: each spell goes on where its
+    /// caster is now (`mobs`).
+    pub(crate) fn follow(&mut self, mobs: &MobPlaces) {
+        for (id, mob) in &mut self.0 {
+            if let Some(&now) = mobs.get(id) {
+                mob.place = now;
+                mob.cast.place = Some(now);
+            }
+        }
     }
 
     /// Every mob with a spell under way.

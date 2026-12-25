@@ -76,6 +76,8 @@ pub(in crate::sites) fn enter_wilderness(
         loaded: Sight::new(level),
         view: Sight::new(level),
         view_from: None,
+        turned: false,
+        stage: Default::default(),
         place: Place::Wilderness {
             centre: made.centre,
             width,

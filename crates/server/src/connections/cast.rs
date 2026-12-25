@@ -17,6 +17,7 @@ mod creatures;
 mod effects;
 mod ending;
 mod flight;
+mod follow;
 mod harm;
 mod heal;
 mod identify;

@@ -2,7 +2,7 @@
 //! units, within someone's reach (`shared::ground::in_reach`).
 
 use shared::creature::Size;
-use shared::ground::in_reach;
+use shared::ground::{in_reach, reach};
 use shared::id::Id;
 use shared::item::{Item, ItemKind};
 use shared::spot::{CELL_SPAN, Spot};
@@ -32,7 +32,11 @@ pub(super) fn level_mut<'a>(
 
 /// The bags someone of this size standing at `at` can reach, nearest first.
 pub(super) fn bags_in_reach(bags: &Bags, size: Size, at: Spot) -> Vec<Spot> {
-    let mut found: Vec<Spot> = (bags.keys().copied())
+    let (x, y) = at.cell();
+    let cells = (reach(size) / CELL_SPAN.unsigned_abs()) as i64 + 1;
+    let across = 2 * cells + 1;
+    let near = bags.within((x - cells, y - cells, across, across));
+    let mut found: Vec<Spot> = (near.map(|(&bag, _)| bag))
         .filter(|&bag| in_reach(size, at, bag))
         .collect();
     found.sort_by_key(|&bag| (at.distance_squared(bag), bag));

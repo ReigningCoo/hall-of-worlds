@@ -29,9 +29,6 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld) {
         // In the inn, those in their own rooms are in their own copy, as bags
         // are (`ground::tell`).
         let sites: Vec<SiteId> = std::iter::once(place.0).chain(visit.own_rooms()).collect();
-        let lying: Vec<CorpseLook> = (sites.into_iter())
-            .flat_map(|site| lying_on(world, (site, place.1), now))
-            .collect();
         // Those told before on this level stay told; others once in sight.
         let before = (client.ground_told.corpses.as_ref())
             .filter(|(at, _)| *at == place)
@@ -40,11 +37,12 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld) {
         let Some(visit) = client.visit.as_mut() else {
             continue;
         };
-        let seen: Vec<CorpseLook> = (lying.into_iter())
-            .filter(|look| {
-                let (x, y) = look.at.cell();
-                before.iter().any(|told| told.0 == look.id) || visit.can_see(x, y)
-            })
+        let mut to_tell = |look: &CorpseLook| {
+            let (x, y) = look.at.cell();
+            before.iter().any(|told| told.0 == look.id) || visit.can_see(x, y)
+        };
+        let seen: Vec<CorpseLook> = (sites.into_iter())
+            .flat_map(|site| lying_on(world, (site, place.1), now, &mut to_tell))
             .collect();
         let told: Vec<ToldBody> = (seen.iter())
             .map(|look| (look.id, look.loot, look.parts))
@@ -59,9 +57,14 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld) {
     }
 }
 
-/// The bodies on this level as they are at `now` (seconds since 1970), those
-/// that have gone let go of first.
-fn lying_on(world: &mut ServerWorld, (site, index): (SiteId, u32), now: u64) -> Vec<CorpseLook> {
+/// The bodies on this level that are `wanted`, as they are at `now` (seconds
+/// since 1970), those that have gone let go of first.
+fn lying_on(
+    world: &mut ServerWorld,
+    (site, index): (SiteId, u32),
+    now: u64,
+    mut wanted: impl FnMut(&CorpseLook) -> bool,
+) -> Vec<CorpseLook> {
     let level = world.site(site).levels.get(&index);
     let gone = level.is_some_and(|level| {
         (level.corpses.values()).any(|body| body.gone(now, body.holds(&level.ground)))
@@ -76,7 +79,8 @@ fn lying_on(world: &mut ServerWorld, (site, index): (SiteId, u32), now: u64) -> 
     let Some(level) = world.site(site).levels.get(&index) else {
         return Vec::new();
     };
-    let looks = level.corpses.values().map(|body| CorpseLook {
+    let bodies = (level.corpses.values()).filter(|body| wanted(&body.look));
+    let looks = bodies.map(|body| CorpseLook {
         loot: body.holds(&level.ground),
         parts: !body.corpse.is_empty(),
         ..body.look.clone()

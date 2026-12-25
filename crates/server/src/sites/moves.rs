@@ -6,7 +6,7 @@ use shared::dungeon::{Cell, Sight};
 use shared::protocol::{ServerMessage, level_chunk};
 use shared::spot::Spot;
 
-use super::doors::changed_at;
+use super::doors::{changed_at, door_known};
 use super::update_sight;
 use crate::ServerWorld;
 use crate::connections::Client;
@@ -32,14 +32,18 @@ impl super::Visit {
 }
 
 /// A move to `to` was refused (`Position` puts the client right). A door the
-/// client took for open is told again as it hangs.
+/// client took for open is told again as it hangs, if the player knows it for
+/// one.
 pub(crate) fn refused(client: &mut Client, to: Spot) -> bool {
-    let Some(visit) = &mut client.visit else {
+    let Some(visit) = &client.visit else {
         return true;
     };
     let (x, y) = to.cell();
     info!("Refused a move to {to:?}, in cell ({x}, {y})");
-    if visit.doors.contains_key(&(x, y)) {
+    // To someone who hasn't found it, a secret door is only a wall.
+    let door = visit.doors.contains_key(&(x, y))
+        && (visit.level.level.cell(x, y) != Cell::SecretDoor || door_known(client, visit, (x, y)));
+    if door && let Some(visit) = &mut client.visit {
         changed_at(visit, x, y);
         return update_sight(client);
     }
@@ -86,6 +90,7 @@ pub(crate) fn set_cell(
         return true;
     }
     visit.level.level.set(x, y, cell);
+    visit.stage = Default::default();
     // A cutout's cell in the wilderness is its site's.
     let mut mirrored = visit.mirrors.iter().filter(|_| visit.is_wilderness());
     let mirrored = mirrored.find_map(|m| m.of(x, y).map(|at| (m.id, m.index, at)));

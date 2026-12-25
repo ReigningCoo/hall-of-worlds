@@ -164,7 +164,7 @@ pub(crate) use tell::Redrawn;
 pub(crate) use watching::watched_warily;
 #[cfg(test)]
 pub(crate) use wild::at_a_farm;
-pub(crate) use wild::{WildAreas, keep_wild_areas, one_map};
+pub(crate) use wild::{MobPlaces, WildAreas, keep_wild_areas, one_map};
 #[cfg(test)]
 pub(crate) use wound::is_wounded;
 pub(crate) use wound::wound_mob;
