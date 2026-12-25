@@ -169,7 +169,7 @@ A fixed chain teaches the game a step at a time. It is always optional, and it i
 - **Reading the welcome again**, perhaps from a notice board. The owner hasn't settled how.
 - **The stair down** in the kitchen's empty corner, and a use for the spare and the locked rooms. What they lead to isn't decided.
 - **Staff working upstairs**, and other mobs shutting doors as the inn's folk do.
-- **Tutorial gaps to close:** measuring small amounts of liquid, barkeeps and Garrick walking out of reach while a panel is open, a full pack when a reward is due, and a finished Garrick quest showing a "!" in the log.
+- **Tutorial gaps to close:** measuring small amounts of liquid, Garrick walking out of reach while his panel is open, a full pack when a reward is due, and a finished Garrick quest showing a "!" in the log.
 - **Memory:** the client uses far more memory after entering the inn than elsewhere, enough to stop on a small tablet. A fix is agreed as its own piece of work.
 
 ## Where to look
