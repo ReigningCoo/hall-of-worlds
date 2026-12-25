@@ -3,9 +3,30 @@
 ### has a title, Garrick's offer, what he says while it is under way, and
 ### what he says on its handing in.
 
-## The line the welcome note gains, pointing at quest 1.
+## Garrick's welcome to a new character, in their room. He half knows them,
+## and can't say why; nor does he say so again until they have died.
 
+inn-welcome-hello = { inn-welcome-start } Forgive me for staring: I could swear I know you from somewhere. No, it's gone.
+inn-welcome-start = Ah, you're awake! Welcome to The Way Inn. I'm Garrick Tailor, and I keep this place.
+inn-welcome-inn = The inn has always stood here, between the worlds: a meeting place for those who travel the Hall of Worlds. Its magic stops all fighting inside these walls, so no harm comes to anyone under my roof.
+inn-welcome-room = This room is yours whenever you're here. Downstairs, our front door opens onto the Hall: a marble walkway with gates to countless worlds along both sides.
+inn-welcome-back = When you want to come back, step off the walkway's edge halfway between two gates, or click there, and you'll be at our door.
+inn-welcome-close = Thank you
+# Pointing at his first quest.
 inn-welcome-chest = I've left a few things for you in the chest between the beds. Take them, then come and find me downstairs.
+
+## What Garrick says when they wake in their bed after dying: the first time
+## he begins his welcome again (inn-welcome-start), and the third is the last.
+
+inn-woke-first-inn = The inn has always stood here, between the worlds: a meeting place for those who...
+inn-woke-first-catch = ...wait a minute, have I said this to you before? I must have. Well, some of the others carried you in and put you to bed, and you look better for it. Get up when you're ready.
+inn-woke-first-close = I think you have
+inn-woke-second = Ah, you're awake! They carried you in again, and up all those stairs too. Welcome to The...
+inn-woke-second-catch = No. I've told you this, haven't I? I'm sure of it this time.
+inn-woke-second-close = You have
+inn-woke-later = Ah, you're awake! And you know all this already, don't you? The inn, the Hall, who I am. I can see it in your face.
+inn-woke-later-downstairs = Then I'll save us both the speech. Next time, just come downstairs when you feel better.
+inn-woke-later-close = I will
 
 ## Titles.
 

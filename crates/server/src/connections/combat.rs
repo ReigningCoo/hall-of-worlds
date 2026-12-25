@@ -375,6 +375,8 @@ mod tame_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod waking_tests;
+#[cfg(test)]
 mod wear_tests;
 #[cfg(test)]
 mod woodwork_tests;

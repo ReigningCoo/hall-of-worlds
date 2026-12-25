@@ -27,6 +27,7 @@ mod building_save;
 mod character_world_save;
 mod characters;
 mod companion_save;
+mod deaths_save;
 mod dev_return;
 mod dungeon_stay;
 mod forget_sites;
@@ -51,6 +52,7 @@ mod world_save;
 
 pub use characters::Everywhere;
 pub use companion_save::CompanionSave;
+pub use deaths_save::DeathsSave;
 pub use dungeon_stay::DungeonStay;
 pub use gate_saves::{EndgameSave, GatesSave, SecretSave};
 pub use guard_saves::GuardsSave;

@@ -1,7 +1,7 @@
 //! Someone escorted with their quester, as a quest hireling (companions plan
 //! PR 14): joining when met if a hireling slot is free (told once while near
 //! if not), made again as a companion after logging in, staying behind
-//! rather than leave their planet, waiting by the gate until their quester
+//! rather than leave their planet, waiting where they left it until their quester
 //! comes back out of it, and home once in the giver's town.
 
 use shared::companion::{HIRED_MORALE, Morale};

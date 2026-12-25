@@ -135,5 +135,5 @@ hireling-line-11 = "Ask anyone here: { $name } finishes what { $name } starts."
 companion-wage-paid = You paid { $name } { $copper } copper for the day.
 companion-wage-missed = You couldn't pay { $name } for the day ({ $copper } copper): their morale falls.
 companion-left = { $name } has had enough and leaves your service.
-companion-stays-behind = { $name } won't leave this world, and waits for you by the gate.
+companion-stays-behind = { $name } won't leave this world, and waits there for you to come back.
 companion-went-home = { $name } has had enough of waiting and sets off home alone.

@@ -6,7 +6,7 @@ use shared::dark_gate::Relit;
 use shared::rune::KnownRunes;
 use std::collections::BTreeMap;
 
-use super::{GuardsSave, Storage};
+use super::{DeathsSave, GuardsSave, Storage};
 use crate::saves::{LoadError, Save, SaveKey};
 
 /// `gate-secret.ron`: the seed of everything players mustn't work out
@@ -49,6 +49,9 @@ pub struct EndgameSave {
     /// by its seed: a rune each time, so never more of these than runes.
     #[serde(default)]
     pub learnt: BTreeMap<u32, u64>,
+    /// Their deaths, as Garrick speaks of them.
+    #[serde(default)]
+    pub deaths: DeathsSave,
 }
 
 impl EndgameSave {

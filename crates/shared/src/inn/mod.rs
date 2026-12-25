@@ -22,6 +22,7 @@ mod furnish;
 mod ground;
 mod keeping;
 mod mess;
+mod own_bed;
 mod own_room;
 mod placing;
 mod posts;
@@ -35,6 +36,7 @@ mod welcome;
 
 pub use keeping::{KeptSpots, own_furniture, waiting_spots};
 pub use mess::{MessKind, MessMark};
+pub use own_bed::{own_bed_by, waking_cell};
 pub use own_room::{OwnRoom, own_room_at, own_room_door, own_rooms};
 pub use placing::{PlaceRefused, may_place};
 pub use posts::{Post, StaffPosts, staff_posts};
@@ -42,7 +44,7 @@ pub use room::{CORNER_TIER, InnRoom, OPEN_TIER, RoomKind};
 pub use seats::{Seat, seats};
 pub use site::{KIND, is_way_out, look_only, site};
 pub use tiers::{RoomRefusal, RoomTiers, room_name_id, room_price, sells_rooms, tiers_for_sale};
-pub use welcome::{Welcome, welcome};
+pub use welcome::{Welcome, inside_door, welcome};
 
 use crate::site::{Exit, SiteLevel, Stairs, StairsDirection};
 

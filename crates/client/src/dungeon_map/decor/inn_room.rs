@@ -12,6 +12,7 @@ use shared::furniture::Bed;
 use super::super::CELL_SIZE;
 use super::colours::{iron, painted};
 use super::model::{Model, srgb};
+use crate::common::BED_TOP_SHARE;
 
 const C: f32 = CELL_SIZE;
 /// How far a piece stands off the wall behind it.
@@ -82,11 +83,11 @@ pub(super) fn bed(model: &mut Model, bed: Bed, wood: Vec3, variant: u8) {
     let cover = head + board + C * 0.32;
     model.block(
         Vec3::new(left + inset * 0.5, mattress_high - C * 0.02, cover),
-        Vec3::new(right - inset * 0.5, mattress_high + C * 0.03, foot - board),
+        Vec3::new(right - inset * 0.5, C * BED_TOP_SHARE, foot - board),
         blanket,
     );
     model.block(
-        Vec3::new(left + inset * 0.5, mattress_high + C * 0.03, cover),
+        Vec3::new(left + inset * 0.5, C * BED_TOP_SHARE, cover),
         Vec3::new(
             right - inset * 0.5,
             mattress_high + C * 0.04,

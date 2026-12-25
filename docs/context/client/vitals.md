@@ -8,6 +8,7 @@ The player's Health and Mana, shown as a circle at the bottom middle of the wind
 - `crates/client/src/vitals/show.rs`: `show_circle` (writes `common::BottomHud` and `common::VitalsCircle`, paints when a level moves a quarter of a pixel, and through `Dom` keeps the canvas's `hidden`, `width`, `height`, `left` (the window's middle) and `title` (the tip: "Health 18 / 20", "Mana 20 / 20"), each only when it differs from what was last told: `Told`).
 - `crates/client/src/vitals/killed/mod.rs`: `KILLED` (two requesters as markup: `killed` "You have been killed, try again!" at depth 0, and `killed_for_good` for Ironman at depth 1, over the creation screen that follows; each with OK, `<form>/ok`), `Killed` (the form shown, and Enter's OK), `spawn_killed`, `show_killed` (shown on `ServerMessage::Killed`, closed only by OK; a press outside the panel does nothing).
 - `crates/client/src/vitals/killed/input.rs`: `take_input` (`PreUpdate`, `DomInput::Modal`): while a requester shows it takes all other input: keys (Enter presses OK), every mouse button, the wheel and fingers' gestures. The system menu (`DomInput::Front`) stays usable on top, Esc included.
+- `crates/client/src/vitals/killed/waking.rs` (endgame 5 of 9): waking in their own bed at The Way Inn. `put_to_bed` puts `common::Abed` on the player when the level they arrive on after a death that isn't for good is the inn, beside a bed (`shared::inn::own_bed_by`); `get_up` gets them up once the requester is closed: over 2 seconds, quickly if they walk off, at once with Reduce Motion.
 - `crates/client/src/vitals/paint.rs`: `paint(side, health, mana)`: the picture's bytes in screen pixels, smoothed edges, the border the minimap's brown, bevelled lit from the top left so each half stands up like a button (owner, 2026-11-06), down the middle too.
 
 ## Public API
@@ -16,7 +17,7 @@ The player's Health and Mana, shown as a circle at the bottom middle of the wind
 
 ## Depends on
 
-- `common` (`OwnVitals`, `ToldVitals`, `BottomHud`, `GameView`, `interface_area`), `connection` (`FromServer`), `dom` (`Dom`, `DomInput`, `document`, `bottom_strip`), `widgets` (`UiId`, `ButtonPressed`), `shared::vitals`, `shared::protocol`.
+- `common` (`Abed`, `OwnVitals`, `ToldVitals`, `BottomHud`, `GameView`, `interface_area`), `connection` (`FromServer`), `dom` (`Dom`, `DomInput`, `document`, `bottom_strip`), `widgets` (`UiId`, `ButtonPressed`), `player` (`Player`), `shared::vitals`, `shared::inn`, `shared::protocol`.
 
 ## Used by
 

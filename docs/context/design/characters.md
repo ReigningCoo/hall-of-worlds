@@ -121,7 +121,7 @@ Kept per character. A server allows some of the four; a character on one it stop
 - Only harm from creatures to players is scaled, so mobs fighting each other are the same for everyone.
 - Hard and Ironman also see only ahead of them: see [movement and senses](movement-senses.md).
 - **Dying is meant to be mild** (owner). The rust falls on every skill, whatever its clock says, but 8 hours of it takes a 50% skill only to 49.3%, and 24 hours to 48.1%.
-- A character who dies is put out onto the world map with full Health, keeping what they carry except as above. What Hard and Ironman drop lies where they fell. Dying ends every poison, wound and harmful spell on them, and whatever was under way: a cast, work at a craft, and the time owed for either or for being held. What helps them runs on.
+- A character who dies wakes in their own bed at [The Way Inn](way-inn.md) with full Health (owner), keeping what they carry except as above. What Hard and Ironman drop lies where they fell. Dying ends every poison, wound and harmful spell on them, and whatever was under way: a cast, work at a craft, and the time owed for either or for being held. What helps them runs on.
 
 ## Alignment
 
@@ -142,7 +142,7 @@ Kept per character. A server allows some of the four; a character on one it stop
 - **Disguises:** an illusion that changes looks only. Every rule keeps the real kind, and other players' clients are told only the disguised one, so none can see through it.
 - **A kind's senses as abilities** (a wolf's nose), so they come with a form.
 - **Real bonuses for each kind** in place of the placeholders.
-- **Dying returns you to your own bed at The Way Inn,** with the innkeeper remarking on it more each time. Costs stay as they are and Ironman stays final. In the final battle, what Hard drops goes into the chest in your room. Part of the [endgame](../endgame.md).
+- **In the final battle,** what Hard drops on dying goes into the chest in your room. Part of the [endgame](../endgame.md).
 - **Learning Alchemy before using it.** Everyone is given it for now.
 - **Alignment's visible effects:** timid animals coming nearer good characters and keeping further from evil ones, and hints from townsfolk. How killing another player moves it is to be settled when players can fight each other.
 - **Starting classes:** ready-made settings for the triangles with a better starting kit. The details aren't settled.

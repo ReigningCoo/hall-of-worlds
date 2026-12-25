@@ -219,31 +219,3 @@ pub(crate) fn leave(client: &Client, world: &mut ServerWorld) {
         site.levels.entry(visit.index).or_default().last_visit = now();
     }
 }
-
-/// Killed: out of the site (or the wilderness) onto the world map, at its poi or
-/// where they were, keeping what they know of it. `false` if the client has gone.
-pub(crate) fn killed(client: &mut Client, world: &mut ServerWorld) -> bool {
-    if client
-        .visit
-        .as_ref()
-        .is_some_and(|visit| visit.id.is_made_area())
-    {
-        return super::dev_area::back_from_area(client, world);
-    }
-    if client.visit.as_ref().is_some_and(|visit| visit.id.is_inn()) {
-        return super::leave_inn(client);
-    }
-    leave(client, world);
-    // Worked out while the visit says where in the wilderness they are.
-    let here = client.world_position();
-    let Some(visit) = client.visit.take() else {
-        return true;
-    };
-    // Out of a quest's dungeon: its hour starts.
-    crate::quests::came_out(client, world, visit.id, crate::quests::unix_now());
-    let (x, y) = visit.poi().map_or(here, |poi| (poi.x, poi.y));
-    client.character.world_position = (x, y);
-    client.unsaved = true;
-    client.changed_map();
-    client.link.send(&ServerMessage::OnWorldMap { x, y }) && look_around(client, world)
-}

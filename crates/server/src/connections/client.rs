@@ -220,7 +220,8 @@ impl Client {
         if !self.unsaved {
             return;
         }
-        self.character.visit = self.visit.as_ref().map(Visit::save);
+        self.character.visit =
+            (self.waking_visit()).or_else(|| self.visit.as_ref().map(Visit::save));
         // In the inn they are kept by the home world, but saved with their own.
         world.storage.save_character(
             &id,

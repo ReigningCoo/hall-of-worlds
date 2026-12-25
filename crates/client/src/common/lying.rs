@@ -1,10 +1,14 @@
 //! A model lying on its side rather than standing: a body (`butcher`), set
 //! by its owner and drawn by `view3d`; the token of someone who has just
 //! died (`Fallen`, from `entities`, which `butcher` takes over); and things
-//! going away gently (`Vanishing`).
+//! going away gently (`Vanishing`). Lying in a bed is `lying/abed.rs`.
 
 use bevy::prelude::*;
 use shared::id::Id;
+
+mod abed;
+
+pub use abed::{Abed, BED_TOP_SHARE};
 
 /// Its owner's `TokenModel` is drawn lying on its right side, its back
 /// towards the way it faces' right, its length along its heading. In the

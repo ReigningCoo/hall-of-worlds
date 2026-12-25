@@ -36,7 +36,7 @@ impl Client {
 
     /// Disconnects it: the player leaves their level, and the character is
     /// saved.
-    pub(super) fn disconnect(&mut self, world: &mut ServerWorld) {
+    pub(crate) fn disconnect(&mut self, world: &mut ServerWorld) {
         self.gone = true;
         // Saved at this tick even if nothing else has changed, for a deadly
         // poison to wait from (`wait_poisons`).
