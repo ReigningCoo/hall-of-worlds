@@ -57,7 +57,7 @@ pub(super) fn plan_hidden(
         chunk: pois.chunk_at(x, y),
         x,
         y,
-        seed: Seed::new(rng.next_u64()),
+        seed: pois.apart(Seed::new(rng.next_u64())),
         desert: false,
         roster: pois.roster(),
     };

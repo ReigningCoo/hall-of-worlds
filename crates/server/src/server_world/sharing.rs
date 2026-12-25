@@ -56,7 +56,8 @@ impl ServerWorld {
 
     /// Asks the road thread for every road through an area of this world.
     pub(crate) fn ask_roads(&self, min: (i64, i64), max: (i64, i64)) {
-        self.roads.ask(self.seed, &self.storage, min, max);
+        self.roads
+            .ask((self.seed, self.pois_seed()), &self.storage, min, max);
     }
 
     /// The roads the road thread has found since last asked, for any world.

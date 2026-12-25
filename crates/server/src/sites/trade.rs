@@ -35,7 +35,7 @@ pub(crate) fn open_trade(client: &mut Client, world: &mut ServerWorld, with: Id)
     let (kind, quality, trades) = (town.look.kind, town.quality, town.trades);
     let town_at = here.poi.chunk;
     let (building, of_kind) = (town.look.id, here.of_kind);
-    let seed = here.poi.seed.derive("shop");
+    let seed = world.pois.apart(here.poi.seed.derive("shop"));
     let seed = Seed::new(seed.at(&[here.index as i64, building as i64]));
     let (id, index) = (here.id, here.index);
     let land = world.habitat_of_poi(&here.poi);

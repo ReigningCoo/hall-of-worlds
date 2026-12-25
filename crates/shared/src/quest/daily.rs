@@ -45,7 +45,7 @@ pub fn daily_quest(
         .map(|(i, c)| (i, c.weight))
         .collect();
     let plan = if rng.range_u64(0, 100) < super::dungeon::DAILY_PERCENT {
-        super::dungeon::plan_cellar(town, true, &mut rng)
+        super::dungeon::plan_cellar(world.pois, town, true, &mut rng)
     } else {
         let main = candidates[rng.pick_weighted(&weights)];
         plan(world, town, &shops, &main, &candidates, &mut rng)

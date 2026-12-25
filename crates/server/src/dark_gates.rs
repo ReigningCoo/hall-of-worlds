@@ -11,6 +11,8 @@ mod store;
 mod tell;
 
 pub(crate) use dev::dev_gates;
+#[cfg_attr(test, allow(unused_imports))]
+pub(crate) use secret::random_seed;
 pub(crate) use state::Endgame;
 pub(crate) use store::GateStore;
 pub(crate) use tell::tell_of_gates;

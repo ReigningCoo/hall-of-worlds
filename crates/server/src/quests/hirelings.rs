@@ -5,7 +5,7 @@
 
 use shared::companion::Board;
 use shared::companion::board::{board, has_board, world_day};
-use shared::poi::ChunkPos;
+use shared::poi::{ChunkPos, Poi};
 use shared::protocol::{QuestNews, ServerMessage};
 
 use super::cache;
@@ -22,7 +22,12 @@ pub(crate) fn board_today(world: &mut ServerWorld, town: ChunkPos, building: u16
     }
     let day = world_day(world.minutes().max(0.0) as u64);
     let hired = &world.quests.hired;
-    let hirelings = board(&found.poi, building, look.kind, day)
+    // Clients are sent the seeds their bodies are rolled from.
+    let poi = Poi {
+        seed: world.pois.apart(found.poi.seed),
+        ..found.poi
+    };
+    let hirelings = board(&poi, building, look.kind, day)
         .into_iter()
         .filter(|hireling| !hired.contains(&(town, building, day, hireling.slot)))
         .collect();

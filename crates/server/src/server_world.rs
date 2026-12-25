@@ -7,14 +7,16 @@ use shared::movement::{WorldConditions, WorldGround};
 use shared::poi::PoiMap;
 use shared::protocol::WorldInfo;
 use shared::surface::Surface;
-use shared::world::{MINUTES_PER_HOUR, WORLD_MAP_VERSION, WorldParams, WorldSeed, WorldTime};
+use shared::world::{
+    MINUTES_PER_HOUR, WORLD_MAP_VERSION, WorldParams, WorldSecret, WorldSeed, WorldTime,
+};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use super::clock::{ActionClock, ServerClock};
 use super::entities::Populations;
 use super::roads::RoadWorker;
-use super::storage::{SAVE_FORMAT, SiteId, SiteSave, Storage, Unsaved};
+use super::storage::{SiteId, SiteSave, Storage, Unsaved};
 
 mod find_item;
 mod forgetting;
@@ -22,6 +24,7 @@ mod habitat;
 mod inns;
 mod lightning;
 mod new_version;
+mod opening;
 mod sharing;
 mod sky;
 mod time;
@@ -32,6 +35,8 @@ pub(crate) use {forgetting::Forgotten, lightning::apart, sharing::Shared};
 /// One world the server runs (`ServerWorlds` holds them all).
 pub struct ServerWorld {
     pub seed: WorldSeed,
+    /// What hides its places, beside its seed: never sent, logged or shown.
+    secret: Option<WorldSecret>,
     pub pois: PoiMap,
     /// The world's width in grid points: `x` wraps at this.
     pub width: i64,
@@ -123,30 +128,13 @@ impl ServerWorld {
         storage: Storage,
         shared: &Shared,
     ) -> Result<Self, String> {
-        let saved = storage.load_world()?;
+        let saved = opening::saved_world(&storage, seed)?;
+        let secret = opening::secret_of(saved.as_ref(), &storage)?;
         let kept = crate::quests::Remembered::from_save(saved.as_ref());
         let now = shared.clock.seconds();
         let mut changed = saved.is_none();
         let time = match saved {
             Some(save) => {
-                if save.format > SAVE_FORMAT {
-                    return Err(format!(
-                        "it was saved in format {}; this server reads up to {SAVE_FORMAT}",
-                        save.format
-                    ));
-                }
-                if save.seed != seed {
-                    return Err("its saved seed isn't the one asked for".into());
-                }
-                // Worlds before 5 (generators rolled per world) were wiped with
-                // the saves (`OLDEST_SAVE_FORMAT`). 6 only added oases, 7 only
-                // moved the World Gates (8): older worlds carry on.
-                if !(5..=WORLD_MAP_VERSION).contains(&save.world_map_version) {
-                    return Err(format!(
-                        "it was made with world map version {}; this server has {WORLD_MAP_VERSION}",
-                        save.world_map_version
-                    ));
-                }
                 // Its time has run on since saved, as the server's clock has; from
                 // now if saved before that clock was (or another server's, ahead).
                 changed = save.server_clock.is_none();
@@ -158,7 +146,7 @@ impl ServerWorld {
         let params = WorldParams::from_seed(seed.terrain());
         let minutes = time.minutes(now);
         let world = Self {
-            pois: PoiMap::new(&params, seed.pois()),
+            pois: PoiMap::new(&params, seed.pois(secret)),
             width: Surface::new(&params).width(),
             ground: WorldGround::new(&params),
             roads: shared.roads.clone(),
@@ -178,6 +166,7 @@ impl ServerWorld {
             weather: shared::weather::WeatherField::new(&params),
             climate: shared::climate::Climate::new(&params),
             seed,
+            secret,
             storage,
             sites: BTreeMap::new(),
             unsaved_sites: Unsaved::default(),

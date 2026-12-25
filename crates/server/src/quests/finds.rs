@@ -85,6 +85,7 @@ fn made(world: &ServerWorld, poi: &Poi, quest: HookQuest, who: Id) -> Item {
         _ => ItemKind::Keepsake,
     };
     let seed = poi.seed.derive("quest item").derive("made");
+    let seed = world.pois.apart(seed);
     let order = ItemOrder::plain(kind, Quality::Common);
     let made_at = Some(world.made_now());
     let mut item = make_item(&order, CreatureKind::Human, id, seed, made_at, &mut || {

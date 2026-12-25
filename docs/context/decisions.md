@@ -131,3 +131,11 @@ The burning from the mithril outwards is the owner's.
 - **Burn marks are only on planets,** as the Hall's floor is marble and nobody has fought there.
 - **A winner's water stays whole** while a gate recovers too, not only while it is dark.
 - **The maps show a gate as broken only while the server tells the client of it** (near the player). Farther ones look whole: the client can't know.
+
+## 2026-12-25: Worlds' own secrets (Claude's choices, for the owner to check)
+
+That hidden places depend on a secret each server keeps is the owner's ([foundations](design/foundations.md)).
+
+- **One secret a world, in its own `world.ron`,** not one for the server: a world's folder moved to another server keeps its places, and it stays apart from the dark gates' secret.
+- **A planet's roster goes by it too,** as it always came from the pois' seed, so which creatures live on a planet differs between servers. Its set items don't: those come from the planet's seed, which players may find out.
+- **Worlds with a secret are saved in format 5, others still in 4,** so an older server refuses only the worlds it would harm.

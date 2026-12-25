@@ -12,7 +12,7 @@ use super::{Hook, Step, Target};
 use crate::creature::CreatureKind;
 use crate::dungeon::Level;
 use crate::mob::{Spawn, spawn_at};
-use crate::poi::{Poi, PoiKind};
+use crate::poi::{Poi, PoiKind, PoiMap};
 use crate::rng::{Rng, Seed};
 use crate::site::{CaveEntrance, CaveOptions, Generator};
 use crate::story::Goal;
@@ -120,7 +120,7 @@ pub(super) const DAILY_PERCENT: u64 = 60;
 
 /// The plan for a cellar quest of `town`'s: clear its creatures, and on more
 /// than one level reach the bottom too, alongside.
-pub(super) fn plan_cellar(town: &Poi, daily: bool, rng: &mut Rng) -> Plan {
+pub(super) fn plan_cellar(pois: &PoiMap, town: &Poi, daily: bool, rng: &mut Rng) -> Plan {
     let bigger = size(town.kind).unwrap_or(0) as u64;
     let deepest = if daily { 1 } else { bigger.max(1) };
     let levels = rng.range_u64(1, deepest + 1) as u32;
@@ -131,7 +131,7 @@ pub(super) fn plan_cellar(town: &Poi, daily: bool, rng: &mut Rng) -> Plan {
     let per_level = (count.div_ceil(levels) + 1) as u8;
     let poi = Poi {
         kind: DUNGEON_KIND,
-        seed: Seed::new(rng.next_u64()),
+        seed: pois.apart(Seed::new(rng.next_u64())),
         ..*town
     };
     let dungeon = QuestDungeon {

@@ -24,7 +24,7 @@ pub(super) fn server_seed(storage: &Storage) -> Result<Seed, String> {
 }
 
 /// Any seed at all, from the system's secure randomness.
-pub(super) fn random_seed() -> Result<u64, String> {
+pub(crate) fn random_seed() -> Result<u64, String> {
     let mut bytes = [0; 8];
     SystemRandom::new()
         .fill(&mut bytes)

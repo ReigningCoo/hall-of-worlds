@@ -1,15 +1,24 @@
 //! `world.ron` and `server.ron`: a world's and the server's own clocks.
 
 use serde::{Deserialize, Serialize};
-use shared::world::{ClockRate, WorldSeed};
+use shared::world::{ClockRate, WorldSecret, WorldSeed};
+
+use super::SAVE_FORMAT;
+
+/// The `SAVE_FORMAT` before worlds had secrets.
+const FORMAT_BEFORE_SECRETS: u32 = 4;
 
 /// `world.ron`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WorldSave {
-    /// The `SAVE_FORMAT` it was written with.
+    /// `format_with` its secret.
     pub format: u32,
-    /// Secret: never sent to a client.
+    /// Never sent to a client.
     pub seed: WorldSeed,
+    /// What its hidden places are placed by, beside its seed. Losing it moves
+    /// them all. `None` from before new worlds got one, and kept so.
+    #[serde(default)]
+    pub secret: Option<WorldSecret>,
     /// The world map generator it was made with (`WORLD_MAP_VERSION`).
     pub world_map_version: u32,
     /// Its time when saved: game minutes since it began.
@@ -34,6 +43,17 @@ pub struct WorldSave {
     /// dropped on loading, as that board is gone.
     #[serde(default)]
     pub hired: std::collections::BTreeSet<(shared::poi::ChunkPos, u16, u64, u8)>,
+}
+
+impl WorldSave {
+    /// The format to write a world in: one with a secret isn't for older
+    /// servers, which would lose it. They can still read any other.
+    pub fn format_with(secret: Option<WorldSecret>) -> u32 {
+        match secret {
+            Some(_) => SAVE_FORMAT,
+            None => FORMAT_BEFORE_SECRETS,
+        }
+    }
 }
 
 /// `server.ron`: the server's own clocks, which every world goes by, and

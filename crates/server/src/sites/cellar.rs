@@ -77,9 +77,10 @@ fn stock_onto(
     if casks.is_empty() {
         return;
     }
+    let seed = world.pois.apart(poi.seed.derive("cellar contents"));
     let saved = world.site_mut(id).levels.entry(index).or_default();
     saved.cellar_stocked = true;
-    let mut rng = poi.seed.derive("cellar contents").rng();
+    let mut rng = seed.rng();
     let now = crate::quests::unix_now().max(0) as u64;
     let mut on_ground = Vec::new();
     for cask in casks {

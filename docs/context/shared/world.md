@@ -1,6 +1,6 @@
 # shared: world
 
-A world's seeds and global settings. Each world has one secret seed (server only); the public terrain seed, the secret pois seed and the public world id are derived from it one way. Ported from the TypeScript prototype's `IWorld` / `World.tsx` (same ranges; gates not ported yet).
+A world's seeds and global settings. Each world has one secret seed (server only); the public terrain seed, the secret pois seed and the public world id are derived from it one way, the pois seed with the world's own random secret in it. Ported from the TypeScript prototype's `IWorld` / `World.tsx` (same ranges; gates not ported yet).
 
 ## Files
 
@@ -9,7 +9,8 @@ A world's seeds and global settings. Each world has one secret seed (server only
 
 ## Public API
 
-- `WorldSeed::new(u64)` (secret: never send it to a client; serde, for the server's save): `.terrain()` (public terrain seed, for `WorldParams`), `.pois()` (secret, for `PoiMap`), `.id() -> WorldId`, `.value()` (the seed itself, for the server and `shared::hall`).
+- `WorldSeed::new(u64)` (secret: never send it to a client; serde, for the server's save): `.terrain()` (public terrain seed, for `WorldParams`), `.pois(Option<WorldSecret>) -> PoisSeed` (secret, for `PoiMap`), `.id() -> WorldId`, `.value()` (the seed itself, for the server and `shared::hall`).
+- `WorldSecret::new(u64)` (in `world/hidden.rs`; the server's random number for one world, only ever in its save; its `Debug` and its loading errors never show it) and `PoisSeed`: `.derive(purpose)` for what isn't in a poi, `.apart(seed)` cuts a seed made from it off by a one-way hash, for one clients are sent or see the results of. With no secret (`None`: worlds from before there were any) both leave seeds exactly as they always were. A plain `Seed` turns into one with no secret.
 - `WorldId(Uuid)` (serde): the world's public id, a version 5 UUID of the seed's bytes under a fixed namespace (no clock or randomness); the same seed is the same world on any server. Its own type rather than an `Id`, which only the server makes.
 - `WORLD_MAP_VERSION` (7: World Gates moved; 6: oases; 5: generators rolled per world): the world map generator's version (see "Generator versions" in `docs/context/design/foundations.md`); bump only for changes that matter.
 - `WorldTime { offset, rate }` (serde, `Default`): a world's time, game minutes since it began, worked out from the server's clock (real seconds, stopped only by pausing), which every world on a server goes by: `at(minutes, server_seconds, rate)`, `minutes(server_seconds)`, `with_rate(rate, server_seconds)` (carries on from now at another speed, no jump), `set(minutes, server_seconds)` (not before 0). `ClockRate { game, real }` (whole numbers: `game` minutes for every `real`; `NORMAL` 1 to 1, the default; `new` refuses either being 0; `factor()`). Sent to clients so they can work a world's time out from the server's clock, kept in step by pings.

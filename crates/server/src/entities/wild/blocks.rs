@@ -73,7 +73,7 @@ pub(super) fn take_in(world: &mut ServerWorld, area: u32) {
     let Some(&Area { core, at, .. }) = world.wilderness.areas.areas.get(&area) else {
         return;
     };
-    let seed = world.seed.pois().derive("wild mobs");
+    let seed = world.pois_seed().derive("wild mobs");
     for block in core.blocks(world.wilderness.wild.block_columns()) {
         let areas = &mut world.wilderness.areas;
         let taken = match areas.owner.get(&block) {

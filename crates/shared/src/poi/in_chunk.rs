@@ -53,6 +53,7 @@ impl PoiMap {
         }
         let kind = PoiKind::ALL[rng.range_u64(0, PoiKind::ROLLED) as usize];
         let kind = self.town_at(chunk).unwrap_or(kind);
+        // Its own, so that nothing seen of one place tells of another.
         let seed = Seed::new(rng.next_u64());
         // The last column is wider (see `columns`).
         let west = chunk.x * CHUNK_SIZE;
@@ -87,7 +88,7 @@ impl PoiMap {
                         chunk,
                         x,
                         y,
-                        seed,
+                        seed: self.apart(seed),
                         desert,
                         roster: self.roster,
                     }
