@@ -397,4 +397,4 @@ All Common, in the wearer's size, and theirs to keep. What isn't said (the cut, 
 
 - **A choice is offered only where one of the craft's tools decides it**, and names that tool ("Any toe (Round Knife)").
 - **A mail, scale or plate coat's own choices wait** until how it is made is chosen.
-- **Patterns, Templates and Designs offer only what their craft makes:** its constructions of armour, and in the first two its metals or leathers, and no felted or wooden boots. Before, they offered some that could never be made.
+- **Patterns, Templates and Designs offer only what their craft makes:** its constructions of armour, and in the first two its metals or leathers, and no felted boots. Before, they offered some that could never be made.

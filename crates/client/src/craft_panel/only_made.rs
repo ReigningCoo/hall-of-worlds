@@ -2,8 +2,8 @@
 //! plan PR 10): Smithing's Patterns offer its devices, Woodwork's Plans the
 //! deadfall and pressure plate, Leatherwork's Templates snares and
 //! tripwires. The constructions of armour it makes, of those a piece comes
-//! in. The materials it works, and the footwear options they can have: felted
-//! and wooden shoes are other crafts'.
+//! in. The materials it works, and the footwear options they can have:
+//! felted boots are another craft's.
 
 use shared::armour::Construction;
 use shared::item::{ItemKind, Quality};
