@@ -13,10 +13,15 @@ mod show;
 
 use bevy::prelude::*;
 use shared::item::ItemKind;
-use shared::leatherwork::Product;
+use shared::leatherwork::{OPTIONS, Product};
+use shared::material::Material;
 use shared::recipe::Entry;
+use shared::stock::Stock;
+use shared::trap::TrapCraft;
 
-use crate::craft_panel::DraftWriter;
+use crate::craft_panel::{
+    DraftWriter, constructions_only, footwear_only, materials_only, trap_only,
+};
 
 pub(super) use answer::answer_templates;
 #[cfg(any(test, all(feature = "debug-api", not(target_arch = "wasm32"))))]
@@ -53,10 +58,20 @@ pub(super) struct Templates {
 }
 
 impl Default for Templates {
-    /// The writer keeps trap kinds to Leatherwork's own pieces.
+    /// The writer keeps to the trap pieces, constructions of armour, leathers
+    /// and footwear Leatherwork makes.
     fn default() -> Self {
         let mut writer = DraftWriter::default();
-        writer.only = crate::craft_panel::trap_only(shared::trap::TrapCraft::Leatherwork);
+        writer.table = Some(OPTIONS);
+        writer.only = trap_only(TrapCraft::Leatherwork);
+        writer.only.extend(constructions_only(|construction| {
+            Product::all().any(|product| product.construction == Some(construction))
+        }));
+        let mut leathers = Stock::Leather.materials();
+        writer.only.extend(footwear_only(&kinds(), &leathers));
+        // What the Last hardens in hot water.
+        leathers.push(Material::HardenedLeather);
+        writer.only.extend(materials_only(&leathers));
         Self {
             document: None,
             book: None,
@@ -76,5 +91,7 @@ pub(super) fn kinds() -> Vec<ItemKind> {
         .collect()
 }
 
+#[cfg(test)]
+mod options_tests;
 #[cfg(test)]
 mod tests;

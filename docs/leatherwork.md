@@ -70,6 +70,7 @@ Tanning never fails, but a better hide and more skill make better leather.
 To make something, you first need a **template**: what to make. Templates are kept on the **Templates** tab of the Leatherwork panel.
 
 - **To write a template,** choose what to make, its size if it comes in sizes, and anything else you want to decide, give it a name if you like, and press **Write**. Anyone may write any template.
+- **Choices** each name the tool that makes them: the Round Knife a boot's height and toe, the Awl how it is made and fastened, the Last its heel, the Stamps its decoration. Anything you leave open is left to chance.
 - **To use one,** press **Use** beside it. The template goes onto the row and, if no steps are there yet, the tools it needs are laid out for you.
 - A star keeps a template at the top of the list, and **Remove** throws one away (it asks first).
 

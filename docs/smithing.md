@@ -128,7 +128,7 @@ To make anything, you first need a **pattern**: what to make and how. Patterns a
 - **To use one,** press **Use** beside it. The pattern goes onto the bench and, if no steps are there yet, the steps that shape it are laid out in a row for you.
 - A star keeps a pattern at the top of the list, and **Remove** throws one away (it asks first).
 
-A pattern's choices are made by the tool that does that part of the work: the anvil a blade's shape and a part's design, the vise armour's style and dye, the files its finish, the mail pliers a mail coat's links and weave, the swage block a scale coat's scales. Anything the pattern doesn't decide is left to chance.
+A pattern's choices are made by the tool that does that part of the work: the anvil a blade's shape and a part's design, the vise armour's style and dye, the files its finish, the mail pliers a mail coat's links and weave, the swage block a scale coat's scales. A mail or scale coat's own choices appear once you choose how the armour is made. Each choice names the tool that makes it. Anything the pattern doesn't decide is left to chance.
 
 ## Making things
 

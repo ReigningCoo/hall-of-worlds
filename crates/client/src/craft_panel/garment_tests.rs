@@ -4,8 +4,8 @@ use shared::clothing::GarmentOpt;
 use shared::item::ItemKind;
 use shared::item_form::RollRequest;
 
-use super::extra_options::{ExtraKey, extra_asking, extra_options};
-use super::garment_options::words;
+use super::extra_options::{ExtraKey, ExtraValue, extra_asking};
+use super::garment_options::{options as extra_options, words};
 
 #[test]
 fn names_read_as_words() {
@@ -32,8 +32,14 @@ fn a_tunic_offers_its_cut_and_stitching_by_tool() {
 fn choosing_asks_in_the_tools_field_and_any_lets_go() {
     let mut request = RollRequest::NONE;
     let options = extra_options(ItemKind::Tunic, &mut request);
-    let length = options[0].values.last().unwrap().0;
-    let asked = extra_asking(request, ExtraKey::Garment(GarmentOpt::Length), Some(length));
+    let ExtraValue::Garment(length) = options[0].values.last().unwrap().0 else {
+        panic!("a garment's option");
+    };
+    let asked = extra_asking(
+        request,
+        ExtraKey::Garment(GarmentOpt::Length),
+        Some(ExtraValue::Garment(length)),
+    );
     assert_eq!(
         asked.tailored.unwrap().get(GarmentOpt::Length),
         Some(length)
@@ -41,7 +47,7 @@ fn choosing_asks_in_the_tools_field_and_any_lets_go() {
     assert_eq!(asked.sewn, None);
     let mut again = asked;
     let shown = extra_options(ItemKind::Tunic, &mut again);
-    assert_eq!(shown[0].chosen, Some(length));
+    assert_eq!(shown[0].chosen, Some(ExtraValue::Garment(length)));
     let cleared = extra_asking(asked, ExtraKey::Garment(GarmentOpt::Length), None);
     assert_eq!(cleared.tailored, None);
 }
@@ -51,7 +57,7 @@ fn a_value_no_longer_offered_is_let_go() {
     let mut request = extra_asking(
         RollRequest::NONE,
         ExtraKey::Garment(GarmentOpt::Length),
-        Some(200),
+        Some(ExtraValue::Garment(200)),
     );
     extra_options(ItemKind::Tunic, &mut request);
     assert_eq!(request.tailored, None);

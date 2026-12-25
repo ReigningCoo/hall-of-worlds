@@ -9,7 +9,7 @@ use shared::item_form::RollRequest;
 use shared::rng::Seed;
 use shared::underclothes::{self, UnderPiece};
 
-use super::extra_options::{ExtraKey, ExtraOption, MOST_EXTRA};
+use super::extra_options::{ExtraKey, ExtraOption, ExtraValue, MOST_EXTRA};
 
 /// Both tools' asks as one.
 fn joined(request: &RollRequest) -> GarmentAsk {
@@ -70,9 +70,9 @@ pub fn options(kind: ItemKind, request: &mut RollRequest) -> Vec<ExtraOption> {
                 key: ExtraKey::Garment(offer.opt),
                 any: format!("Any {name} ({tool})"),
                 values: (offer.values.iter())
-                    .map(|(at, value)| (*at, words(value)))
+                    .map(|(at, value)| (ExtraValue::Garment(*at), words(value)))
                     .collect(),
-                chosen: ask.get(offer.opt),
+                chosen: ask.get(offer.opt).map(ExtraValue::Garment),
             }
         })
         .collect()

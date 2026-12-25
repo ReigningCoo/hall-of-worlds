@@ -16,6 +16,9 @@ mod draft_book;
 mod draft_extras;
 mod draft_writer;
 mod extra_options;
+mod field_options;
+#[cfg(test)]
+pub mod field_tests;
 mod follow;
 #[cfg(test)]
 mod follow_tests;
@@ -30,6 +33,7 @@ mod made_plan;
 mod markup;
 mod name_box;
 mod octagon;
+mod only_made;
 mod option_asking;
 mod option_value;
 mod picture;
@@ -39,7 +43,6 @@ mod runs;
 mod side;
 mod tabs;
 mod tool;
-mod trap_only;
 mod work_space;
 mod worker;
 
@@ -50,11 +53,14 @@ pub use book::{BookPress, BookRow, book_press, show_asking, show_book};
 pub use chance::{chance_words, percent};
 pub use draft_book::{beyond_words, draft_entries, draft_item, draft_row};
 pub use draft_writer::{DraftPress, DraftWriter, draft_press, show_draft_writer, write_ask};
+#[cfg(test)]
+pub use extra_options::{ExtraKey, extra_asking};
 pub use follow::RunNews;
 pub use ghost::{Ghost, Wants, ghost_shown, ghosts};
 pub use inputs::{Input, Inputs, Refusal, swap};
 pub use name_box::show_name_box;
 pub use octagon::Octagon;
+pub use only_made::{constructions_only, footwear_only, materials_only, trap_only};
 pub use option_asking::asking;
 pub use option_value::{FIELDS, OptionValue, any, asked, ui_name, values, words};
 pub use picture::{EMPTY_TINT, space_shown, spawn_picture, spawn_place};
@@ -66,7 +72,6 @@ pub use tabs::{BOOK, DESIGN, chosen_tab, show_tab};
 pub use tool::{
     DRAG_PIXELS, TOOL, ToolLook, ToolShape, WRONG, spawn_insert_mark, spawn_step, spawn_tool,
 };
-pub use trap_only::trap_only;
 // A work piece's box: for the crafts that keep work pieces between runs
 // (Smithing's blanks); Woodwork's parts are wood stock.
 pub use work_space::draft_shown;

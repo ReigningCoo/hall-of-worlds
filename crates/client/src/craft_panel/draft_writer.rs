@@ -6,7 +6,7 @@
 //! and Write (`craft_designs!`). Each craft's panel keeps a `DraftWriter`,
 //! passes its kinds, and sends `write_ask`'s ask when Write is pressed.
 
-use shared::craft::Draft;
+use shared::craft::{Draft, OptionTable};
 use shared::creature::Size;
 use shared::item::ItemKind;
 use shared::item_form::{Field, RollRequest, fields};
@@ -15,6 +15,8 @@ use shared::recipe::{Craft, MOST_NAME_CHARS, fitting_name};
 
 use super::draft_extras::{extra_press, show_extras};
 use super::extra_options::ExtraOption;
+use super::field_options::{self, is_extra};
+use super::garment_options;
 use super::letting_go::{kept_to, let_go};
 use super::option_asking::asking;
 use super::option_value::{FIELDS, OptionValue, any, asked, ui_name, values, words};
@@ -32,6 +34,9 @@ pub struct DraftWriter {
     /// clay vessels): an option offering any of these offers only them;
     /// empty, everything.
     pub only: Vec<OptionValue>,
+    /// Which of the craft's tools decides which option: those in it get
+    /// their dropdowns (`field_options.rs`).
+    pub table: Option<OptionTable>,
     /// The kinds offered, as last shown.
     kinds: Vec<ItemKind>,
     /// Each option's values offered, as last shown.
@@ -139,10 +144,12 @@ fn show_options(dom: &mut Dom, form: &str, writer: &mut DraftWriter) {
     if let Some(draft) = writer.draft() {
         writer.request = draft.request;
     }
-    let found = writer
-        .kind
-        .map(|kind| let_go(kind, &mut writer.request, &writer.only));
-    for field in FIELDS {
+    let table = writer.table.as_ref();
+    let found = writer.kind.map(|kind| {
+        field_options::drop_unoffered(kind, &mut writer.request, table);
+        let_go(kind, &mut writer.request, &writer.only)
+    });
+    for field in FIELDS.into_iter().filter(|&field| !is_extra(field)) {
         let id = format!("{form}/draft_{}", ui_name(field));
         let shown = takes.contains(&field);
         dom.set_flag(&id, "hidden", !shown);
@@ -163,13 +170,17 @@ fn show_options(dom: &mut Dom, form: &str, writer: &mut DraftWriter) {
             .map_or(0, |at| at + 1);
         dom.set(&id, "value", &selected.to_string());
     }
-    show_extras(
-        dom,
-        form,
-        writer.kind,
-        &mut writer.request,
-        &mut writer.extras,
-    );
+    let extras = match (writer.kind, &found) {
+        (Some(kind), Some(found)) => {
+            let request = &mut writer.request;
+            let mut extras = garment_options::options(kind, request);
+            let of_form = field_options::options(kind, request, table, found, &writer.only);
+            extras.extend(of_form);
+            extras
+        }
+        _ => Vec::new(),
+    };
+    show_extras(dom, form, extras, &mut writer.extras);
 }
 
 /// What this event did on the writer in `form`, if anything.
