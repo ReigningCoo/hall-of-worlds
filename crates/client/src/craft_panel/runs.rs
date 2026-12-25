@@ -32,15 +32,14 @@ pub fn runs_in_a_row<S, C>(
 pub fn take_grams(carried: &mut Inventory, piece: &Item, used: MaterialUse) {
     let mut left = piece.clone();
     let ids = &mut stand_ins();
-    match take_material(&mut left, used, ids()) {
-        Some(Taken::Whole) => drop(carried.take_named(piece.id, ids)),
+    let gone = match take_material(&mut left, used, ids()) {
+        Some(Taken::Whole) => true,
         // Cut from the top of a stack, the rest isn't counted on.
-        Some(Taken::Cut(_)) => {
-            if !carried.replace_carried(left) {
-                drop(carried.take_named(piece.id, ids));
-            }
-        }
-        None => {}
+        Some(Taken::Cut(_)) => !carried.replace_carried(left),
+        None => false,
+    };
+    if gone {
+        drop(carried.take_named(piece.id, ids));
     }
 }
 

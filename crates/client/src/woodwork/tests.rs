@@ -242,7 +242,7 @@ fn what_a_plan_makes_is_shown_in_its_wood() {
     }
     let skills = shared::skill::Skills::default();
     let checked = bench.check(&carried, &shop, &skills).unwrap();
-    let (cask, _) = super::words::product_item(&checked, &carried).unwrap();
+    let (cask, _) = super::words::product_item(&checked, &carried, shop.today).unwrap();
     let Some(ItemForm::Cask(form)) = &cask.form else {
         panic!("a cask");
     };
