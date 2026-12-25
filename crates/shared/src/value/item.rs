@@ -87,7 +87,9 @@ fn made_worth(item: &Item) -> u64 {
         Some(stock) if stock.stock == crate::stock::Stock::Clay => materials / 4,
         _ => materials,
     };
-    let labour = BASE_MINUTES * def.make_percent / 100 * LABOUR_PER_MINUTE;
+    // The servings of a dish share the time it took to cook.
+    let servings = item.food().map_or(1, |food| food.servings.max(1)) as u64;
+    let labour = BASE_MINUTES * def.make_percent / 100 * LABOUR_PER_MINUTE / servings;
     // A pattern-welded ingot is worth more (smithing plan PR 2).
     match item
         .stock()

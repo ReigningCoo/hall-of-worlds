@@ -224,7 +224,7 @@ Eight tools: Crucible (Casting), Draw Plate (Wiredrawing), Jeweller's Hammer (Fo
 
 **Two rows and one join.** The top row works a ring's band or a necklace's strand, the bottom row what hangs from it. A leather cord is a strand with no work of its own, so it goes straight into the joining step. A Blowpipe or Pliers step joins them, and every step after works the joined piece. The Crucible needs a lit Jeweller's Bench or a Forge; the Blowpipe takes any flame.
 
-**Gems.** A rough stone is cut on the Lap with an abrasive that is used up. Emery cuts up to topaz, cuts ruby and sapphire slowly at half the chance, and never cuts diamond; Diamond Dust cuts everything. A faceted stone comes out a size smaller, a cabochon the same size, and never better than the rough. Settings are made round the gems given, so crafting never makes a stone out of nothing. The Burnisher alone takes the gems out of any ring or necklace and sets others.
+**Gems.** A rough stone is cut on the Lap with an abrasive that is used up. Emery cuts up to topaz, cuts ruby and sapphire slowly at half the chance, and never cuts diamond; Diamond Dust cuts everything. A faceted stone comes out a size smaller, a cabochon the same size, and never better than the rough. Settings are made round the gems given, so crafting never makes a stone out of nothing. Stations' settings are cast with their chain, so one cast plain hasn't the metal for them. The Burnisher alone takes the gems out of any ring or necklace and sets others.
 
 Crafted rings may be of any metal; rings found or sold stay copper, iron, silver or gold (owner).
 

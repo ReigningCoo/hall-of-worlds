@@ -23,6 +23,7 @@ pub fn food_item(
         dish: output.dish.clone(),
         portions: output.portions.clone(),
         history: output.history.clone(),
+        servings: 1,
         rest: None,
     };
     let mut item = match rest {
@@ -34,6 +35,7 @@ pub fn food_item(
         None => {
             let count = servings_of(&form.portions);
             form.portions = one_serving(&form.portions, count);
+            form.servings = count;
             let mut item = Item::new(id, ItemKind::Dish);
             item.count = count;
             item

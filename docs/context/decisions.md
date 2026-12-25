@@ -383,3 +383,8 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - One address may have four times as many connections open as players (400 by default), half of all the server takes. `HOW_ADDRESS_CONNECTION_LIMIT` sets both, rather than a setting for each. A wider IPv6 network gets no more connections than one address, though it may have more players.
 - A trap safety's key is only carried by a creature that can be reached from the way into its level. Where traps go hasn't changed. Traps already placed stay as they are.
 - A paralysis laid again over one still lasting is given back whole when it is dispelled.
+
+## 2026-12-25: Crafts' leftovers (Claude's choices, to check)
+
+- The servings of a dish share the labour of the cooking that made them, so a big pot is no longer worth an hour's labour a bowl. A dish cooked before this keeps its old worth, and doesn't stack with new ones.
+- Stations' settings are part of the chain's metal. A chain cast on its own for stations, with no number asked, is cast for seven, so any number of gems can be set later. A chain cast before this is a few grams short for stations, but can be finished as anything lighter.

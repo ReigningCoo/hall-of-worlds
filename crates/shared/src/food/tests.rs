@@ -119,6 +119,43 @@ fn a_big_dish_comes_in_servings() {
     let one = stew.food().unwrap().grams();
     assert!((250..=400).contains(&one), "{one}");
     assert!(servings(1) == 1 && servings(600) == 2);
+    assert_eq!(stew.food().unwrap().servings, stew.count);
+}
+
+#[test]
+fn servings_share_the_labour_of_their_cooking() {
+    let fried = |grams| {
+        let eggs = vec![food(Source::Egg, "chicken", grams)];
+        made(vec![(Tool::Pan, eggs)], Quality::Common, None)
+    };
+    let (one, many) = (fried(55), fried(1_100));
+    assert!(one.count == 1 && many.count > 1);
+    // An hour's labour either way: only the eggs' own worth is added.
+    let labour = |item: &Item| {
+        let grams = u64::from(item.food().unwrap().grams());
+        let share = crate::value::each(item) - 2 * (grams * 3_000 / 1_000);
+        share * u64::from(item.count)
+    };
+    let hour = 2 * crate::value::BASE_MINUTES * crate::value::LABOUR_PER_MINUTE;
+    assert_eq!(labour(&one), hour);
+    let shared = labour(&many);
+    assert!(shared <= hour && shared + 2 * u64::from(many.count) > hour);
+}
+
+#[test]
+fn a_dish_saved_before_servings_were_counted_loads() {
+    let form = dev_food(ItemKind::Dish, Quality::Common, Seed::new(0)).unwrap();
+    let saved = ron::to_string(&form).unwrap();
+    let field = format!("servings:{},", form.servings);
+    assert!(saved.contains(&field), "{saved}");
+    let old: FoodForm = ron::from_str(&saved.replace(&field, "")).unwrap();
+    assert_eq!(
+        old,
+        FoodForm {
+            servings: 1,
+            ..form
+        }
+    );
 }
 
 #[test]

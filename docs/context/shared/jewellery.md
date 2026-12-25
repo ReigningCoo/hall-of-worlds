@@ -43,6 +43,6 @@ Jewellery's data (jewellery plan PR 1) and rules (PR 2), on `shared::craft`: the
 ## Notes
 
 - Claude's first guesses for the owner to tune: each blank's tools, abrasive grams, waste, times, the slow cut's halving and time, settings from the gems.
-- A blank cast without finishing is weighed as the design would be with every tool (`usual`), so finishing later never asks for more metal: a strand is weighed again by the rolls it was cast by. Each blank's history is its own row's.
+- A blank cast without finishing is weighed as the design would be with every tool (`usual`), so finishing later never asks for more metal (a chain for stations, no number asked, is cast for 7; `blank_grams` counts their settings as the chain's): a strand is weighed again by the rolls it was cast by. Each blank's history is its own row's.
 - A ready blank worked again without finishing takes only tools new to it, each once (`JewelRefused::Reworked`), so work in several goes comes to no more than in one. A pattern-welded ingot can't be cast (`Patterned`). Tests in `blanks_tests.rs`.
 - Gem Cutting is learned on first working at a Lapidary Wheel (the server's `start_jewellery`, before the order is checked, so the panel may offer the Lap there before it is known), as its Lap is no item.
