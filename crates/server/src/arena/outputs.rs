@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 
 use super::brain::Brain;
 use super::genome::Genome;
+use super::measure::measure;
 use super::replay::replay;
 use super::trial::Trial;
 use crate::entities::arena_view::{BrainFile, Net};
@@ -66,11 +67,12 @@ pub(super) fn write_replays(folder: &Path, trial: &Trial) -> Result<(), String> 
             .map_err(|error| format!("{}: {error}", path.display()))?;
         let _ = writeln!(
             summary,
-            "{:<20} {:>20} {:<14} {:>5.1} s  score {:>4} (nature {}, challenge {}, readable {}, penalty {})",
+            "{:<20} {:>20} {:<14} {:>5.1} s  bots hurt {:>3}%  score {:>4} (nature {}, challenge {}, readable {}, penalty {})",
             bout.scenario.name,
             bout.seed,
             bout.ended.name(),
             bout.frames.len() as f32 / 20.0,
+            measure(bout).bot_harm / 10,
             score.total,
             score.nature,
             score.challenge,

@@ -89,6 +89,7 @@ impl ServerWorld {
             return false;
         }
         forget_spawn(self, place, &wild);
+        let tick = self.action_clock.ticks();
         let fearless = self.populations.1.of(wild.kind).drives.courage >= 100;
         let Some(population) = self.populations.0.get_mut(&place) else {
             return false;
@@ -104,6 +105,10 @@ impl ServerWorld {
         mob.target = None;
         mob.kept_in = None;
         mob.penned = false;
+        // An ordinary one of its kind from now on, hurt as much as it was.
+        let before = mob.limits();
+        mob.boss = None;
+        mob.vitals.rebase(before, mob.limits(), tick);
         mob.way_back.clear();
         mob.home = mob.position;
         true

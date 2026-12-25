@@ -247,7 +247,7 @@ pub(super) fn bury(
             by: dead.harmed_by.clone(),
             alignment: dead.alignment,
             provoked: provoked.collect(),
-            boss: dead.is_boss(),
+            boss: dead.is_quest_boss(),
             hostile: dead.temper() == shared::creature::Temper::Hostile,
             escort: (dead.escort.as_ref()).map(|escort| (escort.quester, escort.quest)),
             home: dead.kept_with(place.0),

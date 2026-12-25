@@ -176,6 +176,7 @@ pub fn hive_spawns(
             coins: 0,
             penned: false,
             void: false,
+            boss: None,
             band: Band::of_site(seed, kind),
             hive: Some(InHive {
                 family,

@@ -5,8 +5,7 @@
 
 use shared::creature::CreatureKind;
 use shared::dungeon::Level;
-use shared::item::Quality;
-use shared::mob::{Memory, Spawn, chosen_spawns};
+use shared::mob::{BossRank, Memory, Spawn, chosen_spawns};
 use shared::poi::Poi;
 use shared::quest::{boss_of, boss_tier};
 use shared::rng::Seed;
@@ -18,9 +17,6 @@ use crate::ServerWorld;
 use crate::ids::new_id;
 use crate::sites::QuestGround;
 use crate::storage::SiteId;
-
-/// What each step of a boss's tier above Common adds to every attribute.
-const TIER_ATTRIBUTES: u16 = 2;
 
 /// The most extras one arrival brings, however many are still needed.
 const MOST_EXTRAS: u32 = 8;
@@ -48,19 +44,17 @@ pub(crate) fn boss_spawn(
         .or_else(|| chosen_spawns(seed, boss.kind, 1, level, &[]).pop())?;
     spawn.number = BOSS_NUMBER;
     // Its gender is the story's, with that gender's bonus in place of the one
-    // rolled; and each tier above Common is stronger (owner): Claude's first
-    // guess, two to every attribute a step.
+    // rolled.
     let (rolled, own) = (spawn.gender.bonus(), boss.gender.bonus());
     spawn.gender = boss.gender;
-    let steps = (boss_tier(poi) as u16).saturating_sub(Quality::Common as u16);
     for which in Attribute::ALL {
         let now = spawn
             .attributes
             .get(which)
             .saturating_sub(rolled.get(which));
-        let tiered = now + own.get(which) + TIER_ATTRIBUTES * steps;
-        spawn.attributes.set(which, tiered);
+        spawn.attributes.set(which, now + own.get(which));
     }
+    spawn.make_boss(BossRank::Silver, boss_tier(poi));
     spawn.appearance = spawn.appearance.fitted(spawn.kind, boss.gender);
     Some(spawn)
 }
@@ -81,7 +75,7 @@ impl ServerWorld {
         // In the wilderness it may be about in another area.
         let about = self.populations.0.iter().any(|(place, population)| {
             let mut mobs = population.mobs.iter();
-            mobs.any(|mob| mob.is_boss() && mob.kept_with(place.0) == site)
+            mobs.any(|mob| mob.is_quest_boss() && mob.kept_with(place.0) == site)
         });
         let down = (self.site(site).levels.get(&index))
             .is_some_and(|saved| saved.dead.contains(&BOSS_NUMBER));

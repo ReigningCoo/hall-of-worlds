@@ -64,5 +64,6 @@ fn spawn_of(mob: &Mob) -> Spawn {
         hive: None,
         size: mob.own_size,
         void: mob.void,
+        boss: mob.boss,
     }
 }

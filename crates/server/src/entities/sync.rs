@@ -116,6 +116,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                     mark: someone.mark.clone(),
                     heading: someone.heading,
                     boss: None,
+                    rank: None,
                     void: false,
                     stage: Stage::Adult,
                     light: someone.light,
@@ -165,7 +166,8 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                         worn: mob.shown.clone(),
                         mark: None,
                         heading: mob.heading,
-                        boss: mob.is_boss().then(|| boss_look(mob)).flatten(),
+                        rank: mob.boss,
+                        boss: mob.is_quest_boss().then(|| boss_look(mob)).flatten(),
                         void: mob.void,
                         stage: stage_of(mob.kind, mob.id, minutes),
                         // Mobs carry no light: they have no darkness rule yet.
