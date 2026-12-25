@@ -31,10 +31,10 @@ pub(super) struct OpenBench {
 pub(super) struct BenchHeading(pub(super) Option<(Piece, (i64, i64))>);
 
 /// Whether someone at `at` can reach `piece`: any of its cells' middles
-/// within `COLLECT_REACH`, as the server checks.
+/// nearer than `COLLECT_REACH`, as the server checks.
 pub(super) fn in_reach(at: Spot, piece: &Piece) -> bool {
     let reach = u128::from(COLLECT_REACH).pow(2);
-    (piece.cells()).any(|cell| at.distance_squared(Spot::middle_of(cell)) <= reach)
+    (piece.cells()).any(|cell| at.distance_squared(Spot::middle_of(cell)) < reach)
 }
 
 /// The cell of `piece` nearest `at`.

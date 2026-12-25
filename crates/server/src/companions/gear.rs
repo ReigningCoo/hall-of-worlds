@@ -10,7 +10,6 @@
 //! (`may_trade`). One's own pet (PR 9) takes tack it can wear and whatever
 //! its tack's pack has room for, coins too; its morale never moves for it.
 
-use shared::companion::morale_rules::{after_trade, may_take};
 use shared::id::Id;
 use shared::item::Item;
 use shared::trade::{Refusal, Share};
@@ -60,9 +59,7 @@ pub(crate) fn may_trade(client: &Client, who: Id, given: u64, taken: u64) -> Res
     let kept = client.companions.kept.iter();
     let found = kept.map(|kept| &kept.save.companion).find(|c| c.id == who);
     match found {
-        Some(companion) if !may_take(companion.morale, given, taken, companion.gift_wage()) => {
-            Err(Refusal::TooUnhappy)
-        }
+        Some(companion) if !companion.may_take(given, taken) => Err(Refusal::TooUnhappy),
         _ => Ok(()),
     }
 }
@@ -126,7 +123,7 @@ pub(crate) fn take_asked(
 
 /// The client's hireling `who` was given things worth `given` copper and
 /// asked for things worth `taken` in a trade: its gear saved and its morale
-/// moved (`after_trade`). `false` if the client has gone.
+/// moved (`Companion::traded`). `false` if the client has gone.
 pub(crate) fn traded(
     client: &mut Client,
     world: &mut ServerWorld,
@@ -144,9 +141,8 @@ pub(crate) fn traded(
         kept.save.gear = Some(gear);
     }
     let companion = &mut kept.save.companion;
-    let wage = companion.gift_wage();
     if companion.kind == shared::companion::CompanionKind::Hireling {
-        companion.morale = after_trade(companion.morale, given, taken, wage);
+        companion.traded(given, taken);
     }
     bevy::log::info!(
         "{} traded with companion {who:?}: gave {given} copper's worth, took {taken}",

@@ -20,7 +20,8 @@ pub fn kept_on_hard(item: &Item) -> bool {
 
 impl Inventory {
     /// Takes out what dying on this difficulty drops, each with all in it:
-    /// everything carried and worn, but on Hard what `kept_on_hard` keeps on.
+    /// everything carried, worn, and tied to or hung from the belt, but on Hard
+    /// what `kept_on_hard` keeps on.
     /// What was thrown away stays in the bin.
     pub fn drop_on_death(&mut self, difficulty: Difficulty) -> Vec<Item> {
         if !difficulty.drops_on_death() {
@@ -32,6 +33,7 @@ impl Inventory {
             std::mem::take(&mut self.worn).into_iter().partition(keeps);
         self.worn = kept;
         dropped.extend(worn.into_iter().map(Item::taken_off));
+        dropped.append(&mut self.bag_slots);
         dropped
     }
 }

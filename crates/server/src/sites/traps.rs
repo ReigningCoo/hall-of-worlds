@@ -132,7 +132,7 @@ fn place_level(
     // A quest's own dungeon's creatures are its own; its traps have no keys.
     let holders = match site {
         TrapSite::QuestDungeon => Vec::new(),
-        TrapSite::Poi(_) => key_holders(world, poi, floor, level, &stairs),
+        TrapSite::Poi(_) => key_holders(world, poi, floor, site_level, &stairs),
     };
     let saved = world.site_mut(id).levels.entry(index).or_default();
     saved.traps = Some(Vec::new());

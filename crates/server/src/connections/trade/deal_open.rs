@@ -94,12 +94,13 @@ fn with_npc(client: &mut Client, world: &mut ServerWorld, with: Id) -> Result<()
 }
 
 /// Whether `with` is an NPC the client may trade with: one of the people
-/// kinds (those with an alignment) or their own pet (PR 9), not unfriendly
-/// to them, in sight on
-/// their level and within a trade's reach.
+/// kinds (those with an alignment) or their own pet (PR 9), not unfriendly to
+/// them, in sight on their level and within a trade's reach. Never someone
+/// else's companion, whose things only its owner gives and takes.
 pub(super) fn npc_in_reach(client: &mut Client, world: &mut ServerWorld, with: Id) -> bool {
     let (kind, character) = (client.inventory.creature, client.character_id);
     let own_pet = crate::companions::own_pet(client, with);
+    let own = client.companions.ids().any(|id| id == with);
     let Some(visit) = client.visit.as_mut() else {
         return false;
     };
@@ -109,6 +110,9 @@ pub(super) fn npc_in_reach(client: &mut Client, world: &mut ServerWorld, with: I
     let Some(mob) = population.mobs.iter().find(|mob| mob.id == with) else {
         return false;
     };
+    if mob.companion().is_some() && !own {
+        return false;
+    }
     let friendly = mob.feeling_shown(kind, character.as_ref()) != Feeling::Unfriendly;
     let (at, cell) = (mob.spot, mob.position);
     (mob.alignment.is_some() || own_pet)

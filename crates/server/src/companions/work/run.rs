@@ -9,6 +9,7 @@ use shared::id::Id;
 use shared::protocol::{Busy, ServerMessage};
 
 use crate::connections::Client;
+use crate::entities::Mob;
 use crate::storage::SiteId;
 use crate::{ServerWorld, TICKS_PER_SECOND};
 
@@ -169,6 +170,10 @@ pub(super) fn stop(client: &mut Client, world: &mut ServerWorld, i: usize, why: 
 fn end(client: &mut Client, world: &mut ServerWorld, i: usize) {
     let who = client.companions.kept[i].save.companion.id;
     client.companions.kept[i].work = None;
+    // Held off any level (its owner on the world map), it forgets it too.
+    if let Some(tie) = (client.companions.kept[i].held.as_mut()).and_then(Mob::companion_mut) {
+        tie.work = None;
+    }
     if let Some((place, _)) = world.escortee_at(who) {
         world.send_to_work(place, who, None);
     }

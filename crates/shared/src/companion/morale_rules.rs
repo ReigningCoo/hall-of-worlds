@@ -39,14 +39,15 @@ pub fn knocked_out_fall(harm_per_mille: u32, owner_fighting: bool) -> u8 {
 }
 
 /// What a gift of `copper` raises morale by for a hireling paid `wage` a
-/// day: `GIFT_PER_WAGE` a day's wage, at least 1 for any coins, never past
-/// `GIFT_CAP` (`Morale::gift` keeps to it).
-pub fn gift_raise(copper: u64, wage: u32) -> u8 {
-    if copper == 0 {
-        return 0;
-    }
-    let raise = copper * GIFT_PER_WAGE / u64::from(wage.max(1));
-    raise.clamp(1, u64::from(GIFT_CAP)) as u8
+/// day: `GIFT_PER_WAGE` a day's wage, never past `GIFT_CAP` (`Morale::gift`
+/// keeps to it). Many small gifts do what one large one does (owner):
+/// `left` is what earlier ones left over towards the next point, in
+/// `GIFT_PER_WAGE`ths of a copper, and what this one leaves over comes back
+/// with the raise.
+pub fn gift_raise(left: u64, copper: u64, wage: u32) -> (u8, u64) {
+    let wage = u64::from(wage.max(1));
+    let total = copper.saturating_mul(GIFT_PER_WAGE).saturating_add(left);
+    ((total / wage).min(u64::from(GIFT_CAP)) as u8, total % wage)
 }
 
 /// What gear worth `copper` takes off a hireling paid `wage` a day when taken
@@ -63,30 +64,14 @@ pub fn gear_taken_fall(copper: u64, wage: u32) -> u8 {
 }
 
 /// Morale a taking through trade may not leave a hireling under: it refuses
-/// one that would (companions' home plan PR 3; Claude's guess, to confirm).
+/// one that would (`Companion::may_take`; companions' home plan PR 3;
+/// Claude's guess, to confirm).
 pub const TAKING_FLOOR: u8 = 30;
 
 /// How far morale moves back towards a new hireling's (`HIRED_MORALE`) for
 /// each day's pay paid while it rests at The Way Inn, kept or waiting
 /// (companions' home plan PR 3; Claude's guess).
 pub const DRIFT_A_DAY: u8 = 10;
-
-/// A hireling's morale after a trade with its owner: raised by what it is
-/// given, worth `given` copper (up to the gift cap, `Morale::gift`), then
-/// lowered by what it is asked for, worth `taken` (`gear_taken_fall`).
-pub fn after_trade(morale: super::Morale, given: u64, taken: u64, wage: u32) -> super::Morale {
-    let mut after = morale;
-    after.gift(gift_raise(given, wage));
-    after.fall(gear_taken_fall(taken, wage));
-    after
-}
-
-/// Whether a hireling at `morale` lets its owner take things worth `taken`
-/// copper while giving it things worth `given`: nothing taken, or its morale
-/// left at `TAKING_FLOOR` or more.
-pub fn may_take(morale: super::Morale, given: u64, taken: u64, wage: u32) -> bool {
-    taken == 0 || after_trade(morale, given, taken, wage).value() >= TAKING_FLOOR
-}
 
 /// A hireling's courage with its morale: its race's drive moved by half of
 /// how far morale is from a new hireling's (`HIRED_MORALE`), 0 to 100.

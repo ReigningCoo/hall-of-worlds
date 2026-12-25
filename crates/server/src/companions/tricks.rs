@@ -1,19 +1,21 @@
 //! Each tick, a client's pets on their level doing their tricks (companions
 //! plan PR 9, `entities::companion`'s `tricks.rs` and `sniff.rs`): coins
-//! fetched handed over beside them (into what they carry, else at their
-//! feet); a scout back telling what it saw, its trick then done; once a
-//! second a pet sniffing about finding traps and secret doors near it for
-//! its owner, as their own searching would, and telling of a creature out of
-//! their sight.
+//! fetched handed over beside them (what they have no room for kept until
+//! they do) or when it is taken off its level (`coins_back`); a scout back
+//! telling what it saw, its trick then done; once a second a pet sniffing
+//! about finding traps and secret doors near it for its owner, as their own
+//! searching would, and telling of a creature out of their sight.
 
 use shared::companion::{CompanionNews, TrickReport};
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::id::Id;
+use shared::item::Item;
 use shared::protocol::ServerMessage;
 use shared::trap::Look;
 
 use super::tell::tell_changed;
 use crate::connections::Client;
+use crate::entities::Mob;
 use crate::ids::new_id;
 use crate::storage::SiteId;
 use crate::{ServerWorld, sites};
@@ -33,7 +35,8 @@ pub(super) fn do_tricks(
     for &(id, place) in placed {
         let news = world.companion_tricks(place, id, owner_at);
         if !news.fetched.is_empty() {
-            hand_over(client, world, id, news.fetched);
+            let left = hand_over(client, world, id, news.fetched);
+            world.keep_fetched(place, id, left);
         }
         if let Some(report) = news.scouted {
             scouted(client, world, id, report);
@@ -45,25 +48,78 @@ pub(super) fn do_tricks(
 }
 
 /// Coins a pet fetched (or a hireling picked up), given to its owner: what
-/// won't fit at their feet.
-fn hand_over(client: &mut Client, world: &mut ServerWorld, id: Id, coins: Vec<shared::item::Item>) {
-    let copper = (coins.iter())
-        .map(|item| u64::from(item.count()) * item.kind.coin_value().unwrap_or(0))
-        .sum();
+/// they have no room for comes back. Only what went in is told of, and counts
+/// for shares.
+fn hand_over(client: &mut Client, world: &mut ServerWorld, id: Id, coins: Vec<Item>) -> Vec<Item> {
+    let (copper, left) = put_in(client, world, coins);
+    handed(client, world, id, copper);
+    left
+}
+
+/// Puts `coins` into what the client carries: how much copper went in, and
+/// what there was no room for.
+fn put_in(client: &mut Client, world: &ServerWorld, coins: Vec<Item>) -> (u64, Vec<Item>) {
+    let (mut copper, mut left) = (0, Vec::new());
     for item in coins {
-        if let Err(item) = client.inventory.give(item, world.stacks, &mut new_id) {
-            crate::ground::put_down(client, world, item);
-            client.ground_told.again = true;
+        let worth = copper_in(&item);
+        match client.inventory.give(item, world.stacks, &mut new_id) {
+            Ok(()) => copper += worth,
+            Err(item) => left.push(item),
         }
+    }
+    (copper, left)
+}
+
+/// What a stack of coins comes to in copper.
+fn copper_in(coins: &Item) -> u64 {
+    u64::from(coins.count()) * coins.kind.coin_value().unwrap_or(0)
+}
+
+/// `copper` in coins has reached the client from companion `id`: told, and a
+/// hireling's counted as picked up, its share and others' (PR 12).
+fn handed(client: &mut Client, world: &mut ServerWorld, id: Id, copper: u64) {
+    if copper == 0 {
+        return;
     }
     client.unsaved = true;
     let tick = world.action_clock.ticks();
     client.update_speed(tick);
     let _ = client.send_inventory();
     report(client, id, TrickReport::Fetched { copper });
-    // A hireling's coins count as picked up: its share and others' (PR 12).
     if super::morale::own_hireling(client, id) {
         let _ = super::morale::picked_up(client, world, copper);
+    }
+}
+
+/// Companion `id` is about to be taken off its level, or let go: the coins it
+/// had fetched and not yet handed over reach its owner now, wherever they
+/// are, those there is no room for in their receive box.
+pub(super) fn coins_back(client: &mut Client, world: &mut ServerWorld, id: Id) {
+    let mut coins = world.take_fetched(id);
+    let mut kept = client.companions.kept.iter_mut();
+    if let Some(kept) = kept.find(|kept| kept.save.companion.id == id) {
+        coins.extend(
+            kept.held
+                .as_mut()
+                .map(Mob::take_fetched)
+                .unwrap_or_default(),
+        );
+    }
+    if coins.is_empty() {
+        return;
+    }
+    let (copper, left) = put_in(client, world, coins);
+    let boxed: u64 = left.iter().map(copper_in).sum();
+    let _ = crate::connections::hand_to_receive_box(client, left);
+    handed(client, world, id, copper + boxed);
+}
+
+/// `coins_back` for all the client's companions: they are leaving this
+/// world.
+pub(crate) fn all_coins_back(client: &mut Client, world: &mut ServerWorld) {
+    let ids: Vec<Id> = client.companions.ids().collect();
+    for id in ids {
+        coins_back(client, world, id);
     }
 }
 

@@ -13,9 +13,14 @@ use crate::connections::tests::TestClient;
 /// Two players come down at the same place in the wilderness, the areas not
 /// worked out yet.
 pub(super) fn two_down() -> (Vec<Client>, ServerWorld) {
+    down(2)
+}
+
+/// This many players down at the same place.
+fn down(players: usize) -> (Vec<Client>, ServerWorld) {
     let mut world = crate::ServerWorld::new(shared::world::WorldSeed::new(12345));
     let mut clients = Vec::new();
-    for _ in 0..2 {
+    for _ in 0..players {
         let mut test = TestClient::of(world);
         test.send(&[ClientMessage::Down]);
         clients.push(test.client);
@@ -38,7 +43,8 @@ pub(super) fn area(client: &Client) -> u32 {
     client.visit.as_ref().unwrap().wild_area()
 }
 
-/// Every block round each player is their own area's.
+/// Every block round each player is their own area's, and so is every mob
+/// standing in one.
 fn all_held(clients: &[Client], world: &ServerWorld) {
     let wild = &world.wilderness.wild;
     for client in clients {
@@ -51,6 +57,16 @@ fn all_held(clients: &[Client], world: &ServerWorld) {
             };
             let owner = world.wilderness.areas.owner.get(&near);
             assert_eq!(owner, Some(&area(client)), "{near:?} round {block:?}");
+        }
+        for (at, population) in &world.populations.0 {
+            if at.0 != SiteId::Wilderness || *at == place(area(client)) {
+                continue;
+            }
+            for mob in &population.mobs {
+                let theirs = wild.block_of(mob.position.0, mob.position.1);
+                let apart = (theirs.x - block.x).abs().max((theirs.y - block.y).abs());
+                assert!(apart > 1, "one beside {block:?} is in another's area");
+            }
         }
     }
 }
@@ -77,6 +93,37 @@ fn players_who_come_down_near_each_other_share_the_creatures_there() {
         keep_wild_areas(&mut clients, &mut world);
         assert_eq!(area(&clients[0]), area(&clients[1]), "{blocks} blocks");
         all_held(&clients, &world);
+    }
+}
+
+/// Three spread wider than one area can be: each has every creature round
+/// them, whoever walks in between, and none of the creatures is lost.
+#[test]
+fn three_spread_wide_each_have_the_creatures_round_them() {
+    let (mut clients, mut world) = down(3);
+    let from = at(&clients[0]);
+    let mut before = BTreeSet::new();
+    for (second, third) in [
+        (0, 0),
+        (3, 5),
+        (3, 6),
+        (2, 6),
+        (4, 6),
+        (4, 7),
+        (3, 6),
+        (3, 5),
+    ] {
+        put(&mut clients[1], from, second);
+        put(&mut clients[2], from, third);
+        keep_wild_areas(&mut clients, &mut world);
+        all_held(&clients, &world);
+        let now = about(&world);
+        let kept = world.wilderness.areas.kept.values();
+        let resting: BTreeSet<Id> = kept.flat_map(|(mobs, _)| mobs).map(|mob| mob.id).collect();
+        for id in before {
+            assert!(now.contains(&id) || resting.contains(&id), "one vanished");
+        }
+        before = now;
     }
 }
 

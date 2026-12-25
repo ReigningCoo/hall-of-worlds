@@ -59,10 +59,10 @@ A blow outside the attacker's natural zone (at the legs, or at full stretch) low
 ### Criticals and bleeding
 
 - A critical does double. There are three reasons, and they don't add up:
-  - **Unaware:** any blow or shot on a creature that hasn't noticed the attacker. It is certain, which is what sneaking is for. Players are never caught this way, as they have no alertness.
+  - **Unaware:** any blow or shot on a creature that hasn't noticed anyone (owner): one already alert, fighting or fleeing isn't caught this way, whatever it hears next. It is certain, which is what sneaking is for. Players are never caught this way, as they have no alertness.
   - **A hidden part** of a weapon, the first time it strikes someone in a fight.
   - **Skill:** from 10% in the weapon, up to one in ten for a master on a novice and one in twenty between equal masters.
-- **A critical cut or stab at 25% skill or more bleeds,** for 5 seconds a point of its harm, losing 0.2 Health a second at that skill and 0.8 at 100%. A new wound joins an old one, keeping the worse rate and the later end. Healing stops it. It is this slow on purpose, as a trail of blood makes tracking more interesting (owner).
+- **A critical cut or stab at 25% skill or more bleeds,** for 5 seconds a point of its harm, losing 0.2 Health a second whatever the skill, so a wound takes about the hit again in all (owner). A new wound joins an old one, keeping the worse rate and the later end. Healing stops it. It is this slow on purpose, as a trail of blood makes tracking more interesting (owner).
 
 ## Armour
 
@@ -91,7 +91,7 @@ A blow outside the attacker's natural zone (at the legs, or at full stretch) low
 - Each belongs to one of four kinds, each a Defence skill: Buckler, Round, Kite and Tower.
 - **Blows are blocked by facing.** From the front and the shield side (the left) the shield's skill counts in full when it is better than the weapon's Defence; from the weapon side half; from behind nothing. A buckler counts in full on both sides. Practice goes to the shield when it was what counted.
 - **Flails get round shields:** they leave a shield three quarters of its worth, and recover a fifth slower.
-- **Shots are stopped by chance:** by how much of the body the shield covers and the side the shot comes from. A shooter better than the bearer lowers it, never under half. Seeing it coming (the shooter in view, and for a mob the one it is fighting) raises it by three quarters. Never over 95%. A stopped shot does nothing and falls at the bearer's feet.
+- **Shots are stopped by chance:** by how much of the bearer's body, at their own size, the shield covers and the side the shot comes from. A shooter better than the bearer lowers it, never under half. Seeing it coming (the shooter in view, and for a mob the one it is fighting) raises it by three quarters. Never over 95%. A stopped shot does nothing and falls at the bearer's feet.
 - **A pilum or angon** stopped by a shield drags on it: 30% less Defence for 5 seconds, then it is out.
 - **A shield with a hollow** holds darts behind it, thrown by Ranged Attack when none is in hand.
 - **On the back** (Round, Kite and Tower): from behind it gives half its Defence and stops shots as if held. It costs up to 20% slower moves, 15% of Agility and 20% of Defence elsewhere, by its size. It goes over a pack or cloak, and another shield or a two-handed weapon can still be held.

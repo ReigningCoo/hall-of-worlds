@@ -76,3 +76,29 @@ fn it_settles_back_to_unaware_after_a_quiet_while() {
     assert!(wary.is_unaware());
     assert_eq!(wary.about(), None);
 }
+
+#[test]
+fn only_one_who_was_unaware_is_caught_off_guard() {
+    let at = Spot::middle_of((3, 4));
+    // Alert already, a new noise gives it somewhere to turn and no more.
+    let mut wary = Wariness::default();
+    wary.heard(at, Some(player()), 100, 30);
+    assert!(wary.off_guard());
+    assert!(wary.turn_due(130).is_some());
+    wary.heard(at, Some(player()), 131, 30);
+    assert!(!wary.off_guard());
+    assert_eq!(wary.turn_due(161), Some(at));
+    // Nor is one that saw them and lost sight of them, running away.
+    let mut fleeing = Wariness::default();
+    fleeing.sees(Some(player()), 100);
+    fleeing.sees(None, 101);
+    fleeing.heard(at, Some(player()), 102, 30);
+    assert_eq!(fleeing.stage(), Alertness::Alert);
+    assert!(!fleeing.off_guard());
+    // Calmed down, it can be surprised again.
+    assert!(fleeing.turn_due(132).is_some());
+    fleeing.sees(None, 102 + ALERT_TICKS);
+    assert!(fleeing.off_guard());
+    fleeing.heard(at, None, 103 + ALERT_TICKS, 30);
+    assert!(fleeing.off_guard());
+}

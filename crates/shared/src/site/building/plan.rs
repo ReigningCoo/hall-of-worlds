@@ -5,7 +5,7 @@ use super::super::ruin;
 use super::super::{Exit, SiteLevel, StairsDirection};
 use super::{
     BORDER, BuildingOptions, CELLS_PER_EXTRA_STAIRS, EXTRA_STAIRS_PERCENT, MIN_FLOOR_SIZE,
-    MIN_STAIRS_GAP, MIN_TAPERED_FLOOR, MOST_EXTRA_STAIRS, Outline, SAME_SIZE_PERCENT,
+    MIN_STAIRS_GAP, MIN_TAPERED_FLOOR, MOST_EXTRA_STAIRS, Outline, Rules, SAME_SIZE_PERCENT,
     SMALL_TOP_PERCENT, Shape, Walled, add_windows,
 };
 use super::{Castle, CastleSize};
@@ -41,7 +41,13 @@ pub struct Plan {
 }
 
 impl Plan {
+    /// A building's plan by the current rules.
     pub fn new(options: &BuildingOptions, seed: Seed) -> Self {
+        Self::by(options, seed, Rules::Now)
+    }
+
+    /// The same, by the `rules` of the version it is made with.
+    pub(in crate::site) fn by(options: &BuildingOptions, seed: Seed, rules: Rules) -> Self {
         let mut rng = seed.derive("building").rng();
         let outline = options.outlines[rng.range_u64(0, options.outlines.len() as u64) as usize];
         // A keep is what fits inside its castle.
@@ -173,14 +179,20 @@ impl Plan {
         {
             let shape = floors[0];
             let above = stairs.first().cloned().unwrap_or_default();
-            (0..100).find_map(|_| {
+            let suits = |&(x, y): &(i64, i64)| {
+                (-1..=1).all(|dy| (-1..=1).all(|dx| shape.is_interior(x + dx, y + dy)))
+                    && (above.iter()).all(|&(sx, sy)| (sx - x).abs() > 2 || (sy - y).abs() > 2)
+            };
+            let random = (0..100).find_map(|_| {
                 let x = roll(&mut rng, shape.x, shape.x + shape.width - 1);
                 let y = roll(&mut rng, shape.y, shape.y + shape.height - 1);
-                let clear = above
-                    .iter()
-                    .all(|&(sx, sy)| (sx - x).abs() > 2 || (sy - y).abs() > 2);
-                ((-1..=1).all(|dy| (-1..=1).all(|dx| shape.is_interior(x + dx, y + dy))) && clear)
-                    .then_some((x, y))
+                Some((x, y)).filter(suits)
+            });
+            // Few cells suit in the smallest: then the first that does.
+            random.or_else(|| {
+                (shape.y..shape.y + shape.height)
+                    .flat_map(|y| (shape.x..shape.x + shape.width).map(move |x| (x, y)))
+                    .find(|at| rules == Rules::Now && suits(at))
             })
         } else {
             None
@@ -234,6 +246,7 @@ impl Plan {
                 &plan.floors,
                 &plan.stairs,
                 basement,
+                rules,
             );
             // Floors may have been lost: the basement is still the last level.
             let last = plan.ruined.len() as u32;

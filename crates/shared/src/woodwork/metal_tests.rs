@@ -102,6 +102,7 @@ fn run_in(draft: Draft, metal: &[Item], wood: Material) -> Result<Item, MakeRefu
             fire: true,
         },
         today: 0,
+        wearer: CreatureKind::Human,
     };
     let product = making.check()?;
     let work_piece = Id::for_test(77);
@@ -288,6 +289,7 @@ fn hinges_make_a_box_a_step_better() {
             toast: Toast::Untoasted,
             place: Place::default(),
             today: 0,
+            wearer: CreatureKind::Human,
         };
         wood_steps(&making, product)
     };

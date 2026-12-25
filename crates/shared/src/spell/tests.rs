@@ -262,3 +262,41 @@ fn a_step_holds_only_so_many_effects() {
     locked.steps.insert(0, Step::at(Where::Touch, 1));
     assert_eq!(check(&locked, None), Err(DesignError::TooManyEffects));
 }
+
+#[test]
+fn effect_steps_in_a_row_cost_as_one() {
+    let two = spell(vec![heal(), heal()]);
+    let one = spell(vec![Step::effects(&[(Effect::Heal, 2)])]);
+    assert_eq!(spell_cost(&two, None), Points::whole(11));
+    assert_eq!(spell_cost(&two, None), spell_cost(&one, None));
+    // A where between them multiplies as before.
+    let touch = Step::at(Where::Touch, 1);
+    let missile = Step::at(Where::Missile, 1);
+    let long = spell(vec![missile, heal(), fire(), touch, heal()]);
+    assert_eq!(cost_factors(&long, None), [2000, 11_000, 1000, 5000]);
+    assert_eq!(spell_cost(&long, None), Points::whole(110));
+}
+
+#[test]
+fn self_goes_only_on_a_where_that_reaches_the_caster() {
+    let me = Filters {
+        caster: true,
+        ..Filters::NONE
+    };
+    let design = |place| spell(vec![Step::filtered(place, 1, me), heal()]);
+    for place in [Where::Touch, Where::Missile, Where::Beam] {
+        let wrong = Err(DesignError::SelfMisses(place));
+        assert_eq!(check(&design(place), Some(&master())), wrong);
+        assert_eq!(check(&design(place), None), wrong, "whatever is unlocked");
+    }
+    for place in [Where::Surround, Where::Point] {
+        assert_eq!(check(&design(place), Some(&master())), Ok(()));
+    }
+}
+
+#[test]
+fn a_where_is_found_in_any_step() {
+    assert!(!spell(vec![heal(), fire()]).has_where());
+    let later = spell(vec![heal(), Step::at(Where::Touch, 1), fire()]);
+    assert!(later.has_where() && later.first_where().is_none());
+}

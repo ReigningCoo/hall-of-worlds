@@ -98,11 +98,16 @@ pub enum CompanionRefusal {
     LacksThings,
     /// There is nothing it can mend there.
     NothingToRepair,
+    /// It is owed this share of coins picked up, more than its owner carries:
+    /// it is let go once that is paid.
+    OwedShare {
+        copper: u64,
+    },
 }
 
 impl CompanionRefusal {
     /// Every kind, with sample values (tests).
-    pub const SAMPLES: [Self; 39] = [
+    pub const SAMPLES: [Self; 40] = [
         Self::TooManyPets { most: 1 },
         Self::TooManyHirelings { most: 2 },
         Self::TooManyWithYou { most: 6 },
@@ -142,6 +147,7 @@ impl CompanionRefusal {
         Self::CantWorkThere,
         Self::LacksThings,
         Self::NothingToRepair,
+        Self::OwedShare { copper: 12 },
     ];
 
     /// Its message in `companion.ftl`.
@@ -186,6 +192,7 @@ impl CompanionRefusal {
             Self::CantWorkThere => "companion-cant-work-there",
             Self::LacksThings => "companion-lacks-things",
             Self::NothingToRepair => "companion-nothing-to-repair",
+            Self::OwedShare { .. } => "companion-owed-share",
         }
     }
 
@@ -198,6 +205,7 @@ impl CompanionRefusal {
             | Self::TooManyTricks { most } => vec![("most".into(), most.to_string())],
             Self::GroupFull { size } => vec![("size".into(), size.to_string())],
             Self::TooDear { wage } => vec![("wage".into(), wage.to_string())],
+            Self::OwedShare { copper } => vec![("copper".into(), copper.to_string())],
             _ => Vec::new(),
         }
     }

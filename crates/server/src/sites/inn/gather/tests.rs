@@ -8,7 +8,7 @@ use shared::item::{Item, ItemKind};
 use shared::spot::Spot;
 
 use super::bags::{door_corner, spot_for};
-use super::gather_own_room;
+use super::{gather_own_room, put_away};
 use crate::storage::LevelSave;
 
 fn room(tier: u8) -> OwnRoom {
@@ -243,4 +243,26 @@ fn a_store_kept_for_another_kind_of_piece_is_emptied_into_the_room() {
             .any(|item| item.id == Id::for_test(1))
     );
     assert_eq!(save.stores[&at].storage, chest_of(1).1.storage);
+}
+
+#[test]
+fn things_put_away_fill_the_chest_then_lie_by_the_door() {
+    let mut save = LevelSave::default();
+    let (at, mut stored) = chest_of(1);
+    stored.put(ring(1)).unwrap();
+    save.stores.insert(at, stored);
+    let many = 300;
+    put_away(
+        &mut save,
+        RoomTiers::default(),
+        (2..2 + many).map(ring).collect(),
+    );
+    assert_eq!(count(&save), many as usize + 1, "nothing is lost");
+    let kept: Vec<Id> = save.stores[&at].items().map(|item| item.id).collect();
+    assert_eq!(kept[0], Id::for_test(1), "what was there stays");
+    assert!(kept.len() > 1);
+    assert_eq!(save.ground.len(), 1, "one bag");
+    let rect = room(1).rect;
+    let (x, y) = save.ground.keys().next().unwrap().cell();
+    assert!(rect.contains(x, y));
 }

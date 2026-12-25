@@ -165,3 +165,27 @@ fn an_animal_someone_else_tamed_first_is_theirs() {
         "a companion is never tamed again"
     );
 }
+
+#[test]
+fn tamed_it_drops_what_it_had_and_can_wear_tack() {
+    use crate::entities::companion::Tie;
+    use shared::companion::{CompanionKind, Stance};
+    use shared::item::Item;
+    let (mut test, id) = beside(CreatureKind::Deer);
+    let place = test.client.visit.as_ref().unwrap().population();
+    let stuck = Item::new(Id::for_test(90), ItemKind::Dagger);
+    assert!(crate::entities::lodge(&mut test.world, place, id, stuck).is_none());
+    let owner = test.client.entity_id();
+    let tie = Tie::new(owner, CompanionKind::Pet, "Bissy".into(), Stance::Follow);
+    assert!(test.world.tame_in_place(place, id, tie));
+    let ground = &test.world.site(place.0).levels[&place.1].ground;
+    let mut lying = ground.values().flatten();
+    assert!(lying.any(|item| item.id == Id::for_test(90)));
+    let population = &test.world.populations.0[&place];
+    let mob = population.mobs.iter().find(|mob| mob.id == id).unwrap();
+    assert!(mob.companion().unwrap().gear.is_some(), "a place for tack");
+    // Nothing stays in a companion: it falls instead.
+    let another = Item::new(Id::for_test(91), ItemKind::Dagger);
+    let back = crate::entities::lodge(&mut test.world, place, id, another);
+    assert_eq!(back.map(|item| item.id), Some(Id::for_test(91)));
+}

@@ -49,7 +49,7 @@ struct Here {
 
 impl Here {
     fn find(client: &Client, world: &mut ServerWorld, item: Option<Id>) -> Self {
-        let carried = item.is_some_and(|id| client.inventory.find(id).is_some());
+        let carried = item.is_some_and(|id| client.inventory.find_within(id).is_some());
         let lying = item
             .filter(|_| !carried)
             .and_then(|id| crate::ground::lying_stack(client, world, id).ok());

@@ -53,8 +53,8 @@ pub(super) fn act_on_cells(
             let until = at.tick + ticks(ICE_SECONDS);
             for (x, y) in frozen_cells(visit.cells(), cell, count) {
                 let was = visit.cells().cell(x, y);
-                world.spell_marks.freeze(visit.plant_key(x, y), was, until);
-                changed = true;
+                let key = visit.plant_key(x, y);
+                changed |= world.spell_marks.freeze(key, was, until);
             }
         }
         if let Some(cloud) = acts.clouds {

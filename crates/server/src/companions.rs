@@ -21,8 +21,9 @@
 //! Their Character panels are told while open (`sheet`), and their things
 //! changed from them in their owner's room at the inn (`gear_move`).
 //! Hirelings at the inn mend their own things on their owner's playtime
-//! (`mending`).
+//! (`mending`). What they carry decays as its owner's pack does (`ageing`).
 
+mod ageing;
 mod ask;
 mod bought;
 mod chest_pay;
@@ -63,6 +64,7 @@ use crate::entities::Mob;
 use crate::entities::companion::CompanionState;
 use crate::storage::CompanionSave;
 
+pub(crate) use ageing::age_gear;
 pub(crate) use ask::ask;
 pub(crate) use bought::{pets_fit, take_pets};
 pub(crate) use escort::{
@@ -77,6 +79,7 @@ pub(crate) use keep::keep;
 pub(crate) use loot::{at_own, gear_taken, loot_here};
 pub(crate) use morale::{deed, own_carrier, own_follower, own_pet, picked_up};
 pub(crate) use shown::tell_shown;
+pub(crate) use tricks::all_coins_back;
 
 /// A client's companions: each as saved, and the mob itself while its
 /// owner is off any level (`Kept::held`).
@@ -175,6 +178,8 @@ impl Kept {
     }
 }
 
+#[cfg(test)]
+mod ageing_tests;
 #[cfg(test)]
 mod gear_tests;
 #[cfg(test)]

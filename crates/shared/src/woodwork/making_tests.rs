@@ -43,6 +43,7 @@ fn making<'a>(draft: &'a Draft, row: &'a [WoodStep], parts: &'a [&'a Item]) -> M
         toast: Toast::Untoasted,
         place: BENCH_FIRE,
         today: 0,
+        wearer: CreatureKind::Human,
     }
 }
 
@@ -65,7 +66,7 @@ fn made(making: &Making) -> Made {
     let product = making.check().unwrap();
     let uses = part_uses(making, product, Id::for_test(50)).unwrap();
     let history = plan_making(making, product, &skilled(0)).history;
-    let wearer = CreatureKind::Human;
+    let wearer = making.wearer;
     let (id, mut ids) = (Id::for_test(50), stand_ins());
     make(
         making,
@@ -312,4 +313,26 @@ fn deadfalls_and_pressure_plates_are_woodworks_traps() {
         making(&snare, &row, &parts).check(),
         Err(MakeRefused::NotMade)
     );
+}
+
+#[test]
+fn wood_is_weighed_for_the_size_of_who_holds_it() {
+    let product = Product::of(ItemKind::Bow).unwrap();
+    let draft = Draft::new(ItemKind::Bow, None, RollRequest::NONE);
+    let row = steps(product.tools);
+    let stave = piece(Material::Yew, Blank::Stave, None);
+    let parts = [&stave];
+    let kept = |wearer| {
+        let making = Making {
+            wearer,
+            ..making(&draft, &row, &parts)
+        };
+        let item = made(&making).item;
+        let uses = part_uses(&making, product, Id::for_test(50)).unwrap();
+        assert!(uses[0].grams >= item.own_weight(), "{wearer:?}");
+        item.own_weight()
+    };
+    let human = kept(CreatureKind::Human);
+    assert!(kept(CreatureKind::Minotaur) > human);
+    assert!(kept(CreatureKind::Halfling) < human);
 }

@@ -166,3 +166,28 @@ fn knocked_out_with_its_owner_holding_back_it_loses_more() {
     let fall = knocked_out_fall(1000, false);
     assert_eq!(companion(&test).morale.value(), 60 - fall);
 }
+
+#[test]
+fn let_go_they_are_paid_the_share_owed_first() {
+    let (mut test, id) = with_hireling(40, 25, 0);
+    assert!(picked_up(&mut test.client, &mut test.world, 200));
+    let go = |test: &mut TestClient| {
+        assert!(super::ask(
+            &mut test.client,
+            &mut test.world,
+            shared::companion::CompanionAsk::Dismiss(id),
+            6
+        ));
+        told(&test.send(&[]))
+    };
+    let refused = shared::companion::CompanionRefusal::OwedShare { copper: 50 };
+    assert!(go(&mut test).contains(&CompanionNews::Refused(refused)));
+    assert_eq!(test.client.companions.kept.len(), 1, "still theirs");
+    let limits = test.world.stacks;
+    (test.client.inventory)
+        .receive_coins(60, limits, None, &mut crate::ids::new_id)
+        .unwrap();
+    go(&mut test);
+    assert!(test.client.companions.kept.is_empty());
+    assert_eq!(test.client.inventory.coins_carried(), 10);
+}

@@ -44,7 +44,7 @@ impl Plan {
         let mut mouths = Vec::new();
         let arrival = if opening {
             let mouth;
-            (mouth, mouths) = dig_mouths(&mut level, &mut rng, &caves, inner);
+            (mouth, mouths) = dig_mouths(&mut level, &mut rng, &caves, inner, self.clear_mouths);
             entrance = Some(mouth);
             mouth
         } else {

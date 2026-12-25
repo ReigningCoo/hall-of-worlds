@@ -45,6 +45,19 @@ impl Fight {
         }
         pending.lands_at += ticks;
     }
+
+    /// What is winding up lands this many ticks sooner, as if never put off
+    /// by them.
+    pub(crate) fn bring_on(&mut self, ticks: u64) {
+        let Some(pending) = self.pending.as_mut() else {
+            return;
+        };
+        let lands_at = pending.lands_at.saturating_sub(ticks);
+        if self.heard == Some(pending.lands_at) {
+            self.heard = Some(lands_at);
+        }
+        pending.lands_at = lands_at;
+    }
 }
 
 #[cfg(test)]

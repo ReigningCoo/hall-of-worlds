@@ -9,9 +9,10 @@ use shared::id::Id;
 use shared::trade::REACH;
 
 use super::people::npc_trades;
+use crate::common::companions::OwnCompanions;
 use crate::common::{
-    FabCategory, FabChosen, FabIcon, FabItem, FabMenu, FabState, FabThing, OpenTradeWith, Other,
-    TradePartners, Trading, fab_slot,
+    Companioned, FabCategory, FabChosen, FabIcon, FabItem, FabMenu, FabState, FabThing,
+    OpenTradeWith, Other, TradePartners, Trading, fab_slot,
 };
 use crate::player::{Approach, Approached};
 
@@ -26,7 +27,11 @@ const MARGIN: u64 = 60;
 pub(super) struct WalkingToTrade(Option<(Id, bool)>);
 
 /// A menu just opened: the creatures at the point who trade.
-pub(super) fn find_traders(mut menu: ResMut<FabMenu>, others: Query<&Other>) {
+pub(super) fn find_traders(
+    mut menu: ResMut<FabMenu>,
+    others: Query<(&Other, Has<Companioned>)>,
+    own: Res<OwnCompanions>,
+) {
     let Some(open) = menu.fresh_mut() else {
         return;
     };
@@ -34,8 +39,12 @@ pub(super) fn find_traders(mut menu: ResMut<FabMenu>, others: Query<&Other>) {
         let FabThing::Creature(id) = thing.thing else {
             continue;
         };
-        let trades = (others.iter())
-            .any(|other| other.id == id && (other.player || npc_trades(other.kind, other.feeling)));
+        // Someone else's companion takes things only from its owner.
+        let trades = (others.iter()).any(|(other, companion)| {
+            let anothers = companion && own.get(id).is_none();
+            let npc = !anothers && npc_trades(other.kind, other.feeling);
+            other.id == id && (other.player || npc)
+        });
         if trades {
             thing.categories.add(FabCategory::Trades);
         }

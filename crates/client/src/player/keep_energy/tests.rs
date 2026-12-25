@@ -82,3 +82,14 @@ fn the_next_character_owes_nothing_of_the_last_ones() {
     app.world_mut().write_message(SpentEnergy(20 * SPEED));
     assert_eq!(waits(&mut app), 20);
 }
+
+#[test]
+fn let_go_early_only_the_hold_comes_back() {
+    let mut app = app();
+    app.world_mut().write_message(WorkEnergy::Begun(20 * SPEED));
+    app.world_mut().write_message(SpentEnergy(60 * SPEED));
+    assert_eq!(waits(&mut app), 80);
+    app.world_mut()
+        .write_message(WorkEnergy::LetGo { ticks: 60 });
+    assert_eq!(waits(&mut app), 20);
+}

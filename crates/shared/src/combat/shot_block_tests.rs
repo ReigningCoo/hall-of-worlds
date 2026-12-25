@@ -153,3 +153,33 @@ fn a_scorpion_mans_shield_covers_its_upper_body() {
     let (chance, _) = bearer.shot_block_chance(&arrow(), &shooter, Sector::Front, false);
     assert!(chance > 0);
 }
+
+#[test]
+fn a_shield_covers_by_the_bearers_own_size() {
+    let attributes = Attributes::all(100);
+    let none = Skills::default();
+    let shooter = fighter(&attributes, &none, None);
+    let chance = |kind: CreatureKind, size| {
+        let held = HeldShield {
+            size,
+            ..shield(Family::Round, 6360)
+        };
+        let bearer = Fighter {
+            kind,
+            ..fighter(&attributes, &none, Some(held))
+        };
+        (bearer.shot_block_chance(&arrow(), &shooter, Sector::Front, false)).0
+    };
+    let own = |kind: CreatureKind| chance(kind, kind.def().size);
+    let human = own(CreatureKind::Human);
+    // Made for them, it covers a small person about as well: better, as
+    // goblins and halflings are narrower for their height, dwarves broader.
+    assert!(own(CreatureKind::Goblin) > human);
+    assert!(own(CreatureKind::Halfling) > human);
+    assert!(own(CreatureKind::Dwarf) > human * 3 / 4);
+    let minotaur = own(CreatureKind::Minotaur);
+    assert!(minotaur < human && minotaur > human / 2, "{minotaur}");
+    // A Medium one covers more of a small person, less of a large one.
+    assert!(chance(CreatureKind::Dwarf, Size::Medium) > own(CreatureKind::Dwarf));
+    assert!(chance(CreatureKind::Minotaur, Size::Medium) < minotaur);
+}

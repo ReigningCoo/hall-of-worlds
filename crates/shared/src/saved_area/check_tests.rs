@@ -99,3 +99,36 @@ fn a_bad_name_is_found() {
     area.name = "tavern_2".into();
     assert_eq!(area.check(), Vec::new());
 }
+
+/// A size far past the rows written, or a place past all counting, is only a
+/// fault: no level is made that big.
+#[test]
+fn bounds_the_rows_dont_fill_are_found() {
+    for (bounds, what) in [
+        ("(0, 0, 5, 4000000000000)", "4 rows of cells"),
+        ("(0, 0, 4000000000000, 4)", "5 cells in the row"),
+        ("(9223372036854775807, 0, 5, 4)", "too far out"),
+        ("(0, 0, 9223372036854775807, -1)", "its bounds are"),
+    ] {
+        let text = format!(
+            "(kind: Castle, levels: [(bounds: {bounds}, cells: {ROOM:?}, heights: Some([]), {WAY_IN})])"
+        );
+        let found = SavedArea::from_ron(&text).expect("reads").check();
+        assert_eq!(found.len(), 1, "{bounds}");
+        assert!(found[0].what.contains(what), "{bounds}: {}", found[0]);
+    }
+}
+
+#[test]
+fn a_rooms_run_off_the_level_is_found_however_long() {
+    for run in [
+        "(1, 1, 9223372036854775807)",
+        "(-9223372036854775808, 1, 9223372036854775807)",
+        "(1, 9223372036854775807, 2)",
+        "(1, 1, -9223372036854775808)",
+    ] {
+        let found = faults(&ROOM, &format!("{WAY_IN}, rooms: {{0: [{run}]}}"));
+        assert_eq!(found.len(), 1, "{run}");
+        assert!(found[0].what.contains("goes off the level"), "{}", found[0]);
+    }
+}

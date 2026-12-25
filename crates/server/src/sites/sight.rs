@@ -72,6 +72,7 @@ pub(crate) fn update_sight(client: &mut Client) -> bool {
     let Some(mut visit) = client.visit.take() else {
         return true;
     };
+    visit.turned = false;
     if let Some(cone) = cone
         && visit.further != cone.field.further
     {

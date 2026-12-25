@@ -30,23 +30,33 @@ impl Client {
         Some(Cone::new(at, self.heading, self.field()))
     }
 
-    /// Turns to face `heading` without moving. What they see is worked out
-    /// again on a level. `false` if the client has gone.
-    pub(crate) fn face(&mut self, heading: Heading) -> bool {
+    /// Turns to face `heading` without moving. What they see on a level is
+    /// worked out again by `look_round`, once however often they turn in a
+    /// tick.
+    pub(crate) fn face(&mut self, heading: Heading) {
         if heading == self.heading {
-            return true;
+            return;
         }
         self.heading = heading;
-        crate::sites::update_sight(self)
+        if let Some(visit) = &mut self.visit {
+            visit.turn();
+        }
     }
 
     /// Turns towards `to` from where they stand on their level, if it is
-    /// somewhere else. `false` if the client has gone.
-    pub(crate) fn face_spot(&mut self, to: Spot) -> bool {
-        let Some(from) = self.visit.as_ref().map(|visit| visit.spot()) else {
-            return true;
-        };
-        Heading::towards(from, to).is_none_or(|heading| self.face(heading))
+    /// somewhere else.
+    pub(crate) fn face_spot(&mut self, to: Spot) {
+        let from = self.visit.as_ref().map(|visit| visit.spot());
+        if let Some(heading) = from.and_then(|from| Heading::towards(from, to)) {
+            self.face(heading);
+        }
+    }
+
+    /// Once a tick: what the player sees on their level, if they have turned
+    /// since it was worked out. `false` if the client has gone.
+    pub(crate) fn look_round(&mut self) -> bool {
+        let turned = self.visit.as_ref().is_some_and(|visit| visit.has_turned());
+        !turned || crate::sites::update_sight(self)
     }
 
     /// Where the player is now, in the map's measure, for turning the way
@@ -92,3 +102,6 @@ impl Client {
 /// Further than any one move goes, in the map's measure: a move this long
 /// went round the world map's seam (or was a teleport).
 const SEAM: i64 = 4 * shared::spot::CELL_SPAN;
+
+#[cfg(test)]
+mod tests;

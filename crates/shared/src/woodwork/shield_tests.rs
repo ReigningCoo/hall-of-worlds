@@ -44,6 +44,7 @@ fn made(wood: Material, work_piece: u64) -> (Item, u32) {
             fire: false,
         },
         today: 0,
+        wearer: CreatureKind::Human,
     };
     let product = making.check().unwrap();
     let work_piece = Id::for_test(work_piece.into());

@@ -240,5 +240,52 @@ fn more_runs_name_every_bottle_of_the_same_dye() {
         panic!("a making");
     };
     // The two stacks are one Dye, named once.
-    assert_eq!(dyes, [(stacks[0], u32::MAX)]);
+    assert_eq!(dyes.len(), 1);
+    assert_eq!(dyes[0].0, stacks[0]);
+    assert!(dyes[0].1 > 1000 * held, "{dyes:?}");
+}
+
+#[test]
+fn a_hireling_is_told_a_blends_proportions() {
+    let blue = |id| {
+        let mut dye = dye_bottle(id);
+        let tint = Tint {
+            colour: Rgb(20, 20, 160),
+            fixed: true,
+        };
+        dye.form = Some(ItemForm::Bottle(BottleForm::new(
+            Some(Liquid::Dye(tint)),
+            1,
+        )));
+        dye
+    };
+    let mut items = vec![
+        stock(Stock::Cloth, Material::Wool, 5000, 3),
+        stock(Stock::Thread, Material::Linen, 200, 4),
+    ];
+    items.extend((10..13).map(dye_bottle));
+    items.push(blue(20));
+    let carried = carrying(items);
+    let mut bench = Bench::default();
+    let draft = Draft::new(ItemKind::Tunic, None, RollRequest::NONE);
+    use_design(&mut bench, draft, "Tunic".to_owned());
+    bench.insert(2, Tool::Vat);
+    put(&mut bench, &carried, 0, &[3, 4]);
+    let stacks: Vec<(Id, u32)> = (carried.items.iter())
+        .map(|placed| &placed.item)
+        .filter(|item| item.kind == ItemKind::Bottle)
+        .map(|item| (item.id, item.count()))
+        .collect();
+    assert_eq!(stacks.len(), 2);
+    for (place, &(id, _)) in stacks.iter().enumerate() {
+        assert!(drop_in(&mut bench, &carried, Place::Input(2, place), id));
+    }
+    let order = bench.hireling_order(1, (&carried, &town())).unwrap();
+    let TailorJob::Make { dyes, .. } = order.job else {
+        panic!("a making");
+    };
+    let ids: Vec<Id> = dyes.iter().map(|&(id, _)| id).collect();
+    assert_eq!(ids, [stacks[0].0, stacks[1].0]);
+    // Three red to one blue, whichever stack came first.
+    assert_eq!(dyes[0].1 * stacks[1].1, dyes[1].1 * stacks[0].1);
 }

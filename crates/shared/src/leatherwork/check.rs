@@ -6,6 +6,7 @@ use super::{
     part_uses, plan_making,
 };
 use crate::craft::{Draft, Planned, Quench, WorkHistory, first_roll, roll_id};
+use crate::creature::CreatureKind;
 use crate::id::Id;
 use crate::item::{Inventory, Item, Quality};
 use crate::skill::Skills;
@@ -60,6 +61,8 @@ pub struct MakeChecked {
     /// The finish and the bottle it comes from.
     pub finish: Option<(Quench, Id)>,
     pub bench: bool,
+    /// Who works (`Making::wearer`).
+    pub wearer: CreatureKind,
     pub planned: Planned,
 }
 
@@ -77,6 +80,7 @@ impl MakeChecked {
             water: self.water.is_some(),
             finish: self.finish.as_ref().map(|(quench, _)| quench.clone()),
             bench: self.bench,
+            wearer: self.wearer,
         })
     }
 }
@@ -208,6 +212,7 @@ impl Inventory {
                     water,
                     finish,
                     bench: shop.at_bench(),
+                    wearer: self.creature,
                     // Planned once the making is checked, below.
                     planned: Planned {
                         chance: 0,

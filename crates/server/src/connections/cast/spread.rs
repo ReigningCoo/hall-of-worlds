@@ -15,8 +15,8 @@ use super::Aimed;
 /// guess).
 pub(super) const MOST_HITS: usize = 500;
 
-/// The most wheres of one step drawn for clients (a first guess): the rest
-/// hit all the same.
+/// The most wheres and missiles of one step drawn for clients (a first guess):
+/// the rest hit all the same.
 pub(super) const MOST_SHOWN: usize = 200;
 
 /// Hits being gathered: never more than twice `MOST_HITS` at once.

@@ -12,13 +12,18 @@ pub struct Plan {
     pub(super) options: CaveOptions,
     pub(super) levels: u32,
     pub(super) opening: bool,
-    /// Whether a cave mouth's top level is a hill of rock (`CAVE_VERSION`),
-    /// not the whole rectangle (`BOXED_CAVE_VERSION`).
+    /// Whether a cave mouth's top level is a hill of rock (`CAVE_VERSION`,
+    /// `CORNERED_CAVE_VERSION`), not the whole rectangle
+    /// (`BOXED_CAVE_VERSION`).
     pub(super) outcrop: bool,
+    /// Whether a mouth's passage always starts where it can be dug from
+    /// (`CAVE_VERSION`; not in `CORNERED_CAVE_VERSION`'s or before).
+    pub(super) clear_mouths: bool,
 }
 
 impl Plan {
-    /// A cave's plan; `outcrop` for the current version (see `outcrop`).
+    /// A cave's plan; `outcrop` for the current version, not for
+    /// `BOXED_CAVE_VERSION` (see `outcrop`).
     pub fn new(options: &CaveOptions, seed: Seed, outcrop: bool) -> Self {
         let mut rng = seed.derive("cave").rng();
         let levels = roll(&mut rng, options.levels.0 as i64, options.levels.1 as i64).max(1) as u32;
@@ -33,6 +38,15 @@ impl Plan {
             levels,
             opening,
             outcrop,
+            clear_mouths: outcrop,
+        }
+    }
+
+    /// As made before every mouth had its passage (`CORNERED_CAVE_VERSION`).
+    pub(in crate::site) fn with_cornered_mouths(self) -> Self {
+        Self {
+            clear_mouths: false,
+            ..self
         }
     }
 

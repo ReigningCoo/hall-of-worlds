@@ -75,10 +75,10 @@ pub(super) fn go_to_place(
         Ok(false) => false,
         Ok(true) => {
             let heading = heading.unwrap_or(client.heading);
-            client.face(heading)
-                && client
-                    .link
-                    .send(&ServerMessage::DevPlace(PlaceAnswer::Arrived { heading }))
+            client.face(heading);
+            client
+                .link
+                .send(&ServerMessage::DevPlace(PlaceAnswer::Arrived { heading }))
         }
     }
 }

@@ -11,13 +11,16 @@
 //! ground floor eaten cells become outside ground; above it they become holes,
 //! and each storey counts as one level less ruined than the one below.
 
+mod unreached;
+
 use std::collections::BTreeSet;
 
-use super::building::Shape;
+use super::building::{Rules, Shape};
 use super::grid::{self, Reach, STEPS, chance};
 use super::{SiteLevel, StairsDirection};
 use crate::dungeon::{Cell, Level};
 use crate::rng::{Rng, Seed};
+use unreached::drop_unreached;
 
 /// The most ruined a building can be.
 pub const MAX_RUIN: u8 = 5;
@@ -59,7 +62,8 @@ fn cells_of(level: &Level) -> impl Iterator<Item = (i64, i64)> + use<> {
 /// Ruins a building's floors (all of them, intact, from the ground up), given
 /// each floor's outline and `stairs[n]` joining floor `n` to floor `n + 1`, and
 /// any stairs from the ground floor down to a basement. Floors above one with
-/// no way left from its stairs down to any stairs up are dropped.
+/// no way left from its stairs down to any stairs up are dropped, and by the
+/// current `rules` any that can't be walked to from the way in.
 pub(super) fn ruin_floors(
     seed: Seed,
     ruin: u8,
@@ -67,6 +71,7 @@ pub(super) fn ruin_floors(
     shapes: &[Shape],
     stairs: &[Vec<(i64, i64)>],
     basement: Option<(i64, i64)>,
+    rules: Rules,
 ) -> Vec<SiteLevel> {
     let seed = seed.derive("ruin");
     let mut kept: Vec<SiteLevel> = Vec::new();
@@ -106,10 +111,12 @@ pub(super) fn ruin_floors(
         let connected = stairs_connect(&floor);
         kept.push(floor);
         if !connected {
-            let top = kept.last_mut().expect("just added");
-            top.stairs.retain(|s| s.direction != StairsDirection::Up);
+            end_at_the_top(&mut kept);
             break;
         }
+    }
+    if rules == Rules::Now {
+        drop_unreached(&mut kept);
     }
     uncover_ground(&mut kept);
     kept
@@ -234,6 +241,13 @@ fn open_lone_doors(level: &mut Level) {
         if level.cell(x, y) == Cell::Door && !STEPS.iter().any(stands) {
             level.set(x, y, Cell::Floor);
         }
+    }
+}
+
+/// Takes the stairs up from the last floor left: nothing is above it.
+fn end_at_the_top(floors: &mut [SiteLevel]) {
+    if let Some(top) = floors.last_mut() {
+        top.stairs.retain(|s| s.direction != StairsDirection::Up);
     }
 }
 

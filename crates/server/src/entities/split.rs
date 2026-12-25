@@ -32,7 +32,8 @@ const ROUND: [(i64, i64); 8] = [
 /// Splits mob `id` on `population` into two of size `half`, each with 55%
 /// of its Health now. The new half's id, or `None` if there was no room
 /// beside it: then it only shrinks to its half, its Health too, so a cut
-/// never leaves it stronger.
+/// never leaves it stronger. A half split off away from home is one more
+/// its home level waits for (`Population::away`): the caller's to count.
 pub(super) fn split(population: &mut Population, id: Id, half: Size, tick: u64) -> Option<Id> {
     let index = population.mobs.iter().position(|mob| mob.id == id)?;
     let one = &mut population.mobs[index];

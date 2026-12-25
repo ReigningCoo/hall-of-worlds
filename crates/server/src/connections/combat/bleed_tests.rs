@@ -53,7 +53,13 @@ fn a_mob_bleeds_once_a_second_until_it_stops() {
     let at = place_of(&test);
     let tick = test.world.action_clock.ticks();
     let by = harmer(&test);
-    assert!(bleed_mob(&mut test.world, at, mob, wound(2, 100, tick), by));
+    assert!(bleed_mob(
+        &mut test.world,
+        at.0,
+        mob,
+        wound(2, 100, tick),
+        by
+    ));
     let full = mob_health(&test, mob).unwrap();
     for _ in 0..SECOND {
         test.world.action_clock.advance(1);
@@ -61,7 +67,7 @@ fn a_mob_bleeds_once_a_second_until_it_stops() {
         bleed_mobs(&mut test.world, now);
     }
     let after = mob_health(&test, mob).unwrap();
-    assert_eq!(full.milli() - after.milli(), 800, "a second at full skill");
+    assert_eq!(full.milli() - after.milli(), 200, "a second");
     assert!(blood_here(&test) > 0, "blood under it");
     for _ in 0..12 * SECOND {
         test.world.action_clock.advance(1);
@@ -69,8 +75,8 @@ fn a_mob_bleeds_once_a_second_until_it_stops() {
         bleed_mobs(&mut test.world, now);
     }
     assert!(!is_bleeding(&test.world, mob), "stopped after 10 s");
-    // 10 s at 0.8 a second.
-    assert_eq!(full.milli() - mob_health(&test, mob).unwrap().milli(), 8000);
+    // 10 s at 0.2 a second: the hit again.
+    assert_eq!(full.milli() - mob_health(&test, mob).unwrap().milli(), 2000);
 }
 
 #[test]
@@ -79,7 +85,7 @@ fn healing_stanches_a_mob() {
     let at = place_of(&test);
     let tick = test.world.action_clock.ticks();
     let by = harmer(&test);
-    bleed_mob(&mut test.world, at, mob, wound(4, 50, tick), by);
+    bleed_mob(&mut test.world, at.0, mob, wound(4, 50, tick), by);
     heal_mob(&mut test.world, at.0, mob, Points::whole(1), tick);
     assert!(!is_bleeding(&test.world, mob));
 }
@@ -141,4 +147,34 @@ fn only_a_wound_bleeds() {
     }
     assert_eq!(health(&test), full);
     assert!(!bleeding_shown(&test));
+}
+
+#[test]
+fn one_that_bleeds_to_death_after_taking_stairs_lies_where_it_died() {
+    let (mut test, mob) = beside(CreatureKind::Cattle);
+    let (place, _) = place_of(&test);
+    let tick = test.world.action_clock.ticks();
+    let by = harmer(&test);
+    let left = mob_health(&test, mob).unwrap().milli() - 1;
+    let hurt = Points(left);
+    crate::entities::harm_mob(&mut test.world, (place, place.1), mob, hurt, by, tick);
+    assert!(bleed_mob(
+        &mut test.world,
+        place,
+        mob,
+        wound(4, 100, tick),
+        by
+    ));
+    // The level it was on is the one above now.
+    let above = (place.0, place.1 + 7);
+    let population = test.world.populations.0.remove(&place).unwrap();
+    test.world.populations.0.insert(above, population);
+    for _ in 0..=SECOND {
+        test.world.action_clock.advance(1);
+        let now = test.world.action_clock.ticks();
+        bleed_mobs(&mut test.world, now);
+    }
+    let levels = &test.world.site(place.0).levels;
+    let lies = |index: u32| (levels.get(&index)).is_some_and(|l| l.corpses.contains_key(&mob));
+    assert!(lies(above.1) && !lies(place.1));
 }

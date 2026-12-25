@@ -1,6 +1,8 @@
 //! A run's check, taking only as many bottles of Dye as its bath needs,
-//! however many the order names.
+//! however many the order names: of one Dye from the first stacks first, of
+//! several in the proportions the order names them.
 
+use super::dye_bath::dye_in;
 use super::{BOTTLE_ML, TailorChecked, TailorJob, TailorRefused, TailoringOrder, Tailorshop};
 use crate::id::Id;
 use crate::item::{Inventory, Item};
@@ -24,6 +26,62 @@ pub fn bottles_for(dyes: &[(Id, u32)], ml: u32) -> Vec<(Id, u32)> {
     kept
 }
 
+/// As many bottles as `ml` of dye needs of a blend: from the stacks `held`, in
+/// the proportions the order `named` them, as near as whole bottles come. Where
+/// one runs short the others make it up.
+pub(super) fn blended_for(named: &[(Id, u32)], held: &[(Id, u32)], ml: u32) -> Vec<(Id, u32)> {
+    let wanted = ml.div_ceil(BOTTLE_ML);
+    let share = |id: Id| {
+        let named = named.iter().find(|(name, _)| *name == id);
+        named.map_or(0, |&(_, count)| u64::from(count))
+    };
+    let all: u64 = held.iter().map(|&(id, _)| share(id)).sum();
+    if all == 0 {
+        return bottles_for(held, ml);
+    }
+    let exact = |id: Id| u64::from(wanted) * share(id);
+    let mut kept: Vec<(Id, u32)> = (held.iter())
+        .map(|&(id, have)| (id, (exact(id) / all).min(u64::from(have)) as u32))
+        .collect();
+    // The odd bottles, first to the stacks that lost most to rounding.
+    let mut order: Vec<usize> = (0..held.len()).collect();
+    order.sort_by_key(|&at| std::cmp::Reverse(exact(held[at].0) % all));
+    let most: u32 = held.iter().map(|&(_, have)| have).sum();
+    let mut left = wanted.min(most) - kept.iter().map(|&(_, count)| count).sum::<u32>();
+    for &at in order.iter().cycle() {
+        if left == 0 {
+            break;
+        }
+        if kept[at].1 < held[at].1 {
+            kept[at].1 += 1;
+            left -= 1;
+        }
+    }
+    kept.retain(|&(_, count)| count > 0);
+    kept
+}
+
+impl TailoringOrder {
+    /// The bottles of Dye it names.
+    fn dyes(&self) -> &[(Id, u32)] {
+        match &self.job {
+            TailorJob::Process { dyes, .. } | TailorJob::Make { dyes, .. } => dyes,
+        }
+    }
+}
+
+impl TailorChecked {
+    /// Whether its bottles hold more than one Dye.
+    fn blends(&self) -> bool {
+        let dyes = match self {
+            Self::Process(checked) => &checked.dyes,
+            Self::Make(checked) => &checked.dyes,
+        };
+        let tint = |item: &Item| dye_in(item).map(|(tint, _)| tint);
+        dyes.iter().any(|dye| tint(dye) != tint(&dyes[0]))
+    }
+}
+
 impl Inventory {
     /// Checks one run of `order` at `shop` for a tailor with `skills`: with
     /// every bottle of Dye it names, then with those its bath needs.
@@ -38,7 +96,10 @@ impl Inventory {
             TailorChecked::Process(process) => process.processed.dye_ml,
             TailorChecked::Make(made) => made.uses.dye_ml,
         };
-        let needed = bottles_for(checked.dye_stacks(), ml);
+        let needed = match checked.blends() {
+            true => blended_for(order.dyes(), checked.dye_stacks(), ml),
+            false => bottles_for(checked.dye_stacks(), ml),
+        };
         if needed == checked.dye_stacks() {
             return Ok(checked);
         }

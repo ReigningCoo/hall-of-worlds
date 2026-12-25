@@ -1,5 +1,6 @@
 use shared::crafting_bench::Craft;
 use shared::door::Side;
+use shared::dungeon::Cell;
 use shared::facing::Heading;
 use shared::furniture::{Furniture, Material, Piece, Stone, Wood};
 use shared::id::Id;
@@ -7,6 +8,7 @@ use shared::item::{Item, ItemKind, Quality, StackLimits};
 use shared::poi::PoiKind;
 use shared::protocol::{BenchAsk, BenchNews, ClientMessage, DevBench, SeenBench, ServerMessage};
 use shared::site::{DevArea, DevLayout, DevMobs};
+use shared::spot::Spot;
 
 use crate::connections::tests::TestClient;
 
@@ -269,4 +271,39 @@ fn putting_something_on_a_bench_takes_as_long_as_putting_it_down() {
     })]);
     assert_eq!(test.client.inventory.count_of(ItemKind::Shirt), 1);
     assert!(test.client.ready_for_test(test.world.action_clock.ticks()));
+}
+
+/// A bench is told of once it is seen, not when its cells are sent for the
+/// shape of the wall before it.
+#[test]
+fn a_bench_behind_a_wall_is_told_once_seen() {
+    let mut test = at_a_bench();
+    // Walled in on every side, on a level they know nothing of, the bench
+    // just past the wall north of them.
+    test.send(&[ClientMessage::DevTeleport { x: 6, y: 12 }]);
+    let wall = |x, y, cell| ClientMessage::DevSetCell { x, y, cell };
+    let round = (11..=13).flat_map(|y| (5..=7).map(move |x| (x, y)));
+    let walls: Vec<_> = (round.filter(|&at| at != (6, 12)))
+        .map(|(x, y)| wall(x, y, Cell::Wall))
+        .collect();
+    test.send(&walls);
+    test.send(&[ClientMessage::DevForgetMap]);
+    assert!(share(&mut test).is_empty(), "not seen yet");
+    let visit = test.client.visit.as_ref().unwrap();
+    assert!(visit.was_sent((6, 10)), "sent, beside the wall");
+    test.send(&[wall(6, 11, Cell::Floor)]);
+    assert_eq!(share(&mut test).len(), 1, "seen now");
+}
+
+/// From the far side of a wall one cell thick, however near, it isn't reached.
+#[test]
+fn a_bench_isnt_reached_through_a_wall() {
+    let test = at_a_bench();
+    let bench = test.client.visit.as_ref().unwrap().bench_at(6, 10).unwrap();
+    let here = test.client.visit.as_ref().unwrap().held_at(6, 10).unwrap();
+    assert_eq!(bench.key, here.key);
+    let from = |units: i64| Spot::middle_of((6, 10)).offset(0, units);
+    assert!(here.in_reach(from(359)));
+    // The edge of the cell past the one before it.
+    assert!(!here.in_reach(from(360)));
 }

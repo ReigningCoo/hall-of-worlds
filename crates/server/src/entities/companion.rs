@@ -210,8 +210,7 @@ impl Mob {
         self.companion = Some(tie);
     }
 
-    /// Its tie, to change in tests.
-    #[cfg(test)]
+    /// Its tie, to change while it is held off any level.
     pub(crate) fn companion_mut(&mut self) -> Option<&mut Tie> {
         self.companion.as_mut()
     }

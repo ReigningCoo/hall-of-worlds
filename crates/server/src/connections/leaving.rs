@@ -44,6 +44,8 @@ impl Client {
         // Saved at this tick even if nothing else has changed, for a deadly
         // poison to wait from (`wait_poisons`).
         self.unsaved |= self.sheet.deadly_poisoned();
+        // Coins its companions were bringing are saved with it.
+        crate::companions::all_coins_back(self, world);
         sites::leave(self, world);
         self.save(world);
         sites::close_own_room(self, world);

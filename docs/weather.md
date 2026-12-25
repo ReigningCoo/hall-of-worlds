@@ -30,6 +30,7 @@ Fog works the same for you and for every creature:
 
 - **Sight:** fog thins what you can see the further you look through it. Thin mist lets you see a few cells; thick fog only the cells beside you. Creatures can't see you through it any better than you can see them.
 - **Hearing:** fog muffles sounds that pass through it. A wide bank of thick fog stops sound about as well as a wall.
+- **Shots and spells:** fog doesn't stop an arrow, a missile or a beam on its way. It only hides what you would aim at.
 - **Light:** fog doesn't stop light lighting a place. A lit room in fog is still lit; you just can't see it from far away.
 
 ## Fog and steam from spells

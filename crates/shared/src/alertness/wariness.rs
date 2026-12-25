@@ -13,6 +13,8 @@ pub struct Wariness {
     about: Option<Id>,
     /// Where the noise it will turn to was, and the tick it turns.
     turn: Option<(Spot, u64)>,
+    /// Whether it was Unaware when it heard what it is about to turn to.
+    surprised: bool,
     /// The tick it is Unaware again, unless it hears or sees more.
     calm_at: u64,
 }
@@ -26,12 +28,13 @@ impl Wariness {
         matches!(self.stage, Alertness::Unaware)
     }
 
-    /// Caught off guard: Unaware, or Alert but not yet turned to what it heard
-    /// (its reaction isn't over). A blow on it now is a critical.
+    /// Caught off guard: Unaware, or Alert but not yet turned to the noise
+    /// that made it so (its reaction isn't over). One already Alert or in a
+    /// fight isn't, whatever it hears next. A blow on it now is a critical.
     pub const fn off_guard(&self) -> bool {
         match self.stage {
             Alertness::Unaware => true,
-            Alertness::Alert => self.turn.is_some(),
+            Alertness::Alert => self.surprised && self.turn.is_some(),
             Alertness::Aware => false,
         }
     }
@@ -53,13 +56,14 @@ impl Wariness {
         if self.stage == Alertness::Aware {
             return;
         }
+        if self.turn.is_none() {
+            self.turn = Some((at, tick + reaction));
+            self.surprised = self.is_unaware();
+        }
         self.stage = Alertness::Alert;
         self.calm_at = tick + ALERT_TICKS;
         if by.is_some() {
             self.about = by;
-        }
-        if self.turn.is_none() {
-            self.turn = Some((at, tick + reaction));
         }
     }
 

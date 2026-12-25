@@ -21,7 +21,37 @@ pub(crate) fn gear_kinds(gear: &Inventory) -> Vec<ItemKind> {
         .collect()
 }
 
+impl Mob {
+    /// Its gear changed by `age` as time passes, worked out again at `tick`
+    /// only when `age` says something is seen to change: the gear as it is
+    /// now, if it keeps any.
+    pub(crate) fn age_gear(
+        &mut self,
+        tick: u64,
+        age: &mut impl FnMut(&mut Inventory) -> bool,
+    ) -> Option<Inventory> {
+        let gear = self.companion.as_mut()?.gear.as_mut()?;
+        let seen = age(gear);
+        let gear = gear.clone();
+        if seen {
+            set_gear(self, gear.clone(), tick);
+        }
+        Some(gear)
+    }
+}
+
 impl ServerWorld {
+    /// `Mob::age_gear` for companion `id`, on whatever level it is.
+    pub(crate) fn age_companion_gear(
+        &mut self,
+        id: Id,
+        tick: u64,
+        age: &mut impl FnMut(&mut Inventory) -> bool,
+    ) -> Option<Inventory> {
+        let mut mobs = (self.populations.0.values_mut()).flat_map(|p| &mut p.mobs);
+        mobs.find(|mob| mob.id == id)?.age_gear(tick, age)
+    }
+
     /// Companion `id` on level `place`, if there.
     pub(super) fn companion_mob_mut(&mut self, place: (SiteId, u32), id: Id) -> Option<&mut Mob> {
         let population = self.populations.0.get_mut(&place)?;

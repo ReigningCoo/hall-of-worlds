@@ -38,8 +38,11 @@ pub(super) struct Landing<'a> {
     pub place: Option<(SiteId, u32)>,
     pub index: u32,
     pub tick: u64,
-    /// What the spell cost (Mana drained gives back no more).
+    /// What the spell cost.
     pub cost: shared::vitals::Points,
+    /// How much more Mana, in thousandths, the spell may give or give back:
+    /// what it cost, less what it already has in this step or one before.
+    pub mana_left: u32,
     pub away: Vec<Heading>,
     /// The item it was cast at (`at_item.rs`): Identify and Conceal land on
     /// it alone.
@@ -53,7 +56,7 @@ pub(super) fn land(
     clients: &mut [Client],
     caster: &Caster,
     world: &mut ServerWorld,
-    at: &Landing,
+    at: &mut Landing,
     step: &EffectStep,
     (targets, cells): (&[usize], &[(i64, i64)]),
 ) -> Vec<SkillId> {
@@ -98,8 +101,14 @@ pub(super) fn land(
             did |= identify_cells(clients, caster, world, cells);
         }
         if does.gives_mana || does.drains_mana {
-            let on = (&mut *world, at);
-            did |= mana_targets(clients, caster, on, targets, (does.gives_mana, count));
+            did |= mana_targets(
+                clients,
+                caster,
+                world,
+                at,
+                targets,
+                (does.gives_mana, count),
+            );
         }
         // Light lights the spots it lands on only when it reached nobody.
         // Cast at an item, Identify finds nothing round the caster.

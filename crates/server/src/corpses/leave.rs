@@ -79,6 +79,8 @@ pub(crate) fn lie(
     if corpse.is_none() && loot.is_empty() && !shown.void {
         return;
     }
+    // One killed across the planet's seam lies where it is walked to.
+    let at = world.on_ground(site, at);
     let look = CorpseLook {
         id,
         kind: shown.kind,

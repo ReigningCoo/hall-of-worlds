@@ -1,5 +1,6 @@
 use super::*;
 use crate::skill::Skills;
+use crate::spell::Filters;
 
 /// Missile → Fire.
 fn fire_missile() -> Spell {
@@ -158,4 +159,26 @@ fn designs_breaking_the_rules_are_dropped_and_locked_ones_kept() {
     book.drop_broken();
     assert_eq!(book.len(), 2);
     assert!(book.knows(&fire_missile()), "only locked");
+}
+
+#[test]
+fn a_kept_self_missile_stays_but_is_not_castable() {
+    let me = Filters {
+        caster: true,
+        ..Filters::NONE
+    };
+    let spell = Spell::new(vec![
+        Step::filtered(Where::Missile, 1, me),
+        Step::effects(&[(Effect::Heal, 1)]),
+    ]);
+    let mut book = Spellbook::empty();
+    book.put_first(spell.clone(), None).unwrap();
+    book.drop_broken();
+    assert!(book.knows(&spell), "kept, to be put right");
+    let wrong = DesignError::SelfMisses(Where::Missile);
+    assert_eq!(check(&spell, None), Err(wrong));
+    // Nor can it be saved again as it is.
+    let mut other = Spellbook::empty();
+    let refused = other.store(spell, None, None);
+    assert_eq!(refused, Err(BookRefusal::Design(wrong)));
 }

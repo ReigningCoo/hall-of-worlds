@@ -74,7 +74,7 @@ impl Fighter<'_> {
         let aimed = skill_percent(shooter.value(shot.skill));
         let mut best = (0, None);
         for (shield, share) in held.into_iter().chain(slung) {
-            let cover = cover_of(shield.face_cm2, shield.size, &frame);
+            let cover = cover_of(shield.face_cm2, shield.size, (&frame, self.kind.def().size));
             let defence = skill_percent(self.value(shield.family.skill()));
             let chance = block_chance(cover, share, (aimed, defence), seen);
             // A raised guard (Defend) stops more, a pierced one fewer.

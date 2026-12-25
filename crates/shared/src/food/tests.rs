@@ -269,3 +269,42 @@ fn more_water_makes_larger_servings_not_more() {
     assert_eq!(stew(u32::MAX), stew(1_200));
     assert_eq!(servings_of(&[Portion::Water { ml: 5_000 }]), 1);
 }
+
+#[test]
+fn what_matures_lying_decays_only_from_when_it_is_ready() {
+    let mut milk = warm_milk(None);
+    let ready = u64::from(
+        milk.food()
+            .unwrap()
+            .rest
+            .as_ref()
+            .unwrap()
+            .turns_in()
+            .unwrap(),
+    );
+    let set = |item: &mut Item, now: u64| {
+        item.settle_lying_food(now, CARRIED_CELSIUS);
+        item.settle_lying_decay(now, CARRIED_CELSIUS);
+    };
+    milk.lay_food_down(1000);
+    milk.lay_decay_down(1000);
+    // Seen again long after, all at once.
+    let mut often = milk.clone();
+    let hour = u64::from(HOUR);
+    set(&mut milk, 1000 + ready + 5 * hour);
+    assert_eq!(kind_of(&milk), Some(Rest::Yoghurt));
+    // Seen just as it was ready, and then as long after.
+    set(&mut often, 1000 + ready);
+    assert!(often.condition.is_perfect());
+    set(&mut often, 1000 + ready + 5 * hour);
+    assert!(!often.condition.is_perfect());
+    let off = milk.condition.now.abs_diff(often.condition.now);
+    assert!(off <= 1, "{:?} {:?}", milk.condition, often.condition);
+    // The same picked up without being seen first.
+    let mut taken = warm_milk(None);
+    taken.lay_food_down(1000);
+    taken.lay_decay_down(1000);
+    taken.rest_food(0, 1000 + ready + 5 * hour, CARRIED_CELSIUS);
+    taken.decay(0, 1000 + ready + 5 * hour, CARRIED_CELSIUS);
+    assert_eq!(taken.condition, milk.condition);
+}

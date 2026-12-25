@@ -10,6 +10,7 @@ use super::{
     CARRIED_CELSIUS, Culture, Curve, FoodForm, Rest, set_percent, turned_quality, warmth_percent,
 };
 use crate::cooking::History;
+use crate::durability::Decay;
 use crate::item::{Inventory, Item, Quality};
 use crate::item_form::ItemForm;
 use crate::yeast::SECONDS_PER_HOUR;
@@ -91,6 +92,20 @@ impl RestClock {
         }
     }
 
+    /// Seconds at `celsius` until it has finished maturing, from when decay
+    /// starts (`durability::maturing`), if `secs` are enough; `None` if it
+    /// already has, or won't.
+    fn matures_in(&self, secs: u64, celsius: i32) -> Option<u64> {
+        let at = match self.kind.curve() {
+            Curve::Turns { after, into } if !into.curve().changes() => self.turn_after(after),
+            Curve::Ages { every, most } => every.max(1) * most,
+            _ => return None,
+        };
+        let left = (u64::from(at) * 100).checked_sub(self.rested)?;
+        let pace = u64::from(warmth_percent(celsius));
+        (left > 0 && secs * pace >= left).then(|| left.div_ceil(pace))
+    }
+
     /// Its quality now.
     pub fn quality(&self) -> Quality {
         self.kind.curve().quality(self.base, self.seconds())
@@ -137,14 +152,31 @@ impl RestClock {
 /// A resting food's quality and history.
 type Made<'a> = (&'a mut Option<Quality>, &'a mut History);
 
+/// Rests what lay from `since` until `now` at `celsius`. If it finished
+/// maturing meanwhile its decay counts only from then, not from when it was
+/// put down.
+fn rest_lying(
+    (made, rest, decay): (Made, &mut RestClock, &mut Decay),
+    (since, now): (u64, u64),
+    celsius: i32,
+) -> Rested {
+    let passed = now.saturating_sub(since);
+    if let Some(ripe) = rest.matures_in(passed, celsius)
+        && let Some(decaying) = &mut decay.lying_since
+    {
+        *decaying = (*decaying).max(since + ripe);
+    }
+    rest.pass(made, passed, celsius)
+}
+
 impl Item {
     /// Every resting food in it: itself, those stacked on it, those inside,
-    /// with its quality and history.
-    fn each_rest(&mut self, act: &mut impl FnMut(Made, &mut RestClock)) {
+    /// with its quality, history and decay clock.
+    fn each_rest(&mut self, act: &mut impl FnMut(Made, &mut RestClock, &mut Decay)) {
         if let Some(ItemForm::Food(food)) = &mut self.form {
             let FoodForm { rest, history, .. } = &mut **food;
             if let Some(rest) = rest {
-                act((&mut self.quality, history), rest);
+                act((&mut self.quality, history), rest, &mut self.decay);
             }
         }
         for above in &mut self.above {
@@ -159,19 +191,19 @@ impl Item {
     /// from the ground rests the real time it lay there, until `now`, instead.
     pub fn rest_food(&mut self, secs: u32, now: u64, celsius: i32) -> Rested {
         let mut rested = Rested::default();
-        self.each_rest(&mut |made, rest| {
+        self.each_rest(&mut |made, rest, decay| {
             let passed = match rest.lying_since.take() {
-                Some(since) => now.saturating_sub(since),
-                None => u64::from(secs),
+                Some(since) => rest_lying((made, rest, decay), (since, now), celsius),
+                None => rest.pass(made, u64::from(secs), celsius),
             };
-            rested = rested.and(rest.pass(made, passed, celsius));
+            rested = rested.and(passed);
         });
         rested
     }
 
     /// Food in it put on the ground at `now`: its clock runs in real time.
     pub fn lay_food_down(&mut self, now: u64) {
-        self.each_rest(&mut |_, rest| {
+        self.each_rest(&mut |_, rest, _| {
             rest.lying_since.get_or_insert(now);
         });
     }
@@ -180,9 +212,9 @@ impl Item {
     /// `celsius`, counting from then on.
     pub fn settle_lying_food(&mut self, now: u64, celsius: i32) -> Rested {
         let mut rested = Rested::default();
-        self.each_rest(&mut |made, rest| {
+        self.each_rest(&mut |made, rest, decay| {
             if let Some(since) = rest.lying_since {
-                rested = rested.and(rest.pass(made, now.saturating_sub(since), celsius));
+                rested = rested.and(rest_lying((made, rest, decay), (since, now), celsius));
                 rest.lying_since = Some(since.max(now));
             }
         });

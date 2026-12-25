@@ -40,7 +40,9 @@ impl Population {
         mob.energy = Default::default();
         mob.wielded = shared::combat::Wielded::of(&empty);
         mob.archery = None;
-        mob.speed = Sheet::new(kind).speed(&empty);
+        // Both: effects work its speed out again from its own.
+        mob.own_speed = Sheet::new(kind).speed(&empty);
+        mob.speed = mob.own_speed;
         mob.wings = super::flight::Wings::of(kind, mob.penned, mob.spot);
         &mut self.mobs[index]
     }

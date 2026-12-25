@@ -21,6 +21,7 @@ use super::stop::drop_left;
 use super::{InFlight, Way};
 use crate::ServerWorld;
 use crate::connections::Client;
+use crate::entities::one_map;
 use crate::ids::new_id;
 
 /// How near a boomerang must come back to its thrower to be caught, in units.
@@ -36,11 +37,12 @@ pub(super) fn turn_back(shot: &mut InFlight, flight: Flight, tick: u64) {
     shot.told = false;
 }
 
-/// Where `client` stands if they are still where `shot` flies.
+/// Where `client` stands if they are still on the map `shot` flies on (in the
+/// wilderness, whichever live area it is over).
 pub(super) fn thrower_at(client: &Client, world: &ServerWorld, shot: &InFlight) -> Option<Spot> {
     let here = !client.gone
         && client.world == shot.world
-        && client.visit.as_ref().map(|visit| visit.population()) == Some(shot.place);
+        && (client.visit.as_ref()).is_some_and(|visit| one_map(visit.population(), shot.place));
     here.then(|| client.body(world))
         .flatten()
         .map(|body| body.at)

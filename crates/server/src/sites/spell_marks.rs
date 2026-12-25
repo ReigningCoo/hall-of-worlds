@@ -5,8 +5,10 @@
 //! are (`PlantKey`, so the wilderness and its cutouts agree), until an action
 //! tick, never saved: a restart thaws everything. Every tick each player's
 //! level is given them as they are now, its cells sent again where that
-//! changed, and those over are forgotten. Spell fog is set on the level's
-//! mobs' copy too (`Populations::set_spell_fog`), so it hides from them.
+//! changed, and those over are forgotten. Both are set on the mobs' copies of
+//! the level too (`ServerWorld::on_levels`), whoever is there: fog hides from
+//! them, and they walk on ice, making for the side if it thaws under them
+//! (`entities::flounder`).
 
 use std::collections::BTreeMap;
 
@@ -31,10 +33,21 @@ pub(crate) struct SpellMarks {
 
 impl SpellMarks {
     /// Freezes the cell at `key`, which is `was`, until `until`; one frozen
-    /// already keeps what it was, lasting the longer.
-    pub(crate) fn freeze(&mut self, key: PlantKey, was: Cell, until: u64) {
-        let kept = self.ice.entry(key).or_insert((was, until));
-        kept.1 = kept.1.max(until);
+    /// already keeps what it was, lasting the longer. Ice no spell made is
+    /// left alone. Whether anything changed.
+    pub(crate) fn freeze(&mut self, key: PlantKey, was: Cell, until: u64) -> bool {
+        match self.ice.get_mut(&key) {
+            Some((_, thaws)) => {
+                let longer = until > *thaws;
+                *thaws = until.max(*thaws);
+                longer
+            }
+            None if was == Cell::Ice => false,
+            None => {
+                self.ice.insert(key, (was, until));
+                true
+            }
+        }
     }
 
     /// Fog `density` thick over the cell at `key` until `until`; the same
@@ -58,14 +71,39 @@ fn thickest(clouds: &[(FogDensity, u64)], tick: u64) -> FogDensity {
         .unwrap_or(0)
 }
 
-/// Sets every player's level's ice and spell fog as they are now, then forgets
-/// those over.
+/// Sets the ice and spell fog on every copy of a level mobs go by, whether a
+/// player is there or not.
+fn mark_for_mobs(world: &mut ServerWorld, tick: u64) {
+    let mut ices = Vec::new();
+    for (&key, &(was, until)) in &world.spell_marks.ice {
+        let wanted = if until > tick { Cell::Ice } else { was };
+        let copies = world.on_levels(key).into_iter();
+        ices.extend(copies.map(|(place, cell)| (place, cell, (was, wanted))));
+    }
+    for (place, cell, cells) in ices {
+        world.populations.set_frozen(place, cell, cells, tick);
+    }
+    let mut fogs = Vec::new();
+    for (&key, clouds) in &world.spell_marks.fog {
+        let density = thickest(clouds, tick);
+        let copies = world.on_levels(key).into_iter();
+        fogs.extend(copies.map(|(place, cell)| (place, cell, density)));
+    }
+    for (place, cell, density) in fogs {
+        world.populations.set_spell_fog(place, cell, density);
+    }
+}
+
+/// Sets every player's level's ice and spell fog as they are now, and its
+/// mobs' too, then forgets those over.
 pub(crate) fn sync_spell_marks(clients: &mut [Client], world: &mut ServerWorld) {
-    let (marks, populations) = (&world.spell_marks, &mut world.populations);
+    let marks = &world.spell_marks;
     if marks.ice.is_empty() && marks.fog.is_empty() {
         return;
     }
     let tick = world.action_clock.ticks();
+    mark_for_mobs(world, tick);
+    let marks = &world.spell_marks;
     for client in clients.iter_mut() {
         let Some(visit) = &mut client.visit else {
             continue;
@@ -88,8 +126,6 @@ pub(crate) fn sync_spell_marks(clients: &mut [Client], world: &mut ServerWorld) 
                 continue;
             };
             let wanted = thickest(clouds, tick);
-            // Its mobs see by their own copy of the level.
-            populations.set_spell_fog(visit.population(), (x, y), wanted);
             if visit.cells().spell_fog_at(x, y) != wanted {
                 visit.level.level.set_spell_fog(x, y, wanted);
                 changed_at(visit, x, y);

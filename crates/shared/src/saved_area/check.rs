@@ -22,6 +22,10 @@ impl SavedArea {
             faults.push(AreaError::area("it has no levels"));
         }
         for (index, saved) in self.levels.iter().enumerate() {
+            if let Err(fault) = saved.check_size(index) {
+                faults.push(fault);
+                continue;
+            }
             match saved.site_level(index) {
                 Ok(site_level) => self.check_level(index, saved, &site_level, &mut faults),
                 Err(fault) => faults.push(fault),
@@ -43,7 +47,8 @@ impl SavedArea {
         let place = Place { index, saved };
         for (room, runs) in &saved.rooms {
             for &(x, y, length) in runs {
-                if length < 1 || !place.contains(x, y) || !place.contains(x + length - 1, y) {
+                let last = x.saturating_add(length.saturating_sub(1));
+                if length < 1 || !place.contains(x, y) || !place.contains(last, y) {
                     faults.push(place.fault(x, y, format!("room {room}'s run goes off the level")));
                 }
             }

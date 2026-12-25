@@ -68,9 +68,8 @@ pub(in crate::connections) fn land_shot(
     let me = client.entity_id();
     if target != me
         && let Some(at) = client.mob_in_sight(world, target)
-        && !client.face_spot(at.at)
     {
-        return false;
+        client.face_spot(at.at);
     }
     let shown_target = (target != me).then_some(target);
     let ready = ready(client).filter(|ready| ready.held == with);

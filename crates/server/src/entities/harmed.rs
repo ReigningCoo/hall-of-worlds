@@ -112,7 +112,7 @@ pub(crate) fn harm_mob(
         return None;
     }
     let companion = one.companion().is_some();
-    let guard = one.is_guard();
+    let (guard, kept) = (one.is_guard(), one.is_kept());
     let limits = one.limits();
     one.vitals.hurt(harm, limits, tick, 0);
     if harm != Points::ZERO {
@@ -189,11 +189,12 @@ pub(crate) fn harm_mob(
         super::hunt::feast(&mut population.mobs, (mob, lay), by.id, tick, due);
     }
     // A companion is kept with its owner's character, not the site, and what
-    // a dark gate's guards remember isn't kept.
-    if !companion && !guard {
+    // its site doesn't keep (`Mob::is_kept`: a quest's extra, a split-off half,
+    // a dark gate's guard) leaves nothing there either.
+    if !companion && kept {
         record_of(world, kept_with, keep).memory = memory;
     }
-    for one in rallied.into_iter().filter(|_| !guard) {
+    for one in rallied {
         record_of(world, one.kept_with, one.keep).memory = one.memory;
     }
     if dead && !companion {
@@ -223,9 +224,17 @@ fn split_in_two(
     (limits, tick): (shared::vitals::Limits, u64),
 ) -> Option<u16> {
     let population = world.populations.0.get_mut(&place)?;
-    super::split::split(population, mob, half, tick);
+    let other = super::split::split(population, mob, half, tick);
     let one = population.mobs.iter().find(|one| one.id == mob)?;
     let left = health_left(&one.vitals, limits, tick);
+    // Off its own level, the new half has gone from there too.
+    let home = (place.0, one.home_level);
+    if other.is_some()
+        && !one.way_back.is_empty()
+        && let Some(home) = world.populations.0.get_mut(&home)
+    {
+        home.away += 1;
+    }
     if let Some(told) = (world.harmed.iter_mut()).rfind(|harm| harm.id == mob) {
         told.left = left;
     }

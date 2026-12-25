@@ -2,11 +2,11 @@
 //! order one under another as tools, each as often as it was added
 //! (`EntryNode`); ">" between; a last box for a new step (`EndNode`). A step
 //! outlined red is wrong where it is (a first step of effects is, with
-//! filters on); one a dragged where or effect would join is outlined green;
+//! filters on, and a Touch, Missile or Beam with Self); one a dragged where or effect would join is outlined green;
 //! the gold mark is where a dragged piece or step would go.
 
 use bevy::prelude::*;
-use shared::spell::{Filters, Step};
+use shared::spell::{Filters, Step, misses_self};
 
 use shared::lang::Lang;
 use shared::skill::Skills;
@@ -34,11 +34,14 @@ pub(super) struct EndNode;
 const STEP_BACKGROUND: Color = Color::srgba(1.0, 1.0, 1.0, 0.18);
 
 /// Whether the step at `at` is wrong where it is: a where not unlocked or
-/// with nothing after it, or (first) filters with no where to filter.
+/// with nothing after it, or (first) filters with no where to filter, or Self
+/// on a where that never hits its caster.
 pub(super) fn step_wrong(steps: &[Step], at: usize, (unlocked, filters): (usize, Filters)) -> bool {
     match &steps[at] {
         Step::Where(step) => {
-            step.parts().any(|part| part.place as usize >= unlocked) || at + 1 == steps.len()
+            step.parts().any(|part| part.place as usize >= unlocked)
+                || at + 1 == steps.len()
+                || (at == 0 && filters.caster && misses_self(step.place))
         }
         Step::Effects(step) => step.effects.is_empty() || (at == 0 && filters.any()),
     }

@@ -46,6 +46,7 @@ fn making<'a>(
         potion: None,
         heat: true,
         bench: false,
+        wearer: CreatureKind::Human,
     }
 }
 
@@ -62,9 +63,9 @@ fn made_at(making: &Making, quality: Quality, id: Id) -> (Item, TailorUses) {
     let uses = uses(making, &product, id, &skills).unwrap();
     let history = plan_making(making, &skills).history;
     let mut ids = stand_ins();
-    let human = CreatureKind::Human;
+    let wearer = making.wearer;
     let item = make(
-        making, &product, &uses, history, quality, human, id, None, &mut ids,
+        making, &product, &uses, history, quality, wearer, id, None, &mut ids,
     )
     .unwrap();
     (item, uses)
@@ -481,4 +482,26 @@ fn a_finer_garment_is_cut_as_its_cloth_was_weighed() {
             assert_eq!((uses.gold, gold_grams(&fine)), (0, 0));
         }
     }
+}
+
+#[test]
+fn cloth_is_weighed_for_the_size_of_who_wears_it() {
+    let tunic = draft(ItemKind::Tunic);
+    let wool = cloth(Material::Wool, 20_000, Textile::default());
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let pieces = [&wool];
+    let kept = |wearer| {
+        let making = Making {
+            wearer,
+            ..making(&tunic, &row, &pieces, Some(&thread))
+        };
+        let (item, uses) = made(&making);
+        let taken = uses.cloth[0].taken() - uses.offcuts;
+        assert_eq!(taken, item.own_weight(), "{wearer:?}");
+        taken
+    };
+    let human = kept(CreatureKind::Human);
+    assert!(kept(CreatureKind::Minotaur) > human);
+    assert!(kept(CreatureKind::Halfling) < human);
 }

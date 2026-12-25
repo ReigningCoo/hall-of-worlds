@@ -17,7 +17,7 @@ Fog as a game rule (fog plan PR 2, `docs/context/design/worlds.md`): how thick f
 
 ## Used by
 
-- `dungeon`: `clear_line` (so `line_is_clear`, `spots_are_clear` and `Sight`; `Sight::add_light` for light), `Level`'s fog.
+- `dungeon`: `clear_line` (so `line_is_clear`, `spots_are_clear` and `Sight`; `Sight::add_light` for light, `walls_are_clear` for what flies), `Level`'s fog.
 - `noise`: `muffled` takes `muffle`'s share for the fog crossed.
 - `protocol`: `SpellNews::Clouds`'s `density`.
 - server: `sites/spell_marks.rs` (steam and the Fog spell as spell fog, each cloud kept with its own end, the thickest still there counting, also on mobs' copy of the level), `connections/cast/place.rs`, `sites/weather.rs` (outdoor fog and snow).
