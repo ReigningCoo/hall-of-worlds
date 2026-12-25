@@ -11,6 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use super::clock::{ActionClock, Repeating, ServerClock};
+use super::dark_gates::GateStore;
 use super::server_world::{ServerWorld, Shared};
 use super::storage::{SAVE_FORMAT, ServerSave, Storage};
 
@@ -43,7 +44,7 @@ pub struct ServerWorlds {
 
 impl ServerWorlds {
     /// The server's clocks as saved, and its home world, saved in `storage`
-    /// (or new), every world with these herbs. An error if either can't be read.
+    /// (or new), every world with these herbs. An error if any of it can't be read.
     pub(crate) fn start(
         home: WorldSeed,
         storage: Storage,
@@ -59,10 +60,9 @@ impl ServerWorlds {
                 false,
             ),
         };
-        let shared = Shared {
-            herbs: std::sync::Arc::new(herbs),
-            ..Shared::new(seconds, ticks)
-        };
+        let mut shared = Shared::new(seconds, ticks);
+        shared.herbs = Arc::new(herbs);
+        shared.dark_gates = GateStore::load(&storage, shared.action_clock.clone())?;
         let world = ServerWorld::open_in(home, storage.clone(), &shared)?;
         let mut worlds = Self::with_home(world);
         worlds.storage = storage;

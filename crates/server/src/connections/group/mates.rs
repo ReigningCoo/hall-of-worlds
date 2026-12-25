@@ -10,6 +10,7 @@ use crate::connections::Client;
 pub(super) fn note_mates(clients: &mut [Client], groups: &Groups) {
     for client in clients.iter_mut() {
         client.group.mates.clear();
+        client.group.held_back = false;
     }
     for group in groups.all.values() {
         for seat in &group.seats {
@@ -19,6 +20,7 @@ pub(super) fn note_mates(clients: &mut [Client], groups: &Groups) {
             let others = group.seats.iter().map(|other| other.id);
             let mates = others.filter(|&other| other != seat.id).collect();
             clients[j].group.mates = mates;
+            clients[j].group.held_back = group.seats.iter().any(|seat| !seat.won);
         }
     }
 }
@@ -32,6 +34,12 @@ impl Client {
     /// The other members of this client's group (none outside one).
     pub(crate) fn mates(&self) -> &[Id] {
         &self.group.mates
+    }
+
+    /// Whether anyone in this client's group, logged out or not, hasn't
+    /// finished the main story (never outside one).
+    pub(crate) fn held_back(&self) -> bool {
+        self.group.held_back
     }
 
     /// Notes `mates` as this client's group mates, for tests elsewhere.

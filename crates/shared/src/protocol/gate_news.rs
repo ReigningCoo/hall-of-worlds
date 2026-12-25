@@ -1,0 +1,39 @@
+//! What a client is told of dark gates (endgame): only of broken gates near
+//! enough to be drawn, and what its own character has learnt. Never which
+//! gate goes dark next.
+
+use serde::{Deserialize, Serialize};
+
+use crate::dark_gate::GateState;
+use crate::rune::KnownRunes;
+
+/// `ServerMessage::Gates`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum GateNews {
+    /// Every broken gate near the player, in place of any told before: every
+    /// other gate is whole. Soon after `Welcome`, and whenever these change.
+    Near(Vec<BrokenGate>),
+    /// The runes the character knows and whether they have won: after
+    /// `Welcome`, and when either changes. `learnt` is a rune just learnt, by
+    /// crossing back through a gate as it recovered.
+    Own {
+        runes: KnownRunes,
+        won: bool,
+        learnt: Option<u8>,
+    },
+    /// The gate the player tried to go through is dark: they haven't moved.
+    Dark,
+}
+
+/// A gate that is dark or recovering.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BrokenGate {
+    /// The Hall gate it is, or leads to (`hall::GatePlace::number`).
+    pub place: u32,
+    /// Never `Working`.
+    pub state: GateState,
+    /// Whether this player can go through it: always while it recovers, and
+    /// a dark one if their whole group has won, though it still looks broken
+    /// (owner).
+    pub open: bool,
+}

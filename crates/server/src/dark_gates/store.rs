@@ -1,0 +1,95 @@
+//! Every planet's gates on this server, as they are now.
+
+use std::sync::{Arc, Mutex, MutexGuard};
+
+use shared::dark_gate::{DarkGates, GateState, PlanetGates, Relit};
+use shared::hall::GateAddress;
+use shared::rng::Seed;
+
+use super::secret::server_seed;
+use crate::clock::ActionClock;
+use crate::storage::{GatesSave, Storage};
+
+/// Which gates are broken. Cloning it gives another handle on the same store,
+/// which every world has (`Arc` shares one value, `Mutex` lets them change it).
+#[derive(Clone)]
+pub(crate) struct GateStore(Arc<Inner>);
+
+struct Inner {
+    gates: DarkGates,
+    clock: ActionClock,
+    storage: Storage,
+    kept: Mutex<GatesSave>,
+}
+
+impl GateStore {
+    /// The server's, as saved in `storage`, going by `clock`.
+    pub fn load(storage: &Storage, clock: ActionClock) -> Result<Self, String> {
+        let kept = storage.load_relit()?;
+        Ok(Self::new(
+            server_seed(storage)?,
+            clock,
+            storage.clone(),
+            kept,
+        ))
+    }
+
+    /// One that is never saved, with the seed tests go by.
+    pub fn unsaved(clock: ActionClock) -> Self {
+        Self::new(Seed::new(0), clock, Storage::none(), GatesSave::default())
+    }
+
+    fn new(seed: Seed, clock: ActionClock, storage: Storage, kept: GatesSave) -> Self {
+        Self(Arc::new(Inner {
+            gates: DarkGates::new(seed),
+            clock,
+            storage,
+            kept: Mutex::new(kept),
+        }))
+    }
+
+    fn kept(&self) -> MutexGuard<'_, GatesSave> {
+        self.0.kept.lock().expect("never poisoned")
+    }
+
+    /// The time gates go by: action time, and what dev tools have skipped.
+    fn now(&self, kept: &GatesSave) -> u64 {
+        self.0.clock.ticks().saturating_add(kept.skipped)
+    }
+
+    /// How the gates of the planet of this seed (`GateAddress::seed`) are.
+    pub fn on_planet(&self, planet: u32) -> PlanetGates {
+        let kept = self.kept();
+        let relit = kept.relit.get(&planet).copied();
+        self.0.gates.on_planet(planet, relit, self.now(&kept))
+    }
+
+    pub fn state(&self, gate: GateAddress) -> GateState {
+        self.on_planet(gate.seed()).state(gate.entrance())
+    }
+
+    /// The last time a gate of this planet was relit, if ever.
+    pub fn last_relit(&self, planet: u32) -> Option<Relit> {
+        self.kept().relit.get(&planet).copied()
+    }
+
+    /// Relights a gate for everyone, saved at once. Whether it was dark.
+    pub fn relight(&self, gate: GateAddress) -> bool {
+        let mut kept = self.kept();
+        let last = kept.relit.get(&gate.seed()).copied();
+        let now = self.now(&kept);
+        let Some(relit) = self.0.gates.relight(gate, last, now) else {
+            return false;
+        };
+        kept.relit.insert(gate.seed(), relit);
+        self.0.storage.save_relit(&kept);
+        true
+    }
+
+    /// Developer tools: every gate is as it would be this many ticks later.
+    pub fn skip(&self, ticks: u32) {
+        let mut kept = self.kept();
+        kept.skipped = kept.skipped.saturating_add(ticks.into());
+        self.0.storage.save_relit(&kept);
+    }
+}

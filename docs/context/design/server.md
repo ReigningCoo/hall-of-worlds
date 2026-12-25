@@ -115,7 +115,7 @@ A provider that is set up wrongly or can't be reached at start is left out, with
 Every account has **one role** (owner). Built in: Owner, Admin, Developer, Moderator, Player, Moderated, Banned and Guest. A server can add its own.
 
 - **Roles are rows of permissions, not a ladder,** because Developer and Moderator mustn't overlap. Someone needing two hats gets a role made for them.
-- **Each debug tool is a permission of its own** (owner, for security). World Time and Freeze Mobs are for Owners and Admins. `HOW_DEBUG_TOOLS` gives everyone connected the rest, so it is only for private test servers.
+- **Each debug tool is a permission of its own** (owner, for security). World Time, Freeze Mobs and the dark gates' tools are for Owners and Admins. `HOW_DEBUG_TOOLS` gives everyone connected the rest, so it is only for private test servers.
 - **A role lists the roles it may give,** and its holder may act only on accounts holding one of those, never on their own.
 - **Banned and Moderated are roles,** so sanctions go through the same rules and the same audit log. They may be given for a time.
 - **Staff show a mark by their name,** or can be shown as another role that theirs allows, kept with each character.

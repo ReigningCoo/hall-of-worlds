@@ -34,6 +34,7 @@ impl DebugAction {
             // Knowing herbs is learning, as skills are.
             Self::LearnSkills | Self::Herbs => DebugTool::LearnSkills,
             Self::Alignment => DebugTool::Alignment,
+            Self::HasWon => DebugTool::HasWon,
             Self::CreateMob => DebugTool::CreateMob,
             Self::ExamineMob => DebugTool::ExamineMob,
             Self::FreezeMobs => DebugTool::FreezeMobs,
@@ -53,6 +54,7 @@ impl DebugAction {
             Self::WorldTime => DebugTool::WorldTime,
             Self::LightningStrikeHere => DebugTool::LightningStrikeHere,
             Self::FogHere => DebugTool::FogHere,
+            Self::RelightDarkGate | Self::GatesHourOn | Self::GatesDayOn => DebugTool::DarkGates,
             Self::GeneratePoi => DebugTool::GeneratePoi,
             // Saved Areas go with Dev Area.
             Self::DevArea | Self::RegenerateDevArea | Self::SaveArea => DebugTool::DevArea,

@@ -384,6 +384,7 @@ fn gates_from_before_the_eighths_are_forgotten() {
         inn_tiers: Default::default(),
         tutorial: Default::default(),
         companions: Vec::new(),
+        endgame: Default::default(),
     };
     let text = ron::to_string(&save).unwrap();
     let old = text.replace(",hall_gates:", ",gates:");
@@ -410,6 +411,7 @@ fn a_save_from_before_gates_playtime_and_the_action_bar_still_loads() {
         inn_tiers: Default::default(),
         tutorial: Default::default(),
         companions: Vec::new(),
+        endgame: Default::default(),
     };
     let text = ron::to_string(&save).unwrap();
     // Gates, playtime, the action bar and difficulty are the last fields: a

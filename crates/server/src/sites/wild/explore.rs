@@ -3,6 +3,7 @@
 
 use bevy::prelude::*;
 use shared::dungeon::{Cell, Level, Sight};
+use shared::hall::GateAddress;
 use shared::protocol::{LevelInfo, LevelKind, ServerMessage, WORLD_MAP_PRELOAD, WORLD_MAP_SIGHT};
 use shared::site::{BuildingLook, FieldLook};
 use shared::spot::{CELL_SPAN, Spot};
@@ -140,8 +141,14 @@ pub(crate) fn follow(client: &mut Client, world: &mut ServerWorld) -> bool {
     let wild = &world.wilderness.wild;
     client.character.world_position = wild.point_of(x, y);
     let same_block = wild.block_of(x, y) == centre;
-    if visit.level.level.cell(x, y) == Cell::WorldGate {
-        return through_gate(client, world, (x, y));
+    let on_gate = visit.level.level.cell(x, y) == Cell::WorldGate;
+    let gate = on_gate.then(|| gate_on(world, (x, y))).flatten();
+    let dark = gate.filter(|&gate| !client.can_cross(&world.dark_gates, gate));
+    if !client.stands_in_dark(dark) {
+        return false;
+    }
+    if on_gate && dark.is_none() {
+        return through_gate(client, world, gate);
     }
     if !tell_poi(client, world) || !found_by_standing(client) {
         return false;
@@ -195,21 +202,26 @@ pub(crate) fn follow(client: &mut Client, world: &mut ServerWorld) -> bool {
 
 /// The player has stepped onto a World Gate's cell: through it into the Hall
 /// of Worlds, as from the world map (coming back arrives on the world map).
-/// A gate leading nowhere (a world that isn't one of the Hall's) does nothing.
-fn through_gate(client: &mut Client, world: &mut ServerWorld, (x, y): (i64, i64)) -> bool {
-    let wild = &world.wilderness.wild;
-    let at = (wild.wrap(x), y);
-    let gates = gates_of(wild, &world.pois);
-    let Some(gate) = gates.iter().find(|gate| gate.cell == at) else {
+/// A gate leading nowhere (`None`) does nothing.
+fn through_gate(client: &mut Client, world: &mut ServerWorld, gate: Option<GateAddress>) -> bool {
+    let Some(gate) = gate else {
         return true;
     };
-    if world.gate(gate.entrance).is_none() {
-        return true;
-    }
     super::super::leave(client, world);
     client.visit = None;
     client.unsaved = true;
-    crate::gates::enter_gate(client, world, gate.entrance)
+    crate::gates::enter_gate(client, world, gate.entrance())
+}
+
+/// The World Gate whose cell this is, if it leads anywhere (none does in a
+/// world that isn't one of the Hall's).
+fn gate_on(world: &ServerWorld, (x, y): (i64, i64)) -> Option<GateAddress> {
+    let wild = &world.wilderness.wild;
+    let at = (wild.wrap(x), y);
+    let gates = gates_of(wild, &world.pois);
+    let gate = gates.iter().find(|gate| gate.cell == at)?;
+    world.gate(gate.entrance)?;
+    GateAddress::for_world(world.seed, gate.entrance)
 }
 
 /// The window's towns' buildings, who keeps their shops, farms' fields and

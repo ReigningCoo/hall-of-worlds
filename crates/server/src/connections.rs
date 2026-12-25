@@ -8,9 +8,8 @@ use shared::{poi::ChunkPos, wear::WornLook, world::WorldId};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use crate::accounts::{AccountId, Accounts};
-use crate::ground::GroundTold;
-use crate::sites::Visit;
 use crate::storage::CharacterWorldSave;
+use crate::{ground::GroundTold, sites::Visit};
 
 mod acted;
 mod action;
@@ -138,8 +137,8 @@ pub(super) use roads::send_roads;
 #[cfg(feature = "debug-api")]
 pub(super) use systems::save_all;
 pub(super) use systems::{
-    follow_quests, run_mobs, save_changes, save_due, share_doors, sync_entities, sync_ground,
-    tell_the_time,
+    follow_quests, for_each_world, run_mobs, save_changes, save_due, share_doors, sync_entities,
+    sync_ground, tell_the_time,
 };
 pub(crate) use trade::{hand_to_receive_box, trade_opened};
 pub(super) use welcome::made_for;
@@ -274,7 +273,7 @@ pub struct Client {
     /// Every poi shown, known or not: where all are known (`ServerOptions::all_pois_known`), or by dev tools.
     pub(crate) reveal_pois: bool,
     /// Maps the player has been put on since `Welcome` (`Step`); the last step dealt with this tick.
-    map: u32,
+    pub(crate) map: u32,
     last_step: Option<u32>,
     /// The last step dealt with on this map, for Air's `Position` (0: none).
     steps_done: u32,
@@ -294,8 +293,9 @@ pub struct Client {
     pub(crate) busy: Vec<(shared::protocol::Busy, u32)>,
     /// Where and in which world it was last looked at for quests.
     pub(crate) quest_seen: crate::quests::Seen,
-    /// Its character's companions (`crate::companions`).
+    /// Its character's companions (`crate::companions`), and its endgame (`crate::dark_gates`).
     pub(crate) companions: crate::companions::Companions,
+    pub(crate) endgame: crate::dark_gates::Endgame,
 }
 
 #[cfg(test)]

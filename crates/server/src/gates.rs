@@ -6,7 +6,6 @@
 use bevy::prelude::*;
 use shared::hall::{GateAddress, GatePlace};
 use shared::protocol::{ENTER_REACH, GateInfo};
-use shared::world::WorldSeed;
 
 use crate::connections::Client;
 use crate::{ServerWorld, hall};
@@ -42,7 +41,7 @@ impl ServerWorld {
 
 /// Through World Gate `entrance` of the player's world, if they are on the
 /// world map within `ENTER_REACH` of it: into the Hall, before the gate it
-/// leads to. `false` if the client has gone.
+/// leads to, unless it is dark for them. `false` if the client has gone.
 pub(crate) fn enter_gate(client: &mut Client, world: &mut ServerWorld, entrance: u8) -> bool {
     let Some(gate) = world.gate(entrance) else {
         warn!("A client tried to go through World Gate {entrance}, which isn't there");
@@ -56,17 +55,11 @@ pub(crate) fn enter_gate(client: &mut Client, world: &mut ServerWorld, entrance:
         warn!("A client tried to go through World Gate {entrance} from elsewhere");
         return true;
     }
-    client.went_through(gate.place)
-        && hall::enter(
-            client,
-            world,
-            shared::spot::Spot::middle_of(GatePlace::from_number(gate.place).front()),
-        )
-}
-
-/// Where the gate whose floor is at `at` in the Hall leads: the planet's seed
-/// and which of its World Gates. `None` if no gate stands there.
-pub(crate) fn hall_gate_leads(at: (i64, i64)) -> Option<(WorldSeed, u8)> {
-    let address = GatePlace::at(at.0, at.1)?.address();
-    Some((WorldSeed::new(address.seed().into()), address.entrance()))
+    let place = GatePlace::from_number(gate.place);
+    if !client.can_cross(&world.dark_gates, place.address()) {
+        return client.told_dark();
+    }
+    client.learn_from(&world.dark_gates, place.address())
+        && client.went_through(gate.place)
+        && hall::enter(client, world, shared::spot::Spot::middle_of(place.front()))
 }

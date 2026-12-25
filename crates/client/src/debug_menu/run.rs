@@ -2,7 +2,8 @@
 //! tools were on.
 
 use bevy::prelude::*;
-use shared::protocol::{ClientMessage, DevMobTool, ServerMessage};
+use shared::dark_gate::{RECOVERY_TICKS, RESPITE_TICKS};
+use shared::protocol::{ClientMessage, DevGates, DevMobTool, ServerMessage};
 
 use super::{DebugAction, DebugMenu, OpenPanels};
 use crate::common::{
@@ -53,6 +54,7 @@ pub(super) fn run_actions(
     mut god: ResMut<GodMode>,
     mut truesight: ResMut<Truesight>,
     mut freeze: ResMut<FreezeMobs>,
+    endgame: Res<crate::common::OwnEndgame>,
     mut mode: ResMut<ClickMode>,
     mut info: ResMut<DebugInfo>,
     mut open: ResMut<OpenPanels>,
@@ -144,6 +146,20 @@ pub(super) fn run_actions(
             }
             DebugAction::FogHere => {
                 to_server.write(ToServer(ClientMessage::DevFog));
+            }
+            DebugAction::RelightDarkGate => {
+                to_server.write(ToServer(ClientMessage::DevGates(DevGates::Relight)));
+            }
+            DebugAction::GatesHourOn | DebugAction::GatesDayOn => {
+                let ticks = match action {
+                    DebugAction::GatesHourOn => RECOVERY_TICKS,
+                    _ => RESPITE_TICKS,
+                } as u32;
+                to_server.write(ToServer(ClientMessage::DevGates(DevGates::Skip { ticks })));
+            }
+            DebugAction::HasWon => {
+                let won = DevGates::Won(!endgame.won);
+                to_server.write(ToServer(ClientMessage::DevGates(won)));
             }
             DebugAction::WorldTime | DebugAction::SunsAndMoons => {
                 open.toggle(action, &mut commands, &mut dom, &nodes);

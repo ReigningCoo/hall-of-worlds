@@ -313,3 +313,25 @@ fn members_are_noted_as_each_others_mates() {
     assert!(!room.clients[0].in_group_with(b));
     assert!(!room.clients[1].in_group_with(a));
 }
+
+#[test]
+fn a_group_is_held_back_by_anyone_who_hasnt_won_even_logged_out() {
+    let mut room = Room::new(6);
+    room.clients[0].endgame.saved.won = true;
+    room.join(0, 1);
+    room.tick();
+    assert!(room.clients[0].held_back() && room.clients[1].held_back());
+    assert!(!room.clients[0].past_dark_gates());
+    // The mate wins: every gate works for both.
+    room.clients[1].endgame.saved.won = true;
+    room.tick();
+    assert!(room.clients[0].past_dark_gates() && room.clients[1].past_dark_gates());
+    // Not any more, and nothing better for their logging out.
+    room.clients[1].endgame.saved.won = false;
+    room.tick();
+    room.clients[1].phase = Phase::Greeting;
+    room.invite(0, NAMES[2]);
+    assert!(!room.clients[0].past_dark_gates());
+    // Outside any group nobody is held back.
+    assert!(!room.clients[3].held_back());
+}

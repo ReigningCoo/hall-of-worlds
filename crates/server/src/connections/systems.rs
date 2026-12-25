@@ -13,7 +13,7 @@ use crate::{ServerWorld, ServerWorlds};
 /// Calls `each` with every open world and the clients in it (none for a world
 /// nobody is in, which still has to settle its mobs). Clients are put in order
 /// of their worlds for it, keeping their order within each.
-pub(super) fn for_each_world(
+pub(crate) fn for_each_world(
     clients: &mut [Client],
     worlds: &mut ServerWorlds,
     mut each: impl FnMut(&mut [Client], &mut ServerWorld),

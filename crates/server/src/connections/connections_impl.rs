@@ -60,8 +60,7 @@ impl Connections {
         self.clients.retain(|client| !client.gone);
     }
 
-    /// Everyone connected, to change in tests and from the debug API.
-    #[cfg(any(test, feature = "debug-api"))]
+    /// Everyone connected, to change.
     pub(crate) fn clients_mut(&mut self) -> &mut [Client] {
         &mut self.clients
     }

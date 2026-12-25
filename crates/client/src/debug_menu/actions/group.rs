@@ -60,7 +60,8 @@ impl DebugAction {
             | Self::Vitals
             | Self::LearnSkills
             | Self::Herbs
-            | Self::Alignment => Group::Character,
+            | Self::Alignment
+            | Self::HasWon => Group::Character,
             Self::CreateMob | Self::ExamineMob | Self::FreezeMobs | Self::DetectMobs => Group::Mobs,
             Self::RevealMap
             | Self::ForgetMap
@@ -77,6 +78,9 @@ impl DebugAction {
             Self::WorldTime
             | Self::LightningStrikeHere
             | Self::FogHere
+            | Self::RelightDarkGate
+            | Self::GatesHourOn
+            | Self::GatesDayOn
             | Self::GeneratePoi
             | Self::DevArea
             | Self::RegenerateDevArea

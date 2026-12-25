@@ -195,8 +195,7 @@ pub enum ClientMessage {
     DevGoToWorld { seed: Option<u64>, gate: Option<u8> },
     /// Developer tools: show every poi, known or not (embedded server only).
     DevRevealPois,
-    /// Developer tools: the character knows the whole of the level they are on,
-    /// answered as if arriving there again. Not in towns, known already.
+    /// Developer tools: the character knows all of the level they are on, as if arriving again. Not in towns.
     DevRevealMap,
     /// Developer tools: the character forgets the level they are on (not in towns), answered as if
     /// arriving there anew; or on the world map, all of it (`ForgetWorldMap`, what is in sight).
@@ -205,8 +204,7 @@ pub enum ClientMessage {
     /// the world map every site's, so they are made anew with their generators' current versions.
     /// Anyone else in a forgotten site is put out at its poi (`OnWorldMap`). Towns too.
     DevForgetMapOnServer,
-    /// Developer tools: make a site of this kind, seed and ruin (0 to 5) as if new, and go
-    /// into it where the player stands on the world map, without adding it to the map.
+    /// Developer tools: make a site of this kind, seed and ruin (0 to 5) as if new, not on the map, and go in.
     DevGenerateSite { kind: PoiKind, seed: u64, ruin: u8 },
     /// Developer tools: make a Dev Area as if new and go into it; its way out leads back.
     DevGenerateArea(DevArea),
@@ -224,6 +222,8 @@ pub enum ClientMessage {
     DevFurniture(DevFurniture),
     /// Developer tools: traps on the player's level (`DevTraps`).
     DevTraps(super::DevTraps),
+    /// Developer tools: dark gates and the character's endgame (`DevGates`).
+    DevGates(super::DevGates),
     /// Developer tools: go to a debug report's place (Load in Debug Info).
     DevGoToPlace(super::DevGoToPlace),
     /// Change the action bar (`ability::BarChange`): answered with `ActionBar`, made or refused.

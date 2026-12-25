@@ -33,6 +33,8 @@ pub(super) struct Seat {
     pub(super) name: String,
     pub(super) look: EntityLook,
     pub(super) online: bool,
+    /// Whether they have finished the main story, as last seen online.
+    pub(super) won: bool,
     /// Their effects as the others were last told (`None`: not yet).
     pub(super) effects_told: Option<Vec<Effect>>,
     /// The others are to be told their Health and Mana (and they the

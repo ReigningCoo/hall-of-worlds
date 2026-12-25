@@ -10,6 +10,7 @@ fn facts() -> Facts {
         view: GameView::WorldMap,
         detecting: false,
         god_mode: false,
+        has_won: false,
         truesight: false,
         freezing: false,
         teleporting: false,

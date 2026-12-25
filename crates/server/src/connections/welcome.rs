@@ -109,6 +109,7 @@ pub(super) fn welcome(
                 world.storage.load_tutorial(id)?,
                 world.storage.load_companions(id)?,
                 world.storage.load_inn_tiers(id)?,
+                world.storage.load_endgame(id)?,
             );
             Ok((
                 character,
@@ -133,6 +134,7 @@ pub(super) fn welcome(
             client.inn.tutorial = crate::quests::TutorialState::loaded(room.2);
             client.companions = crate::companions::Companions::loaded(room.3);
             client.inn.tiers = room.4;
+            client.endgame = crate::dark_gates::Endgame::loaded(room.5);
             client.show_saved(shown);
             client.decide_difficulty(difficulty, options.difficulties);
             (client.character, client.other_worlds) = character;
@@ -236,6 +238,7 @@ pub(super) fn send_welcome(
         && client.send_vitals(world.action_clock.ticks())
         && client.send_action_bar()
         && client.send_visited_gates()
+        && client.send_endgame()
         && client.send_inventory()
         && super::trade::told_on_joining(client)
         && client.send_difficulty(options.difficulties)

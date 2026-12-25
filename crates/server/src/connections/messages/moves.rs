@@ -49,7 +49,7 @@ pub(super) fn move_taken(client: &mut Client, world: &mut ServerWorld, to: Spot)
         let gait = Gait::of(&client.sheet.skills);
         let squeeze = hall::landing(from, to, gait, client.size())
             .map_or(1000, |landing| landing.squeeze_per_mille());
-        if !hall::moved(client, to) {
+        if !hall::moved(client, world, to) {
             return (true, 0);
         }
         let cost = u64::from(site_move_cost(from, to)) * u64::from(squeeze) / 1000;

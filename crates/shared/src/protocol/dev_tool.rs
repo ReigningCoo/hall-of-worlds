@@ -1,6 +1,8 @@
 //! Which client messages are developer tools, and which tool each needs.
 
-use super::{BenchAsk, ClientMessage, DevAlignment, DevMobTool, DevSkills, DevTraps, DoorAsk};
+use super::{
+    BenchAsk, ClientMessage, DevAlignment, DevGates, DevMobTool, DevSkills, DevTraps, DoorAsk,
+};
 use crate::role::DebugTool;
 
 impl ClientMessage {
@@ -43,6 +45,8 @@ impl ClientMessage {
             // Show Puzzle Parts goes with Show All Traps.
             Self::DevTraps(DevTraps::ShowAll | DevTraps::ShowParts) => DebugTool::ShowAllTraps,
             Self::DevTraps(DevTraps::SetHere { .. }) => DebugTool::SetTrapHere,
+            Self::DevGates(DevGates::Relight | DevGates::Skip { .. }) => DebugTool::DarkGates,
+            Self::DevGates(DevGates::Won(_)) => DebugTool::HasWon,
             Self::DevBackToStart
             | Self::DevEnterSite { .. }
             | Self::DevRevealPois

@@ -4,6 +4,7 @@
 //! feature modules belong here. See `docs/context/client/common.md`.
 
 mod acting;
+mod broken_gates;
 pub(crate) mod browser;
 mod characters;
 pub mod controls;
@@ -105,6 +106,7 @@ pub use audio::{AudioPrefs, SoundChannel, SoundCue, SoundHeard, SoundMarkers, So
 pub use bench_ghost::{BenchGhost, PlacingGhost};
 pub use benches::{BenchHere, Benches};
 pub use bonus_words::{amount_of, bonus_line, does_words, effect_lines, stat_words, written};
+pub use broken_gates::{BrokenGates, OwnEndgame};
 #[cfg(target_os = "ios")]
 pub use browser::open_waiting_pages;
 pub use browser::{open_in_browser, open_login_page};
