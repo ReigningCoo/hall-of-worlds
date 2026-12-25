@@ -1,4 +1,4 @@
-//! A new character's first sheet, clothes and kit, and welcoming a character into the world.
+//! A new character's first sheet, and welcoming a character into the world.
 
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
@@ -8,6 +8,8 @@ use shared::item_form::{ItemOrder, make_item};
 use shared::protocol::ServerMessage;
 use shared::role::Permission;
 use shared::sheet::{Appearance, Build, Sheet};
+
+mod first_clothes;
 
 use super::playtime::Activity;
 use super::{Client, Phase};
@@ -61,26 +63,6 @@ pub(super) fn start_sheet(
             }
         }
         None => Sheet::new(inventory.creature),
-    }
-}
-
-/// A new character's clothes.
-pub(super) fn give_first_clothes(inventory: &mut Inventory, made_at: MadeAt) {
-    if std::mem::replace(&mut inventory.outfitted, true) {
-        return;
-    }
-    for kind in [
-        ItemKind::Shirt,
-        ItemKind::Braies,
-        ItemKind::Trousers,
-        ItemKind::Shoes,
-    ] {
-        // Straight on, as the inventory may be full. Only for bodies they fit: other
-        // kinds of creature start with none.
-        if inventory.creature == shared::creature::CreatureKind::Human {
-            let item = made_for(inventory, kind, None, false, Quality::Common, made_at);
-            inventory.worn.push(item);
-        }
     }
 }
 
@@ -168,7 +150,7 @@ pub(super) fn welcome(
                     world.stacks,
                 );
             }
-            give_first_clothes(&mut client.inventory, world.made_now());
+            first_clothes::give_first_clothes(&mut client.inventory, world.made_now());
             client.speed = client.sheet.speed(&client.inventory);
             client.start_wearing(left, world.action_clock.ticks());
             client.held_on_joining(world.action_clock.ticks());

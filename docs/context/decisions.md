@@ -377,3 +377,24 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - **The deposit is what the vessel alone cost**, in whole copper. Haggling the price down lowers it by the same share, and a tip doesn't raise it.
 - **A deposit goes no further than a shop:** a vessel sold to a town's shop has none after. Traded between players it keeps it.
 - **The inn's staff stand still** for 8 seconds when talked to, and barkeeps and waiters while traded with and 2 seconds after.
+
+## 2026-12-25: First clothes for every people (Claude's choices, for the owner to check)
+
+All Common, in the wearer's size, and theirs to keep. What isn't said (the cut, and the cloth where none is named) is rolled, but every shirt ends at the hip: longer ones hung out over the trousers.
+
+- **Human** (as before, but for the shirt's length): shirt, braies, trousers, shoes, of any cloth and colour.
+- **Halfling:** white linen shirt, braies, brown wool trousers, yellow wool vest, plain leather sandals.
+- **Dwarf:** undyed linen shirt, braies, black wool trousers, brown leather vest, black leather boots.
+- **Elf:** white linen shirt, braies, brown wool hose, green linen tunic, plain leather shoes.
+- **Orc:** loincloth, brown wool trousers, black leather vest, brown leather boots.
+- **Goblin:** loincloth, brown linen trousers, undyed hemp tunic, green wool hood, brown leather shoes.
+- **Kobold:** loincloth, red wool skirt, brown leather vest. No footwear fits.
+- **Lizardfolk:** loincloth, green linen skirt, undyed linen shawl. No footwear fits.
+- **Minotaur:** loincloth, brown wool skirt, red wool tunic. No footwear fits.
+- **Birdfolk:** loincloth, undyed linen trousers, blue wool vest. No footwear fits, nor sleeves.
+
+## 2026-12-25: More dropdowns when writing a craft's draft (Claude's choices, for the owner to check)
+
+- **A choice is offered only where one of the craft's tools decides it**, and names that tool ("Any toe (Round Knife)").
+- **A mail, scale or plate coat's own choices wait** until how it is made is chosen.
+- **Patterns, Templates and Designs offer only what their craft makes:** its constructions of armour, and in the first two its metals or leathers, and no felted boots. Before, they offered some that could never be made.

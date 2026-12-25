@@ -14,9 +14,9 @@ mod show;
 use bevy::prelude::*;
 use shared::item::ItemKind;
 use shared::recipe::Entry;
-use shared::tailoring::Product;
+use shared::tailoring::{OPTIONS, Product};
 
-use crate::craft_panel::DraftWriter;
+use crate::craft_panel::{DraftWriter, constructions_only};
 
 pub(super) use answer::answer_designs;
 #[cfg(any(test, all(feature = "debug-api", not(target_arch = "wasm32"))))]
@@ -36,7 +36,7 @@ pub(super) struct DesignsPage;
 /// The Designs tab: which tab is shown, the design being written, the
 /// designs listed (a row's index is its place here), and the one whose
 /// removal is being asked about.
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub(super) struct Designs {
     /// The panel's document these were shown on: a new one starts on the
     /// Tailoring tab.
@@ -52,6 +52,26 @@ pub(super) struct Designs {
     pub(super) asking: Option<Entry>,
 }
 
+impl Default for Designs {
+    /// The writer keeps to the constructions of armour Tailoring makes.
+    fn default() -> Self {
+        let mut writer = DraftWriter::default();
+        writer.table = Some(OPTIONS);
+        writer.only = constructions_only(|construction| {
+            Product::all().any(|product| product.construction == Some(construction))
+        });
+        Self {
+            document: None,
+            book: None,
+            tab: 0,
+            writer,
+            listed: Vec::new(),
+            drawn_for: None,
+            asking: None,
+        }
+    }
+}
+
 /// Every kind Tailoring makes, in `ItemKind::ALL`'s order.
 pub(super) fn kinds() -> Vec<ItemKind> {
     (ItemKind::ALL.into_iter())
@@ -59,5 +79,7 @@ pub(super) fn kinds() -> Vec<ItemKind> {
         .collect()
 }
 
+#[cfg(test)]
+mod options_tests;
 #[cfg(test)]
 mod tests;

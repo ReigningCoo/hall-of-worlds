@@ -116,7 +116,7 @@ macro_rules! craft_book {
 /// own), the kind (`draft_kind`), its size (`draft_size`), a dropdown for each option
 /// (`draft_<option>`, hidden until the kind takes it), the kind's own
 /// options (`draft_extra_0` to `_7`, `draft_extras.rs`: a garment's cut and
-/// stitching), the Name box and
+/// stitching, a part's design, footwear's shape, mail's links), the Name box and
 /// Write (`write`).
 #[macro_export]
 macro_rules! craft_draft_writer {
