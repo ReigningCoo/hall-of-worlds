@@ -111,7 +111,7 @@ Server (`server/src/debug_api/methods.rs`; `--server` for the embedded one):
 
 ## Scenarios
 
-`cargo xtask scenario <file> [--start]` (`xtask/src/scenario.rs`) plays a file of calls in order, each line what would follow `cargo xtask api` (`--server`, `key=value` pairs with `"..."` for spaces, or JSON from a `{`), `#` for comments, waiting for files and input as `api` does and stopping at the first that fails. With `--start` it builds the client with the debug API, starts it with its own scratch data folder (in the system's temp folder) and `HOW_DEBUG_TITLE=Dev:`, plays the file and closes it. Kept in `scenarios/` (`*.txt`, each saying how to run it at the top); a test checks every line names a method.
+`cargo xtask scenario <file> [--start]` (`xtask/src/scenario.rs`) plays a file of calls in order, each line what would follow `cargo xtask api` (`--server`, `key=value` pairs with `"..."` for spaces, or JSON from a `{`), `#` for comments, waiting for files and input as `api` does and stopping at the first that fails. With `--start` it builds the client with the debug API, starts it with its own scratch data folder (in the system's temp folder) and `HOW_DEBUG_TITLE=Dev:`, plays the file and closes it. It stops if another game already has the port, or answers in its place (`wiki --pictures` starts its game the same way). Kept in `scenarios/` (`*.txt`, each saying how to run it at the top); a test checks every line names a method.
 
 ## Adding a method
 

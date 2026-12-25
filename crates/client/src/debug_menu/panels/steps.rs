@@ -3,7 +3,6 @@
 
 use crate::widgets::UiId;
 use bevy::prelude::*;
-use shared::dungeon::Cell;
 use shared::site::StairsStyle;
 
 use crate::common::{CropGrowthShift, CurrentDungeon, GameView, HerbGrowthShift};
@@ -90,7 +89,7 @@ pub(super) fn can_step(drawn: Drawn, view: GameView, dungeon: &CurrentDungeon) -
             Drawn::Fields => {
                 !dungeon.fields.is_empty() || dungeon.level.vegetable_plants().next().is_some()
             }
-            Drawn::Herbs => dungeon.level_has(Cell::HerbBed),
+            Drawn::Herbs => dungeon.level.herbs().next().is_some(),
         }
 }
 

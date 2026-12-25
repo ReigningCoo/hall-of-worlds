@@ -37,6 +37,7 @@ fn facts(view: GameView) -> Facts {
         in_town: false,
         world_time_open: false,
         suns_and_moons_open: true,
+        own_server: true,
         tools: DebugTools::every(),
         accounts: true,
     }
@@ -98,6 +99,18 @@ fn reveal_needs_a_site_and_neither_map_option_works_in_a_town() {
     assert!(!DebugAction::ForgetMap.is_available(&town));
     // A town's generator can change like any other.
     assert!(DebugAction::RemakeSite.is_available(&town));
+}
+
+#[test]
+fn save_area_is_only_for_the_games_own_server() {
+    let own = facts(GameView::Dungeon);
+    assert!(DebugAction::SaveArea.is_permitted(&own));
+    let elsewhere = Facts {
+        own_server: false,
+        ..own
+    };
+    assert!(!DebugAction::SaveArea.is_permitted(&elsewhere));
+    assert!(DebugAction::DevArea.is_permitted(&elsewhere));
 }
 
 #[test]

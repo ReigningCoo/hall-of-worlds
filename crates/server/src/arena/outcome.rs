@@ -36,8 +36,8 @@ impl Ended {
 }
 
 /// Whether the bout is over at `frame`, and how. A scene with no fighting
-/// bot (only a watcher) ends when the tested mobs are gone or away; a hive's
-/// when its queen is killed.
+/// bot (only a watcher) ends early only when every tested mob is dead, as a
+/// hunt may well move away from the watcher; a hive's when its queen is killed.
 pub(super) fn ended(
     scenario: &Scenario,
     tested: &[Id],

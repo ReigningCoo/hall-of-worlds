@@ -1,3 +1,5 @@
+use shared::dungeon::Level;
+use shared::herb::HerbPatch;
 use shared::site::StairsStyle;
 
 use super::generate_form::NEW_SEEDS;
@@ -29,6 +31,22 @@ fn panels_need_a_site_with_what_they_change() {
     assert!(!in_site(Drawn::Fields));
     assert!(!in_site(Drawn::Herbs));
     assert!(!can_step(Drawn::Stairs, GameView::WorldMap, &dungeon));
+}
+
+/// Wild herbs count as a garden's do, wherever the level starts.
+#[test]
+fn herbs_can_be_stepped_wherever_any_grow() {
+    let mut dungeon = CurrentDungeon::default();
+    dungeon.level = Level::new(-5000, -20_000, 320, 320);
+    let can = |dungeon: &CurrentDungeon| can_step(Drawn::Herbs, GameView::Dungeon, dungeon);
+    assert!(!can(&dungeon));
+    let patch = HerbPatch {
+        herb: "sage".into(),
+        phase: 0,
+        picked: None,
+    };
+    dungeon.level.set_herb(-4990, -19_990, patch);
+    assert!(can(&dungeon));
 }
 
 #[test]

@@ -16,7 +16,7 @@ mod wait;
 use http::call;
 #[cfg(test)]
 use http::unchunk;
-use json::{float_field, number_field, pretty, string_field};
+use json::{float_field, is_error, number_field, pid_in, pretty, string_field};
 use request::Request;
 #[cfg(test)]
 use request::quote;
@@ -85,21 +85,16 @@ pub fn perform(args: &[String]) -> Result<(), String> {
         }
         println!("==> Played");
     }
-    if body.contains("\"error\":") {
+    if is_error(&body) {
         return Err(format!("==> {} answered with an error", request.method));
     }
     Ok(())
 }
 
-/// Whether the game answers on the client's port yet.
-pub fn answers() -> bool {
-    call(
-        CLIENT_PORT,
-        &Request::parse(&["client.state".into()])
-            .expect("a method")
-            .body(),
-    )
-    .is_ok()
+/// The process id of the game answering on the client's port, if one does.
+pub fn answering() -> Option<u32> {
+    let request = Request::parse(&["client.state".into()]).expect("a method");
+    pid_in(&call(CLIENT_PORT, &request.body()).ok()?)
 }
 
 #[cfg(test)]

@@ -4,7 +4,9 @@ use bevy::prelude::*;
 use shared::protocol::{ClientMessage, SavedAreaAsk};
 
 use super::save_area::{FORM, SIZES, SaveAreaForm};
-use super::saved_areas::{SavedAreaNames, ask_for_list, keep_saved_area_names};
+use super::saved_areas::{
+    SavedAreaNames, ask_for_list, keep_saved_area_names, tell_saved_area_news,
+};
 use crate::common::{CurrentDungeon, GameView};
 use crate::connection::ToServer;
 use crate::dom::{Dom, UiEvent, UiValue};
@@ -19,6 +21,7 @@ pub(in crate::debug_menu) fn add_save_area_panel(app: &mut App) {
             Update,
             (
                 keep_saved_area_names,
+                tell_saved_area_news,
                 start_save_area_panel,
                 answer_save_area,
                 show_save_area,
@@ -38,12 +41,8 @@ fn start_save_area_panel(
     for (id, mut text_box) in &mut boxes {
         if id.parts() == (FORM, "name") {
             text_box.text = form.name.clone();
-            let at = SIZES.iter().position(|&size| size == form.size);
-            dom.set(
-                &format!("{FORM}/size"),
-                "value",
-                &at.unwrap_or(2).to_string(),
-            );
+            // The options' values are the sizes themselves.
+            dom.set(&format!("{FORM}/size"), "value", &form.size.to_string());
             ask_for_list(&mut to_server);
         }
     }

@@ -54,6 +54,27 @@ fn nested_structs_start_and_end_on_16() {
 }
 
 #[test]
+fn two_of_one_name_are_both_checked() {
+    let small = "#[derive(ShaderType)]\nstruct Params {\n    a: f32,\n}\n";
+    let good = "#[derive(ShaderType)]\nstruct Params {\n    a: Vec4,\n}\n";
+    let files =
+        [("a.rs", small), ("b.rs", good)].map(|(at, text)| (at.to_string(), text.to_string()));
+    let found = problems(&files);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].starts_with("a.rs:2:"), "{found:?}");
+}
+
+#[test]
+fn a_nested_name_with_two_meanings_is_refused() {
+    let inner = "#[derive(ShaderType)]\nstruct Inner {\n    a: Vec4,\n}\n";
+    let outer = "#[derive(ShaderType)]\nstruct Outer {\n    inner: Inner,\n}\n";
+    let files = [("a.rs", inner), ("b.rs", inner), ("c.rs", outer)];
+    let found = problems(&files.map(|(at, text)| (at.to_string(), text.to_string())));
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("a.rs:2 or b.rs:2"), "{found:?}");
+}
+
+#[test]
 fn unknown_types_are_refused() {
     let text = "#[derive(ShaderType)]\nstruct A {\n    when: Duration,\n}\n";
     let found = problems(&file(text));

@@ -115,3 +115,8 @@ A blank worked further without finishing it takes only tools it hasn't had, each
 - **Another kind in a design's dropdowns keeps every option it can still have.**
 - **Recipes name a fungus only as far as the reader knows it**, on the grid, in the written steps and as a ghost on the panel.
 - **A hireling is asked for a Dye once**, however many stacks of it are on the row: any of its own bottles of it will do.
+
+## 2026-12-25: Debug menu and build tools (Claude's choices, for the owner to check)
+
+- **Save Area is shown only in single player**, as no other server saves one. Dev Area is still offered where it is allowed, with no Saved Areas in its list.
+- **An arena scene with only a watcher runs until its tested mobs are all dead or time is up**, as it always has: a hunt that moves away from the watcher isn't over.
