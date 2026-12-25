@@ -400,3 +400,9 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - An arrow trap takes arrows from anywhere they are carried, the quiver too: whole ones before broken, then the smallest stack first, as shooting does. It keeps the very arrows put in, so their heads count, and those not shot come back when it is disarmed. An empty one can't be refilled where it is: disarm it and set it again.
 - Nets now hold a second at a time, as lassos do, for as long in all as before. A creature let go of early is free within a second.
 - Nets and lassos also drop where their creature stands when players are sent away or the server stops. Things still in the air when their thrower disconnects are lost, as before.
+
+## 2026-12-25: Coins, steel and padding (Claude's choices, to check)
+
+- Locked coins lying in the inn room's chest aren't spent on a kept hireling's wage or share either. With only locked coins left a wage is missed, and a share owed holds up a dismissal, until some are unlocked. Only a coin's own lock counts: unlocked coins in a locked bag are spent.
+- The remainder of a blow's wear is kept for everything that strikes or parries and is no harder than steel, so iron and bronze wear a little faster than when each blow was rounded down. Mithril and adamantine still never wear on creatures without armour. Up to a hundredth of a percent owed is forgotten when a player leaves.
+- Padding's layers were never kept on an item, so nothing saved changes. Its design now says "quilted", with no layers.

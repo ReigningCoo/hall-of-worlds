@@ -176,7 +176,7 @@ Six tools: Cards (Carding), Spindle (Spinning), Band Loom (Weaving), Vat (Dyeing
 
 **Colour.** Stripes, checks and tartan come from thread of two colours. Fibre, thread, cloth or the finished garment can be dyed in a heated Vat, a ml of dye for 2 g. An unfixed dye costs a quality step.
 
-**Garments** take their cloth's weave, pattern and colours. 15% of the cloth comes back as offcuts, as good as the poorest piece cut. At most four pieces go into one garment. Padded armour is Tailoring's, quilted in 18 to 30 layers by Sewing.
+**Garments** take their cloth's weave, pattern and colours. 15% of the cloth comes back as offcuts, as good as the poorest piece cut. At most four pieces go into one garment. Padded armour is Tailoring's, quilted at the Needle; how well it is made shows only in its quality (owner).
 
 **Dividing line** (owner): cloth, felt, fur linings and padding are Tailoring's; leather garments, leather armour and brigandines are Leatherwork's.
 

@@ -1,7 +1,8 @@
 //! Coins turning into the next kind as they join a stack (owner, 2026-11-12):
 //! whenever a copper or silver stack would reach 100, each 100 become one of the
 //! next kind, put on a stack of that kind in the same grid or else in its first
-//! free place, carrying on upward. What could not then find room stays where it
+//! free place, carrying on upward. Locked coins turn into locked ones (owner),
+//! which only ever join locked stacks. What could not then find room stays where it
 //! came from. Coins are counted (`ItemDef::counted`), so this is sums on counts;
 //! a new stack's id comes from `new_id`: the server's own, or a stand-in in the
 //! client's guess, which the server's answer replaces.
@@ -100,13 +101,14 @@ impl Inventory {
         if all < COINS_PER_NEXT {
             return Ok(());
         }
-        let made_at = stack.made_at;
+        let (made_at, locked) = (stack.made_at, stack.locked);
         match keep {
             0 => drop(self.take(onto)),
             _ => self.find_mut(onto).ok_or(MoveRefused::NoSuchItem)?.count = keep,
         }
         let coins = Item {
             made_at,
+            locked,
             count: all / COINS_PER_NEXT,
             ..Item::new(new_id(), next)
         };

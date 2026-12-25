@@ -42,8 +42,7 @@ pub const OPTIONS: OptionTable = OptionTable(&[
         field: Field::Tailored,
         kinds: &[],
     },
-    // A padded torso's sleeves (PR 3b-2); its layers are the Needle's
-    // quilting by Sewing (`padding_layers`).
+    // A padded torso's sleeves (PR 3b-2).
     Decides {
         tool: ItemKind::Shears,
         field: Field::Sleeves,

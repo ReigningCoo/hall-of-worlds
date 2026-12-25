@@ -17,7 +17,7 @@ pub struct Product {
     pub construction: Option<Construction>,
     /// May be made of a narrow band from a Band Loom (belts, neckwear).
     pub narrow: bool,
-    /// Quilted in layers at the Needle (`padding_layers`).
+    /// Quilted at the Needle.
     pub padded: bool,
 }
 
@@ -87,10 +87,4 @@ impl Product {
             .filter_map(|kind| Product::of(kind, None))
             .chain(OTHERS)
     }
-}
-
-/// Layers of a quilted piece by the Sewing sub-skill's root (owner: 18 to
-/// 30).
-pub fn padding_layers(sewing_root: u32) -> u32 {
-    (18 + 3 * sewing_root).min(30)
 }

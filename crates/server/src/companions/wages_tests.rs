@@ -62,6 +62,25 @@ fn a_days_wage_is_taken_from_the_coins_carried() {
 }
 
 #[test]
+fn a_wage_is_never_taken_from_locked_coins() {
+    let (mut test, id) = with_hireling(40, 0, 1_000);
+    kept(&mut test);
+    for placed in &mut test.client.inventory.items {
+        placed
+            .item
+            .set_locked(placed.item.kind.coin_value().is_some());
+    }
+    a_day_later(&mut test);
+    assert_eq!(test.client.inventory.coins_carried(), 1_000);
+    let news = told(&test.send(&[]));
+    assert!(news.contains(&CompanionNews::Wage {
+        who: id,
+        copper: 40,
+        paid: false
+    }));
+}
+
+#[test]
 fn kept_at_the_inn_a_hireling_takes_half() {
     let (mut test, _) = with_hireling(41, 0, 1_000);
     kept(&mut test);
@@ -89,7 +108,7 @@ fn kept_at_the_inn_it_is_paid_from_the_room_chest_first() {
         1_000,
         "none carried spent"
     );
-    assert_eq!(test.client.inn.room.stores[&at].coins_in(), 100 - 21);
+    assert_eq!(test.client.inn.room.stores[&at].coins_to_spend(), 100 - 21);
     // Paid while kept, morale drifts back towards a new hireling's.
     assert_eq!(companion(&test).morale.value(), 40 + DRIFT_A_DAY);
 }

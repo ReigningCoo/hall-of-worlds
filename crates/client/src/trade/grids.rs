@@ -194,7 +194,7 @@ pub(super) fn show_aim(
         let from = carried.0.find(gift.item);
         let stock = window.stock.iter().find(|item| item.id == gift.item);
         let new = gift.to == buying_box() && trading.bought(gift.item).is_none();
-        let coins = carried.0.coins_carried();
+        let coins = carried.0.coins_to_spend();
         if new && stock.is_some_and(|item| !trading.affords(item, coins)) {
             return None;
         }

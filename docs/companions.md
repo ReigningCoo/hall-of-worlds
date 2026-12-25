@@ -120,7 +120,7 @@ A hireling who knows magic has their own spellbook, starting with their job's sp
 
 ### Wages and coin share
 
-A hireling's wage is paid from the coins you carry: the first day's when you hire them, then each game day you play after that. A hireling kept at The Way Inn takes half wage, from the coins in your room's chest first. If they have a share, they are owed it from coins you pick up while they are with you and on their feet, paid with the next day's wage. If you can't pay, the day is lost and their morale falls.
+A hireling's wage is paid from the coins you carry: the first day's when you hire them, then each game day you play after that. A hireling kept at The Way Inn takes half wage, from the coins in your room's chest first. [Locked](#locking-things) coins are never used. If they have a share, they are owed it from coins you pick up while they are with you and on their feet, paid with the next day's wage. If you can't pay, the day is lost and their morale falls.
 
 ### Morale
 
@@ -161,6 +161,7 @@ While they are knocked out you can still take their things without asking: right
 Right-click anything you carry or wear (or hold a finger on it) and choose **Lock**; **Unlock** undoes it. A locked thing says so in its details, and:
 
 - you can't sell it or offer it in a trade, so it never goes by mistake;
+- locked coins are never spent, on goods, rooms or wages: unlock them to pay with them. When 100 of them turn into the next coin, that is locked too;
 - on a companion, whatever you make it wear is locked on, so it never swaps it for something it thinks better. Things you put on them in their [Character panel](#a-companions-character-panel) are locked by themselves.
 
 You can still ask a hireling for something locked on them; it comes back unlocked.

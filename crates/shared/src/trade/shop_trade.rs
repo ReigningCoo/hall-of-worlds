@@ -41,7 +41,7 @@ pub enum Refusal {
     AlreadyIn,
     /// Offering less than the haggle allows.
     TooShort,
-    /// Not carrying the coins.
+    /// Not carrying the coins, or only locked ones.
     CantAfford,
     /// No room for what is bought, or for the coins.
     NoRoom,
@@ -88,8 +88,8 @@ pub struct Totals {
 }
 
 impl Totals {
-    /// Whether this many copper carried pays for it (coins + pending sales −
-    /// pending buys).
+    /// Whether this many copper (`Inventory::coins_to_spend`) pays for it
+    /// (coins + pending sales − pending buys).
     pub fn affordable(&self, coins: u64, paying: Option<i64>) -> bool {
         paying.unwrap_or(self.due) <= i64::try_from(coins).unwrap_or(i64::MAX)
     }
