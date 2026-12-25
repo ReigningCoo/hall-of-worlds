@@ -75,8 +75,8 @@ pub const DATA_FOLDER_VARIABLE: &str = "HOW_DATA";
 
 /// Bump when a save changes in a way older servers can't read (adding a
 /// field with a default doesn't need it). A server refuses a world saved
-/// with a newer format than its own.
-pub const SAVE_FORMAT: u32 = 4;
+/// with a newer format than its own. 5: worlds with a secret (`WorldSave`).
+pub const SAVE_FORMAT: u32 = 5;
 
 /// Saves from before this format are moved out of the way on starting
 /// (`saves::set_aside_old_saves`): raising it wipes every server's saves.

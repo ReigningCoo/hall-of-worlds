@@ -1,7 +1,7 @@
 use super::*;
 use crate::rng::Seed;
 use crate::surface::Surface;
-use crate::world::WorldParams;
+use crate::world::{WorldParams, WorldSecret, WorldSeed};
 
 // The client's fixed world: 26634 points wide, so 416 columns, the last
 // 74 points wide.
@@ -163,4 +163,38 @@ fn oases_stand_only_in_desert_and_other_pois_are_rarer_there() {
         others * 100 < sandy * 35,
         "{others} pois in {sandy} desert chunks"
     );
+}
+
+fn hidden_by(secret: Option<WorldSecret>) -> Vec<Poi> {
+    let seed = WorldSeed::new(12345);
+    let world = WorldParams::from_seed(seed.terrain());
+    PoiMap::new(&world, seed.pois(secret)).in_area((-2000, -2000), (2000, 2000))
+}
+
+#[test]
+fn a_world_with_no_secret_keeps_the_places_its_seed_alone_gives() {
+    let seed = WorldSeed::new(12345);
+    let world = WorldParams::from_seed(seed.terrain());
+    let alone = PoiMap::new(&world, Seed::new(12345).derive("pois"));
+    let found = alone.in_area((-2000, -2000), (2000, 2000));
+    assert!(found.len() > 100, "{}", found.len());
+    assert_eq!(hidden_by(None), found);
+    assert_eq!(alone.apart(Seed::new(3)), Seed::new(3));
+    let wild = Seed::new(12345).derive("pois").derive("wild mobs");
+    assert_eq!(seed.pois(None).derive("wild mobs"), wild);
+}
+
+#[test]
+fn a_secret_hides_the_places_of_one_seed_differently() {
+    let secret = |value| Some(WorldSecret::new(value));
+    let (one, other) = (hidden_by(secret(1)), hidden_by(secret(2)));
+    assert_eq!(one, hidden_by(secret(1)));
+    for (a, b) in [(&one, &other), (&one, &hidden_by(None))] {
+        let same = a.iter().filter(|poi| b.contains(poi)).count();
+        // World Gates' chunks aside, as those are where the terrain puts them.
+        assert!(same * 20 < a.len(), "{same} of {}", a.len());
+        let spots = |pois: &[Poi]| pois.iter().map(|p| (p.x, p.y)).collect::<Vec<_>>();
+        let shared = spots(a).iter().filter(|at| spots(b).contains(at)).count();
+        assert!(shared * 20 < a.len(), "{shared} of {}", a.len());
+    }
 }

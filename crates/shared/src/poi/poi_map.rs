@@ -6,12 +6,14 @@ use crate::mob::Roster;
 use crate::movement::WorldGround;
 use crate::rng::Seed;
 use crate::surface::Surface;
-use crate::world::WorldParams;
+use crate::world::{PoisSeed, WorldParams};
 use crate::world_gate::WorldGates;
 
 /// Finds the pois of one world.
 pub struct PoiMap {
     pub(super) seed: Seed,
+    /// The same, for cutting seeds off from it (`apart`).
+    whole: PoisSeed,
     /// The world's width in grid points (`Surface::width`): `x` wraps at this.
     pub(super) width: i64,
     /// Its own copy of the surface, to keep pois on land.
@@ -32,23 +34,35 @@ impl PoiMap {
     /// `seed` is the world's secret pois seed (`WorldSeed::pois`):
     /// the terrain is public, but where pois are and what is inside
     /// them isn't.
-    pub fn new(world: &WorldParams, seed: Seed) -> Self {
-        Self::with_water(world, seed, world.high_water())
+    pub fn new(world: &WorldParams, seed: impl Into<PoisSeed>) -> Self {
+        Self::with_water(world, seed.into(), world.high_water())
     }
 
     /// As `new`, with pois only where the ground is above `land_above`.
-    pub(super) fn with_water(world: &WorldParams, seed: Seed, land_above: f64) -> Self {
+    pub(super) fn with_water(
+        world: &WorldParams,
+        seed: impl Into<PoisSeed>,
+        land_above: f64,
+    ) -> Self {
+        let whole = seed.into();
         let surface = Surface::new(world);
         Self {
             gates: WorldGates::find(world, &surface),
-            seed,
+            seed: whole.seed,
+            whole,
             width: surface.width(),
             surface,
             climate: Climate::new(world),
             land_above,
             ground: WorldGround::new(world),
-            roster: Roster::of_planet(seed),
+            roster: Roster::of_planet(whole),
         }
+    }
+
+    /// `seed`, made from a poi's, cut off from it (`PoisSeed::apart`): for one
+    /// clients are sent, or whose results they see.
+    pub fn apart(&self, seed: Seed) -> Seed {
+        self.whole.apart(seed)
     }
 
     /// Which wild and monster kinds live on the planet (`mob::Roster`).

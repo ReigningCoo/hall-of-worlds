@@ -113,7 +113,7 @@ fn new_mobs_have_left_a_trail_leading_home() {
     let test = exploring();
     let visit = test.client.visit.as_ref().unwrap();
     let population = &test.world.populations.0[&visit.population()];
-    let seed = test.world.seed.pois().derive("wild mobs");
+    let seed = test.world.pois_seed().derive("wild mobs");
     let now = test.world.action_clock.ticks();
     for mob in &population.mobs {
         let trail = shared::mob::wild_trail(seed, mob.number, mob.home, &population.level);

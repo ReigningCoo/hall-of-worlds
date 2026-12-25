@@ -13,7 +13,7 @@ fn seed() -> WorldSeed {
 /// Everything `worker` finds of an area 12 chunks across, waiting until it
 /// has been quiet for a while.
 fn found_by(worker: &RoadWorker, storage: &Storage) -> Vec<Arc<Road>> {
-    worker.ask(seed(), storage, (0, -400), (800, 400));
+    worker.ask((seed(), seed().pois(None)), storage, (0, -400), (800, 400));
     let start = Instant::now();
     let mut found = Vec::new();
     let mut quiet_since = Instant::now();
@@ -73,7 +73,12 @@ fn dropping_the_worker_lets_go_of_the_saves_at_once() {
     let storage = Storage::in_folder(&folder.0, seed().id());
     let worker = RoadWorker::start();
     // Busy working out roads when it is dropped, holding the saves.
-    worker.ask(seed(), &storage, (0, -2000), (4000, 2000));
+    worker.ask(
+        (seed(), seed().pois(None)),
+        &storage,
+        (0, -2000),
+        (4000, 2000),
+    );
     drop(worker);
     // Only this one is left, so dropping it would finish writing straight away.
     assert_eq!(storage.queue_handles(), 1);

@@ -6,7 +6,7 @@ See also: [places](places.md), [the Way Inn](way-inn.md), [movement and senses](
 
 ## Seeds and generators
 
-- A world has one secret seed, kept by the server. From it come, one way only, a public terrain seed (sent to clients, who make the land themselves), a secret pois seed and a public world id. Anything that would give away a hidden place (pois, roads, map seeds) is worked out by the server and sent, never made by the client. Suns, moons, climate, rivers and World Gates come from the public seed, so they need no messages.
+- A world has one secret seed, kept by the server. From it come, one way only, a public terrain seed (sent to clients, who make the land themselves), a secret pois seed, which the world's own random secret goes into too (owner; [foundations](foundations.md)), and a public world id. Anything that would give away a hidden place (pois, roads, map seeds) is worked out by the server and sent, never made by the client. Suns, moons, climate, rivers and World Gates come from the public seed, so they need no messages.
 - One world map point is about 1 km. A planet's radius is 1,500 to 6,500 km. The map wraps east to west but not north to south.
 - Three generators make the land, with the odds set by the owner: Continents 70%, Plates 29% (continents shaped by how drifting plates meet: ranges, trenches, island arcs, rifts), and Desert 1% (dry, warm worlds with water only in the deepest hollows). Continents and Plates put 20% to 45% of the planet above water.
 - The land's noise is sampled on a cylinder, not a sphere, because it is simpler and cheaper, above all in a browser. The price is that the map pinches near the poles, so everything past 80° latitude is ice where nobody may step and no poi stands (owner).

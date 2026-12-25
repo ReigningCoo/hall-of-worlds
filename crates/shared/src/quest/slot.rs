@@ -62,7 +62,7 @@ pub(super) fn slot_quests(
             .then(|| plan_hidden(world, town, false, &mut claims.hidden, &mut rng))
             .flatten();
         let plan = if roll < cellars {
-            super::dungeon::plan_cellar(town, false, &mut rng)
+            super::dungeon::plan_cellar(world.pois, town, false, &mut rng)
         } else if let Some(hidden) = hidden {
             hidden
         } else {

@@ -60,7 +60,8 @@ pub(in crate::sites) fn stock_furnishings(
     }
     let casks = site.cellar_casks(index, level);
     let lit = is_lit(site.kind(), site.ruin());
-    let mut rng = poi.seed.derive("furnishings stock").rng();
+    let seed = world.pois.apart(poi.seed.derive("furnishings stock"));
+    let mut rng = seed.rng();
     let now = crate::quests::unix_now().max(0) as u64;
     let saved = world.site_mut(id).levels.entry(index).or_default();
     saved.furnishings_stocked = true;

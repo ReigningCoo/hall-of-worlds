@@ -93,7 +93,7 @@ Brains are trained in the arena, a headless server that sets mobs against script
 
 ## Which creatures live where
 
-**Rosters** (owner). Each planet has its own share of wild and monster kinds, worked out from its secret seed, and at least 40 kinds in all (never more than three quarters of those there are). Kinds that belong together come together. Every place carries the roster, so quests never ask for a kind the planet lacks.
+**Rosters** (owner). Each planet has its own share of wild and monster kinds, worked out from its secret pois seed (so it differs between servers), and at least 40 kinds in all (never more than three quarters of those there are). Kinds that belong together come together. Every place carries the roster, so quests never ask for a kind the planet lacks.
 
 **Places and wilderness.** Lairs are a table by kind of place and depth, and natives a table by biome. A wild block is empty 45% of the time, and 75% in a desert. A herd has one to three grown animals, and 40% have young. Wild cattle are aurochs and there are wild dromedaries, both very rare (owner). A kind that shifts by water, height, warmth or cliffs says so in its data. Nobody starts within 6 cells of stairs.
 
