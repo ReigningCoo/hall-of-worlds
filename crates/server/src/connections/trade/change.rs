@@ -18,9 +18,12 @@ pub(super) fn changed(
     ask: TradeAsk,
 ) -> Result<ShopTrade, Refusal> {
     let mut trade = trade.clone();
-    // What has gone is out of it already, so taking things out is never
-    // refused for something else.
+    // What has gone, from what is carried or from the stock, is out of it
+    // already, so taking things out is never refused for something else.
     trade.follow(&client.inventory, &client.inventory);
+    trade
+        .buying
+        .retain(|buy| terms.stock.iter().any(|item| item.id == buy.item));
     match ask {
         TradeAsk::Buy { item, at } => trade.buy(item, at, &terms.stock)?,
         TradeAsk::Unbuy { item } => trade.unbuy(item),

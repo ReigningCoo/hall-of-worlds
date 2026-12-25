@@ -71,7 +71,8 @@ impl VesselForm {
                 liquid: Some(liquid),
                 ml,
                 sealed: false,
-                glass: GlassTime::default(),
+                // What was in it already has been open as long as it had.
+                glass: GlassTime::opened(self.glass.opened_for),
                 ..self
             },
             _ => Self {

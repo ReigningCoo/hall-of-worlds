@@ -107,13 +107,13 @@ Cooking names what it makes by **rules of cooking, not a list of recipes** (owne
 - **Naming:** an output takes a real dish's name when it is close to one of 219. Otherwise it is named from its form and its two biggest foods, such as "Mutton and Turnip Stew". Seasoning in sensible amounts never changes a dish.
 - **Fungi are always "Mushroom" in a generic dish's name**, so it never says which. A poisonous one carries its poison in, unless it is only poisonous raw and the dish is cooked. The preview doesn't warn of it.
 - **Medicinal herbs** count as bitter seasoning: they give their effect but make the dish worse (owner).
-- **Quality** is the ingredients' average, moved by balance (the roles the dish wants, less anything over its share), steps and sub-skills, and luck.
+- **Quality** is the ingredients' average, moved by balance (the roles the dish wants, less anything over its share), steps and sub-skills, and luck. Using one tool again on the same thing adds quality only once (owner).
 - **Time:** 10 to 40 seconds a step by tool, a little less with skill.
 - **Liquids:** bottles go in whole (100 ml); vessels and casks by the millilitre.
 
 ### Eating dishes
 
-A dish is counted in servings of about 300 g. Eating one gives **Well Fed**: Health and Mana coming back a little at a time for 20 minutes at Poor and 10 more a quality step. Protein, fat and nuts lean it to Health, starch and sweet things to Mana, and the ingredients' own effects are added. Only the newest Well Fed counts, and moving or fighting doesn't end it.
+A dish is counted in servings of about 300 g, its water counting only up to four times its food's weight. Eating one gives **Well Fed**: Health and Mana coming back a little at a time for 20 minutes at Poor and 10 more a quality step. Protein, fat and nuts lean it to Health, starch and sweet things to Mana, and the ingredients' own effects are added. Only the newest Well Fed counts, and moving or fighting doesn't end it.
 
 Popups label food vegan, vegetarian, gluten free, lactose free or nut free, worked out from what went in. Oats count as gluten free, coconut is not a nut, chestnut and acorn are (owner).
 
@@ -164,7 +164,7 @@ Each yeast keeps its own clock, even in a stack (owner). It is fed with a sack o
 - **Quality** is the yeasts' average, a step less for cordial or whole fruit, and another for a pine cask.
 - **Ageing sealed** in oak raises it: 1 step for ale, cider and perry, 2 for fruit wine, 3 for wine. Pine spoils it, and other woods do little or nothing. A cask toasted in Woodwork ages faster.
 - **In glass**, a sealed bottle ages at half oak's pace, to one step less than oak. Bottles age anywhere (owner). Nothing in an open tankard ages or turns: it keeps no clock.
-- **Vinegar:** an opened cask's drink turns in 6 game days plus a quarter of its strength squared: 12 at 5%, 42 at 12%, never from 20%. Only a cask's drink turns: one poured into a jug keeps, which is accepted for now (owner). Vinegar poured into a drink changes nothing up to a tenth of the mix. Past that the drink loses a quality step, and another for each further quarter; from half, or below Poor, it is all vinegar (owner).
+- **Vinegar:** an opened cask's drink turns in 6 game days plus a quarter of its strength squared: 12 at 5%, 42 at 12%, never from 20%. Only a cask's drink turns: one poured into a jug keeps, which is accepted for now (owner), but how long it had been open goes with it when it is poured again (owner). Vinegar poured into a drink changes nothing up to a tenth of the mix. Past that the drink loses a quality step, and another for each further quarter; from half, or below Poor, it is all vinegar (owner).
 - Opened juice doesn't spoil: after 2 game days it ferments wild into a Poor drink (owner).
 
 The owner set the division by 68, the vinegar rule's shape and roughly these times. The other numbers are first guesses.

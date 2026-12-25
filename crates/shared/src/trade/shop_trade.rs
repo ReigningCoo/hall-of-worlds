@@ -91,7 +91,7 @@ impl Totals {
     /// Whether this many copper carried pays for it (coins + pending sales −
     /// pending buys).
     pub fn affordable(&self, coins: u64, paying: Option<i64>) -> bool {
-        paying.unwrap_or(self.due) <= coins as i64
+        paying.unwrap_or(self.due) <= i64::try_from(coins).unwrap_or(i64::MAX)
     }
 }
 

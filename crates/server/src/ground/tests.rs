@@ -447,3 +447,12 @@ fn a_quest_item_cant_be_given() {
     }]);
     assert!(carrying(&answers).find(key).is_some(), "still carried");
 }
+
+#[test]
+fn what_there_is_no_ground_for_goes_into_the_receive_box() {
+    let mut test = TestClient::new();
+    assert!(test.client.visit.is_none(), "on the world map");
+    let coin = Item::new(Id::for_test(50), ItemKind::CopperCoin);
+    put_down(&mut test.client, &mut test.world, coin.clone());
+    assert_eq!(test.client.received_items(), [coin]);
+}

@@ -87,8 +87,8 @@ pub(crate) use place::Mirror;
 use place::{Arrival, Place, SetIn};
 pub(crate) use place_name::place_name_of;
 pub(crate) use plants::{
-    PlantChange, PlantKey, keep_harvest, picked_of, plant_key, put_plants, set_picked,
-    share_plants, site_plants,
+    PlantChange, PlantKey, keep_harvest, picked_by_another, picked_of, plant_key, put_plants,
+    set_picked, share_plants, site_plants,
 };
 pub(crate) use quest_ground::QuestGround;
 pub(crate) use quest_place::{QuestPlace, beside_giver, in_town, town_buildings};

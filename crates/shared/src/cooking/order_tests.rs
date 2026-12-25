@@ -390,3 +390,69 @@ fn a_step_takes_so_many_inputs() {
     let none = OrderInput::WaterFaced { ml: 0 };
     assert_eq!(bowl(vec![egg_in(1), none]), Err(OrderRefused::Liquid));
 }
+
+#[test]
+fn a_step_takes_so_much_of_the_water_faced() {
+    let carried = carrying(vec![eggs(2)]);
+    let kitchen = Kitchen {
+        water_faced: true,
+        ..town()
+    };
+    let boil = |ml| {
+        let faced = OrderInput::WaterFaced { ml };
+        check(
+            &carried,
+            &order(Tool::Cauldron, vec![egg_in(1), faced]),
+            kitchen,
+        )
+    };
+    assert!(boil(MOST_FACED_ML).is_ok());
+    assert_eq!(boil(MOST_FACED_ML + 1), Err(OrderRefused::Liquid));
+}
+
+/// A goat's heart, in this condition.
+fn heart(grams: u32, id: u128, now: u16) -> Item {
+    use crate::butchery::{ButcheredForm, Piece};
+    use crate::durability::{Condition, FULL};
+    let mut item = Item::new(Id::for_test(id), ItemKind::AnimalPart);
+    item.quality = Some(crate::item::Quality::Epic);
+    item.condition = Condition::new(now, FULL);
+    item.form = Some(ItemForm::Butchered(ButcheredForm {
+        animal: "goat".to_owned(),
+        piece: Piece::Organ("heart".into()),
+        name: "Heart".to_owned(),
+        grams,
+        coat: None,
+    }));
+    item
+}
+
+#[test]
+fn each_of_a_stack_goes_in_at_its_own_weight_and_quality() {
+    use crate::durability::FULL;
+    let fresh = heart(200, 1, FULL);
+    let old = heart(250, 4, 1_000);
+    let (best, worst) = (fresh.material_quality(), old.material_quality());
+    assert_ne!(best, worst);
+    let mut stack = fresh.clone();
+    stack.put_on(old.clone());
+    let stack_id = stack.id;
+    let carried = carrying(vec![stack]);
+    let used = |inputs: Vec<OrderInput>| -> Vec<(u32, Option<crate::item::Quality>)> {
+        let checked = check(&carried, &order(Tool::Pan, inputs), town()).unwrap();
+        let portions = checked.planned.outputs[0].portions.iter();
+        let foods = portions.filter_map(|portion| match portion {
+            Portion::Food { grams, quality, .. } => Some((*grams, *quality)),
+            Portion::Water { .. } => None,
+        });
+        foods.collect()
+    };
+    let hearts = |count| OrderInput::Food {
+        stack: stack_id,
+        count,
+    };
+    assert_eq!(used(vec![hearts(1)]), [(250, worst)], "the oldest first");
+    let both = [(250, worst), (200, best)];
+    assert_eq!(used(vec![hearts(2)]), both);
+    assert_eq!(used(vec![hearts(1), hearts(1)]), both, "named twice");
+}

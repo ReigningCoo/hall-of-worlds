@@ -2,13 +2,16 @@
 //! source whole (carried, or from the hearth's storage), each food stack's
 //! count, whole bottles given back empty, vessels and casks drawn from.
 
+use std::collections::BTreeMap;
+
 use shared::cooking::{CookOrder, OrderInput, drawn};
+use shared::id::Id;
 use shared::item::ItemKind;
 use shared::pour::BOTTLE_ML;
 
 use super::cook_kitchen::KitchenHere;
 use crate::ServerWorld;
-use crate::connections::hands::Hands;
+use crate::connections::hands::{Hands, change_one};
 use crate::ids::new_id;
 use crate::sites::{bench_tools, keep_bench};
 
@@ -34,6 +37,7 @@ pub(super) fn use_up(
             }
         }
     }
+    let mut liquids: BTreeMap<Id, u32> = BTreeMap::new();
     for input in order.steps.iter().flat_map(|step| &step.inputs) {
         match *input {
             OrderInput::Food { stack, count } => {
@@ -43,15 +47,23 @@ pub(super) fn use_up(
                     carried.hand_over(used);
                 }
             }
-            OrderInput::Liquid { stack, ml } => draw(hands, world, stack, ml),
+            OrderInput::Liquid { stack, ml } => {
+                let drawn = liquids.entry(stack).or_default();
+                *drawn = drawn.saturating_add(ml);
+            }
             OrderInput::WaterFaced { .. } => {}
         }
+    }
+    // All of a stack's at once: its top one is what was checked for it all.
+    for (stack, ml) in liquids {
+        draw(hands, world, stack, ml);
     }
 }
 
 /// Draws `ml` from the carried container stack `stack`: whole bottles taken
-/// and given back empty, a vessel or cask left holding less.
-fn draw(hands: &mut impl Hands, world: &mut ServerWorld, stack: shared::id::Id, ml: u32) {
+/// and given back empty, a vessel (a stack's top one) or cask left holding
+/// less.
+fn draw(hands: &mut impl Hands, world: &mut ServerWorld, stack: Id, ml: u32) {
     let Some(item) = hands.inventory().find(stack) else {
         return;
     };
@@ -63,6 +75,5 @@ fn draw(hands: &mut impl Hands, world: &mut ServerWorld, stack: shared::id::Id, 
         }
         return;
     }
-    let less = drawn(item, ml);
-    hands.inventory_mut().replace_carried(less);
+    change_one(hands, world, stack, |one| drawn(one, ml));
 }

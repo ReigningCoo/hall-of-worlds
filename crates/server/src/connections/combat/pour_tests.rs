@@ -171,3 +171,48 @@ fn a_stack_poured_from_is_a_bottle_fewer() {
         .sum();
     assert_eq!(full, 1);
 }
+
+/// The millilitres in each vessel carried, least first, and how many different ids they have.
+fn vessels(test: &TestClient) -> (Vec<u32>, usize) {
+    let stacks = test.client.inventory.items.iter();
+    let each = stacks.flat_map(|placed| placed.item.members());
+    let vessels: Vec<&Item> = each.filter(|item| item.vessel().is_some()).collect();
+    let mut held: Vec<u32> = (vessels.iter())
+        .map(|item| item.vessel().unwrap().ml)
+        .collect();
+    held.sort_unstable();
+    let ids: std::collections::BTreeSet<Id> = vessels.iter().map(|item| item.id).collect();
+    (held, ids.len())
+}
+
+#[test]
+fn one_of_a_stack_of_vessels_is_filled_and_none_are_lost() {
+    let mut test = TestClient::new();
+    test.enter_a_castle();
+    give(&mut test, full_pin(1));
+    give(&mut test, Item::new(Id::for_test(3), ItemKind::Tap));
+    let mut tankards = tankard(2);
+    tankards.put_on(tankard(5));
+    give(&mut test, tankards);
+    pour(&mut test, 1, 2);
+    assert_eq!(vessels(&test), (vec![0, 500], 2));
+    assert_eq!(carried(&test, 1).cask().unwrap().ml, 19_500);
+}
+
+#[test]
+fn one_of_a_stack_is_poured_into_one_of_another() {
+    let goblet = |id, liquid: Option<Liquid>| {
+        let form = VesselForm::new(VesselKind::Goblet).holding(liquid, 200);
+        with_form(id, ItemKind::Vessel, ItemForm::Vessel(form))
+    };
+    let mut test = TestClient::new();
+    test.enter_a_castle();
+    let mut full = goblet(1, Some(WATER));
+    full.put_on(goblet(4, Some(WATER)));
+    let mut empty = goblet(2, None);
+    empty.put_on(goblet(5, None));
+    give(&mut test, full);
+    give(&mut test, empty);
+    pour(&mut test, 1, 2);
+    assert_eq!(vessels(&test), (vec![0, 0, 200, 200], 4));
+}

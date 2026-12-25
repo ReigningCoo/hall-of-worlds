@@ -43,7 +43,8 @@ impl Portion {
 /// at them: they count towards the quality of what is made from it.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct History {
-    /// Its steps in halves: 2 a step, 3 a join (a step and a half).
+    /// Its steps in halves: 2 a step, 3 a join (a step and a half). Not all
+    /// count for quality (`quality::skill_steps`).
     pub halves: u32,
     /// The ∛ of each tool's sub-skill used (`CookingSkills::sub_root`), each
     /// tool once, the lowest kept when two cooks used it.

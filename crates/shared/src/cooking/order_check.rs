@@ -4,6 +4,8 @@
 
 use std::collections::BTreeMap;
 
+use super::order_foods::food_portions;
+use super::size::MOST_FACED_ML;
 use super::{
     CookOrder, CookingSkills, Dishes, Ingredients, Kitchen, OrderInput, OrderRefused, Planned,
     Portion, Process, Source, Step, Tool, plan,
@@ -33,10 +35,6 @@ pub struct Checked {
     pub fungi: Vec<String>,
     pub culture: Option<Culture>,
 }
-
-/// The most water one run draws from the water faced, in all: a cubic metre,
-/// more than the largest cask holds.
-const MOST_FACED_ML: u64 = 1_000_000;
 
 /// What one run takes of a stack: items, or millilitres of a container. Added
 /// up wider than an order names them, so no sum can wrap.
@@ -83,13 +81,6 @@ impl Inventory {
                 None => None,
             });
         }
-        let faced = (order.steps.iter().flat_map(|step| &step.inputs)).map(|input| match input {
-            OrderInput::WaterFaced { ml } => u64::from(*ml),
-            _ => 0,
-        });
-        if faced.sum::<u64>() > MOST_FACED_ML {
-            return Err(OrderRefused::Liquid);
-        }
         let mut steps = Vec::new();
         let mut fungi = Vec::new();
         for step in &order.steps {
@@ -98,12 +89,14 @@ impl Inventory {
             }
             let mut portions = Vec::new();
             for input in &step.inputs {
-                portions.push(self.portion(input, kitchen, ingredients, &mut uses)?);
-                if let Some(Portion::Food {
+                portions.extend(self.portions(input, kitchen, ingredients, &mut uses)?);
+            }
+            for portion in &portions {
+                if let Portion::Food {
                     source: Source::Fungus,
                     key,
                     ..
-                }) = portions.last()
+                } = portion
                 {
                     fungi.push(key.clone());
                 }
@@ -167,29 +160,25 @@ impl Inventory {
                 .is_some()
     }
 
-    /// One input as a portion, noting what it takes of its stack.
-    fn portion(
+    /// One input as portions (several for a stack of unlike ones), noting
+    /// what it takes of its stack.
+    fn portions(
         &self,
         input: &OrderInput,
         kitchen: Kitchen,
         ingredients: &Ingredients,
         uses: &mut BTreeMap<Id, Uses>,
-    ) -> Result<Portion, OrderRefused> {
-        match *input {
+    ) -> Result<Vec<Portion>, OrderRefused> {
+        let portion = match *input {
             OrderInput::Food { stack, count } => {
                 let item = self.cook_stack(stack).ok_or(OrderRefused::Food)?;
-                let top = item.top();
-                let def = ingredients.of_item(top).ok_or(OrderRefused::Food)?;
                 if count == 0 {
                     return Err(OrderRefused::Food);
                 }
-                uses.entry(stack).or_default().count += u64::from(count);
-                Ok(Portion::Food {
-                    source: def.source,
-                    key: def.key.clone(),
-                    grams: top.own_weight().saturating_mul(count),
-                    quality: top.material_quality(),
-                })
+                let used = &mut uses.entry(stack).or_default().count;
+                let foods = food_portions(item, *used, count, ingredients);
+                *used += u64::from(count);
+                return foods.ok_or(OrderRefused::Food);
             }
             OrderInput::Liquid { stack, ml } => {
                 let item = self.cook_stack(stack).ok_or(OrderRefused::Liquid)?;
@@ -219,12 +208,13 @@ impl Inventory {
                 if !kitchen.water_faced {
                     return Err(OrderRefused::NoWaterFaced);
                 }
-                if ml == 0 {
+                if ml == 0 || ml > MOST_FACED_ML {
                     return Err(OrderRefused::Liquid);
                 }
                 Ok(Portion::Water { ml })
             }
-        }
+        };
+        portion.map(|portion| vec![portion])
     }
 
     /// The stack `id`, if it is in what is carried and not worn.

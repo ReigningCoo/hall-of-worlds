@@ -59,3 +59,12 @@ Ingots, cloth, leather, planks and the rest of stock are valued with the few min
 ## 2026-12-25: A ready jewellery blank is worked again only by a new tool
 
 A blank worked further without finishing it takes only tools it hasn't had, each once, so a piece made in several goes is no better than one made in one. Finishing it may use any of them again. Blanks cast together each keep only their own row's work.
+
+## 2026-12-25: Nothing made from nothing (Claude's choices, for the owner to check)
+
+- **A step takes at most 5 litres of the water faced**, well over what any dish needs, and a dish's servings count its water only up to four times its food's weight: more makes larger servings, not more of them.
+- **Each of a stack goes into a dish at its own weight and quality**, where all used to count as the top one.
+- **What there is no ground for goes into the receive box**, such as something that doesn't fit on the world map or in the Hall. It used to be lost. A notice says so.
+- **A drink's open time only travels** (owner: it goes with it when poured). It doesn't grow in a vessel or bottle, water has none, and bottles stacked take the longest.
+- **Repeated tools count once for quality** (owner), in food made before too. A join keeps its extra half, once for each tool used. The chance still counts every step.
+- **Only what your own hireling would keep counts as given**, for what it lets you take in return.

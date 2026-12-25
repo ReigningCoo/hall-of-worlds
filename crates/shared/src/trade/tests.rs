@@ -269,3 +269,21 @@ fn a_locked_item_is_not_for_sale() {
     let refused = trade.totals(&[], &carried, Rates::default(), BuildingKind::Blacksmith);
     assert_eq!(refused, Err(Refusal::Locked));
 }
+
+#[test]
+fn any_offer_at_all_is_judged() {
+    let most = judge(100, 0, Some(i64::MAX), 0);
+    let copper = i64::MAX.unsigned_abs() - 100;
+    let tip = Payment::Tip {
+        copper,
+        generous: true,
+    };
+    assert_eq!(most, Ok((i64::MAX, tip)));
+    let from_sale = judge(i64::MIN, i64::MIN, Some(i64::MAX), 0);
+    assert!(matches!(from_sale, Ok((_, Payment::Tip { .. }))));
+    let least = judge(100, 0, Some(i64::MIN), 100);
+    assert_eq!(least, Err(Refusal::TooShort));
+    let totals = Totals::default();
+    assert!(!totals.affordable(100, Some(i64::MAX)));
+    assert!(totals.affordable(u64::MAX, Some(i64::MAX)));
+}

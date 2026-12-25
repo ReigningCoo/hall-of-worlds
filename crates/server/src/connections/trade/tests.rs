@@ -253,3 +253,16 @@ fn bought_things_lie_in_the_buying_box_where_put() {
     assert_eq!(test.client.trade.shop.as_ref().unwrap().buying.len(), 1);
     assert!(test.client.inventory.find(first).is_none());
 }
+
+#[test]
+fn something_gone_from_the_stock_drops_out_of_the_trade() {
+    let (mut test, with, _) = at_a_shop();
+    let stock = stock_in(&test.send(&[ClientMessage::OpenTrade { with }])).unwrap();
+    test.send(&[buy(stock[0].id)]);
+    // As if someone else had bought it since.
+    test.client.trade.shop.as_mut().unwrap().buying[0].item = new_id();
+    test.send(&[buy(stock[1].id)]);
+    let trading = test.client.trade.shop.as_ref().unwrap();
+    let buying: Vec<Id> = trading.buying.iter().map(|buy| buy.item).collect();
+    assert_eq!(buying, [stock[1].id]);
+}

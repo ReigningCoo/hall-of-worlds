@@ -133,7 +133,7 @@ The Codex keeps **formulas** by kinds of ingredient rather than particular stack
 
 ### Pure alcohol, salt, dye and ink
 
-- Drinks distilled with something strong enough to reduce them give **pure alcohol**, a bottle for each 100 ml left, holding 10 ml of alcohol. Salt Water distilled leaves **Salt**.
+- Drinks distilled with something strong enough to reduce them give **pure alcohol**, a bottle for each 100 ml left, holding 10 ml of alcohol. Put back in a Retort, a bottle counts for that same 10 ml, so distilling it again never makes more (owner). Salt Water distilled leaves **Salt**.
 - **Dyestuffs** ground with a bottle of water, then drawn out by water in a Retort, make **Dye**. Grinding with water is what marks it as dye, so dye plants still make potions dry, with oil or with alcohol. Several colours average, and Alum fixes one that wants a mordant. Only a Pelican may work it further.
 - Dye poured into dye blends by volume, with no chemistry (owner). One unfixed dye makes the whole unfixed (first guess).
 - **Alum** comes from Alum Stone leached in a Retort and distilled. **Oak galls** ground alone make **Ink**, for [spell scrolls](magic.md).

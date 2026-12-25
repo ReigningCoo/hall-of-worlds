@@ -226,12 +226,26 @@ fn an_intermediate_carries_its_history() {
     assert_eq!(history.roots, vec![(Tool::Knife, 2), (Tool::Bowl, 1)]);
     // 8 halves × (2 + 1) ÷ (2 × 20) rounds down to 0.
     assert_eq!(skill_steps(history), 0);
-    let long = History {
-        halves: 20,
-        roots: vec![(Tool::Bowl, 4), (Tool::Pan, 4)],
+}
+
+#[test]
+fn a_tool_used_again_on_the_same_thing_adds_quality_once() {
+    let history = |halves, tools: &[Tool]| History {
+        halves,
+        roots: vec![(Tool::Bowl, 10), (Tool::Pan, 10)],
+        tools: tools.to_vec(),
         ..History::default()
     };
-    assert_eq!(skill_steps(&long), 4);
+    // 4 halves × (10 + 10) ÷ (2 × 20).
+    let once = history(4, &[Tool::Bowl, Tool::Pan]);
+    assert_eq!(skill_steps(&once), 2);
+    let again = history(20, &[Tool::Bowl, Tool::Pan].repeat(5));
+    assert_eq!(skill_steps(&again), 2, "however often");
+    // A join still counts a step and a half, up to one for each tool.
+    let joined = history(6, &[Tool::Bowl, Tool::Pan]);
+    assert_eq!(skill_steps(&joined), 3);
+    let always = history(30, &[Tool::Bowl, Tool::Pan].repeat(5));
+    assert_eq!(skill_steps(&always), 3);
 }
 
 #[test]

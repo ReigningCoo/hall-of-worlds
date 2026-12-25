@@ -85,7 +85,7 @@ pub fn draw_ms(held: &HeldLauncher, strength: u16) -> u32 {
         Family::Net => 1500,
         Family::Lasso => 2000,
         Family::Dart | Family::Club | Family::Boomerang | Family::Bolas => {
-            (THROW_MS + held.item.total_weight() / 2).min(THROW_MOST_MS)
+            (THROW_MS + held.thrown_grams() / 2).min(THROW_MOST_MS)
         }
     }
 }

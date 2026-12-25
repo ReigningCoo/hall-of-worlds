@@ -88,12 +88,12 @@ How good a dish is depends on:
 - **What goes in:** the quality of the ingredients, and how fresh they are.
 - **Balance:** a dish with several sides to it, such as something filling, something rich, something sharp and a seasoning, is better than one with a single side. Too much of any one food spoils it, unless it is what the dish is made of.
 - **Medicinal herbs:** they add their effect, but they are bitter, and each one makes the dish worse.
-- **Skill:** your skill with each tool used.
+- **Skill:** your skill with each tool used. Using the same tool again on the same food doesn't make it better still.
 - **Luck.**
 
 ## Eating
 
-A dish comes in servings of about 300 g each. Let go of one on your clothes to eat it. Dishes can't go on the action bar yet.
+A dish comes in servings of about 300 g each. Watering it down past four times the weight of its food makes the servings bigger, not more. Let go of one on your clothes to eat it. Dishes can't go on the action bar yet.
 
 Eating one makes you **Well Fed**: Health and Mana come back a little at a time for 20 minutes from a Poor dish, and 10 minutes more for each step of quality. Meat, eggs, fat and nuts lean it towards Health, bread, grains and sweet things towards Mana. Moving and fighting don't end it.
 

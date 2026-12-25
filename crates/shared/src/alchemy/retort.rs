@@ -1,10 +1,11 @@
 //! The Retort step (Alchemy plan): each 100 ml unit of liquid, in order,
 //! applies its effect to what came before at full amount (a water as
 //! `brewing::watered` does, an oil its row's boost), and adds its volume;
-//! drinks and pure alcohol add their alcohol, Salt Water its salt, Dirty
+//! drinks add their alcohol, pure alcohol what a bottle of it takes to make
+//! (`ALCOHOL_A_BOTTLE`, owner), Salt Water its salt, Dirty
 //! Water its dirt (`Batch::dirty`). Then the solid, if any (`solid`).
 
-use super::batch::Batch;
+use super::batch::{ALCOHOL_A_BOTTLE, Batch};
 use super::solid::apply_solid;
 use super::transform::transformation;
 use super::{Mix, RETORT_UNITS, Refused, Solid};
@@ -54,7 +55,11 @@ pub(super) fn retort(
             Liquid::Drink(_) | Liquid::Alcohol => {}
             _ => return Err(Refused::Liquid),
         }
-        batch.alcohol += UNIT_ML * liquid.alcohol_strength() / PURE_STRENGTH;
+        batch.alcohol += match liquid {
+            // Only what making a bottle of it takes (owner).
+            Liquid::Alcohol => ALCOHOL_A_BOTTLE,
+            _ => UNIT_ML * liquid.alcohol_strength() / PURE_STRENGTH,
+        };
         batch.salt += u32::from(*liquid == Liquid::Water(Water::Salt));
         batch.dirty_units += u32::from(*liquid == Liquid::Water(Water::Dirty));
     }

@@ -71,6 +71,29 @@ pub(crate) fn keep_rest(hands: &mut impl Hands, world: &mut ServerWorld, left: I
     hands.replace_lying(world, left);
 }
 
+/// Changes one of carried stack `id` by `change`: in place if it is alone,
+/// else its top one taken off, changed and given back (a stack's others
+/// stay as they are). `false`, and nothing changed, if it couldn't be.
+pub(crate) fn change_one(
+    hands: &mut impl Hands,
+    world: &mut ServerWorld,
+    id: Id,
+    change: impl FnOnce(&Item) -> Item,
+) -> bool {
+    let Some(stack) = hands.inventory().find(id) else {
+        return false;
+    };
+    if stack.count() == 1 {
+        let changed = change(stack);
+        return hands.inventory_mut().replace_carried(changed);
+    }
+    let Some(one) = hands.inventory_mut().take_one(id, &mut new_id) else {
+        return false;
+    };
+    hands.give(world, change(&one));
+    true
+}
+
 impl Hands for Client {
     fn inventory(&self) -> &Inventory {
         &self.inventory

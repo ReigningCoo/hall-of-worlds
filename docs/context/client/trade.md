@@ -32,6 +32,7 @@ The trade window (trading plan, `docs/context/design/items.md`): one window for 
 
 ## Depends on
 
+- `notices` (`Notify`: something new waits in the receive box while the window is closed).
 - `quests` (`giver_title`), `common` (`show_coins`, `coin_pieces`, `CoinPiece`, `Wording`, `Action::Trade`, `Preferences`, `GameView`, `Session`, `Trading`, `TradeSetting`, `own_side`, `receive_box`, `Other`, `HoverName`, `CurrentDungeon`, `SpotPosition`, `Truesight`, `GaveItem`, `HeldOverGifts`, `HeldStock`), `inventory` (`Carried`, `OpenCharacter`), `player` (`Player`, `PlayerSystems`), `connection`, `dom`, `widgets` (`StockGrid`, `ButtonPressed`, `ButtonTooltip`, `UiId`), `shared::trade`, `shared::value`, `shared::protocol`.
 
 ## Used by

@@ -4,7 +4,7 @@
 //! both sides: the client's preview and the server's result.
 
 use super::alembic::alembic;
-use super::batch::Batch;
+use super::batch::{ALCOHOL_A_BOTTLE, Batch};
 use super::cupel::{cupel, filter};
 use super::dye::{DYE_PURITY, DyeBatch};
 use super::mortar::mortar;
@@ -125,8 +125,9 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
                 let ground = mortar(herbs, *solvent, skills.brew)?;
                 (batch.mix, batch.form) = (ground.mix, Some(ground.form));
                 if ground.form == Form::Tincture {
-                    // The pure alcohol it was ground in: 100 ml of liquid.
-                    (batch.units, batch.alcohol) = (1, 100);
+                    // The pure alcohol it was ground in: 100 ml of liquid,
+                    // counting as in a Retort.
+                    (batch.units, batch.alcohol) = (1, ALCOHOL_A_BOTTLE);
                 }
                 (contributions, extra_kinds) = (ground.contributions, ground.extra_kinds);
                 practised.push(Apparatus::Mortar);

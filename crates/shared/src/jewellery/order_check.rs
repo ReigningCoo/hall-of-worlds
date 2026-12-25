@@ -100,9 +100,11 @@ impl JewelChecked {
 }
 
 impl Inventory {
-    /// A carried piece named, if any: one of a stack, its top.
+    /// A carried piece named, if any: one of a stack, its top. Never one
+    /// worn: it is taken off first.
     fn jewel_piece(&self, id: Option<Id>) -> Result<Option<Item>, JewelOrderRefused> {
-        id.map(|id| self.carried_piece(id).map(Item::one_off))
+        let piece = |id| self.carried_piece(id).filter(|_| !self.is_worn(id));
+        id.map(|id| piece(id).map(Item::one_off))
             .map(|piece| piece.ok_or(JewelOrderRefused::NotCarried))
             .transpose()
     }

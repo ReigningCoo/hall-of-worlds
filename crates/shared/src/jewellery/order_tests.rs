@@ -200,3 +200,26 @@ fn nothing_is_named_twice() {
         Some(JewelOrderRefused::NotCarried)
     );
 }
+
+#[test]
+fn something_worn_isnt_worked_on() {
+    let ring = Item::new(Id::for_test(30), ItemKind::Ring);
+    let id = ring.id;
+    let mut inventory = carrying(vec![ring]);
+    let town = Jewelshop {
+        town: true,
+        heat: HOT,
+        ..Jewelshop::default()
+    };
+    let skills = Skills::default();
+    let tried = |inventory: &Inventory| {
+        inventory
+            .check_jewellery(&ring_blank(id), &town, &skills)
+            .err()
+    };
+    let not_carried = Some(JewelOrderRefused::NotCarried);
+    assert_ne!(tried(&inventory), not_carried, "refused for what it is");
+    let ring = inventory.items.pop().expect("carried").item;
+    inventory.worn.push(ring);
+    assert_eq!(tried(&inventory), not_carried);
+}
