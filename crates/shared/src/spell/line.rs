@@ -1,7 +1,7 @@
 //! Lines across a level for missiles and beams, in whole units: how far one
 //! gets before a wall, and where along it a creature's circle is first met.
 
-use crate::dungeon::{Level, spots_are_clear};
+use crate::dungeon::{Level, walls_are_clear};
 use crate::facing::{Heading, UNIT};
 use crate::spot::{Spot, root};
 
@@ -13,10 +13,11 @@ pub(crate) fn ahead(from: Spot, heading: Heading, length: u64) -> Spot {
 }
 
 /// How far along the line from `from` to `to` stays clear of walls, as the
-/// spot where it stops: `to` itself when nothing is in the way. A line clear
+/// spot where it stops: `to` itself when nothing is in the way. Fog stops
+/// nothing, it only hides. A line clear
 /// to a point is clear to every point before it, so this halves its way there.
 pub(crate) fn wall_stop(level: &Level, from: Spot, to: Spot) -> Spot {
-    if spots_are_clear(level, from, to) {
+    if walls_are_clear(level, from, to) {
         return to;
     }
     let length = from.distance(to) as i64;
@@ -30,7 +31,7 @@ pub(crate) fn wall_stop(level: &Level, from: Spot, to: Spot) -> Spot {
     let (mut low, mut high) = (0i64, length);
     while high - low > 1 {
         let middle = (low + high) / 2;
-        if spots_are_clear(level, from, at(middle)) {
+        if walls_are_clear(level, from, at(middle)) {
             low = middle;
         } else {
             high = middle;

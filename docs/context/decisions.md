@@ -234,3 +234,14 @@ That the first sight of a dark gate adds a quest to talk to Garrick is the owner
 ## 2026-12-25: Where Hard's things go when there is nowhere to leave them (Claude's choices, to check)
 
 - Dying on Hard on the world map, in the Hall or anywhere in The Way Inn puts what is dropped away in the character's own room, as the endgame's final battle will (owner), rather than in the receive box or in the wilderness at that point. Dying in their own room leaves no body there. Ironman is unchanged.
+
+## 2026-12-25: Crafts and combat (Claude's choices, to check)
+
+- Clothes, armour, shields and weapons are weighed, and use material, at the size of whoever makes them, unless the design names a size.
+- Several dyes in one bath keep the proportions of the bottles put in: five blue and one red for a bath of four are three blue to one red. A single dye still uses the first bottles first.
+- Wood lying in reach counts for everything made at the Workbench, arrows too, and is shared so that no space goes short while another has plenty.
+- What matures while it is put down (yoghurt, koji, cheese) starts to decay when it is ready, not when it was put down.
+- In a stack of tools the best one is used, so a worn or broken top doesn't spoil the rest, and each tool of a stack is listed and cleaned by itself.
+- Fog and steam stop no shot, missile or beam, as they thin only sight and hearing. A target must still be seen to be chosen, and automatic shots wait for one that can be.
+- A campfire can be lit in one's own room at the inn, and is seen only there.
+- Bleeding goes at the same rate at any skill over the gate. Traps' wounds keep their own rate.

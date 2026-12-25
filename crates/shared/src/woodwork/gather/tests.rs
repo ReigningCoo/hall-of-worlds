@@ -78,15 +78,17 @@ fn every_cask_can_be_made_from_riven_staves() {
         let staves = pieces(Blank::Stave, u128::from(count), 1);
         let order = make(ItemKind::Cask, request, &[&staves[0], &staves[1]]);
         let made = check(&order, &staves).unwrap_or_else(|why| panic!("{size:?}: {why:?}"));
-        // Each box takes just what it needs, and no stave is in both.
+        // Each box takes just what it needs, and no stave gives more than it
+        // holds, however the boxes share it.
         let uses = made.with_making(|making| part_uses(making, made.product, made.rolls));
-        let mut used: Vec<Id> = Vec::new();
-        for (part, wanted) in made.gathered.iter().zip(uses.unwrap()) {
-            let taking = part.taking(wanted.taken());
-            let grams: u32 = taking.iter().map(|(_, grams)| grams).sum();
-            assert_eq!(grams, wanted.taken(), "{size:?}");
-            used.extend(taking.iter().map(|(piece, _)| piece.id));
-        }
+        let uses = uses.unwrap();
+        let taking = taking_from(&made.gathered, &uses);
+        let grams: u32 = taking.iter().map(|(_, grams)| grams).sum();
+        let wanted: u32 = uses.iter().map(|used| used.taken()).sum();
+        assert_eq!(grams, wanted, "{size:?}");
+        let most = Blank::Stave.usual_grams();
+        assert!(taking.iter().all(|&(_, grams)| grams <= most), "{size:?}");
+        let mut used: Vec<Id> = taking.iter().map(|(piece, _)| piece.id).collect();
         let all = used.len();
         used.sort();
         used.dedup();
@@ -99,6 +101,27 @@ fn every_cask_can_be_made_from_riven_staves() {
             Err(WoodRefused::Make(MakeRefused::TooLittle(_)))
         ));
     }
+}
+
+#[test]
+fn just_enough_wood_is_enough_shared_between_the_boxes() {
+    let request = RollRequest {
+        cask_size: Some(CaskSize::Pin),
+        ..RollRequest::NONE
+    };
+    let needed = CaskSize::Pin.oak_grams() * (100 + WASTE_PERCENT) / 100;
+    let count = needed.div_ceil(Blank::Stave.usual_grams());
+    assert_eq!(count, 5, "an odd number, so that one is shared");
+    let staves = pieces(Blank::Stave, u128::from(count), 1);
+    let order = make(ItemKind::Cask, request, &[&staves[0], &staves[1]]);
+    let made = check(&order, &staves).expect("enough");
+    let uses = made.with_making(|making| part_uses(making, made.product, made.rolls));
+    let taking = taking_from(&made.gathered, &uses.unwrap());
+    // Every stave whole, each once.
+    assert_eq!(taking.len(), 5);
+    assert!(taking.iter().all(|&(_, grams)| grams == 2000));
+    // One fewer isn't.
+    assert!(check(&order, &staves[..4]).is_err());
 }
 
 #[test]

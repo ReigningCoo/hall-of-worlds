@@ -54,7 +54,9 @@ impl Here {
             town: false,
         };
         if let Place::Here(level) = place {
-            here.theirs = item.and_then(|id| client.inventory.find(id)).cloned();
+            // By itself, if it is on a stack.
+            let theirs = item.and_then(|id| client.inventory.find_within(id));
+            here.theirs = theirs.map(Item::alone);
             let (spot, heading, _) = world.at_work(level, who)?;
             let visit = client.visit.as_ref();
             let bench = visit.and_then(|visit| visit.bench_faced_from(spot, heading));
@@ -124,7 +126,7 @@ pub(super) fn land(
     }
     let yours = done.theirs.is_some();
     if let Some(mended) = done.theirs {
-        client.inventory.replace_carried(mended);
+        client.inventory.keep_mended(&mended);
         client.unsaved = true;
     }
     let skill = plan.method.sub_skill().and_then(SkillId::find);

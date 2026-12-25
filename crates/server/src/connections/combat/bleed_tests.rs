@@ -61,7 +61,7 @@ fn a_mob_bleeds_once_a_second_until_it_stops() {
         bleed_mobs(&mut test.world, now);
     }
     let after = mob_health(&test, mob).unwrap();
-    assert_eq!(full.milli() - after.milli(), 800, "a second at full skill");
+    assert_eq!(full.milli() - after.milli(), 200, "a second");
     assert!(blood_here(&test) > 0, "blood under it");
     for _ in 0..12 * SECOND {
         test.world.action_clock.advance(1);
@@ -69,8 +69,8 @@ fn a_mob_bleeds_once_a_second_until_it_stops() {
         bleed_mobs(&mut test.world, now);
     }
     assert!(!is_bleeding(&test.world, mob), "stopped after 10 s");
-    // 10 s at 0.8 a second.
-    assert_eq!(full.milli() - mob_health(&test, mob).unwrap().milli(), 8000);
+    // 10 s at 0.2 a second: the hit again.
+    assert_eq!(full.milli() - mob_health(&test, mob).unwrap().milli(), 2000);
 }
 
 #[test]

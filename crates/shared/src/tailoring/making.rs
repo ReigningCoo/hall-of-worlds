@@ -6,6 +6,7 @@
 use super::dye_bath::bath;
 use super::{Product, TailorStep, Tool};
 use crate::craft::{Draft, Quench};
+use crate::creature::CreatureKind;
 use crate::item::Item;
 use crate::material::Material;
 use crate::stock::Stock;
@@ -31,6 +32,9 @@ pub struct Making<'a> {
     pub heat: bool,
     /// At a bench (better work).
     pub bench: bool,
+    /// Who works: what is worn is made to fit them, and weighed so, unless its
+    /// size is asked.
+    pub wearer: CreatureKind,
 }
 
 /// The most pieces of cloth one making takes.

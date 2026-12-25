@@ -27,7 +27,7 @@ Everyone has one Magic ability, which opens the design panel. Spells are not abi
 | **Point** | exactly the target, at once, up to 8 cells away | one more creature, the nearest on the same side | 20.8% |
 
 - They open in that order. The number open is the cube root of six times the Magic percentage, rounded down. Every effect is open from the start.
-- A missile flies to the spot its target stood on when it was sent, so it can be stepped out of the way of, and anyone who steps into its way is hit.
+- A missile flies to the spot its target stood on when it was sent, so it can be stepped out of the way of, and anyone who steps into its way is hit. Walls stop missiles and beams; fog and steam only hide what is behind them.
 - Nothing reaches through walls. Ranges, arcs and speeds are first guesses.
 
 ### Wheres in one step, or in several
@@ -53,7 +53,7 @@ There are 18, each with its own skill. Each counts for more the better that skil
 | **Fire** | harm on the same line; lights a fireplace with kindling in it; dries the wet | cold, which also harms |
 | **Water** | wets for 30 seconds, halving fire's harm; puts fires out | ice: slows by a third for 10 seconds, and freezes water to walk on for a minute |
 | **Air** | knocks away 1 to 2 cells, at most 5 | pulls in |
-| **Earth** | holds still for 3 seconds | Stoneskin: 15% to 30% less harm from blows |
+| **Earth** | holds still for 3 seconds | Stoneskin: 15% to 30% less harm from blows, never more than 75% off with everything worn (owner) |
 | **Poison** | harm over 10 seconds | cures poison |
 | **Curse** | the target's blows do 15% to 30% less harm | lifts curses, on what is worn too |
 | **Illusion** | 25% to 50% more Defence | ends illusions |
@@ -68,7 +68,7 @@ There are 18, each with its own skill. Each counts for more the better that skil
 | **Mana** | hands over half to all of the spell's cost, shared by those hit | drains it, giving back at most the cost |
 | **Void** | reverses every effect after it in its step | |
 
-- Where no time is given it is 30 seconds. What takes away (Stoneskin, Curse, slow, weakness) never passes 75%.
+- Where no time is given it is 30 seconds. What takes away (Stoneskin, Curse, slow, weakness) never passes 75%. What adds (Blessing, Illusion, Warding, Haste) at most doubles (owner).
 - **A second Void puts things back.** A step of Void alone dispels: each takes one count's time off whichever spell effect would end soonest. It touches only what spells did, never food, potions, coatings or fungi.
 - **There is no hit or miss in combat,** which is why Illusion raises Defence and Curse softens blows, not a chance to miss.
 - **Mixtures.** Fire with Water is steam: half as much harm again as fire, fires put out, and a cloud nobody sees through for 5 seconds a pair. Water with Air is fog: harmless cover for 20 seconds a pair, thicker with more but never as thick as steam. A mixture not in the table simply does each of its parts.

@@ -91,3 +91,21 @@ fn what_a_design_leaves_open_is_never_rolled_beyond_what_was_put_in() {
         assert!(checked.is_ok(), "{id}: {:?}", checked.err());
     }
 }
+
+#[test]
+fn a_blend_keeps_the_proportions_named() {
+    let (blue, red) = (Id::for_test(10), Id::for_test(11));
+    let ml = |bottles: u32| bottles * BOTTLE_ML;
+    let of = |named: [u32; 2], held: [u32; 2], bottles| {
+        let both = |counts: [u32; 2]| [(blue, counts[0]), (red, counts[1])];
+        dye_needed::blended_for(&both(named), &both(held), ml(bottles))
+    };
+    // A hireling with more blue than red dyes the purple asked for.
+    assert_eq!(of([2000, 2000], [5, 2], 4), [(blue, 2), (red, 2)]);
+    assert_eq!(of([5, 1], [5, 1], 4), [(blue, 3), (red, 1)]);
+    // One short: the other makes it up, never more than there are.
+    assert_eq!(of([2000, 2000], [5, 2], 6), [(blue, 4), (red, 2)]);
+    assert_eq!(of([2000, 2000], [5, 2], 9), [(blue, 5), (red, 2)]);
+    // A single bottle's bath.
+    assert_eq!(of([5, 1], [5, 1], 1), [(blue, 1)]);
+}

@@ -35,6 +35,7 @@ pub use cell::Cell;
 pub use darkness::{CARRIED_LIGHT, MOST_DARKVISION, darkvision_reach};
 pub use level::{Level, RoomId};
 use line::clear_line;
+pub(crate) use line::walls_are_clear;
 pub use line::{line_is_clear, spots_are_clear};
 pub use sight::Sight;
 pub use wall_shape::WallShape;

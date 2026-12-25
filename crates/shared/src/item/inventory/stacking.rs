@@ -109,6 +109,17 @@ impl Inventory {
         }
     }
 
+    /// The carried item with this id, on a stack or not (as `find_within`),
+    /// to change: a tool worn or mended in its stack, which is then mixed.
+    pub(crate) fn find_stacked_mut(&mut self, id: Id) -> Option<&mut Item> {
+        if self.find(id).is_some() {
+            return self.find_mut(id);
+        }
+        let stack = self.stack_holding(id)?;
+        let above = &mut self.find_mut(stack)?.above;
+        above.iter_mut().find(|one| one.id == id)
+    }
+
     /// The carried item with this id, to change.
     pub(crate) fn find_mut(&mut self, id: Id) -> Option<&mut Item> {
         if self.in_bin(id) {

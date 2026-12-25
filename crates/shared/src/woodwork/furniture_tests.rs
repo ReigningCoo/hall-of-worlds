@@ -49,6 +49,7 @@ fn made(kind: ItemKind, request: RollRequest, tools: &[Tool]) -> Item {
             fire: true,
         },
         today: 0,
+        wearer: CreatureKind::Human,
     };
     let product = making.check().unwrap();
     let work_piece = Id::for_test(50);

@@ -288,3 +288,43 @@ fn a_cask_is_built_of_many_staves_at_a_workbench_by_a_fire() {
     // 8 kg and a quarter more, of the 20 kg there were.
     assert_eq!(left, 10_000);
 }
+
+/// A dozen arrows from the shaft named and more lying in reach.
+#[test]
+fn arrows_draw_on_shafts_lying_in_reach() {
+    let mut test = in_a_workshop(false);
+    for (id, kind) in [(92, ItemKind::Drawknife), (93, ItemKind::Chisel)] {
+        give(&mut test, new_tool(Id::for_test(id), kind, Quality::Common));
+    }
+    let cut = WoodCut {
+        blank: Blank::Shaft,
+        green_day: None,
+    };
+    for n in 100..106 {
+        let id = Id::for_test(n);
+        let shaft = new_wood_piece(Timber::Ash, cut, 500, Quality::Common, id, None);
+        crate::ground::put_down(&mut test.client, &mut test.world, shaft);
+    }
+    received(&mut test);
+    let order = WoodworkOrder {
+        steps: vec![Tool::Drawknife, Tool::Chisel],
+        work: Work::Make {
+            draft: Draft::new(ItemKind::Arrow, None, RollRequest::NONE),
+            parts: vec![Id::for_test(100)],
+            metal: Vec::new(),
+            finish: None,
+            toast: Toast::Untoasted,
+        },
+        bench: None,
+        count: 1,
+    };
+    test.send(&[ClientMessage::Woodwork(order)]);
+    assert!(test.client.fight.pending.is_some(), "it winds up");
+    run(&mut test, 2 * SLOW_TICKS, false);
+    assert_eq!(landed(&mut test).len(), 1);
+    let lying = crate::ground::all_lying(&test.client, &mut test.world);
+    let grams = |item: &Item| item.stock().map_or(0, |stock| stock.grams);
+    let left: u32 = lying.iter().map(grams).sum();
+    // More than the one shaft named went into them.
+    assert!(left < 2500, "{left} g left");
+}

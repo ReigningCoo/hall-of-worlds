@@ -53,7 +53,7 @@ pub(super) fn worker_details(
     let work = WorkBench {
         gear,
         chest: &[],
-        theirs: Some(carried.find(id)?),
+        theirs: Some(carried.find_within(id)?),
         place,
         skills: &skills,
     };
@@ -74,7 +74,7 @@ pub(super) fn details_of(
     let (item, _) = find_repairable(carried, place, id)?;
     let method = method(item)?;
     let found_quality = |tool: RepairTool| match tool {
-        RepairTool::Carried(id) => carried.find(id).map(|tool| tool.quality),
+        RepairTool::Carried(id) => carried.find_within(id).map(|tool| tool.quality),
         RepairTool::Bench(kind) => place
             .bench
             .and_then(|bench| bench.tool(kind))

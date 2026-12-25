@@ -45,7 +45,9 @@ impl ShieldForm {
 /// its own scale (forms are sized for an ordinary person, `ShieldForm`), so
 /// the same shield costs the same to anyone it fits.
 pub fn slung_cover(face_cm2: u32) -> u32 {
-    Frame::of(CreatureKind::Human).map_or(0, |frame| cover_of(face_cm2, Size::Medium, &frame))
+    Frame::of(CreatureKind::Human).map_or(0, |frame| {
+        cover_of(face_cm2, Size::Medium, (&frame, Size::Medium))
+    })
 }
 
 /// `most` scaled by how much a face of `face_cm2` covers, from nothing to

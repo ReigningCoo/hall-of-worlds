@@ -63,15 +63,15 @@ Each effect has its own skill, and does more the better you are at it. **Void** 
 | Earth | Holds still for a few seconds | Stoneskin: less harm from blows |
 | Identify | Finds out whether what someone wears is magical, blessed or cursed, for everyone; finds secret doors near where it lands. Cast at one item from its menu (Identify), it finds out that item's alone | Conceal: hides it again |
 | Curse | Weakens a creature's blows | Lifts curses, on what you wear too |
-| Illusion | Harder to hit | Ends illusions |
-| Warding | Better at resisting magic | Dispel: ends every spell's effect, good and bad |
+| Illusion | Harder to hit, at most twice as hard | Ends illusions |
+| Warding | Better at resisting magic, at most twice as good | Dispel: ends every spell's effect, good and bad |
 | Heal | Restores Health | Harm |
 | Poison | Harm every second for a while | Cures poison |
 | Teleport | Your next move goes at once to a cell you click: one you can see, in a clear line and not too far | Held in place: no teleporting for a while |
 | Light | Glows, lighting the way, for two minutes; cast where there is nobody, the spot glows as long | Darkness: no light of your own, a lantern's swallowed too |
 | Haste | Faster | Slow |
 | Calm | A creature stops being unfriendly, stops fleeing and lets you come close, until anything harms it (poison and bleeding too) | Fear: a creature flees from you |
-| Blessing | Every attribute up | Weakness: every attribute down |
+| Blessing | Every attribute up, at most doubled | Weakness: every attribute down |
 | Levitate | Float over holes and water | Brings floating things down |
 | Mana | Gives Mana, never more than the spell cost | Drains Mana, giving you back what it took, up to what the spell cost |
 

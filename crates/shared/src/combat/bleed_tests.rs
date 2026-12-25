@@ -45,47 +45,44 @@ fn it_lasts_five_seconds_a_point() {
 }
 
 #[test]
-fn skill_raises_the_rate() {
-    assert_eq!(bleed_rate(24), None);
-    assert_eq!(bleed_rate(BLEED_LEAST_PERCENT), Some(Points(LEAST_RATE)));
-    assert_eq!(bleed_rate(100), Some(Points(MOST_RATE)));
-    assert_eq!(bleed_rate(250), Some(Points(MOST_RATE)));
-    let middle = bleed_rate(62).unwrap().milli();
-    assert!(LEAST_RATE < middle && middle < MOST_RATE);
-}
-
-#[test]
-fn at_the_gate_it_bleeds_about_the_hit_again() {
+fn it_bleeds_about_the_hit_again_at_any_skill() {
     let harm = Points::whole(6);
-    let mut bleed = Bleed::of(true, struck(DamageType::Cut), harm, 25, 0).unwrap();
-    let mut bled = 0;
-    let mut ticks = 0;
-    for tick in 0..=bleed.until + 5 * SECOND {
-        if let Some(harm) = bleed.due(tick) {
-            bled += harm.milli();
-            ticks += 1;
+    for skill in [BLEED_LEAST_PERCENT, 60, 100, 250] {
+        let mut bleed = Bleed::of(true, struck(DamageType::Cut), harm, skill, 0).unwrap();
+        let mut bled = 0;
+        let mut ticks = 0;
+        for tick in 0..=bleed.until + 5 * SECOND {
+            if let Some(harm) = bleed.due(tick) {
+                bled += harm.milli();
+                ticks += 1;
+            }
         }
+        assert_eq!(ticks, 30);
+        assert_eq!(bled, harm.milli());
+        assert!(bleed.stopped(bleed.until + 1));
     }
-    assert_eq!(ticks, 30);
-    assert_eq!(bled, harm.milli());
-    assert!(bleed.stopped(bleed.until + 1));
 }
 
 #[test]
 fn harm_comes_once_a_second() {
     let mut bleed = Bleed::of(true, struck(DamageType::Stab), Points::whole(2), 100, 0).unwrap();
     assert_eq!(bleed.due(SECOND - 1), None);
-    assert_eq!(bleed.due(SECOND), Some(Points(MOST_RATE)));
+    assert_eq!(bleed.due(SECOND), Some(WOUND_RATE));
     assert_eq!(bleed.due(SECOND + 1), None);
-    assert_eq!(bleed.due(2 * SECOND), Some(Points(MOST_RATE)));
+    assert_eq!(bleed.due(2 * SECOND), Some(WOUND_RATE));
 }
 
 #[test]
 fn a_new_wound_joins_the_worse_and_longer() {
     let old = Bleed::of(true, struck(DamageType::Cut), Points::whole(10), 25, 0).unwrap();
-    let new = Bleed::of(true, struck(DamageType::Cut), Points::whole(2), 100, 40).unwrap();
+    // A trap's bleeds faster (`trap::harm`).
+    let new = Bleed {
+        per_second: Points(300),
+        until: 40 + 10 * SECOND,
+        next: 40 + SECOND,
+    };
     let joined = old.joined(new);
-    assert_eq!(joined.per_second, Points(MOST_RATE));
+    assert_eq!(joined.per_second, Points(300));
     assert_eq!(joined.until, old.until);
     assert_eq!(joined.next, old.next);
 }

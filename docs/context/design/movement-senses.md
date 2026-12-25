@@ -133,7 +133,7 @@ There are no markers over mobs to say what they have noticed (owner), as they wo
 
 A mob is Unaware, Alert (it heard something) or Aware (it sees someone). When it hears something it first takes a moment to react, 1.5 seconds with an average mind and between a half and 3 seconds for others. Then it turns towards the sound, and it calms 10 seconds after the last noise. Alertness is one state for each mob, not one for each player, and is never saved. The times are first guesses.
 
-A mob that is Unaware, or still reacting, is caught off guard, and a blow then is a critical: see [combat](combat.md). The reacting moment counts because the wind-up of the blow makes a noise of its own.
+A mob that is Unaware, or still reacting to the noise that made it Alert, is caught off guard, and a blow then is a critical: see [combat](combat.md). The reacting moment counts because the wind-up of the blow makes a noise of its own.
 
 ## Scent
 

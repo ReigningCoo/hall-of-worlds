@@ -2,7 +2,7 @@
 //! lying only on outside cells (`Cell::is_outside`), and spell fog by cell
 //! (steam at `fog::STEAM`). A cell's fog is the larger of the two. Sight lines
 //! (`line_is_clear`, `spots_are_clear`, `Sight`) add up the fog they cross;
-//! light ignores it. Lying snow (fog plan PR 3) is kept here too, as weather
+//! light ignores it, and so does what flies (`walls_are_clear`). Lying snow (fog plan PR 3) is kept here too, as weather
 //! on outside cells. The server sets them all; the client is told of them.
 
 use super::Level;

@@ -42,12 +42,16 @@ pub fn apply_repair(
     new_id: &mut impl FnMut() -> Id,
 ) -> Option<Repaired> {
     let mut done = Repaired::default();
+    // Its material isn't used if the item has gone.
+    if plan.at == RepairAt::Carried {
+        carried.find_within(plan.item)?;
+    }
     if let Some((piece, grams)) = plan.material {
         use_material(carried, piece, grams, new_id)?;
         done.carried = true;
     }
     let mended = match plan.at {
-        RepairAt::Carried => carried.find_mut(plan.item).map(|item| item.mend(plan.now)),
+        RepairAt::Carried => (carried.find_stacked_mut(plan.item)).map(|item| item.mend(plan.now)),
         RepairAt::Bench => (bench.as_deref_mut())
             .and_then(|tools| {
                 tools
@@ -68,7 +72,7 @@ pub fn apply_repair(
     for tool in &plan.tools {
         match *tool {
             RepairTool::Carried(id) => {
-                let amount = carried.find(id).map_or(0, Item::tool_wear);
+                let amount = carried.find_within(id).map_or(0, Item::tool_wear);
                 done.carried |= carried.wear_down(id, amount);
             }
             RepairTool::Bench(kind) => {
@@ -82,6 +86,18 @@ pub fn apply_repair(
         }
     }
     Some(done)
+}
+
+impl Inventory {
+    /// The carried item `mended` was, on a stack or not, brought to its
+    /// condition: a hireling mended it apart (`companion::work_repair`).
+    /// Whether it is still carried.
+    pub fn keep_mended(&mut self, mended: &Item) -> bool {
+        let carried = self.find_stacked_mut(mended.id);
+        carried
+            .map(|item| item.condition = mended.condition)
+            .is_some()
+    }
 }
 
 /// Takes `grams` off the carried piece `piece` (stock or a smith's work

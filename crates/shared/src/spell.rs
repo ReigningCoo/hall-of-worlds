@@ -98,9 +98,9 @@ pub use identify::has_identify;
 pub use key::SpellKey;
 pub use knock::{KNOCK_UNITS, MOST_KNOCK, knock_units, knocked_to, knocked_to_by};
 pub use lasting::{
-    CURSED, ILLUSION, LASTING_SECONDS, LESS_PERCENT, MORE_PERCENT, MOST_LESS_PERCENT, PARALYSED,
-    PARALYSIS_SECONDS, POISON_SECONDS, POISONED, STONESKIN, WARDED, lasting, poison,
-    poison_per_second, seconds_of,
+    CURSED, ILLUSION, LASTING_SECONDS, LESS_PERCENT, MORE_PERCENT, MOST_LESS_PERCENT,
+    MOST_MORE_PERCENT, PARALYSED, PARALYSIS_SECONDS, POISON_SECONDS, POISONED, STONESKIN, WARDED,
+    lasting, poison, poison_per_second, seconds_of,
 };
 pub use look::{LOOK_PARTS, Look};
 pub use mana::{MANA_GIVEN_PERCENT, mana_drained, mana_given};

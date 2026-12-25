@@ -56,7 +56,7 @@ pub fn move_slowing(held: Option<&HeldShield>, kind: CreatureKind) -> u32 {
     let (Some(held), Some((frame, _))) = (held, frame) else {
         return 0;
     };
-    let cover = cover_of(held.face_cm2, held.size, &frame);
+    let cover = cover_of(held.face_cm2, held.size, (&frame, kind.def().size));
     let over = u64::from(cover.saturating_sub(FREE_COVER));
     let most = u64::from(MOST_COVER - FREE_COVER);
     (over * u64::from(MOST_MOVE_PERCENT) * PER_CENT as u64 / most) as u32
