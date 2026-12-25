@@ -83,13 +83,15 @@ impl Seen {
 /// `size` at most.
 pub(crate) fn follow(clients: &mut [Client], world: &mut ServerWorld, size: u8) {
     let now = unix_now();
-    for client in clients.iter_mut() {
+    for i in 0..clients.len() {
+        let client = &mut clients[i];
         // In the inn they are kept by the home world, whose quests aren't theirs.
         let in_inn = client.inn.from.is_some();
         if client.phase != crate::connections::Phase::Playing || client.is_gone() || in_inn {
             continue;
         }
         follow_one(client, world, now, size);
+        crate::connections::group::recount(clients, i);
     }
 }
 

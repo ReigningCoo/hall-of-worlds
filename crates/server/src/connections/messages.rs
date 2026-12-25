@@ -72,6 +72,8 @@ pub(crate) fn handle_messages(
             let world = clients[i].world;
             clients[i].disconnect(worlds.of(world));
         }
+        // The places their hirelings take, before the next one hires.
+        super::group::recount(clients, i);
         let world = clients[i].world;
         put_out_of_forgotten_sites(clients, i, worlds.of(world));
         // Before anyone's next save.

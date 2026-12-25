@@ -84,7 +84,7 @@ A trap you know of shows as a flat red square on its cell, with a sign for its k
 
 What you find is shared with your group: any member who finds a trap or a hidden door, or sets a trap, lets the others on the same world know. A trap you know of may have gone since (set off, disarmed); whenever you pass close by, you see whether it is still there.
 
-Those who live in a place know their own traps. They walk over snares and alarms, work a lever, hole or lock as they come to it, and keep away from the rest. Your companions know the traps you know, and pass them the same way.
+Those who live in a place know their own traps. They walk over snares and alarms, work a lever, hole or lock as they come to it, and keep away from the rest. Your companions know the traps you know, and pass them the same way. They leave a door shut whose trap you know of until you have opened it or dealt with the trap.
 
 ## Disarm Trap
 

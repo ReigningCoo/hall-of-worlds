@@ -104,9 +104,10 @@ pub(crate) fn answer_trap(
     let now = TrapNow::of(world);
     if by == ByHand::Flip {
         let clients = std::slice::from_mut(client);
-        let (flipped, solved) = super::parts::flip_at(world, clients, (place, cell), now);
-        // A puzzle solved is a deed for hirelings with them (companions PR 11).
-        let stayed = !solved || crate::companions::deed(client, world);
+        let (flipped, first) = super::parts::flip_at(world, clients, (place, cell), now);
+        // A puzzle solved for the first time is a deed for hirelings with
+        // them (owner), not each time a part is moved off and on again.
+        let stayed = !first || crate::companions::deed(client, world);
         return (stayed, if flipped { door_cost() } else { 0 });
     }
     let mut worked = false;

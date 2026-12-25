@@ -3,7 +3,8 @@
 //! down the left), tabs, and a page for each: Character (what it is, its
 //! morale, Health and Mana, attributes), Inventory (what it wears and its
 //! pack, as grids like a bench's), Skills (those it knows, indented under
-//! their parents) and Spells (a hireling's spellbook).
+//! their parents) and Spells (a hireling's spellbook). What can be long
+//! scrolls within half the window's height, so its end can be reached.
 
 use crate::dom::Template;
 use crate::html;
@@ -25,27 +26,33 @@ pub(super) static SHEET: Template = html!(
       <p id="what"/>
       <p id="morale" class="faint"/>
       <p id="vitals"/>
-      <table id="attributes" class="striped" cellpadding="4"/>
+      <scroll id="attributes_scroll" max-height="50%">
+        <table id="attributes" class="striped" cellpadding="4"/>
+      </scroll>
     </div>
     <div id="inventory_page" width="440" hidden>
       <p id="read_only" class="faint" hidden>Their things are changed only in your room at The Way Inn, with them there.</p>
       <p id="no_pack" class="faint" hidden>Pets carry only in a collar, panniers or saddle they wear.</p>
-      <div id="grids">
-        <small>Wearing</small>
-        <object-grid id="worn" type="item" places="packed" stacks="false" columns="8"/>
-        <small>Pack</small>
-        <object-grid id="pack" type="item" places="packed" stacks="false" columns="8"/>
-      </div>
+      <scroll id="grids_scroll" max-height="50%">
+        <div id="grids">
+          <small>Wearing</small>
+          <object-grid id="worn" type="item" places="packed" stacks="false" columns="8"/>
+          <small>Pack</small>
+          <object-grid id="pack" type="item" places="packed" stacks="false" columns="8"/>
+        </div>
+      </scroll>
     </div>
     <div id="skills_page" width="440" hidden>
       <p id="no_skills" class="faint" hidden>They know no skills yet.</p>
-      <scroll id="skills_scroll" max-height="360">
+      <scroll id="skills_scroll" max-height="50%">
         <table id="skills" class="striped" cellpadding="4"/>
       </scroll>
     </div>
     <div id="spells_page" width="440" hidden>
       <p id="no_spells" class="faint" hidden>Their spellbook is empty.</p>
-      <table id="spells" class="striped" cellpadding="4"/>
+      <scroll id="spells_scroll" max-height="50%">
+        <table id="spells" class="striped" cellpadding="4"/>
+      </scroll>
     </div>
   </panel>
   <template id="attribute">

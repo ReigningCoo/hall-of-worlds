@@ -369,3 +369,11 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - **A winner held back by a group mate sees gates as broken as they do**, on the maps and in the Astrolabe too, and is told as soon as that changes.
 - **A winner exploring at a dark gate where guards are about for someone else** arrives 30 cells off, as others do.
 - **Dial the Key** (debug menu) has the Astrolabe answer without setting or showing the key, for Owners and Admins only.
+
+## 2026-12-25: Companions and groups (Claude's choices, to check)
+
+- A pet has a hireling's leash on Follow and Guard me, but none while it guards a spot or is out scouting. One following a scent gives up once it is itself that far from its owner. Someone escorted has no leash, as before.
+- A trap puzzle's first solving is the puzzle's, not each player's: one somebody else has solved is no deed.
+- A companion that can't open doors takes no notice of a door's trap. One whose only way is through a trapped door waits at it.
+- In the smallest room, with both beds kept, the cell before the chest is the only one left, so one more companion still waits there.
+- The Group panel's count is what the limit counts: members, their hirelings and invites.

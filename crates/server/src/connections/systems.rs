@@ -151,6 +151,11 @@ pub(crate) fn follow_quests(
     for_each_world(&mut connections.clients, &mut worlds, |clients, world| {
         crate::quests::follow(clients, world, size);
     });
+    // Those met to escort take places in groups on every planet.
+    let Connections {
+        clients, groups, ..
+    } = &mut *connections;
+    super::group::recount_all(clients, groups);
     let tutorial = crate::quests::tutorial::follow_tutorial;
     for_each_world(&mut connections.clients, &mut worlds, tutorial);
     // Companions follow everyone too (`companions`).

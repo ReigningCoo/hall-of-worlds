@@ -81,6 +81,9 @@ pub struct Puzzle {
     pub parts: Vec<PuzzlePart>,
     /// A flip moving a part away from its wanted state sets the trap off.
     pub trapped: bool,
+    /// Whether it has ever been solved: a deed only the first time (owner).
+    #[serde(default)]
+    pub solved_before: bool,
 }
 
 /// What a flip did.
@@ -90,6 +93,8 @@ pub struct Flip {
     pub now: PartState,
     /// Every part is right: the trap is safe.
     pub solved: bool,
+    /// Solved by this flip for the first time ever.
+    pub first: bool,
     /// A trapped puzzle's part moved away from its wanted state: the trap
     /// goes off (on its cell, as if stepped into), the server's to do.
     pub set_off: bool,
@@ -100,7 +105,11 @@ impl Puzzle {
     pub fn new(parts: Vec<PuzzlePart>, trapped: bool) -> Option<Self> {
         (LEAST_PARTS..=MOST_PARTS)
             .contains(&parts.len())
-            .then_some(Self { parts, trapped })
+            .then_some(Self {
+                parts,
+                trapped,
+                solved_before: false,
+            })
     }
 
     /// Whether every part is in its wanted state.
@@ -122,12 +131,18 @@ impl Puzzle {
 
     /// Flips part `index` to its other state.
     pub fn flip(&mut self, index: usize) -> Option<Flip> {
+        // Older saves have solved ones that don't say so.
+        self.solved_before |= self.is_solved();
         let part = self.parts.get_mut(index)?;
         part.now = part.now.flipped();
         let (now, wrong) = (part.now, !part.is_right());
+        let solved = self.is_solved();
+        let first = solved && !self.solved_before;
+        self.solved_before |= solved;
         Some(Flip {
             now,
-            solved: self.is_solved(),
+            solved,
+            first,
             set_off: self.trapped && wrong,
         })
     }

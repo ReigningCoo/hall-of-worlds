@@ -13,7 +13,7 @@ use crate::spot::Spot;
 pub enum GroupNews {
     /// The player's group as it is now: on joining it, logging in and any
     /// change. `invited` are the pending invites (id and name), which count
-    /// towards `size`, the server's limit.
+    /// towards `size`, the server's limit, as members' hirelings do.
     Members {
         leader: Id,
         members: Vec<Member>,

@@ -28,7 +28,7 @@ Right-click your companion, or hold a finger on it, for **Stance**, which tells 
 
 | Stance | What it does |
 | ------ | ------------ |
-| Follow | Keeps close and fights what threatens you; a hireling never chases far from you (the usual one) |
+| Follow | Keeps close and fights what threatens you; it never chases far from you (the usual one) |
 | Stay here | Waits where it is and guards that spot; still comes along when you change level, and stays near where it arrives |
 | Guard me | Fights only to defend you and your group |
 | Assist | Goes for whoever you last attacked |
@@ -128,7 +128,7 @@ Morale runs from 0 to 100 and starts at 60. High morale makes a hireling braver,
 
 - **It falls** when you miss a wage, when they are left at low Health, when they are knocked out (more if you were holding back from the fight at the time), and when you take things from them.
 - **Gifts raise it**, up to 75: give them coins or gear through the trade window. Many small gifts do as much as one large one.
-- **Deeds raise it to 100**: a fight won with them, a quest boss killed, a trap puzzle solved, a quest handed in while they are with you.
+- **Deeds raise it to 100**: a fight won with them, a quest boss killed, a trap puzzle solved for the first time, a quest handed in while they are with you.
 - **Rest brings it back**: while they wait or are kept at The Way Inn and are paid, it drifts back towards 60 each day.
 
 ### Scripts and toggles
@@ -171,7 +171,7 @@ When you take an escort quest, the person you are escorting joins you as a hirel
 
 - You need room for another hireling to take the quest, and again when you meet them. If there is none, they wait.
 - They won't leave their world: when you go into the Hall of Worlds, or die and wake at The Way Inn, they stay behind where you left the planet and join you again when you come back to them there. They never go into The Way Inn.
-- They grow impatient if the journey takes much longer than the walk home should, and their morale falls. Gifts of coins help. At 0 they set off home alone, and the quest fails.
+- They grow impatient if the journey takes much longer than the walk home should, and their morale falls. Coins given to them raise it. At 0 they set off home alone, and the quest fails.
 - They eat food and drink potions you give them, but read no scrolls.
 - They can't be dismissed (give up the quest to let them go), kept at the inn or looted.
 

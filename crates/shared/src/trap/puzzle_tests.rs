@@ -62,6 +62,29 @@ fn safe_only_while_every_part_matches() {
 }
 
 #[test]
+fn only_the_first_solving_is_the_first() {
+    let mut trap = puzzle_trap(false);
+    assert!(!trap.flip(0).unwrap().first);
+    assert!(trap.flip(2).unwrap().first);
+    assert!(!trap.flip(1).unwrap().first);
+    let again = trap.flip(1).unwrap();
+    assert!(again.solved && !again.first);
+    // One solved in an older save, which doesn't say so.
+    trap.puzzle.as_mut().unwrap().solved_before = false;
+    trap.flip(1).unwrap();
+    assert!(!trap.flip(1).unwrap().first);
+}
+
+#[test]
+fn older_saves_puzzles_load_as_never_solved() {
+    let puzzle = puzzle_trap(true).puzzle.unwrap();
+    let text = ron::to_string(&puzzle).unwrap();
+    let older = text.replace(",solved_before:false", "");
+    assert!(!older.contains("solved_before"));
+    assert_eq!(ron::from_str::<Puzzle>(&older).unwrap(), puzzle);
+}
+
+#[test]
 fn a_trapped_puzzle_goes_off_on_a_wrong_flip() {
     let mut trap = puzzle_trap(true);
     assert!(!trap.flip(0).unwrap().set_off);
