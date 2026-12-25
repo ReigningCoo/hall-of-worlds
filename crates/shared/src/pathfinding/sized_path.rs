@@ -11,6 +11,7 @@ use std::collections::BinaryHeap;
 
 use super::DIRECTIONS;
 use super::straighten_spots::straighten_among;
+use super::way_ashore::way_ashore;
 use crate::clearance::{
     Footing, Other, RoomMap, check_segment_by, crowd_per_mille, has_footing_by, passes_through,
 };
@@ -194,7 +195,8 @@ pub fn find_sized_path_among(
 /// The cells a route from `from` starts at, with what getting to each takes:
 /// its own cell, if its middle has room; else (beside a tree's trunk inside
 /// its cell, say) each neighbour with room that a straight walk from `from`
-/// reaches, so a journey asked again there carries on. None: boxed in.
+/// reaches, so a journey asked again there carries on; else, out of their
+/// depth, the nearest cells with room (`way_ashore`). None: boxed in.
 fn starts(
     way: &LevelWay,
     rooms: &RoomMap,
@@ -206,15 +208,22 @@ fn starts(
     if rooms.has_room(start.0, start.1) {
         return vec![(start, 0)];
     }
-    DIRECTIONS
+    let straight_to = |cell: (i64, i64)| {
+        if !rooms.has_room(cell.0, cell.1) || !allowed(cell.0, cell.1) {
+            return None;
+        }
+        let cost = move_cost(way, rooms, others, (from, Spot::middle_of(cell)), false)?;
+        Some((cell, cost))
+    };
+    let beside: Vec<_> = DIRECTIONS
         .into_iter()
         .map(|(dx, dy)| (start.0 + dx, start.1 + dy))
-        .filter(|&(x, y)| rooms.has_room(x, y) && allowed(x, y))
-        .filter_map(|cell| {
-            let cost = move_cost(way, rooms, others, (from, Spot::middle_of(cell)), false)?;
-            Some((cell, cost))
-        })
-        .collect()
+        .filter_map(straight_to)
+        .collect();
+    match beside.is_empty() {
+        true => way_ashore(way.level, start, straight_to),
+        false => beside,
+    }
 }
 
 /// Whether a cell is one a jump can go over (water isn't, for a swimmer).

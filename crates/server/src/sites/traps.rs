@@ -46,6 +46,7 @@ mod now;
 mod opened;
 mod own;
 mod parts;
+mod passing;
 mod puzzles;
 mod run;
 mod safety;
@@ -72,11 +73,12 @@ pub(crate) use opened::{opened, opened_by_mob};
 pub(crate) use own::{expire_traps, remove_trap};
 #[cfg(feature = "debug-api")]
 pub(crate) use parts::parts_on;
+pub(crate) use passing::stopped_on_the_way;
 pub(crate) use run::run_traps;
 pub(crate) use safety::{answer_trap, heat};
 pub(crate) use set::{SetOrder, land_set};
 use stepped::mob_stepped;
-pub(crate) use stepped::stepped;
+pub(crate) use stepped::{came_into, stepped};
 
 /// Places level `index`'s traps, if that hasn't been done for it yet: after
 /// its locks (`ensure_locks`), so a safety's key is never behind a locked

@@ -40,6 +40,10 @@ pub(super) fn teleport_taken(
     let sent = client.send_sheet(tick);
     let stayed =
         sites::moved(client, to) && sites::follow(client, world) && sites::follow_inn(client);
+    // Onto a trap: it may go off, as for a mob (owner).
+    if (client.visit.as_ref()).is_some_and(|visit| visit.position() != from.cell()) {
+        sites::traps::stepped(client, world);
+    }
     let cost = site_move_cost(from, from.offset(CELL_SPAN, 0));
     (sent && stayed, cost)
 }

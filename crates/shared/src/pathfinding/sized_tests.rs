@@ -170,3 +170,21 @@ fn from_beside_a_trunk_inside_its_cell() {
         assert!(!path.spots.contains(&m(0, 0)), "{:?}", path.spots);
     }
 }
+
+#[test]
+fn a_route_from_deep_water_goes_ashore_first() {
+    let mut level = room(6);
+    for x in -4..=4 {
+        for y in -6..=6 {
+            level.set(x, y, Cell::Water);
+        }
+    }
+    // Four cells from either side.
+    let from = m(1, 0).offset(20, -30);
+    let path = route(&level, Size::Medium, from, m(6, 2));
+    assert!(path.reached, "{:?}", path.spots);
+    assert_eq!(path.spots.last(), Some(&m(6, 2)));
+    // Never into it from dry land.
+    let across = route(&level, Size::Medium, m(6, 0), m(-6, 0));
+    assert!(!across.reached);
+}

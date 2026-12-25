@@ -70,3 +70,10 @@ The burning from the mithril outwards is the owner's.
 - A shot winding up comes to nothing if a different weapon is held when it would be loosed.
 - Putting something on a bench, rack or chest takes the time that putting it down does.
 - A crafting panel's Stop works before the run has begun, and the panel waits for as long as the player still owes time.
+
+## 2026-12-25: Moving (Claude's choices, to check)
+
+- Someone left in deep water or over a hole gets out by themselves, at half the pace on top of wading (first guess), instead of being put on the side. Going out over the last cell is part of it, no longer a jump.
+- A journey clicked from there goes to the nearest side first, up to 40 cells off.
+- A walk that brushes under 8 units of a trapped cell's corner doesn't count as going into it.
+- A developer's teleport sets off no traps, so they can still be placed and looked at.

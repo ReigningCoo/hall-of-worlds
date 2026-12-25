@@ -40,7 +40,7 @@ pub(super) struct Moved {
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Walked {
     pub energy: u32,
-    /// Its length in units.
+    /// Its length (`Spot::fine_distance`).
     pub length: u64,
     /// The cells it crossed (0 within one): practice comes only from those.
     pub cells: u32,
@@ -58,8 +58,8 @@ impl Walked {
         let (a, b) = (from.cell(), to.cell());
         let footing = footing_on(way.level, b, way.terrain);
         Self {
-            energy: level_move_energy(way.cost(from, to, jumped)),
-            length: from.distance(to),
+            energy: level_move_energy(way.fine_cost(from, to, jumped)),
+            length: from.fine_distance(to),
             cells: (a.0 - b.0).abs().max((a.1 - b.1).abs()) as u32,
             steepness: way.steepness(from, to),
             wades: footing.wades(),

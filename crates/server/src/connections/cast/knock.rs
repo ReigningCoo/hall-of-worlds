@@ -3,7 +3,7 @@
 //! skill and the count say, shared out by each target's resistance as harm
 //! is (`spell::resisted`), and as far as walls let (`spell::knocked_to`). A
 //! player knocked is told where the server now has them, as after a refused
-//! move.
+//! move. A trap where they end up may go off, as for a mob (owner).
 
 use shared::facing::Heading;
 use shared::spell::{Knock, effect_power, knock_units, knocked_to};
@@ -14,7 +14,7 @@ use super::caster::Caster;
 use super::effects::Landing;
 use crate::ServerWorld;
 use crate::entities::knock_mob;
-use crate::sites::moved;
+use crate::sites::{moved, traps};
 
 /// `count` Airs move each target, the way `knock` says. Whether any moved.
 pub(super) fn knock_targets(
@@ -29,6 +29,7 @@ pub(super) fn knock_targets(
     let units = knock_units(count, skills);
     let power = effect_power(shared::spell::Effect::Air, &caster.attributes, skills);
     let mut changed = false;
+    let mut landed = Vec::new();
     for (n, &index) in targets.iter().enumerate() {
         let resistance = at.present.resistances[index];
         let units = shared::spell::resisted(Points(units as u32), power, resistance).0;
@@ -39,11 +40,23 @@ pub(super) fn knock_targets(
         };
         let units = u64::from(units);
         changed |= match at.present.players[index] {
-            Some(player) => knock_player(&mut clients[player], heading, units),
+            Some(player) => {
+                let cell = |client: &Client| client.visit.as_ref().map(|visit| visit.position());
+                let was = cell(&clients[player]);
+                let knocked = knock_player(&mut clients[player], heading, units);
+                if cell(&clients[player]) != was {
+                    landed.push(player);
+                }
+                knocked
+            }
             None => (at.place).is_some_and(|place| {
                 knock_mob(world, place, at.present.ids[index], heading, units)
             }),
         };
+    }
+    // Once everyone is where they end up.
+    for player in landed {
+        traps::came_into(clients, player, world);
     }
     changed
 }

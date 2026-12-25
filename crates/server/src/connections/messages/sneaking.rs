@@ -109,12 +109,13 @@ impl Client {
         self.learning.sneak.detecting
     }
 
-    /// What a move on a level costing `cost` and `length` units long takes:
+    /// What a move on a level costing `cost` and `fine` long
+    /// (`Spot::fine_distance`) takes:
     /// no quicker than a sneaking pace while sneaking, searching or
     /// detecting traps.
-    pub(super) fn sneak_cost(&self, cost: u32, length: u64) -> u32 {
+    pub(super) fn sneak_cost(&self, cost: u32, fine: u64) -> u32 {
         if self.sneaking() || self.searching() || self.detecting_traps() {
-            sneak_move_energy(cost, length, self.speed)
+            sneak_move_energy(cost, fine, self.speed)
         } else {
             cost
         }

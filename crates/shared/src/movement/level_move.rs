@@ -2,7 +2,7 @@
 //! for a step from one cell's middle to another's, otherwise the segment rule.
 
 use super::{Gait, Step, step_on_level_by};
-use crate::clearance::{Passage, check_segment_by};
+use crate::clearance::{FLOUNDER_PER_MILLE, Passage, check_segment_by};
 use crate::creature::Size;
 use crate::dungeon::Level;
 use crate::protocol::{MOST_MOVE, is_middle};
@@ -61,10 +61,14 @@ impl LevelMove {
     }
 
     /// How much slower than walking freely, in thousandths: a squeeze through
-    /// a gap (`clearance::squeeze_per_mille`); a step by the cell rule never is.
+    /// a gap (`clearance::squeeze_per_mille`), or getting along out of their
+    /// depth (`FLOUNDER_PER_MILLE`); a step by the cell rule is neither.
     pub fn squeeze_per_mille(self) -> u32 {
         match self {
             Self::Step { .. } => 1000,
+            Self::Segment(passage) if passage.flounders => {
+                passage.squeeze_per_mille * FLOUNDER_PER_MILLE / 1000
+            }
             Self::Segment(passage) => passage.squeeze_per_mille,
         }
     }

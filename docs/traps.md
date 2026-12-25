@@ -31,6 +31,8 @@ Each trap has its own way of going off, built in. Most go off when something hea
 
 A light creature doesn't set off a heavy trap: a rat runs over a pit. Levitating carries you over anything you would step in, though not under a cord.
 
+Being knocked onto a trap, or teleporting onto one, sets it off as walking onto it does.
+
 Spike traps, caltrops, jaw traps and needles can be poisoned. Their bleeding is less likely the better you dodge (Athletics › Dodging, Survival › Observation and Agility), and the tougher you are.
 
 ### Triggers

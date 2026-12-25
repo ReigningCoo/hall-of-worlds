@@ -24,6 +24,17 @@ fn distances_are_whole_square_roots() {
 }
 
 #[test]
+fn fine_distances_round_up() {
+    let a = Spot::new(5, 5);
+    assert_eq!(a.fine_distance(a), 0);
+    assert_eq!(a.fine_distance(a.offset(3, 4)), 5 * FINE);
+    // The square root of 2 is a little over 90 64ths.
+    assert_eq!(a.fine_distance(a.offset(1, 1)), 91);
+    let (west, east) = (Spot::new(i64::MIN, 0), Spot::new(i64::MAX, 0));
+    assert_eq!(west.fine_distance(east), u64::MAX);
+}
+
+#[test]
 fn towards_cuts_a_move_evenly() {
     let (a, b) = (Spot::new(0, 0), Spot::new(1000, -500));
     assert_eq!(a.towards(b, 0, 4), a);

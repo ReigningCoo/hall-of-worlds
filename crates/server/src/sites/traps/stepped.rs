@@ -16,6 +16,13 @@ use crate::entities::trapped::TrapMob;
 /// After `client`'s move: the traps in the cell they came into go off, if
 /// they set them off.
 pub(crate) fn stepped(client: &mut Client, world: &mut ServerWorld) {
+    came_into(std::slice::from_mut(client), 0, world);
+}
+
+/// `stepped` for `clients[index]`, knocked into the cell they are in: the
+/// traps catch whoever else of `clients` is there too.
+pub(crate) fn came_into(clients: &mut [Client], index: usize, world: &mut ServerWorld) {
+    let client = &clients[index];
     let Some((place, cell)) = client.visit.as_ref().and_then(|visit| visit.trap_here()) else {
         return;
     };
@@ -23,6 +30,7 @@ pub(crate) fn stepped(client: &mut Client, world: &mut ServerWorld) {
     let grams = client.inventory.weight_with_creature();
     let levitating = client.sheet.levitating();
     for trap in stepped_on(world, place, cell) {
+        let client = &clients[index];
         let passer = Passer {
             grams,
             levitating,
@@ -31,13 +39,7 @@ pub(crate) fn stepped(client: &mut Client, world: &mut ServerWorld) {
         };
         if trap.sets_off(Cause::Enters(passer), is_ready(world, &trap, now)) {
             let me = Victim::Player(client.entity_id());
-            set_off(
-                world,
-                std::slice::from_mut(client),
-                (place, trap.id),
-                me,
-                now,
-            );
+            set_off(world, clients, (place, trap.id), me, now);
         }
     }
 }
@@ -87,7 +89,7 @@ pub(super) fn mob_stepped(
 }
 
 /// The traps on the ground or set off from in front of a wall in `cell`.
-fn stepped_on(
+pub(super) fn stepped_on(
     world: &mut ServerWorld,
     place: TrapPlace,
     cell: (i32, i32),
