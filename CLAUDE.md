@@ -79,6 +79,8 @@ A module's source is `crates/<crate>/src/<module>.rs`, a folder of that name, or
 - `fog`: fog density per cell, thinning sight and muffling noise
 - `world_gate`: the 8 World Gates on every planet
 - `hall`: the Hall of Worlds, its gates and rune codes
+- `dark_gate`: which gate of a planet is dark, and its recovery once relit
+- `rune`: the runes a character knows, and the 8-rune key beyond the Hall
 - `poi`: world map chunks and their pois
 - `place_name`: towns', castles' and camps' names
 - `wilderness`: the land between pois, in blocks
