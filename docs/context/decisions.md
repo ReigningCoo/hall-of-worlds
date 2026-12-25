@@ -84,3 +84,14 @@ The burning from the mithril outwards is the owner's.
 - A pet never grows younger: the furthest it has grown is saved with it, as each world has its own time.
 - A pet for sale weighs what its animal does. Nothing goes by it: a pet is never carried.
 - The Repair panel with a hireling chosen goes by their own tools and skills, but Repair can still be pressed while it says something is missing, as they may also use what is in their owner's chest at the inn or on a bench they face.
+
+## 2026-12-25: Traps and what is seen of them and of spells (Claude's choices, to check)
+
+- A trap going off, and a spell, is told only to players who can see some of it, and to the spell's caster. Fire or gas still there when somebody comes to see it is shown to them then, silently. A Light's glow and a spell's fog are still told to everyone on the level, as they last.
+- A trap's explosion out of sight makes no sound. Making it heard would have to go by the noise rules, and would alert mobs too.
+- A trap one player sets off catches the other players there in the same tick.
+- A lever, lock or hole can only be worked by a player who has found it, or whose trap it is. A puzzle's parts can be flipped by anyone, as before.
+- An arrow trap with nobody to aim at shoots straight out from its wall. One in a door or chest keeps its arrows.
+- Two parts of trap puzzles are never set in the same wall, in places entered from now on.
+- In the wilderness no trap can be set on the edge of a place set into it.
+- The rope of a net or lasso is only drawn to people in sight, and to the player once they have loosed something themselves.

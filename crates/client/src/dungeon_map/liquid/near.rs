@@ -8,9 +8,15 @@ use super::super::mesh::Surface;
 use super::super::{CELL_SIZE, mesh::LightGrid};
 use super::Outline;
 
-/// Whether liquid carries on past this cell: it is liquid, or a wall.
+/// Whether liquid carries on past this cell: it is liquid, a wall, or ice
+/// (water frozen by a spell, with the rest of it lying up against it).
 pub(super) fn wet(cell: Cell) -> bool {
-    cell.looks_liquid() || cell.is_wall()
+    flows_to(cell) || cell.is_wall()
+}
+
+/// Whether there is liquid in this cell, if only frozen.
+fn flows_to(cell: Cell) -> bool {
+    cell.looks_liquid() || cell == Cell::Ice
 }
 
 /// The three other cells round the corner of `(x, y)` in a quarter, beside it,
@@ -33,7 +39,7 @@ pub fn outline_at(level: &Level, (x, y): (i64, i64), quarter: (f32, f32)) -> Opt
         return None;
     }
     let joins =
-        |near: Cell, other: Cell| near.looks_liquid() || (near.is_wall() && wet(other) && wet(c));
+        |near: Cell, other: Cell| flows_to(near) || (near.is_wall() && wet(other) && wet(c));
     let (beside, ahead) = (joins(a, b), joins(b, a));
     if !beside && !ahead {
         return None;
@@ -42,7 +48,7 @@ pub fn outline_at(level: &Level, (x, y): (i64, i64), quarter: (f32, f32)) -> Opt
 }
 
 /// The liquid and the floor round the corners of `(x, y)`, for its sides and
-/// bed: the first of each found, nearest first.
+/// bed: the first of each found, nearest first (never ice, which is no shore).
 pub fn surfaces_near(level: &Level, (x, y): (i64, i64)) -> (Surface, Surface) {
     const NEAR: [(i64, i64); 9] = [
         (0, 0),
@@ -60,7 +66,7 @@ pub fn surfaces_near(level: &Level, (x, y): (i64, i64)) -> (Surface, Surface) {
         .find(|cell| cell.looks_liquid())
         .map_or(Surface::Water, Surface::of_flat);
     let floor = cells()
-        .find(|&cell| cell.is_open() && !cell.looks_liquid())
+        .find(|&cell| cell.is_open() && !flows_to(cell))
         .map_or(Surface::Floor, Surface::of_flat);
     (liquid, floor)
 }

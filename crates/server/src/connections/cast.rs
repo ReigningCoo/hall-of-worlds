@@ -28,6 +28,7 @@ mod pay;
 mod place;
 mod resolve;
 mod run;
+mod seen;
 mod spread;
 mod step;
 mod told;

@@ -3,11 +3,12 @@
 //! randomness for how they scatter (looks only, so never the game's own).
 
 use bevy::ecs::system::SystemParam;
+use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
 
-use super::super::parts::DungeonScene;
-use super::fade::{Fx, Grow};
-use super::kit::{FxKit, Meshes, glow_material};
+use super::super::parts::ScenePiece;
+use super::fade::{Fades, Fx, Grow};
+use super::kit::{FxKit, Meshes, glow_material, mist_material};
 use super::sparkles::Drift;
 
 /// How long a sparkle lasts, in seconds.
@@ -72,15 +73,40 @@ impl Paint<'_, '_> {
             life,
             size: transform.scale,
             grow,
-            fades: Some(colour),
+            fades: Some(Fades::Glow(colour)),
         };
         self.commands.spawn((
             Mesh3d(mesh),
             MeshMaterial3d(material),
             transform,
             fx,
-            DungeonScene,
+            ScenePiece,
         ));
+    }
+
+    /// Balls of `colour` (its alpha how thick each is) laid over what is
+    /// behind them, not added to it, fading together over `life` seconds.
+    pub(super) fn mist(&mut self, balls: Vec<Transform>, colour: LinearRgba, life: f32) {
+        let ball = self.shared().ball;
+        let material = self.materials.add(mist_material(colour));
+        let born = self.now();
+        for transform in balls {
+            let fx = Fx {
+                born,
+                life,
+                size: transform.scale,
+                grow: Grow::Steady,
+                fades: Some(Fades::Mist(colour)),
+            };
+            self.commands.spawn((
+                Mesh3d(ball.clone()),
+                MeshMaterial3d(material.clone()),
+                transform,
+                fx,
+                NotShadowCaster,
+                ScenePiece,
+            ));
+        }
     }
 
     /// A piece of `mesh` in a shared glow of `colour`, kept until its caller
@@ -97,7 +123,7 @@ impl Paint<'_, '_> {
                 Mesh3d(mesh),
                 MeshMaterial3d(material),
                 transform,
-                DungeonScene,
+                ScenePiece,
             ))
             .id()
     }
@@ -122,7 +148,7 @@ impl Paint<'_, '_> {
             transform,
             fx,
             Drift(velocity),
-            DungeonScene,
+            ScenePiece,
         ));
     }
 

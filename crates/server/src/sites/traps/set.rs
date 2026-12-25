@@ -5,7 +5,8 @@
 //! `trap::work_ms`. Its quality is the lesser of the item's and Traps ›
 //! Setting's (`set_quality`), a coatable device keeps its poison, and it
 //! catches only mobs and animals. Never in The Way Inn or a town; in the
-//! wilderness only a snare or jaw trap on its own cells, to hunt small game
+//! wilderness only a snare or jaw trap on its own cells (never those of a
+//! place set into it), to hunt small game
 //! (`trap::hunts`, `hunting.rs`), keeping Survival › Hunting › Trapping; at most
 //! `MOST_OWN_TRAPS` a character, each gone after `OWN_TRAP_SECONDS`
 //! (`own.rs`). Linked after one of theirs (`link_after`), it goes off in its
@@ -147,6 +148,11 @@ fn check(
         return Err(SetRefused::WrongPlace);
     }
     let (place, cell) = visit.trap_cell((x, y)).ok_or(SetRefused::NotHere)?;
+    if visit.is_wilderness() && place.site != SiteId::Wilderness {
+        // The edge of a place set into the wilderness: its level keeps it,
+        // where a trap may only be set from inside.
+        return Err(SetRefused::NotHere);
+    }
     let kept = kept_at(at, cell);
     let traps = traps_on(world, place).to_vec();
     let taken = |t: &SetTrap| t.at.cell() == cell && t.at.mount() == at.mount();

@@ -54,6 +54,7 @@ mod set;
 mod shots;
 mod stepped;
 
+pub(crate) use burst::Showing;
 pub(crate) use denizens::{DenizenTraps, denizen_traps};
 pub(crate) use dev::dev_traps;
 #[cfg(feature = "debug-api")]
@@ -65,7 +66,7 @@ pub(crate) use fire::kindle;
 pub(crate) use go_off::{set_off, spring};
 pub(crate) use hit::{TrapBody, TrapHit, hit_of};
 pub(crate) use holds::struggle;
-pub(crate) use in_play::{Burning, Due, Hold, Kindled, TrapsInPlay, Victim};
+pub(crate) use in_play::{Burning, Due, Hold, Kindled, Reaching, TrapsInPlay, Victim};
 pub(crate) use kept::{TrapPlace, trap_mut, traps_on};
 pub(crate) use known_tell::{TrapsTold, keep_known_traps};
 pub(crate) use now::{TrapNow, is_ready};
@@ -183,6 +184,8 @@ mod effects_tests;
 mod hunt_tests;
 #[cfg(test)]
 mod known_tests;
+#[cfg(test)]
+mod others_tests;
 #[cfg(test)]
 mod own_tests;
 #[cfg(test)]

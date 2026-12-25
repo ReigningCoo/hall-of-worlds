@@ -172,13 +172,10 @@ impl Plugin for DungeonMapPlugin {
             .init_resource::<campfires::DrawnFires>()
             .init_resource::<hearth_fires::DrawnHearthFires>()
             .init_resource::<basket_logs::DrawnBasketLogs>()
-            .init_resource::<spell_fx::DrawnBolts>()
             .init_resource::<shots::DrawnShots>()
             .init_resource::<shots::DrawnLines>()
             .init_resource::<shots::ShotModels>()
             .init_resource::<mess::InnMess>()
-            .init_resource::<spell_fx::FxKit>()
-            .init_resource::<spell_fx::FxQueue>()
             .add_plugins(MaterialPlugin::<SurfaceMaterial>::default())
             .init_resource::<textures::MipQueue>()
             .add_systems(Startup, spawn_scene)
@@ -282,10 +279,7 @@ impl Plugin for DungeonMapPlugin {
                 Update,
                 (textures::build_mips, plain_pictures::plain_pictures),
             )
-            .add_systems(
-                Update,
-                (spell_fx::take_news, shots::take_shots, mess::take_mess),
-            )
+            .add_systems(Update, (shots::take_shots, mess::take_mess))
             .add_systems(
                 Update,
                 fixed_lights::follow_spell_lights.before(fixed_lights::update_fixed_lights),

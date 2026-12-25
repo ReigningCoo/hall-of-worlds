@@ -41,6 +41,14 @@ fn arrows_leave_from_the_wall_face_and_fly_at_the_target() {
 }
 
 #[test]
+fn a_wall_trap_faces_straight_out_and_a_chests_no_way() {
+    let wall = (5, 4);
+    let ahead = arrow_ahead(TrapAt::Wall { x: 4, y: 4, wall }).unwrap();
+    assert_eq!(ahead, Spot::middle_of((3, 4)));
+    assert_eq!(arrow_ahead(TrapAt::Chest { x: 4, y: 4 }), None);
+}
+
+#[test]
 fn a_volley_spends_its_arrows() {
     let mut set = trap(Device::ArrowTrap, TrapAt::Cell { x: 0, y: 0 });
     set.arrows = 4;

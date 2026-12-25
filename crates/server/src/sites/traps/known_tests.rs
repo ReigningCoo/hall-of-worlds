@@ -92,6 +92,18 @@ fn a_trap_not_hidden_in_sight_is_known_with_its_kind() {
 }
 
 #[test]
+fn a_trap_not_hidden_is_told_only_once_seen() {
+    let mut cave = cave();
+    // Off past every wall of the level.
+    let mut open = snare((cave.from.0 + 500, cave.from.1), Setter::Site);
+    open.hidden = false;
+    set(&mut cave.test, open);
+    keep(&mut cave.test);
+    let told = &cave.test.client.ground_told.traps.as_ref().unwrap().1;
+    assert!(told.is_empty());
+}
+
+#[test]
 fn searching_finds_a_hidden_trap_in_reach_without_its_kind() {
     let mut cave = cave();
     let place = place(&cave.test);

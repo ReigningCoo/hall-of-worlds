@@ -193,6 +193,49 @@ fn parts_reachable_and_always_an_order() {
 }
 
 #[test]
+fn no_two_parts_share_a_wall() {
+    for kind in BUILT {
+        for seed in 0..12 {
+            let mut walls = BTreeSet::new();
+            for (_, _, puzzle) in puzzles(&puzzled(kind, seed, 8).1) {
+                for part in &puzzle.parts {
+                    let Some(wall) = part.at.wall else { continue };
+                    assert!(walls.insert((part.at.level, wall)), "{kind:?} {seed}");
+                }
+            }
+        }
+    }
+}
+
+/// Two cells either side of a wall one cell thick, with no other wall by.
+#[test]
+fn a_wall_with_a_part_in_it_takes_none_from_its_other_side() {
+    let mut level = Level::new(0, 0, 7, 5);
+    for (x, y) in (0..5).flat_map(|y| (0..7).map(move |x| (x, y))) {
+        level.set(x, y, crate::dungeon::Cell::Floor);
+    }
+    level.set(3, 2, crate::dungeon::Cell::Wall);
+    let none = BTreeSet::new();
+    let floors = [PuzzleFloor {
+        index: 0,
+        level: &level,
+        stairs: &[],
+        entrance: None,
+        locked: &none,
+        makers: false,
+    }];
+    let mut walls = Walls::new();
+    let (_, first) = parts::part_at(&floors, (0, (2, 2)), 0, &walls);
+    assert_eq!(first.wall, Some((3, 2)));
+    walls.insert((0, (3, 2)));
+    let (kind, second) = parts::part_at(&floors, (0, (4, 2)), 0, &walls);
+    assert_eq!(
+        (kind, second.wall),
+        (crate::trap::PartKind::FloorStone, None)
+    );
+}
+
+#[test]
 fn same_for_the_same_seed() {
     for kind in [PoiKind::Castle, PoiKind::StoneTower, PoiKind::Crypt] {
         for seed in 0..4 {

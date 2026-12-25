@@ -9,9 +9,9 @@ use std::collections::BTreeMap;
 use shared::id::Id;
 use shared::item::Quality;
 use shared::ranged::Tangle;
-use shared::trap::Device;
+use shared::trap::{Device, SetTrap};
 
-use super::TrapPlace;
+use super::{Showing, TrapPlace};
 use crate::storage::SiteId;
 
 /// Who set a trap off, or is held by one.
@@ -53,11 +53,28 @@ pub(crate) struct Hold {
     pub(crate) next: u64,
 }
 
+/// A trap gone off for one player alone, as their message is answered (their
+/// step, a door opened, a part flipped): it has yet to reach the players
+/// not among `met`, later in the same tick (`catches::catch_others`).
+#[derive(Clone, Debug)]
+pub(crate) struct Reaching {
+    pub(crate) place: TrapPlace,
+    /// As it was before going off.
+    pub(crate) trap: SetTrap,
+    pub(crate) victim: Victim,
+    /// The players it has been tried on already.
+    pub(crate) met: Vec<Id>,
+}
+
 /// Every world's traps at work (`ServerWorld::traps`).
 #[derive(Clone, Debug, Default)]
 pub(crate) struct TrapsInPlay {
     pub(crate) due: Vec<Due>,
     pub(crate) holds: Vec<Hold>,
+    /// Traps gone off this tick with players still to reach.
+    pub(crate) reaching: Vec<Reaching>,
+    /// Bursts still to be seen (`burst.rs`).
+    pub(crate) showing: Vec<Showing>,
     /// Each site population's mobs' cells as last seen.
     pub(crate) mob_cells: BTreeMap<(SiteId, u32), BTreeMap<Id, (i64, i64)>>,
     /// Fire to reach these cells (`fire.rs`).
@@ -97,7 +114,7 @@ pub(crate) struct Kindled {
 #[derive(Clone, Debug)]
 pub(crate) struct Burning {
     pub(crate) place: TrapPlace,
-    pub(crate) trap: shared::trap::SetTrap,
+    pub(crate) trap: SetTrap,
     pub(crate) cells: Vec<(i32, i32)>,
     pub(crate) until_ms: u64,
     pub(crate) next_ms: u64,

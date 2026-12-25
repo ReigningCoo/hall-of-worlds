@@ -86,9 +86,9 @@ pub(crate) fn draw_lines(
     let held = (shots.held())
         .filter(|(_, held)| line_units(&held.item).is_some())
         .filter_map(|(id, held)| {
-            let thrower = creatures.at(id.shooter)?;
+            let thrower = creatures.at(id.shooter, shots.own())?;
             let thrower = shoulder(ground.origin.cells(thrower.x, thrower.y));
-            let end = placed_on(creatures.at(held.on)?, &ground).translation;
+            let end = placed_on(creatures.at(held.on, shots.own())?, &ground).translation;
             Some((id, thrower, end))
         });
     let mut keep = HashMap::with_capacity(drawn.lines.len());
