@@ -91,10 +91,10 @@ fn scribe(
     let played = client.activity.played;
     client.sheet.vitals.spend_mana(cost, limits, tick, played);
     let left = ink.ink_left().unwrap_or(1);
-    if let Some(shared::item_form::ItemForm::Bottle(bottle)) = &ink.form {
-        ink.form = Some(shared::item_form::ItemForm::Bottle(
-            bottle.refilled(ink_after(left)),
-        ));
+    let made = ink.quality;
+    ink.refill_bottle(ink_after(left));
+    if ink.bottle().is_some_and(|bottle| !bottle.is_empty()) {
+        ink.quality = made;
     }
     give(client, world, ink);
     let scroll = new_item(

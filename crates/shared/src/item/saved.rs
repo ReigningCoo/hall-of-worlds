@@ -90,6 +90,13 @@ impl From<Saved> for Item {
             item.form = (crate::fruit::Fruits::built_in().get(crate::fruit::APPLE))
                 .map(|def| ItemForm::Fruit(crate::fruit::FruitForm::new(def, item.id.seed())));
         }
+        // An empty bottle's quality is its own, Common before it had one.
+        if let Some(own) = (item.bottle())
+            .filter(|bottle| bottle.is_empty())
+            .map(|bottle| bottle.quality)
+        {
+            item.quality = Some(own);
+        }
         if item.kind == ItemKind::Necklace && item.form.is_none() {
             give_old_necklace_form(&mut item);
         }

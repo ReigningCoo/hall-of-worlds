@@ -33,6 +33,8 @@ pub use press_moromi::pressed_into;
 pub use roll::{MOST_EFFECTS, bottle_to, roll_contents};
 
 #[cfg(test)]
+mod bottle_quality_tests;
+#[cfg(test)]
 mod collect_tests;
 #[cfg(test)]
 mod key_tests;

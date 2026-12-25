@@ -130,7 +130,7 @@ Armour, clothes, underclothes and footwear each have a form of properties and a 
 
 - Materials are the item's own weight × its main material's price a kilogram. Labour is the time to make it at Common with no bonuses, at half a copper a minute, paid in full however skilled the maker.
 - Raw goods go by weight and abundance, without labour. The anchor: **a Common apple is 1 copper.**
-- Quality doubles: Poor 1, Common 2, Uncommon 4, up to Legendary 32 and Artifact 64. No quality counts as Common.
+- Quality doubles: Poor 1, Common 2, Uncommon 4, up to Legendary 32 and Artifact 64. No quality counts as Common. A bottle has a quality and price of its own, apart from what is in it (owner).
 - The item's own part is × its condition. Contents, set gems and liquids add their own worth.
 - Coins are worth their face; quest items and spoiled things nothing.
 

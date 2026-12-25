@@ -4,7 +4,7 @@
 use super::*;
 use crate::herb::{HerbKnowledge, Herbs, Stat};
 use crate::id::Id;
-use crate::item::{Inventory, Item, ItemKind, StackLimits};
+use crate::item::{Inventory, Item, ItemKind, Quality, StackLimits};
 use crate::item_form::ItemForm;
 use crate::potion::{BottleForm, Contents, Dose, Liquid, Oil, Water};
 
@@ -57,7 +57,7 @@ fn the_water_bottle_holds_the_potion_or_comes_back_empty() {
     assert_eq!(bottle.quality, Some(quality(&potion)));
     let wasted = brewed_into(water(Water::Moon, 1, 1), None);
     assert!(wasted.bottle().unwrap().is_empty());
-    assert_eq!(wasted.quality, None);
+    assert_eq!(wasted.quality, Some(Quality::Common), "the bottle's own");
 }
 
 #[test]

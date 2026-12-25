@@ -11,7 +11,6 @@ use shared::companion::CompanionRefusal;
 use shared::companion::fed::{GIVE_REACH, GivenUse, eaten_effects, given_use};
 use shared::id::Id;
 use shared::item::{Item, Quality};
-use shared::item_form::ItemForm;
 
 use crate::ServerWorld;
 use crate::connections::Client;
@@ -48,9 +47,7 @@ pub(super) fn give(
             let quality = top.quality.unwrap_or(Quality::Common);
             mob.drink_given(bottle.contents(), (quality, top.condition), tick)?;
             let mut empty = take(client, item)?;
-            let bottle = empty.bottle().cloned().ok_or(CompanionRefusal::WontEat)?;
-            empty.form = Some(ItemForm::Bottle(bottle.refilled(None)));
-            empty.quality = None;
+            empty.refill_bottle(None);
             crate::connections::give::give(client, world, empty);
         }
         GivenUse::Read => {
