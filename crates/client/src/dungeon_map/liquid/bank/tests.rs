@@ -1,5 +1,6 @@
 use shared::dungeon::Cell;
 
+use super::super::outline_at;
 use super::*;
 
 /// Grass, with water where `wet` says.
@@ -73,6 +74,49 @@ fn channels_and_walls_keep_their_shores() {
     if let Some(bank) = Bank::of(&walled, (0, 0)) {
         for along in [-0.5, -0.25, 0.0, 0.25, 0.5] {
             assert_eq!(bank.shift(Vec2::new(along, -0.25)), Vec2::ZERO);
+        }
+    }
+}
+
+/// The sides of a bank face the liquid squarely wherever the shore is moved
+/// to, so their pictures aren't stretched and none is drawn from behind.
+#[test]
+fn sides_face_the_liquid() {
+    const QUARTERS: [(f32, f32); 4] = [(1.0, -1.0), (1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0)];
+    let run = |a: Point, b: Point| (Vec2::from(b) - Vec2::from(a)).normalize();
+    let levels = [
+        ("steps", land(|x, y| y >= -x.div_euclid(2))),
+        ("pond", land(|x, y| x * x + y * y <= 10)),
+        ("moat", land(|x, y| (2..=4).contains(&x.abs().max(y.abs())))),
+    ];
+    for (name, level) in &levels {
+        let cells = (-6..=6).flat_map(|y| (-6..=6).map(move |x| (x, y)));
+        for cell in cells.filter(|&(x, y)| level.cell(x, y).looks_liquid()) {
+            let Some(bank) = Bank::of(level, cell) else {
+                continue;
+            };
+            for quarter in QUARTERS {
+                let outline = outline_at(level, cell, quarter).unwrap();
+                let before = outline.rings();
+                let after = bank.smooth(quarter, outline.rings());
+                for i in 1..after.shore.len() {
+                    let place = format!("{name} {cell:?} {quarter:?} {i}");
+                    // A straight shore was one piece before it was cut up.
+                    let was = i.min(before.shore.len() - 1);
+                    let old = (before.shore[was - 1], before.shore[was]);
+                    let old_facing = Vec2::from(outline.inwards(old)).normalize();
+                    let liquid = Vec2::from(before.liquid[was - 1]) - Vec2::from(old.0);
+                    assert!(old_facing.dot(liquid) > 0.0, "{place}");
+
+                    let piece = (after.shore[i - 1], after.shore[i]);
+                    let facing = Vec2::from(outline.inwards(piece)).normalize();
+                    let across = facing.dot(run(piece.0, piece.1));
+                    assert!(across.abs() < 0.001, "{place}: {across}");
+                    // At a tight corner a piece turns by about a right angle.
+                    let turned = facing.dot(old_facing);
+                    assert!(turned > -0.15, "{place}: {turned}");
+                }
+            }
         }
     }
 }

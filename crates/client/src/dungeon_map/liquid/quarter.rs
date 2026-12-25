@@ -88,13 +88,13 @@ impl Quarter<'_> {
         if self.layer == Layer::Memory || outline_at(level, cell, behind).is_some() {
             return;
         }
-        let (a, b, towards) = if self.outline == Outline::AlongEast {
+        let (a, b, inwards) = if self.outline == Outline::AlongEast {
             ((0.0, 0.0), (0.0, CHANNEL_HALF), (HALF_CELL, 0.0))
         } else {
             ((0.0, 0.0), (CHANNEL_HALF, 0.0), (0.0, HALF_CELL))
         };
         let bed = Bed::Flat(FULL_DEPTH);
-        self.side(layers, Surface::Wall, (a, b), towards, bed);
+        self.side(layers, Surface::Wall, (a, b), inwards, bed);
     }
 
     /// The surface, then for what is in sight the bed and sides under it (what
@@ -129,7 +129,8 @@ impl Quarter<'_> {
             if in_sight {
                 self.bed(layers, water, bed);
                 let piece = (shore[i], shore[i + 1]);
-                self.side(layers, self.floor, piece, liquid[i], bed);
+                let inwards = self.outline.inwards(piece);
+                self.side(layers, self.floor, piece, inwards, bed);
             }
             if self.with_floor {
                 let beside = [shore[i], shore[i + 1], floor[i + 1], floor[i]];

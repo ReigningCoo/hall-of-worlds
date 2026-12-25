@@ -10,6 +10,7 @@ mod builder;
 mod built;
 mod casting;
 mod cells;
+mod corners;
 mod cutaway;
 mod flow;
 mod light;
