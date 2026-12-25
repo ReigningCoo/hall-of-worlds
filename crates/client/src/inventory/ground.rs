@@ -171,9 +171,12 @@ pub(super) fn show_section(
         for holder in &holders {
             ground.grid.show(&mut commands, holder, held.0);
         }
-        let more = ground.grid.more();
-        dom.set_flag("ground/more", "hidden", more == 0);
-        dom.set_text("ground/more", more_words(more));
+        // (Not there until the panel has been opened: then `new_holders`.)
+        if !holders.is_empty() {
+            let more = ground.grid.more();
+            dom.set_flag("ground/more", "hidden", more == 0);
+            dom.set_text("ground/more", more_words(more));
+        }
     }
 }
 

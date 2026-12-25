@@ -20,7 +20,7 @@ pub(super) static CHARACTER_SELECT: Template = html!(
     "character_select",
     r#"
 <form id="character_select">
-  <dialog id="layer" modal depth="0" width="90%" height="90%" hidden>
+  <dialog id="layer" modal depth="10" width="90%" height="90%" hidden>
     <span class="apart" nowrap valign="stretch" fills>
       <div class="rows" fills>
         <h1>Characters</h1>
@@ -49,7 +49,7 @@ pub(super) static CHARACTER_SELECT: Template = html!(
       </div>
     </span>
   </dialog>
-  <dialog id="asking" title="Delete character" depth="1" hidden>
+  <dialog id="asking" title="Delete character" depth="11" hidden>
     <p id="question" class="medium" width="360"/>
     <footer>
       <button id="really_delete" class="danger">Delete</button>

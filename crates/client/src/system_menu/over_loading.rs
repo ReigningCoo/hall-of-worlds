@@ -9,7 +9,7 @@ use super::{GearButton, SystemMenu};
 use crate::common::{GameView, LoadingStep, UiPointer};
 use crate::dom::Finder;
 use crate::minimap::FullMap;
-use crate::widgets::{TextFocus, layer_z};
+use crate::widgets::{MENU_DEPTH, TextFocus, layer_z};
 
 /// How far in front the gear is in play: above the maps, as the other buttons
 /// along the edges are.
@@ -33,7 +33,7 @@ pub(super) fn raise_gear(
 ) {
     let z = match *step {
         LoadingStep::Ready => IN_PLAY,
-        _ => GlobalZIndex(layer_z(0) - 1),
+        _ => GlobalZIndex(layer_z(MENU_DEPTH) - 1),
     };
     strip.set_if_neq(z);
 }
@@ -45,9 +45,8 @@ pub(super) fn was_playing(view: Res<State<GameView>>) -> bool {
 }
 
 /// Before the loading screen takes all the input: Esc, or a press on the
-/// gear, opens the menu. Nothing else gets either. The full map, which lies
-/// over the screen, closes first, on any press, as its own button can't be
-/// used.
+/// gear, opens the menu. Nothing else gets either. An open full map, behind the
+/// screen, closes as the menu opens, or it would read its presses as its own.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn open_over_loading(
     mut keys: ResMut<ButtonInput<KeyCode>>,
@@ -64,10 +63,11 @@ pub(super) fn open_over_loading(
     if !escape && !pressed {
         return;
     }
-    if full_map.open {
-        full_map.set_open(false);
-    } else if escape || on_gear(&pointer, &finder, &gears) {
+    if escape || on_gear(&pointer, &finder, &gears) {
         *menu = SystemMenu::Menu;
+        if full_map.open {
+            full_map.set_open(false);
+        }
         // A text box behind would have the menu's keys.
         focus.0 = None;
     }

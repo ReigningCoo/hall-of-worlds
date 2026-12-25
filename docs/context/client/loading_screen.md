@@ -30,7 +30,7 @@ The screen covering everything from the first frame until the game can take inpu
 
 ## Notes
 
-- Its `GlobalZIndex` is just under the first full-screen layer (`widgets::layer_z(0) - 1`), above everything else, so the system menu's layers can be the startup menu over it.
+- Its `GlobalZIndex` is just under the menus' first layer (`widgets::layer_z(MENU_DEPTH) - 1`), above everything in play, its dialogs and the full map too, so the system menu's layers can be the startup menu over it.
 - To add a step for startup work: add it to `LoadingStep`, then give it a place in `next_step` and words and a fill in `bar_shows`. The bar's positions are fixed for now, not timed.
 - `connection` waits out `Starting`, or the word would never be seen: it would connect before the first frame is drawn. `Starting` also lasts until every screen spawned on `Startup` is built (`dom`), and the system menu hides its layers meanwhile, so the startup menu comes whole and nothing is used before it exists.
 - The title's font is built in with `include_bytes!` to be there on the first frame. `TITLE_EMS_WIDE` is measured from the font: change it with the font or the words. The font (`assets/fonts/HallOfWorldsTitle.ttf`) has only the title's letters: other words need it cut again (`ATTRIBUTION.md`).

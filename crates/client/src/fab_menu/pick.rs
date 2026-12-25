@@ -9,7 +9,7 @@ use super::also_here;
 use super::geometry::Zone;
 use super::layout::is_group;
 use super::state::{Mode, Using};
-use crate::common::{FabChosen, FabMenu, FabState, TouchGesture, UiPointer};
+use crate::common::{FabChosen, FabMenu, FabState, TouchGesture, UiPointer, in_interface};
 
 /// How long the pointer rests on a group item before its submenu opens.
 const SUBMENU_REST: f32 = 0.2;
@@ -47,7 +47,7 @@ pub fn use_menu(
     mut mouse: ResMut<ButtonInput<MouseButton>>,
     mut keys: ResMut<ButtonInput<KeyCode>>,
     gesture: Res<TouchGesture>,
-    pointer: Res<UiPointer>,
+    (pointer, scale): (Res<UiPointer>, Res<UiScale>),
     mut menu: ResMut<FabMenu>,
     mut using: ResMut<Using>,
     mut chosen: MessageWriter<FabChosen>,
@@ -58,7 +58,17 @@ pub fn use_menu(
     let dt = time.delta_secs();
     using.open_for += dt;
     let items = menu.items.clone();
-    let under = pointer.0.map(|at| using.under(&items, at));
+    let holding = using.finger && using.mode == Mode::Held;
+    let at = match holding {
+        true => {
+            if let Some(finger) = gesture.first_finger {
+                using.finger_at = in_interface(finger, &scale);
+            }
+            Some(using.finger_at)
+        }
+        false => pointer.0,
+    };
+    let under = at.map(|at| using.under(&items, at));
     follow_pointer(
         &mut using,
         &items,
@@ -90,7 +100,7 @@ pub fn use_menu(
                 false => !mouse.pressed(MouseButton::Right),
             };
             if let_go {
-                outcome = let_go_at(&mut using, under.as_ref(), pointer.0);
+                outcome = let_go_at(&mut using, under.as_ref(), at);
             }
         }
         Mode::Clicked if right => outcome = Outcome::Close,

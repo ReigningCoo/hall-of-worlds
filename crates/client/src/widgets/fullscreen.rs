@@ -14,6 +14,11 @@ use crate::dom::Opaque;
 const FIRST_LAYER_Z: i32 = 1_000_000;
 const Z_PER_LAYER: i32 = 10;
 
+/// The first layer of the menus: the system menu, logging in, and choosing and
+/// making characters. The loading screen is just under it, and so in front of
+/// every layer of play's own (depths below it).
+pub const MENU_DEPTH: i32 = 10;
+
 /// How much of the window the first layer takes, and how much less each one
 /// above it.
 const DIALOG_MARGIN: f32 = 16.0;

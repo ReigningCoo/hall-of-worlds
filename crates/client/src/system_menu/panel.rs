@@ -17,7 +17,7 @@ static MENU: Template = html!(
     "system_menu.menu",
     r#"
 <form id="menu">
-  <dialog id="layer" class="sections" modal depth="0" width="260" hidden>
+  <dialog id="layer" class="sections" modal depth="10" width="260" hidden>
     <h1 id="paused" align="center" height="30" hidden>Paused</h1>
     <div>
       <button id="continue">Continue</button>

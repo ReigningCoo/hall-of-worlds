@@ -66,7 +66,7 @@ pub use dropdown::{Dropdown, DropdownChosen, spawn_dropdown, spawn_icon_dropdown
 pub use feedback::{ButtonStyle, ButtonTooltip};
 pub use filter_list::{HighlightStep, matches_filter};
 pub use fullscreen::{
-    ShownLayers, darkening, layer_share, layer_z, spawn_dialog, spawn_fullscreen_layer,
+    MENU_DEPTH, ShownLayers, darkening, layer_share, layer_z, spawn_dialog, spawn_fullscreen_layer,
     spawn_sized_layer,
 };
 pub use hold_button::HoldButton;

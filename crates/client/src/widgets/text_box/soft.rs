@@ -88,14 +88,15 @@ fn after_typing(before: &Edited, typed: &str, caret: usize, rules: Rules) -> Edi
     let (from, to) = (bytes(&old[..same]), bytes(&old[..old.len() - after]));
 
     let (start, end) = whole_items(before, from, to);
-    // An item written over another begins and ends as it does.
-    let text = &before.text;
-    let widened = format!("{}{inserted}{}", &text[start..from], &text[to..end]);
-    let item = before.items && !inserted.is_empty() && from < to;
-    let inserted = match item && shared::item_text::token_at(&widened).is_some() {
-        true => widened,
-        false => inserted,
-    };
+    // An item written over another begins and ends as it does. (Only with
+    // something replaced: typing inside an item goes after it, so `start` is
+    // then past `from`.)
+    let over = (before.items && !inserted.is_empty() && from < to).then(|| {
+        let text = &before.text;
+        format!("{}{inserted}{}", &text[start..from], &text[to..end])
+    });
+    let whole = over.filter(|over| shared::item_text::token_at(over).is_some());
+    let inserted = whole.unwrap_or(inserted);
 
     let mut edited = before.clone();
     edited.anchor = edited.place_of_byte(start);

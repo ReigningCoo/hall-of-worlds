@@ -4,8 +4,10 @@ use bevy::ui::{ComputedStackIndex, UiGlobalTransform};
 
 use super::*;
 use crate::common::{CharacterSelect, LoggingIn, MakingCharacter, Session};
-use crate::dom::Solid;
+use crate::dom::{Solid, Template, document, test_app, test_find};
+use crate::html;
 use crate::loading_screen::takes_input;
+use crate::system_menu::panel::spawn_main_panel;
 
 /// A game that has lost its connection, with the gear in the corner.
 fn reconnecting() -> World {
@@ -78,10 +80,37 @@ fn only_a_press_on_the_gear_opens_it() {
 }
 
 #[test]
-fn the_full_map_over_the_screen_closes_first() {
+fn the_full_map_behind_the_screen_closes_as_the_menu_opens() {
     let mut world = reconnecting();
     world.resource_mut::<FullMap>().open = true;
-    assert_eq!(escape(&mut world), SystemMenu::Closed);
-    assert!(!world.resource::<FullMap>().open);
+    // A press that opens nothing leaves it for coming back to.
+    assert_eq!(press_at(&mut world, Vec2::splat(300.0)), SystemMenu::Closed);
+    assert!(world.resource::<FullMap>().open);
     assert_eq!(escape(&mut world), SystemMenu::Menu);
+    assert!(!world.resource::<FullMap>().open);
+}
+
+/// A dialog in play, as far in front as any is.
+static ASKING: Template = html!(
+    "over_loading.asking",
+    r#"<dialog id="asking" form="test" title="In play" depth="1"><p>Well?</p></dialog>"#
+);
+
+#[test]
+fn a_dialog_in_play_is_behind_the_screen_and_the_menu() {
+    let mut app = test_app();
+    app.world_mut().spawn(document(&ASKING));
+    app.world_mut()
+        .run_system_once(|mut commands: Commands| spawn_main_panel(&mut commands))
+        .unwrap();
+    app.insert_resource(LoadingStep::Connecting);
+    let gear = app.world_mut().spawn(gear_strip()).id();
+    app.world_mut().run_system_once(raise_gear).unwrap();
+    app.update();
+    let asking = test_find(&mut app, "test/asking");
+    let menu = test_find(&mut app, "menu/layer");
+    let z = |entity| app.world().get::<GlobalZIndex>(entity).unwrap().0;
+    // The gear is as far in front as the loading screen.
+    assert!(z(asking) < z(gear));
+    assert!(z(gear) < z(menu));
 }

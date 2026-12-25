@@ -99,7 +99,7 @@ The burning from the mithril outwards is the owner's.
 ## 2026-12-25: Typing, the pointer and connecting again (Claude's choices, to check)
 
 - A player who chose to go in as a guest goes in as a guest again on connecting again, rather than being asked.
-- While the connection is lost, an open full map closes first, on Esc or any press, before the gear or Esc opens the menu. On a first connection the menu stays shut, as before.
+- While the connection is lost, everything in play, dialogs and the full map too, is behind the loading screen and the menu. Opening the menu then closes the full map; without it, the map is still open on coming back. On a first connection the menu stays shut, as before.
 - Logging out while the connection is lost leaves that server, as logging out in play does.
 - A grid of things on the ground is at most 255 rows, which is 85 logs. What there is no room for is counted under it ("And 5 more, with no room to show them") and comes into view as things are taken.
 - Letting go of a held press where it was pressed leaves the menu of choices open even if a choice is there, as one is near the window's edges.
