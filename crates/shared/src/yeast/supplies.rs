@@ -37,7 +37,11 @@ pub fn drawn(one: &Item) -> Option<Item> {
         return None;
     }
     let form = match &one.form {
-        Some(ItemForm::Bottle(bottle)) => ItemForm::Bottle(bottle.refilled(None)),
+        Some(ItemForm::Bottle(_)) => {
+            let mut bottle = one.clone();
+            bottle.refill_bottle(None);
+            return Some(bottle);
+        }
         Some(ItemForm::Vessel(vessel)) => {
             let ml = vessel.ml - WATER_ML;
             let liquid = (ml > 0).then(|| vessel.liquid.clone()).flatten();

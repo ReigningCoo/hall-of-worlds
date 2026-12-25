@@ -11,6 +11,14 @@ impl Visit {
         self.position = Spot::middle_of(at);
     }
 
+    /// The door at a cell, and where it is kept, for tests.
+    pub(crate) fn door_for_test(
+        &self,
+        at: (i64, i64),
+    ) -> Option<(super::doors::DoorKey, shared::door::Door)> {
+        self.doors.get(&at).map(|door| (door.key, door.door))
+    }
+
     /// The level's first shop: its keeper and the cell before its door, for tests.
     pub(crate) fn first_shop_for_test(
         &self,

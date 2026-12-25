@@ -82,7 +82,7 @@ fn mobs_kept_while_away_come_back_as_they_were_and_go_after_a_while() {
 fn walking_away_moves_the_area_with_the_player() {
     let mut test = exploring();
     let area = test.client.visit.as_ref().unwrap().wild_area();
-    let first = test.world.wilderness.areas.areas[&area];
+    let first = test.world.wilderness.areas.areas[&area].core;
     // Two blocks east, out of the middle 3 × 3.
     let (x, y) = test.client.visit.as_ref().unwrap().position();
     let visit = test.client.visit.as_mut().unwrap();
@@ -90,13 +90,13 @@ fn walking_away_moves_the_area_with_the_player() {
     areas_tick(&mut test);
     let visit = test.client.visit.as_ref().unwrap();
     assert_eq!(visit.wild_area(), area, "a lone player's area follows them");
-    let now = test.world.wilderness.areas.areas[&area];
+    let now = test.world.wilderness.areas.areas[&area].core;
     assert_ne!(now, first);
     // The blocks left behind are kept, not held.
     let held: Vec<_> = test.world.wilderness.areas.owner.keys().copied().collect();
     assert!(!held.contains(&BlockPos {
-        x: first.x - 2,
-        y: first.y
+        x: first.min.x - 2,
+        y: first.min.y
     }));
 }
 

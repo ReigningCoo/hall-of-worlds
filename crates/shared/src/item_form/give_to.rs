@@ -159,7 +159,7 @@ pub fn give_form_to(
         // Empty unless asked for a liquid or effects: potions are brewed, not rolled.
         ItemKind::Bottle => {
             let look = seed.derive("bottle look").value();
-            let bottle = bottle_to(&mut rng, request, look)?;
+            let bottle = bottle_to(&mut rng, request, look)?.rolled_at(quality);
             (ItemForm::Bottle(bottle), Size::Medium)
         }
         // Design, size and wood rolled or as asked (`shared::furniture`).

@@ -41,7 +41,8 @@ pub(crate) struct Due {
 pub(crate) struct Hold {
     pub(crate) victim: Victim,
     /// Where the trap is, and the cell the creature was caught in (a net's
-    /// reaches round its own): one who leaves it is out of it.
+    /// reaches round its own; a mob's by its own population's level): one who
+    /// leaves it is out of it.
     pub(crate) place: TrapPlace,
     pub(crate) cell: (i32, i32),
     pub(crate) trap: Id,
@@ -66,6 +67,20 @@ pub(crate) struct TrapsInPlay {
     /// The game hour snares last hunted in (`hunt.rs`); none until the
     /// first tick.
     pub(crate) hunted_hour: Option<u64>,
+}
+
+impl TrapsInPlay {
+    /// Everyone of the population on `from` is now of the one on `to` (live
+    /// areas of the wilderness joined): those held stay held.
+    pub(crate) fn moved(&mut self, from: (SiteId, u32), to: (SiteId, u32)) {
+        for hold in &mut self.holds {
+            if let Victim::Mob { place, .. } = &mut hold.victim
+                && *place == from
+            {
+                *place = to;
+            }
+        }
+    }
 }
 
 /// Fire reaching `cell` on `place` once the server's clock reaches `due_ms`:

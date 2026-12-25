@@ -49,12 +49,9 @@ pub fn fill(lantern: &Item, bottle: &Item) -> Result<Filled, FillRefused> {
     if let Some(fount) = lantern.lantern_mut() {
         fount.ml += ml;
     }
-    let empty = form.refilled(None);
-    let bottle = Item {
-        form: Some(ItemForm::Bottle(empty)),
-        above: Vec::new(),
-        ..bottle.clone()
-    };
+    let mut bottle = bottle.clone();
+    bottle.above.clear();
+    bottle.refill_bottle(None);
     Ok(Filled {
         lantern,
         bottle,

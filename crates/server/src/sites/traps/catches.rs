@@ -1,7 +1,8 @@
 //! Who a trap going off catches (traps plan PR 4), and its hit on each: on
 //! the ground or a wall, everyone in its cell (players only if it catches
 //! them: a site's own trap), on a door or chest whoever opened it; a net, a
-//! cloud or an explosion everyone within its area round its cell (PR 8). A
+//! cloud or an explosion everyone within its area round its cell (PR 8), mobs
+//! in the wilderness a site is set into too (`mobs_on.rs`). A
 //! coating is used up once it gets into someone; a hold is kept, to struggle
 //! (or climb) out of, but a deadfall's knockdown simply passes. A trapdoor
 //! drops the players it catches to the level below (`sites::fall_through`). An arrow
@@ -13,6 +14,7 @@ use shared::trap::{HOLD_STEP_MS, Mount, SetTrap, Setter, TrapPiece, in_area};
 
 use shared::ranged::ms_ticks;
 
+use super::mobs_on::mobs_on;
 use super::{Hold, TrapNow, TrapPlace, Victim, hit_of, trap_mut};
 use crate::ServerWorld;
 use crate::connections::{Client, trapped};
@@ -64,37 +66,36 @@ pub(super) fn catch(
             }
         }
     }
-    let population = (place.site, place.index);
-    for mob in mobs::mobs_for_traps(world, population) {
+    for one in mobs_on(world, place) {
+        let (population, mob) = (one.population, one.mob.id);
         let me = Victim::Mob {
             place: population,
-            id: mob.id,
+            id: mob,
         };
-        let at = (i32::try_from(mob.cell.0), i32::try_from(mob.cell.1));
-        let (Ok(x), Ok(y)) = at else {
-            continue;
-        };
-        let Some(body) = catches((x, y), me)
-            .then(|| mobs::trap_mob_body(world, population, mob.id))
+        let Some(body) = catches(one.at, me)
+            .then(|| mobs::trap_mob_body(world, population, mob))
             .flatten()
         else {
             continue;
         };
         let hit = hit_of(trap, &body, now);
         poisoned |= hit.poisoned;
-        let (cx, cy) = (i64::from(cell.0), i64::from(cell.1));
         let by = Harmer {
             id: harmer_id(trap),
-            position: (cx, cy),
-            kind: mob.kind,
+            position: one.here(cell),
+            kind: one.mob.kind,
             member: None,
             struck: None,
             critical: false,
             how: shared::combat::HarmKind::Blow,
         };
-        let stays = mobs::trap_mob(world, (population, place.index), mob.id, &hit, by, now.tick);
+        let stays = mobs::trap_mob(world, (population, one.index), mob, &hit, by, now.tick);
         if stays && hit.hold.is_some() {
-            held.push((me, (x, y)));
+            // By its own level's cells, as it is looked for (`holds.rs`).
+            let (x, y) = one.mob.cell;
+            if let (Ok(x), Ok(y)) = (i32::try_from(x), i32::try_from(y)) {
+                held.push((me, (x, y)));
+            }
         }
     }
     for index in dropped {

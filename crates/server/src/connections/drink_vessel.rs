@@ -78,8 +78,7 @@ pub(super) fn drink_bottle(
     if let Some(liquid) = &form.liquid {
         drink_effect_of(client, liquid, BOTTLE_ML, now);
     }
-    bottle.form = Some(ItemForm::Bottle(form.refilled(None)));
-    bottle.quality = None;
+    bottle.refill_bottle(None);
     give(client, world, bottle);
     client.unsaved = true;
 }

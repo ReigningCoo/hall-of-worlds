@@ -158,7 +158,9 @@ pub(crate) use stairs_taken::StairsTaken;
 pub(super) use sync::{in_hall, sync};
 pub(crate) use tell::Redrawn;
 pub(crate) use watching::watched_warily;
-pub(crate) use wild::{WildAreas, keep_wild_areas};
+#[cfg(test)]
+pub(crate) use wild::at_a_farm;
+pub(crate) use wild::{WildAreas, keep_wild_areas, one_map};
 #[cfg(test)]
 pub(crate) use wound::is_wounded;
 pub(crate) use wound::wound_mob;

@@ -27,23 +27,34 @@ pub fn each(item: &Item) -> u64 {
     if let Some(pet) = item.pet() {
         return crate::pet::fine(&pet.animal);
     }
-    let times = quality_times(item.quality.unwrap_or_default());
-    let own = raw::of(item).unwrap_or_else(|| made(item));
+    // A bottle is worth its own quality, whatever is in it (owner, 2026-12-24).
+    let bottle = item.bottle().map(|bottle| bottle.quality);
+    let made = item.quality.unwrap_or_default();
+    let times = quality_times(bottle.unwrap_or(made));
+    let own = raw::of(item).unwrap_or_else(|| made_worth(item));
     // A broken arrow or deformed bullet: still shot, worth a quarter.
     let own = match item.ammo().is_some_and(|ammo| ammo.make.damaged) {
         true => own / 4,
         false => own,
     };
-    // A bottle's quality is its potion's; any other liquid counts as Common.
+    let condition = |worth: u64| worth * item.condition.now as u64 / crate::durability::FULL as u64;
+    // A potion at its own quality and freshness; any other liquid counts as
+    // Common.
     let poured = match poured(item) {
-        Some((liquid @ Liquid::Potion(_), ml)) => liquid::of(&liquid, ml) * times,
+        Some((liquid @ Liquid::Potion(_), ml)) => {
+            condition(liquid::of(&liquid, ml) * quality_times(made))
+        }
         Some((liquid, ml)) => liquid::of(&liquid, ml) * quality_times(Quality::Common),
         None => 0,
     };
     let inside: u64 = item.contents.iter().map(|placed| total(&placed.item)).sum();
     let gems: u64 = item.set_gems().map(total).sum();
-    // Worn or decayed, worth as much less (durability plan PR 1).
-    let own = own * times * item.condition.now as u64 / crate::durability::FULL as u64;
+    // Worn or decayed, worth as much less (durability plan PR 1): a bottle
+    // itself does neither, only what is in it.
+    let own = match bottle {
+        Some(_) => own * times,
+        None => condition(own * times),
+    };
     own + poured + inside + gems
 }
 
@@ -60,7 +71,7 @@ pub fn main_material(item: &Item) -> Option<Material> {
 }
 
 /// A made item's materials and labour, before quality.
-fn made(item: &Item) -> u64 {
+fn made_worth(item: &Item) -> u64 {
     let def = item.kind.def();
     let grams = own_grams(item) as u64;
     let materials = match main_material(item) {

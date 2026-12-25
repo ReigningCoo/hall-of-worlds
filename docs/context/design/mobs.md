@@ -18,7 +18,7 @@ A floor keeps running until all its mobs have settled, even with nobody on it, a
 
 A mob follows someone on stairs only if it saw them go or can smell the way, and only if its kind can use stairs. It remembers the way back. Mobs with hands open doors. A mob stops at the edge of its place. It knows the whole map, but notices only what it senses, and a secret door nobody has found is a wall to it, or walking through would give it away.
 
-In the wilderness, mobs live in the 5 by 5 blocks round each player, shared with anyone whose middle 3 by 3 they are in. A block left behind keeps its mobs 5 minutes (owner). One where something was killed or changed is made afresh after an hour with nobody near (first guess).
+In the wilderness, mobs live in the 5 by 5 blocks round each player. Players up to 4 blocks apart share one area round them all (up to 6 blocks across, and 2 more each side), so they and the mobs there are all about together, and stay sharing until 6 apart. A block left behind keeps its mobs 5 minutes (owner). One where something was killed or changed is made afresh after an hour with nobody near (first guess).
 
 ## Standing, opinion and grudges
 
