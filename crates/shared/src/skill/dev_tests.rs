@@ -42,3 +42,17 @@ fn everything_can_be_set_and_cleared() {
     assert!(skills.is_empty());
     assert_eq!(practice_for(5000), practice_for(1625));
 }
+
+#[test]
+fn clocks_pushed_on_keep_what_was_set_from_rusting_at_once() {
+    let played = 100 * HOUR;
+    let leaf = SkillId::all()
+        .find(|id| id.children().is_empty() && id.rust().disuse_after.is_some())
+        .expect("one that rusts by disuse");
+    let mut skills = Skills::default();
+    skills.set_percent(leaf, 50);
+    assert!(skills.clone().rust(played), "unused since the start");
+    skills.push_clocks(leaf, played);
+    assert!(!skills.rust(played));
+    assert_eq!(skills.percent(leaf), 50);
+}

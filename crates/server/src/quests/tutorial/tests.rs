@@ -171,7 +171,11 @@ fn taking_from_the_own_chest_counts_and_garrick_takes_it_back() {
     };
     assert_eq!(ids.len(), 4);
     for item in ids {
-        test.send(&[ClientMessage::Bench(BenchAsk::Take { bench: chest, item })]);
+        test.send(&[ClientMessage::Bench(BenchAsk::Take {
+            bench: chest,
+            on_top: false,
+            item,
+        })]);
     }
     assert!(book(&test).is_ready());
     // Not beside Garrick: nothing happens.

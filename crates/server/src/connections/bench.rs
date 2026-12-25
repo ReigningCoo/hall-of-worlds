@@ -19,18 +19,13 @@ use super::Client;
 use super::give::give;
 use crate::ServerWorld;
 use crate::ground::StackPart;
-use crate::sites::{HeldHere, keep_held, settle_held};
+use crate::sites::{HeldHere, keep_held, lay_down_held, settle_held, take_up_held};
 
 // Tools wearing with use (durability plan PR 4), the bench's or carried.
 mod repair;
 mod tool_wear;
 pub(super) use repair::{land_repair, start_repair};
 pub(crate) use tool_wear::wear_tool;
-
-/// Real time now, in Unix seconds, as food on the ground rests by.
-fn unix_now() -> u64 {
-    crate::quests::unix_now().max(0) as u64
-}
 
 /// Does what was asked of the bench, `part` being the part of a stack put on
 /// it, if it is one. Whether the client is still there, and what it cost
@@ -47,15 +42,22 @@ pub(super) fn bench_act(
     if let BenchAsk::Vat(ask) = ask {
         return (super::leatherwork::answer_vat(client, world, ask), 0);
     }
-    let (BenchAsk::Put { bench, .. } | BenchAsk::Take { bench, .. } | BenchAsk::Pour { bench, .. }) =
-        ask
-    else {
-        return (true, 0);
+    let (bench, on_top) = match ask {
+        BenchAsk::Put { bench, on_top, .. } | BenchAsk::Take { bench, on_top, .. } => {
+            (bench, on_top)
+        }
+        // A bar counter stands on the floor, whatever is on it.
+        BenchAsk::Pour { bench, .. } => (bench, false),
+        BenchAsk::Dev(_) | BenchAsk::Own(_) | BenchAsk::Vat(_) => return (true, 0),
     };
     let Some(visit) = &client.visit else {
         return (client.send_inventory(), 0);
     };
-    let Some(here) = visit.held_at(bench.0, bench.1) else {
+    let here = match on_top {
+        true => visit.held_on_top_at(bench.0, bench.1),
+        false => visit.held_at(bench.0, bench.1),
+    };
+    let Some(here) = here else {
         debug!("No furniture with places at {bench:?}");
         return (client.send_inventory(), 0);
     };
@@ -140,12 +142,7 @@ fn put(
     let Some(mut item) = client.inventory.hand_over(item) else {
         return true;
     };
-    // Food left in storage rests as on the ground, casks and sealed bottles
-    // on a rack go by world time (tools have no clocks).
-    let now = unix_now();
-    item.lay_food_down(now);
-    item.lay_decay_down(now);
-    item.lay_casks_down(now);
+    lay_down_held(&mut item);
     let Ok(old) = tools.put(item) else {
         unreachable!("checked on a copy");
     };
@@ -166,12 +163,7 @@ fn take(client: &mut Client, world: &mut ServerWorld, here: HeldHere, item: Id) 
     let Some(mut tool) = tools.take(item) else {
         return false;
     };
-    // Stored food's and racked casks' time lying there counted (a cask's last
-    // seconds as on the ground), their clocks carried from now.
-    let now = unix_now();
-    tool.rest_food(0, now, celsius);
-    tool.decay(0, now, celsius);
-    let _ = tool.age_casks(0, now);
+    take_up_held(&mut tool, celsius);
     keep_held(world, here.key, tools);
     give(client, world, tool);
     client.unsaved = true;

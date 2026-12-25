@@ -110,6 +110,7 @@ fn tavern() -> TestClient {
     give(&mut test, cask_of_ale(1));
     test.send(&[ClientMessage::Bench(BenchAsk::Put {
         bench: (6, 10),
+        on_top: false,
         item: Id::for_test(1),
     })]);
     share(&mut test);
@@ -187,6 +188,7 @@ fn a_bar_counter_keeps_drinking_vessels() {
     give(&mut test, tankard(2));
     test.send(&[ClientMessage::Bench(BenchAsk::Put {
         bench: (8, 13),
+        on_top: false,
         item: Id::for_test(2),
     })]);
     let visit = test.client.visit.as_ref().unwrap();
@@ -194,4 +196,59 @@ fn a_bar_counter_keeps_drinking_vessels() {
     let vessels = &test.world.site(id).levels[&index].bars[&(6, 13)];
     assert_eq!(vessels.items().count(), 1);
     assert!(test.client.inventory.find(Id::for_test(2)).is_none());
+}
+
+/// A spirit rack over the counter's first two cells.
+fn spirit_rack() -> Piece {
+    let rack = shared::bottle_rack::BottleRack {
+        kind: shared::bottle_rack::BottleRackKind::Spirit,
+        length: 2,
+    };
+    oak((6, 13), 2, Furniture::BottleRack { rack })
+}
+
+#[test]
+fn a_rack_on_the_counters_first_cell_hides_neither() {
+    let mut test = tavern();
+    let rack = DevFurniture::Piece(spirit_rack());
+    test.send(&[ClientMessage::DevFurniture(rack)]);
+    let told = share(&mut test);
+    let rack = told.iter().find(|seen| seen.on_top);
+    assert!(
+        rack.is_some_and(|seen| seen.at == (6, 13) && matches!(seen.held, Held::Bottles(_))),
+        "{told:?}"
+    );
+    give(&mut test, tankard(2));
+    let ask = |on_top, item| {
+        ClientMessage::Bench(BenchAsk::Put {
+            bench: (6, 13),
+            on_top,
+            item: Id::for_test(item),
+        })
+    };
+    // A tankard goes on the counter under it, never on the rack.
+    test.send(&[ask(true, 2)]);
+    assert!(test.client.inventory.find(Id::for_test(2)).is_some());
+    test.send(&[ask(false, 2)]);
+    assert!(test.client.inventory.find(Id::for_test(2)).is_none());
+    let told = share(&mut test);
+    let counter = told.iter().find(|seen| !seen.on_top && seen.at == (6, 13));
+    assert!(
+        matches!(counter.map(|seen| &seen.held), Some(Held::Bar(bar)) if bar.items().count() == 1),
+        "{told:?}"
+    );
+    test.send(&[ClientMessage::Bench(BenchAsk::Take {
+        bench: (6, 13),
+        on_top: false,
+        item: Id::for_test(2),
+    })]);
+    assert!(test.client.inventory.find(Id::for_test(2)).is_some());
+    // And the counter still pours there.
+    give(&mut test, Item::new(Id::for_test(3), ItemKind::Tap));
+    test.send(&[ClientMessage::Bench(BenchAsk::Pour {
+        bench: (6, 13),
+        from: Id::for_test(1),
+        into: Id::for_test(2),
+    })]);
+    assert_eq!(tankard_ml(&test), 500);
 }

@@ -162,3 +162,16 @@ fn older_saves_changes_still_load() {
     assert_eq!(vitals.changes.len(), 1);
     assert_eq!(vitals.changes[0].amount, 5);
 }
+
+#[test]
+fn restoring_and_draining_nothing_leaves_the_mana_kept() {
+    let mut vitals = Vitals::default();
+    let free = with(20, 20, Restore::default());
+    vitals.spend_mana(w(10), free, 0, 0);
+    let armoured = with(20, 0, Restore::default());
+    vitals.rebase(free, armoured, 0);
+    vitals.mana.take(w(5), armoured.mana);
+    vitals.mana.give(w(5), armoured.mana);
+    vitals.rebase(armoured, free, 0);
+    assert_eq!(vitals.at(Vital::Mana, free, 0), w(10));
+}

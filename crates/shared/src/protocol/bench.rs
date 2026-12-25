@@ -10,18 +10,27 @@ use crate::id::Id;
 use crate::item::{ItemKind, Quality};
 
 /// About a piece with places (`furniture::Holder`: a crafting bench, a cask
-/// rack) at `bench`, any cell of it on the player's level, which must be
-/// within the player's reach (`ClientMessage::Bench`). Answered with
+/// rack) at `bench`, any cell of it on the player's level: with `on_top` the
+/// one standing on furniture there (a spirit rack on a bar counter), else
+/// the one on the floor. It must be within the player's reach (`ClientMessage::Bench`). Answered with
 /// `Inventory`, and `BenchNews::Tools` for everyone who has the piece, or
 /// `BenchNews::Refused`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum BenchAsk {
     /// Put this carried item on it; a bench's tool of the same kind there
     /// comes back to the player (a swap).
-    Put { bench: (i64, i64), item: Id },
+    Put {
+        bench: (i64, i64),
+        on_top: bool,
+        item: Id,
+    },
     /// Take this tool (or cask) off it, into what is carried (or onto the ground if it
     /// won't fit).
-    Take { bench: (i64, i64), item: Id },
+    Take {
+        bench: (i64, i64),
+        on_top: bool,
+        item: Id,
+    },
     /// At the bar counter at `bench`, pour `from`, a cask, vessel or bottle
     /// lying on drink storage in the bar's room (`bar::room_storage`), into
     /// `into`, a carried vessel, by the pour rule (`shared::pour`, a tap
@@ -62,10 +71,14 @@ pub enum BenchNews {
 }
 
 /// What lies on a piece with places as it is now (`BenchNews::Tools`): the
-/// piece at `at` (`Piece::at`) on the player's level.
+/// piece at `at` (`Piece::at`) on the player's level, standing on furniture
+/// there or on the floor.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SeenBench {
     pub at: (i64, i64),
+    /// Whether it stands on furniture (`Furniture::stands_on_furniture`): one
+    /// on the floor may have the same `at`.
+    pub on_top: bool,
     pub held: Held,
     /// Whether a hearth gives heat now (`BenchTools::is_lit` by the server's
     /// clock); `false` for other benches.

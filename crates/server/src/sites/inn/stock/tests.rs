@@ -1,6 +1,10 @@
+use shared::bottle_rack::BottleRackKind;
 use shared::furniture::{Furniture, Piece};
+use shared::id::Id;
 use shared::inn::{self, RoomKind};
-use shared::item::ItemKind;
+use shared::item::{Item, ItemKind};
+use shared::item_form::ItemForm;
+use shared::potion::{BottleForm, Liquid};
 use shared::protocol::ClientMessage;
 use std::time::{Duration, Instant};
 
@@ -129,4 +133,26 @@ fn the_foyers_chests_are_only_to_look_at() {
         inn::UPSTAIRS,
         mine.expect("an own room's chest")
     ));
+}
+
+fn is_spirit_rack(furniture: Furniture) -> bool {
+    matches!(furniture, Furniture::BottleRack { rack } if rack.kind == BottleRackKind::Spirit)
+}
+
+#[test]
+fn a_players_full_bottle_stays_on_its_rack() {
+    let mut test = in_the_inn();
+    let at = pieces(is_spirit_rack).first().expect("a spirit rack").at;
+    take_some(&mut test, at, 1);
+    let id = Id::for_test(77);
+    let bottle = Item {
+        form: Some(ItemForm::Bottle(BottleForm::new(Some(Liquid::Alcohol), 0))),
+        ..Item::new(id, ItemKind::Bottle)
+    };
+    let level = test.world.site_mut(ID).levels.get_mut(&inn::GROUND);
+    let bottles = level.and_then(|level| level.bottle_racks.get_mut(&at));
+    assert!(bottles.expect("a stocked rack").put(bottle).is_ok());
+    restock_inns(&mut test.world, Instant::now());
+    let level = &test.world.site(ID).levels[&inn::GROUND];
+    assert!(level.bottle_racks[&at].items().any(|item| item.id == id));
 }

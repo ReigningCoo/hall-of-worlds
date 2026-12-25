@@ -49,6 +49,8 @@ fn a_buckler_costs_nothing_to_move_with_and_the_largest_kite_a_third() {
     let largest = shield(Family::Kite, 20_000);
     let most = move_slowing(Some(&largest), human);
     assert_eq!(most, MOST_MOVE_PERCENT * PER_CENT as u32);
+    // A scorpion man's covers its upper body, so it slows it too.
+    assert!(move_slowing(Some(&largest), CreatureKind::ScorpionMan) > 0);
 }
 
 #[test]

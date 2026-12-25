@@ -102,6 +102,7 @@ pub(super) fn land_kick(
     // What is on their feet wears by what it met (durability plan PR 3).
     let boots = client.inventory.kicking_with();
     if boots.is_some_and(|boots| client.inventory.wear_striker(boots, &hit.met)) {
+        client.update_speed(tick);
         client.send_inventory();
     }
     client.send_sheet(tick)

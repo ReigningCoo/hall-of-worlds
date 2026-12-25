@@ -80,10 +80,15 @@ impl BladeForm {
         }
     }
 
+    /// From end to end at its ordinary size, in millimetres: a head at the side
+    /// runs down beside its haft, so it adds nothing. What it reaches with.
+    pub fn length(&self) -> u32 {
+        u32::from(length_of(self.build, self.blade, self.handle))
+    }
+
     /// The cells it takes at its ordinary size, an item's size going on top.
     pub fn shape(&self) -> Shape {
-        let length = length_of(self.build, self.blade, self.handle) as u32;
-        let long = (length + CELL_LENGTH / 2) / CELL_LENGTH;
+        let long = (self.length() + CELL_LENGTH / 2) / CELL_LENGTH;
         let long = long.clamp(1, MAX_SHAPE_SIDE as u32) as u8;
         let wide = self.build == Build::Side && self.blade >= BROAD_EDGE.0;
         Shape::rectangle(if wide { 2 } else { 1 }, long)

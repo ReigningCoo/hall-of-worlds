@@ -34,10 +34,13 @@ struct Drawn {
     at: IVec3,
 }
 
+/// A rack or counter: its cell, and whether it stands on furniture.
+type Rack = ((i64, i64), bool);
+
 /// The bottles drawn now, by rack and place.
 #[derive(Resource, Default)]
 pub(super) struct DrawnBottles {
-    bottles: HashMap<((i64, i64), usize), (Entity, Drawn)>,
+    bottles: HashMap<(Rack, usize), (Entity, Drawn)>,
     /// What was seen last time.
     looks: Option<u64>,
 }
@@ -62,14 +65,19 @@ pub(super) fn update_rack_bottles(
     drawn.looks = Some(shown.looks);
     let mut keep = HashMap::new();
     let level = &dungeon.level;
-    for (&at, held) in &benches.0 {
+    let floor = benches.0.iter().map(|(&at, held)| ((at, false), held));
+    let on_top = benches.2.iter().map(|(&at, held)| ((at, true), held));
+    for ((at, on_top), held) in floor.chain(on_top) {
         let places = match held {
             Held::Bottles(bottles) => bottles.places(),
             Held::Bar(vessels) => vessels.places(),
             Held::Bench(_) | Held::Casks(_) | Held::Fire(_) | Held::Store(_) => continue,
         };
-        let top = level.furniture_on_top_at(at.0, at.1);
-        let Some(piece) = top.or(level.furniture_at(at.0, at.1)) else {
+        let piece = match on_top {
+            true => level.furniture_on_top_at(at.0, at.1),
+            false => level.furniture_at(at.0, at.1),
+        };
+        let Some(piece) = piece else {
             continue;
         };
         if piece.at != at {
@@ -105,7 +113,7 @@ pub(super) fn update_rack_bottles(
                 look,
                 at: (place * 10.0).round().as_ivec3(),
             };
-            let key = (at, index);
+            let key = ((at, on_top), index);
             if let Some((entity, was)) = drawn.bottles.remove(&key) {
                 if was == now {
                     keep.insert(key, (entity, was));

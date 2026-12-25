@@ -11,7 +11,7 @@ The skill tree as data: every node (Combat › Melee › Longsword › Longsword
 - `skill/id.rs`: `SkillId`.
 - `skill/practice.rs`: `Skills`, `VALUE_SCALE`, `level_practice`, a whole number cube root.
 - `skill/learned.rs`: `Learned` (one node's practice, best, `used` and rust `clock`, in playtime ticks; `gain`, doubled below the best; `floor`; `rust(steps)`), `NOT_SEEN`.
-- `skill/rust.rs`: `Rust` (`STEADY`, `DISUSED`), `HOUR`, `STEP_EVERY`, and `Skills::settle`, `used`, `rust`, `rust_for_hours`.
+- `skill/rust.rs`: `Rust` (`STEADY`, `DISUSED`), `HOUR`, `STEP_EVERY`, and `Skills::settle`, `used`, `push_clocks` (a node and those above count as used, nothing opposed rusting: the server calls it for what dev tools set), `rust`, `rust_for_hours`.
 - `skill/opposition.rs`: `LINKS` (one-way, by path), `opposed_by`.
 - `skill/saved_node.rs`: one node as read from saves, with or without rust's fields.
 - `skill/window.rs`: `Windows`, `WINDOW_TICKS`.

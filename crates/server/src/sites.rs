@@ -51,6 +51,7 @@ mod wild;
 
 pub(crate) use benches::{BenchHere, fireside, settle_held, settle_storage, share_benches};
 pub(crate) use benches::{BenchKey, HeldHere, bench_tools, create_bench, keep_bench, keep_held};
+pub(crate) use benches::{lay_down_held, take_up_held};
 use benches::{put_made_benches, stock_benches};
 pub(crate) use campfires::{FireTarget, fire_target, light_or_feed, sync_campfires};
 use cellar::{stock_cellar, stock_set_in_cellar};
@@ -142,8 +143,9 @@ pub(crate) struct Visit {
     further: u32,
     /// A building's other floors, seen from this one (`other_floors`).
     floors: Vec<OtherFloor>,
-    /// Benches told of, by cell, and whether a hearth was told lit (`benches`).
-    benches_sent: std::collections::BTreeMap<(i64, i64), bool>,
+    /// Benches told of, by cell and whether each stands on furniture, and
+    /// whether a hearth was told lit (`benches`).
+    benches_sent: std::collections::BTreeMap<((i64, i64), bool), bool>,
     /// In The Way Inn, where what is in the player's own rooms is kept
     /// (`SiteId::InnRoom`): their copy of each, whoever else is in it.
     own_room: Option<SiteId>,

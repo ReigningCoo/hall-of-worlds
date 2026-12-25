@@ -107,7 +107,7 @@ fn lift(client: &mut Client, world: &mut ServerWorld, at: (i64, i64)) -> Result<
         return Err("something stands on it");
     }
     if Holder::of(piece.furniture).is_some() {
-        let here = visit.held_at(at.0, at.1).ok_or("no places")?;
+        let here = visit.held_by(&piece).ok_or("no places")?;
         let celsius = world.habitat_at(client.world_position()).celsius;
         let held = settle_held(world, here.key, here.holder, celsius);
         if held.items().next().is_some() {

@@ -8,7 +8,7 @@
 //! nothing for a buckler, about a third more for the largest kite. Both are
 //! effects on the sheet, so the client predicts them as the server rules.
 
-use crate::body::Frame;
+use crate::body::Layout;
 use crate::bonus::{Bonus, Effect, EndsOn, PER_CENT, Source, Stat};
 use crate::creature::CreatureKind;
 use crate::energy::ACTION_TICKS_PER_SECOND;
@@ -52,7 +52,8 @@ fn seconds(seconds: u64) -> u64 {
 /// percent (`Bonus::percent`), with `held` in the hand of a `kind`: 0 with
 /// none, or with one covering no more than `FREE_COVER`.
 pub fn move_slowing(held: Option<&HeldShield>, kind: CreatureKind) -> u32 {
-    let (Some(held), Some(frame)) = (held, Frame::of(kind)) else {
+    let frame = Layout::of(kind).and_then(|layout| layout.worn_frame());
+    let (Some(held), Some((frame, _))) = (held, frame) else {
         return 0;
     };
     let cover = cover_of(held.face_cm2, held.size, &frame);

@@ -61,7 +61,11 @@ fn ring_in_chest(test: &mut TestClient) -> shared::id::Id {
     test.send(&[ring()]);
     let item = test.client.inventory.items[0].item.id;
     let (chest, _) = the_chest();
-    test.send(&[ClientMessage::Bench(BenchAsk::Put { bench: chest, item })]);
+    test.send(&[ClientMessage::Bench(BenchAsk::Put {
+        bench: chest,
+        on_top: false,
+        item,
+    })]);
     item
 }
 

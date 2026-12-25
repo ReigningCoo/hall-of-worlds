@@ -88,3 +88,10 @@ A blank worked further without finishing it takes only tools it hasn't had, each
 - **Mail under plate weighs as the plate's metal**, or as steel under what isn't metal.
 - **"Dragon Scale Coat", "Dragon Scale Half Armour", "Dragon Scale Full Armour":** a dragon scale set of scales says "Scale" once.
 - **Work with no tool of your own at a Loom or Spinning Wheel** wears nothing, and neither does a tool no better than the bench.
+
+## 2026-12-25: Items, armour and bonuses (Claude's choices, for the owner to check)
+
+- A weapon with its head at the side (an axe, some polearms) reaches as far as its haft, not haft and edge together, as blunt weapons already did. It also counts as shorter for how slow it is to swing. A spike on top isn't counted.
+- Footwear's and clothes' Speed, light and Darkvision fade as they wear, like their other good bonuses. What they ask of their wearer still doesn't change those three.
+- Taking less harm is a good bonus, so it shrinks on someone who doesn't meet what the item asks.
+- Yeast in a chest or wardrobe weakens by real time, as on the ground. Yeast already lying in one starts from when it is next looked at.

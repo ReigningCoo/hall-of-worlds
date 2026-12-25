@@ -25,9 +25,18 @@ pub(super) fn lift(client: &mut Client, message: ClientMessage) -> Result<Client
             let part = Some(part.clone());
             Some(Action::Ground(GroundAction::Drop { item, part }))
         }
-        PartMove::PutOnBench { bench, item } => {
+        PartMove::PutOnBench {
+            bench,
+            on_top,
+            item,
+        } => {
             let part = part.clone();
-            Some(Action::PutPart { bench, item, part })
+            Some(Action::PutPart {
+                bench,
+                on_top,
+                item,
+                part,
+            })
         }
         _ => None,
     };

@@ -52,6 +52,7 @@ fn share(test: &mut TestClient) -> (Vec<SeenBench>, bool) {
 fn put(test: &mut TestClient, bench: (i64, i64), n: u128) -> (Vec<SeenBench>, bool) {
     let answered = test.send(&[ClientMessage::Bench(BenchAsk::Put {
         bench,
+        on_top: false,
         item: Id::for_test(n),
     })]);
     let refused = (answered.iter())
@@ -120,6 +121,7 @@ fn a_chest_keeps_anything_a_wardrobe_only_clothes() {
 
     test.send(&[ClientMessage::Bench(BenchAsk::Take {
         bench: (6, 10),
+        on_top: false,
         item: Id::for_test(1),
     })]);
     share(&mut test);
@@ -164,6 +166,7 @@ fn a_group_from_a_mixed_stack_goes_in_alone() {
         items: plain.clone(),
         then: PartMove::PutOnBench {
             bench,
+            on_top: false,
             item: ids[0],
         },
     };
@@ -193,6 +196,7 @@ fn part_of_a_counted_stack_goes_in_with_a_new_id() {
         count,
         then: PartMove::PutOnBench {
             bench,
+            on_top: false,
             item: Id::stand_in(1),
         },
     };
@@ -205,4 +209,26 @@ fn part_of_a_counted_stack_goes_in_with_a_new_id() {
     let kept = in_the_chest(&mut test);
     assert_eq!((left(&test), kept.len(), kept[0].1), (20, 1, 10));
     assert!(kept[0].0 != coins && !kept[0].0.is_stand_in());
+}
+
+#[test]
+fn yeast_weakens_in_a_chest_as_on_the_ground() {
+    use shared::item::Quality;
+    use shared::yeast::{WEAKENS_EVERY, new_item};
+    let clock = crate::quests::HeldClock::at(1_800_000_000);
+    let mut test = beside_them();
+    let yeast = Id::for_test(1);
+    give(&mut test, new_item(Quality::Rare, yeast, None));
+    let (_, refused) = put(&mut test, (6, 10), 1);
+    assert!(!refused);
+    clock.pass(i64::from(WEAKENS_EVERY));
+    test.send(&[ClientMessage::Bench(BenchAsk::Take {
+        bench: (6, 10),
+        on_top: false,
+        item: yeast,
+    })]);
+    let back = test.client.inventory.find(yeast).expect("carried again");
+    assert_eq!(back.quality, Some(Quality::Uncommon));
+    let form = back.yeast().expect("yeast");
+    assert_eq!(form.lying_since, None, "on the player's clock again");
 }
