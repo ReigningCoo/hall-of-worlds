@@ -31,7 +31,7 @@ pub(super) struct LastKept(pub(super) f32);
 
 /// Whether the pointer was a finger when last there was one, and where it was.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
-pub(super) struct ByFinger(pub(super) bool, pub(super) Option<Vec2>);
+pub(in crate::dom) struct ByFinger(pub(super) bool, pub(super) Option<Vec2>);
 
 impl ByFinger {
     /// Whether a finger pointed last and has been lifted: there is no pointer.
