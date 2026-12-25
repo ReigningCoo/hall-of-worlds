@@ -90,6 +90,8 @@ impl Plugin for ConnectionPlugin {
                 address: None,
                 tried_session: false,
                 offered: false,
+                playing: None,
+                as_guest: false,
                 retry: None,
             })
             .add_systems(

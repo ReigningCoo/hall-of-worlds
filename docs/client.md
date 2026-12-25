@@ -36,7 +36,7 @@ In every case the server decides what happens, and the client shows it.
 
 ## Pausing
 
-The system menu opens with Esc or the gear button in the top-right corner. Whether the game pauses while it is open depends on the server:
+The system menu opens with Esc or the gear button in the top-right corner, also while the game is connecting again after losing its server, so you can log out or go elsewhere instead of waiting. Whether the game pauses while it is open depends on the server:
 
 | Playing on | While the system menu is open |
 | ---------- | ------------------------------ |

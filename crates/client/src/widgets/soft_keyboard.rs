@@ -48,12 +48,16 @@ fn chars_before(text: &str, units: usize) -> usize {
         .count()
 }
 
+mod asked;
+mod give_back;
+
 #[cfg(not(any(target_arch = "wasm32", target_os = "android")))]
 mod platform {
     use super::{Key, Rect};
 
     pub fn set_boxes(_places: Vec<Rect>) {}
     pub fn raise(_wanted: bool) {}
+    pub fn keep_keys(_wanted: bool) {}
     pub fn show_text(_text: &str, _anchor: usize, _caret: usize) {}
     pub fn typed(_current: &str) -> Option<(String, usize)> {
         None
@@ -73,7 +77,7 @@ mod android;
 #[cfg(target_os = "android")]
 use android as platform;
 
-pub(super) use platform::{raise, set_boxes, show_text, take_keys, typed};
+pub(super) use platform::{keep_keys, raise, set_boxes, show_text, take_keys, typed};
 
 #[cfg(test)]
 mod tests;

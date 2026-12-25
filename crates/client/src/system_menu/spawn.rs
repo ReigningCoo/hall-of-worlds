@@ -65,7 +65,7 @@ pub(super) fn spawn_menu(
     // The gear, on its button and on the menu's Server Options button.
     pictures.name("gear", images.add(gear_icon()));
     // Above the maps, as the warning button is.
-    let gear = (document(&GEAR), GlobalZIndex(15));
+    let gear = (document(&GEAR), super::over_loading::gear_strip());
     commands.spawn(gear).insert(top_strip());
     super::panel::spawn_main_panel(&mut commands);
     super::requesters::spawn_requesters(&mut commands, &mut dom, super::slow_drawing::WORDS);

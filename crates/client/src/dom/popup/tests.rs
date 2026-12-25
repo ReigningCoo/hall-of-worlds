@@ -2,6 +2,7 @@ use bevy::ecs::system::RunSystemOnce;
 
 use super::*;
 use crate::dom::build::tests::{built, find};
+use crate::dom::input::laid;
 use crate::dom::{Template, UiEvent, UiValue};
 use crate::html;
 
@@ -139,4 +140,49 @@ fn a_hover_popup_closes_once_the_pointer_leaves_it_and_its_subject() {
         hover_frame(&mut app, away, false),
         vec![UiId::new("h", "box")]
     );
+}
+
+#[test]
+fn a_popup_under_a_menu_leaves_it_esc() {
+    let mut app = built(&POPUP);
+    let layer = (crate::widgets::darkening(0), InheritedVisibility::VISIBLE);
+    let layer = app.world_mut().spawn(layer).id();
+    assert!(escape(&mut app).is_empty());
+    let keys = app.world().resource::<ButtonInput<KeyCode>>();
+    assert!(keys.just_pressed(KeyCode::Escape), "left for the menu");
+
+    app.world_mut()
+        .entity_mut(layer)
+        .insert(InheritedVisibility::HIDDEN);
+    assert_eq!(escape(&mut app), vec![UiId::new("a", "box")]);
+    let keys = app.world().resource::<ButtonInput<KeyCode>>();
+    assert!(!keys.just_pressed(KeyCode::Escape));
+}
+
+/// Whether a press on the popup's top takes hold of it (and so is taken).
+fn takes_hold(app: &mut App) -> bool {
+    app.world_mut().resource_mut::<UiPointer>().0 = Some(Vec2::new(50.0, 65.0));
+    let mut mouse = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
+    mouse.release(MouseButton::Left);
+    mouse.clear();
+    mouse.press(MouseButton::Left);
+    app.world_mut().run_system_once(drag::drag_popups).unwrap();
+    let mouse = app.world().resource::<ButtonInput<MouseButton>>();
+    !mouse.just_pressed(MouseButton::Left)
+}
+
+#[test]
+fn a_popup_isnt_taken_hold_of_through_what_covers_it() {
+    let mut app = built(&POPUP);
+    app.init_resource::<UiScale>();
+    app.init_resource::<crate::common::TouchGesture>();
+    let popup = find(&mut app, "a/box");
+    let mut box_of = app.world_mut().entity_mut(popup);
+    box_of.insert(laid(Vec2::new(40.0, 60.0), Vec2::new(200.0, 80.0), 1));
+    box_of.get_mut::<Popup>().unwrap().locked = true;
+    assert!(takes_hold(&mut app));
+
+    let over = laid(Vec2::ZERO, Vec2::splat(500.0), 2);
+    app.world_mut().spawn((over, crate::dom::parts::Solid));
+    assert!(!takes_hold(&mut app));
 }

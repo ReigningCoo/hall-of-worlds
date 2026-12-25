@@ -95,3 +95,12 @@ The burning from the mithril outwards is the owner's.
 - Two parts of trap puzzles are never set in the same wall, in places entered from now on.
 - In the wilderness no trap can be set on the edge of a place set into it.
 - The rope of a net or lasso is only drawn to people in sight, and to the player once they have loosed something themselves.
+
+## 2026-12-25: Typing, the pointer and connecting again (Claude's choices, to check)
+
+- A player who chose to go in as a guest goes in as a guest again on connecting again, rather than being asked.
+- While the connection is lost, an open full map closes first, on Esc or any press, before the gear or Esc opens the menu. On a first connection the menu stays shut, as before.
+- Logging out while the connection is lost leaves that server, as logging out in play does.
+- A grid of things on the ground is at most 255 rows, which is 85 logs. What there is no room for is counted under it ("And 5 more, with no room to show them") and comes into view as things are taken.
+- Letting go of a held press where it was pressed leaves the menu of choices open even if a choice is there, as one is near the window's edges.
+- The list of group members down the left had the effect bar's fault too (a strip across the window took clicks), and was mended with it.

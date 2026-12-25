@@ -7,7 +7,7 @@ use super::prediction::Prediction;
 use super::socket::Target;
 use crate::common::{ChosenServer, LoadingStep, Preferences, ServerClock, ServerStatus};
 use bevy::prelude::*;
-use shared::protocol::{ClientMessage, GuestToken, PROTOCOL_VERSION};
+use shared::protocol::{CharacterId, ClientMessage, GuestToken, PROTOCOL_VERSION};
 use std::time::Duration;
 
 /// How long to wait before trying to connect again.
@@ -31,8 +31,22 @@ pub(super) struct Connecting {
     /// Whether the server has offered characters since connecting: only its
     /// first offer may be played at once (`characters`).
     pub(super) offered: bool,
+    /// The character being played there, for going on as them on connecting
+    /// again; none once the player goes to choose another, or logs out.
+    pub(super) playing: Option<CharacterId>,
+    /// Whether the player chose to go in as a guest, where they could have
+    /// logged in: so they do again on connecting again.
+    pub(super) as_guest: bool,
     /// Counting down to the next try; `None` to try now.
     pub(super) retry: Option<Timer>,
+}
+
+impl Connecting {
+    /// The next connection isn't to go on with this one's play.
+    pub(super) fn leave(&mut self) {
+        self.playing = None;
+        self.as_guest = false;
+    }
 }
 
 /// Connects (or tries again, every `RETRY_EVERY`), and says hello: the
@@ -57,6 +71,7 @@ pub(super) fn connect(world: &mut World) {
     if target != connecting.target {
         // Guest tokens are per server.
         connecting.guest = None;
+        connecting.leave();
         connecting.target = target.clone();
     }
     let connection = match &target {

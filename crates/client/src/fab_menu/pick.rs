@@ -33,6 +33,7 @@ const DIGITS: [KeyCode; 10] = [
 ];
 
 /// What a frame of using the menu came to.
+#[derive(Debug, PartialEq, Eq)]
 enum Outcome {
     Stay,
     Close,
@@ -134,23 +135,25 @@ fn follow_pointer(
     }
 }
 
-/// A held press or finger let go: on an item picks it; where it was pressed
-/// (or the centre) leaves the menu open for a click; anywhere else closes it.
+/// A held press or finger let go: where it was pressed (or the centre) leaves
+/// the menu open for a click, even if an item is there, as one is when the
+/// menu is pushed in from the window's edge; on an item picks it; anywhere
+/// else closes it.
 fn let_go_at(
     using: &mut Using,
     under: Option<&(Zone, Option<String>)>,
     at: Option<Vec2>,
 ) -> Outcome {
-    if let Some((_, Some(key))) = under {
-        return Outcome::Pick(key.clone());
-    }
     let near = at.is_none_or(|at| at.distance(using.point) <= STAY_SLOP);
     let centre = matches!(under, Some((Zone::Centre, _)));
     if near || centre {
         using.mode = Mode::Clicked;
         return Outcome::Stay;
     }
-    Outcome::Close
+    match under {
+        Some((_, Some(key))) => Outcome::Pick(key.clone()),
+        _ => Outcome::Close,
+    }
 }
 
 /// Picks an item: a group opens its submenu, "Also here" switches the menu,
@@ -195,3 +198,6 @@ pub fn close(menu: &mut FabMenu, using: &mut Using) {
     menu.items.clear();
     *using = Using::default();
 }
+
+#[cfg(test)]
+mod tests;

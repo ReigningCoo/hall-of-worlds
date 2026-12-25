@@ -27,3 +27,20 @@ fn slow_far_or_other_clicks_start_again() {
     );
     assert_eq!(clicks_in_a_row(Some((a, at, 0.0, 1)), (b, at, 0.1)), 1);
 }
+
+#[test]
+fn a_finger_that_rests_goes_on_from_where_it_began() {
+    let (a, b) = (
+        Entity::from_raw_u32(1).expect("an entity"),
+        Entity::from_raw_u32(2).expect("an entity"),
+    );
+    let landed = Vec2::new(10.0, 10.0);
+    let mut started = Started::default();
+    assert_eq!(started.anchor(a, landed, || 3), 3);
+    // The writing slid along under it, so another place is there now.
+    started.rests(true);
+    assert_eq!(started.anchor(a, landed, || 9), 3);
+    assert_eq!(started.anchor(b, landed, || 5), 5);
+    started.rests(false);
+    assert_eq!(started.anchor(b, landed, || 7), 7);
+}

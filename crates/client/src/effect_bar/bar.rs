@@ -17,15 +17,14 @@ use crate::widgets::{ABILITY, UiId};
 pub(super) const FORM: &str = "effect_bar";
 
 /// The bar: a row as wide as its icons, in the middle of the top. Only the
-/// icons are ever in front of the map (the form has no height).
+/// icons are ever in front of the map: a `<form>` round them would be too, as
+/// wide as the window.
 pub(super) static EFFECT_BAR: Template = html!(
     "effect_bar",
     r#"
-<form id="effect_bar" align="center">
-  <div id="row" margin-top="12">
-    <canvas id="icons"/>
-  </div>
-</form>
+<div id="row" form="effect_bar" margin-top="12">
+  <canvas id="icons" form="effect_bar"/>
+</div>
 "#
 );
 
@@ -36,7 +35,11 @@ const GAP: f32 = 4.0;
 pub(super) struct BarCanvas;
 
 pub(super) fn spawn_bar(mut commands: Commands) {
-    commands.spawn(document(&EFFECT_BAR)).insert(top_strip());
+    let middle = Node {
+        align_items: AlignItems::Center,
+        ..top_strip()
+    };
+    commands.spawn(document(&EFFECT_BAR)).insert(middle);
 }
 
 /// Marks the canvas once it is built.

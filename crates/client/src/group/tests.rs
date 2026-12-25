@@ -231,3 +231,21 @@ fn the_companions_section_asks_for_a_new_stance_or_the_panel() {
     let pressed = super::companions::ask_of(&rows, &owned, "companions", None, &UiValue::Pressed);
     assert_eq!(pressed, Some(Err(())));
 }
+
+/// An element takes the pointer over all of its box, and a form in the strip
+/// would be as wide as the window.
+#[test]
+fn nothing_as_wide_as_the_window_is_in_front_of_the_map() {
+    let mut app = crate::dom::test_app();
+    app.add_systems(Startup, super::members::spawn_members);
+    app.update();
+    app.update();
+    crate::dom::test_find(&mut app, "group_members/entries");
+    let world = app.world_mut();
+    let mut elements = world.query::<&crate::dom::Element>();
+    assert!(
+        elements
+            .iter(world)
+            .all(|on| on.tag != crate::dom::Tag::Form)
+    );
+}

@@ -5,7 +5,7 @@
 //! login).
 
 use bevy::prelude::*;
-use shared::protocol::{ClientMessage, DiscordLink, ServerMessage};
+use shared::protocol::{CharacterId, ClientMessage, DiscordLink, ServerMessage};
 
 use super::socket::Target;
 use super::{Connecting, FromServer, ServerConnection};
@@ -36,8 +36,24 @@ fn note_played(preferences: &mut Preferences, target: &Target, any: bool) {
     }
 }
 
-/// Takes what the server offers. The first offer after connecting for Continue
-/// goes straight to the character played last; anything else (Characters or
+/// Who to play at once from the server's first offer, if anyone: the character
+/// being played when the connection was lost (owner), if they are still there;
+/// else, for Continue, the one played last. `offered`: the latest played first.
+fn at_once(
+    offered: &[CharacterId],
+    playing: Option<CharacterId>,
+    play_for: PlayFor,
+) -> Option<CharacterId> {
+    match playing {
+        Some(id) => offered.contains(&id).then_some(id),
+        None if play_for == PlayFor::Latest => offered.first().copied(),
+        None => None,
+    }
+}
+
+/// Takes what the server offers. The first offer after connecting may go
+/// straight to a character (`at_once`): the one being played, on connecting
+/// again, or for Continue the one played last. Anything else (Characters or
 /// Connect, guests too, none to play, or an offer after one was deleted) shows
 /// the screen (owner, 2026-11-13), as does an account that must link Discord
 /// first (`DiscordLink::MustLink`, told before the offer).
@@ -79,9 +95,9 @@ pub(super) fn answer_characters(
                 let first = !std::mem::replace(&mut connecting.offered, true);
                 select.list = list.clone();
                 select.can_create = *can_create;
-                let latest = select.sorted().first().map(|c| c.summary.id);
-                match latest {
-                    Some(id) if first && *play_for == PlayFor::Latest && !link_first => {
+                let offered: Vec<_> = select.sorted().iter().map(|c| c.summary.id).collect();
+                match at_once(&offered, connecting.playing, *play_for) {
+                    Some(id) if first && !link_first => {
                         connection.link.send(&ClientMessage::ChooseCharacter { id });
                         select.open = false;
                     }
@@ -97,6 +113,7 @@ pub(super) fn answer_characters(
                 making.0 = true;
             }
             ServerMessage::Welcome { character, .. } => {
+                connecting.playing = *character;
                 *current = CurrentCharacter {
                     server: played_key(&connecting.target),
                     id: *character,
@@ -185,3 +202,6 @@ fn logged_in(target: &Target) -> bool {
         Target::Url { .. } => super::saved_login::saved(target).is_some(),
     }
 }
+
+#[cfg(test)]
+mod tests;

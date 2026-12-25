@@ -6,6 +6,7 @@ use bevy::ui::UiGlobalTransform;
 
 use super::{Popup, PopupLock};
 use crate::common::{TouchGesture, UiPointer, in_interface};
+use crate::dom::Finder;
 use crate::dom::attrs::Length;
 use crate::dom::parts::{ControlOf, Element};
 use crate::widgets::logical_rect;
@@ -33,12 +34,14 @@ type PopupBox<'a> = (
     &'a UiGlobalTransform,
 );
 
-/// A press on a locked popup's top takes hold of it, and it follows the
+/// A press on a locked popup's top, with nothing in front of it there, takes
+/// hold of it, and it follows the
 /// pointer or finger until let go: its element's `left` and `top` change.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn drag_popups(
     popups: Query<PopupBox>,
     locks: Query<(&ComputedNode, &UiGlobalTransform), With<PopupLock>>,
+    finder: Finder,
     owners: Query<&ControlOf>,
     mut elements: Query<&mut Element>,
     mut mouse: ResMut<ButtonInput<MouseButton>>,
@@ -53,10 +56,15 @@ pub(super) fn drag_popups(
             let (corner, size) = logical_rect(node, transform);
             Rect::from_corners(corner, corner + size).contains(at)
         });
-        let found = popups.iter().find(|(_, popup, node, computed, transform)| {
-            let (corner, size) = logical_rect(computed, transform);
-            popup.locked && node.display != Display::None && on_grip(at, corner, size)
-        });
+        // A menu or another popup may lie over it.
+        let in_front = finder.chain_at(at);
+        let found = popups
+            .iter()
+            .find(|(entity, popup, node, computed, transform)| {
+                let (corner, size) = logical_rect(computed, transform);
+                let shown = popup.locked && node.display != Display::None;
+                shown && on_grip(at, corner, size) && in_front.contains(entity)
+            });
         let (entity, .., computed, transform) = found.filter(|_| !on_lock)?;
         Some((entity, at - logical_rect(computed, transform).0))
     };

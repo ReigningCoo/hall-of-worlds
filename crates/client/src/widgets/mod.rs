@@ -66,7 +66,8 @@ pub use dropdown::{Dropdown, DropdownChosen, spawn_dropdown, spawn_icon_dropdown
 pub use feedback::{ButtonStyle, ButtonTooltip};
 pub use filter_list::{HighlightStep, matches_filter};
 pub use fullscreen::{
-    darkening, layer_share, layer_z, spawn_dialog, spawn_fullscreen_layer, spawn_sized_layer,
+    ShownLayers, darkening, layer_share, layer_z, spawn_dialog, spawn_fullscreen_layer,
+    spawn_sized_layer,
 };
 pub use hold_button::HoldButton;
 pub use hover_tip::{HoverTip, Pinned, PinnedTip};
@@ -78,8 +79,7 @@ pub use item::{
 };
 pub use item_text::{ItemText, Run, StyledRun, item_text, styled_text};
 pub use key_box::{KeyBox, KeyChosen, spawn_key_box};
-pub use moveable::PanelResized;
-pub use moveable::{MoveablePanel, PanelMoved, PanelPlace, PanelTitleOf};
+pub use moveable::{MoveablePanel, PanelMoved, PanelPlace, PanelResized, PanelTitleOf};
 pub use moveable::{make_resizable, roll_ends, spawn_grip_panel, spawn_moveable_panel};
 pub use new_seed_icon::spawn_new_seed_button;
 pub use outlined::spawn_outlined_text;

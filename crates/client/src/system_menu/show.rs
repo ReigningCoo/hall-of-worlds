@@ -5,7 +5,9 @@ use bevy::window::PrimaryWindow;
 use shared::protocol::ClientMessage;
 
 use super::{GearButton, Layer, MenuButton, PausedText, SystemMenu};
-use crate::common::{GameView, InBackground, LoadingStep, Preferences, ServerClock, Session};
+use crate::common::{
+    GameView, InBackground, LoadingStep, Preferences, ServerClock, ServerStatus, Session,
+};
 use crate::connection::ToServer;
 use crate::dom::Dom;
 
@@ -118,16 +120,21 @@ pub(super) fn show_buttons(
 /// background isn't seen and may be stopped), asks a server that can pause to
 /// do so, and to carry on once neither is so. The server's answer is what stops
 /// the client (`connection`); pausing also saves (the server's
-/// `save_due`).
+/// `save_due`). Asked again on connecting again, as the server then starts
+/// afresh.
 pub(super) fn ask_for_pause(
     menu: Res<SystemMenu>,
     clock: Res<ServerClock>,
     preferences: Res<Preferences>,
     window: Single<&Window, With<PrimaryWindow>>,
-    in_background: Res<InBackground>,
+    (in_background, status): (Res<InBackground>, Res<ServerStatus>),
     mut asked: Local<bool>,
     mut to_server: MessageWriter<ToServer>,
 ) {
+    if !status.is_connected() {
+        *asked = false;
+        return;
+    }
     let away = (preferences.pause_unfocused || cfg!(mobile)) && !window.focused && !in_background.0;
     let wanted = (menu.is_open() || away) && clock.can_pause;
     if wanted != *asked {

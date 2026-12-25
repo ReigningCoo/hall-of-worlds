@@ -11,3 +11,8 @@ fn no_system_asks_for_what_another_of_its_parameters_has() {
     starts(show_aim);
     starts(super::super::hold_items);
 }
+
+#[test]
+fn the_section_is_good_markup() {
+    SECTION.assert_good();
+}
