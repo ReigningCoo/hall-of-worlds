@@ -336,6 +336,8 @@ mod hearth_fire_tests;
 #[cfg(test)]
 mod jewellery_tests;
 #[cfg(test)]
+mod kept_safe_tests;
+#[cfg(test)]
 mod kick_tests;
 #[cfg(test)]
 mod leatherwork_tests;

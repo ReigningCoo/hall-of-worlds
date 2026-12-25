@@ -230,3 +230,7 @@ That the first sight of a dark gate adds a quest to talk to Garrick is the owner
 - Debug toggles and ways of clicking go off on going back to the startup menu, and on joining anywhere that doesn't allow them.
 - Losing the connection takes away what only the server could answer: a trade request, a group invite, naming a pet (it keeps the name it came with) and the pressing and fermenting dialogs.
 - Moving to another world turns Sneak, Search and Detect Traps off.
+
+## 2026-12-25: Where Hard's things go when there is nowhere to leave them (Claude's choices, to check)
+
+- Dying on Hard on the world map, in the Hall or anywhere in The Way Inn puts what is dropped away in the character's own room, as the endgame's final battle will (owner), rather than in the receive box or in the wilderness at that point. Dying in their own room leaves no body there. Ironman is unchanged.

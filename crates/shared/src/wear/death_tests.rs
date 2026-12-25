@@ -82,3 +82,26 @@ fn ironman_drops_everything_and_easier_ones_nothing() {
     assert_eq!(dropped.len(), OUTFIT.len());
     assert!(inventory.worn.is_empty() && inventory.items.is_empty());
 }
+
+#[test]
+fn what_is_tied_to_the_belt_drops_with_it() {
+    use ItemKind::*;
+    for difficulty in [Difficulty::Hard, Difficulty::Ironman] {
+        let mut inventory = dressed(&[Belt]);
+        let mut scabbard = Item::new(Id::for_test(10), Scabbard);
+        let sword = Item::new(Id::for_test(11), Sword);
+        scabbard.contents.push(crate::item::Placed {
+            item: sword,
+            x: 0,
+            y: 0,
+            rotation: Default::default(),
+        });
+        let quiver = Item::new(Id::for_test(12), Quiver);
+        inventory.bag_slots = vec![quiver, scabbard];
+        let dropped = inventory.drop_on_death(difficulty);
+        assert!(inventory.bag_slots.is_empty());
+        assert_eq!(kinds(&dropped), vec![Belt, Quiver, Scabbard]);
+        let scabbard = dropped.iter().find(|item| item.kind == Scabbard).unwrap();
+        assert_eq!(scabbard.contents.len(), 1, "with what is in it");
+    }
+}

@@ -15,6 +15,7 @@ mod stow;
 use shared::furniture::Piece;
 use shared::inn::{self, OwnRoom, RoomTiers, UPSTAIRS};
 use shared::item::Item;
+use shared::spot::Spot;
 
 use crate::ServerWorld;
 use crate::connections::Client;
@@ -37,10 +38,7 @@ pub(crate) fn gather_own_room(save: &mut LevelSave, tiers: RoomTiers) -> Gathere
     let Some(room) = inn::own_rooms().into_iter().find(|room| room.tier == tier) else {
         return Gathered::default();
     };
-    let staying: Vec<Piece> = (room.furniture().into_iter())
-        .chain(save.placed.iter().map(|placed| placed.piece))
-        .filter(|piece| inside(&room, piece))
-        .collect();
+    let staying = standing_in(&room, save);
     let mut gathered = Gathered::default();
     let mut items: Vec<Item> = Vec::new();
     // Furniture put down outside the room comes back as items.
@@ -66,6 +64,33 @@ pub(crate) fn gather_own_room(save: &mut LevelSave, tiers: RoomTiers) -> Gathere
         floor.put(save, bags::door_corner(&room), left);
     }
     gathered
+}
+
+/// Puts `items` away in the own room `tiers` has (`save`, its copy): in its
+/// wardrobes and chests, and what they have no room for in a bag by the door.
+/// The copy is gathered into that room first, so nothing kept is in the way.
+pub(super) fn put_away(save: &mut LevelSave, tiers: RoomTiers, items: Vec<Item>) {
+    gather_own_room(save, tiers);
+    let tier = tiers.current();
+    let Some(room) = inn::own_rooms().into_iter().find(|room| room.tier == tier) else {
+        // Every tier has a room; if not, where a new character starts.
+        let start = Spot::middle_of(inn::welcome().start);
+        save.ground.entry(start).or_default().extend(items);
+        return;
+    };
+    let staying = standing_in(&room, save);
+    let left = stow::into_room(save, &staying, items);
+    if !left.is_empty() {
+        bags::Floor::new(&room, &staying).put(save, bags::door_corner(&room), left);
+    }
+}
+
+/// The furniture in `room`: its own, and what was put down in it.
+fn standing_in(room: &OwnRoom, save: &LevelSave) -> Vec<Piece> {
+    (room.furniture().into_iter())
+        .chain(save.placed.iter().map(|placed| placed.piece))
+        .filter(|piece| inside(room, piece))
+        .collect()
 }
 
 /// Whether all of `piece` stands in `room`.

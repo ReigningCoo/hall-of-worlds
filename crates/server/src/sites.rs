@@ -75,8 +75,8 @@ pub(crate) use generator::{seen_poi, site_generator};
 pub(crate) use inn::{
     InnMove, InnState, Litter, Restocked, clear_litter, close_empty_inns, close_own_room,
     dev_to_inn, enter_from_hall, follow_inn, hidden_in_own_room, in_inn, in_own_room, inn_poi,
-    keep_own_room, leave_inn, move_inn, moved_in, out_of_inn, refuses_harm, restock_inns,
-    wake_killed,
+    keep_in_own_room, keep_own_room, leave_inn, move_inn, moved_in, out_of_inn, refuses_harm,
+    restock_inns, wake_killed,
 };
 use keepers::{NewKeepers, keepers_in_window, keepers_of};
 pub(crate) use keepers::{ShopTerms, keeper_building, near_shop, shop_terms, traded_with};
