@@ -36,8 +36,10 @@ fn panels_need_a_site_with_what_they_change() {
 /// Wild herbs count as a garden's do, wherever the level starts.
 #[test]
 fn herbs_can_be_stepped_wherever_any_grow() {
-    let mut dungeon = CurrentDungeon::default();
-    dungeon.level = Level::new(-5000, -20_000, 320, 320);
+    let mut dungeon = CurrentDungeon {
+        level: Level::new(-5000, -20_000, 320, 320),
+        ..default()
+    };
     let can = |dungeon: &CurrentDungeon| can_step(Drawn::Herbs, GameView::Dungeon, dungeon);
     assert!(!can(&dungeon));
     let patch = HerbPatch {
