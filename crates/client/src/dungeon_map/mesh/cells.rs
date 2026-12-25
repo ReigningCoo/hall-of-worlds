@@ -16,8 +16,8 @@ use super::super::town;
 use super::super::walls::{Layers, Scene, build_opening, build_secret_door, build_wall};
 use super::{MEMORY_SHADE, Surface, corner_light, with_ambient};
 
-/// How water frozen by a spell (`Cell::Ice`) tints the floor's tile.
-const ICE_TINT: Vec3 = Vec3::new(0.72, 0.9, 1.2);
+/// How water frozen by a spell (`Cell::Ice`) tints its picture, snow's.
+const ICE_TINT: Vec3 = Vec3::new(0.62, 0.82, 1.0);
 
 /// How much darker the ice's sides are, where it meets water.
 const ICE_SIDE: f32 = 0.75;
@@ -151,7 +151,7 @@ pub(super) fn build_open_cell(
             );
         }
         None => {
-            // Water frozen by a spell: the floor's tile, icy blue.
+            // Water frozen by a spell: icy blue.
             let tint = if level.cell(x, y) == Cell::Ice {
                 ICE_TINT
             } else {
@@ -183,7 +183,7 @@ fn build_ice_sides(
         let out = Vec3::new(dx as f32, 0.0, dy as f32);
         let middle = centre + out * half - Vec3::Y * down;
         let shaded = |p| lit(p) * ICE_SIDE;
-        let floor = &mut layers.solid[Surface::of_flat(Cell::Ice).index()];
+        let floor = &mut layers.solid[Surface::Ice.index()];
         floor.quad(middle, out, Vec3::Y, (half, down), shaded);
     }
 }

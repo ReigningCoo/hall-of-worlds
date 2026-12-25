@@ -154,6 +154,7 @@ impl Dressing {
             Surface::Water | Surface::Lava | Surface::MurkyWater | Surface::Mud => Picture::Liquid,
             Surface::Town | Surface::TownBlend => Picture::Tile(TOWN_ATLAS),
             Surface::Furniture => Picture::Texture(FURNITURE),
+            Surface::Ice => Picture::Texture(FROZEN),
             Surface::Built(built) => Picture::Texture(built_texture(built)),
         }
     }

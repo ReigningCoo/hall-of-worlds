@@ -414,3 +414,9 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - The Backpack's picture: a leather sack with a dark flap, two brass-buckled straps and a rolled blanket on top.
 - A rug is never placed where any of it would be on stairs or their opening, so a few rooms lose their rug or have it elsewhere.
 - Forget Map in the debug menu also forgets the bags remembered on that level.
+
+## 2026-12-25: The client's leftovers (Claude's choices, to check)
+
+- Swimming out of one's depth in one line ends at the first ground met: a line may not cross an islet and go on into the water, as nobody may step in from the islet. Routes go round.
+- Water frozen by a spell is drawn with snow's picture tinted blue, the same everywhere, not the place's own floor.
+- The client asks only its own built-in server to allow Server Options' difficulties, never one it joins, even where the player's role may set them there.

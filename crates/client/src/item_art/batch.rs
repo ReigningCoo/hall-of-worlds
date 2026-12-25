@@ -67,11 +67,16 @@ impl Batch {
 }
 
 /// An image to draw a page on, which pictures can be copied from. It starts with
-/// nothing in it rather than zeroes, which would have to be sent to the graphics card.
+/// nothing in it rather than zeroes, which would have to be sent to the graphics card,
+/// and is never resized: Bevy would look for an older one to copy, and warn of none.
 fn page_image(size: UVec2) -> Image {
     let mut image = Image::new_target_texture(size.x, size.y, TextureFormat::Rgba8UnormSrgb, None);
     image.data = None;
+    image.copy_on_resize = false;
     image.asset_usage = RenderAssetUsages::RENDER_WORLD;
     image.texture_descriptor.usage |= TextureUsages::COPY_SRC;
     image
 }
+
+#[cfg(test)]
+mod tests;
