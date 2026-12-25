@@ -54,7 +54,7 @@ Nine, in a grid. Each row is one side of a creature, each column one way of bein
 ## Health and Mana
 
 - **The most of each** is a fifth of an attribute (Toughness for Health, Will for Mana, so 20 at the median), plus 1 for each 24 hours of play, plus the square root of practice ÷ 25, plus bonuses. Practice is harm taken or Mana spent, and at most 20 counts in an hour, so standing in a fire is no way to grow. Growth is modest on purpose: a lucky hit must still matter to an old character.
-- **Refilling** takes 5 minutes from empty to full, in a straight line. Health waits until 10 seconds after being hurt or starting an attack. Mana always refills, as casting isn't fighting (owner).
+- **Refilling** takes 5 minutes from empty to full, in a straight line. Health waits until 10 seconds after being hurt, starting an attack or harming someone else with a spell (owner). Mana always refills: casting by itself isn't fighting (owner).
 - On a networked server both go on refilling while the player is away, which is accepted because monsters refill too (owner).
 - Both are kept in thousandths, as whole numbers, so server and client refill exactly alike and small blows aren't lost to rounding. They are shown rounded up.
 - When a bonus changes the most there can be, the share left stays the same, so taking a ring off and on neither heals nor hurts. The most Health is never under 1; the most Mana can be 0.

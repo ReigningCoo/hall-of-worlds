@@ -8,7 +8,8 @@
 //! PR 13: Slow and Weakness take hold as a Curse does, Calm and Fear as
 //! paralysis does (on mobs only, so far); Haste, Blessing, Light, Darkness,
 //! Levitate, a Teleport and being held from one always lie on whoever they
-//! land on, a Teleport never on someone held.
+//! land on, a Teleport never on someone held. Poisoning someone else is
+//! harming them, so it counts as fighting for a player caster.
 
 use shared::bonus::Effect as Timed;
 use shared::spell::{
@@ -37,7 +38,7 @@ pub(super) fn lay_lasting(
     let per_second = poison_per_second(skills);
     let made = lasting(part, count, skills, at.tick);
     let by = caster.harmer();
-    let mut changed = false;
+    let (mut changed, mut fought) = (false, false);
     for &index in targets {
         let id = at.present.ids[index];
         let mut rng = luck(at.tick, by.id, id);
@@ -61,12 +62,17 @@ pub(super) fn lay_lasting(
                 None => return changed,
             },
         };
-        changed |= match player {
+        let laid = match player {
             Some(player) => lay_on_player(&mut clients[player], effect, at.tick),
             None => {
                 (at.place).is_some_and(|place| lay_on_mob(world, place, id, effect, by, at.tick))
             }
         };
+        changed |= laid;
+        fought |= laid && part == POISONED && index != 0;
+    }
+    if fought {
+        caster.in_combat(clients, at.tick);
     }
     changed
 }

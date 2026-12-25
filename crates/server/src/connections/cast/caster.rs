@@ -143,6 +143,18 @@ impl Caster {
         }
     }
 
+    /// The spell harmed someone else: a player caster is fighting from now, as
+    /// by any other attack (owner), and told so. Nothing for a mob.
+    pub fn in_combat(&self, clients: &mut [Client], tick: u64) {
+        if let Some(i) = self.player() {
+            let client = &mut clients[i];
+            let limits = client.limits(tick);
+            client.sheet.vitals.in_combat(limits, tick);
+            // So the client knows it is fighting (no changing floors).
+            client.send_vitals(tick);
+        }
+    }
+
     /// Tells a player caster `message`; a mob hears nothing.
     pub fn tell(&self, clients: &mut [Client], message: &ServerMessage) {
         if let Some(i) = self.player() {

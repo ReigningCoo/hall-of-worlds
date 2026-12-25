@@ -4,8 +4,10 @@
 
 use bevy::prelude::*;
 use shared::item::ItemKind;
-use shared::lang::Lang;
-use shared::protocol::{Alchemised, InnNews, Landed, PickNews, QuestNews, ServerMessage};
+use shared::lang::{Args, Lang};
+use shared::protocol::{
+    Alchemised, InnNews, Landed, PickNews, QuestNews, QuestRefusal, ServerMessage,
+};
 use shared::sheet::Sheet;
 
 use crate::character::CharacterSheet;
@@ -13,6 +15,7 @@ use crate::common::{HerbTable, ProgressStack, SoundCue, Wording, fungus_key_name
 use crate::connection::FromServer;
 use crate::dom::{Dom, Template, document, top_strip};
 use crate::html;
+use crate::quests::or_partly;
 
 mod broken;
 mod gates;
@@ -103,6 +106,11 @@ fn picked_fungus(key: &str, count: u32, named: bool, (sheet, lang): (&Sheet, &La
 /// What a door found locked says.
 const LOCKED: &str = "Locked";
 
+/// Abandon refused in a fight in the quest's own dungeon.
+fn cant_abandon(lang: &Lang) -> String {
+    or_partly(lang.render("refused-fighting", &Args::new()))
+}
+
 /// Shows a notice when the server says something worth one, the newest in
 /// place of any showing, and hides it after `SHOWN_FOR`.
 fn show_notices(
@@ -159,6 +167,10 @@ fn show_notices(
             ServerMessage::Quest(QuestNews::Inn(InnNews::Began(quest))) => {
                 gates::began_words(&wording.0, *quest)
             }
+            ServerMessage::Quest(QuestNews::Refused {
+                why: QuestRefusal::Fighting,
+                ..
+            }) => cant_abandon(&wording.0),
             ServerMessage::VinegarSoon(cask) => format!("{cask} turns to vinegar soon"),
             // Shields plan PR 4: a shot stopped by a shield.
             ServerMessage::AbilityLanded {
@@ -176,7 +188,7 @@ fn show_notices(
                 who: None,
                 landed: Landed::Tamed(taming),
                 ..
-            } => (wording.0.render(taming.key(), &shared::lang::Args::new()))
+            } => (wording.0.render(taming.key(), &Args::new()))
                 .unwrap_or_else(|_| taming.key().to_owned()),
             ServerMessage::AbilityLanded {
                 who: None, landed, ..

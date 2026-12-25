@@ -388,3 +388,9 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 
 - The servings of a dish share the labour of the cooking that made them, so a big pot is no longer worth an hour's labour a bowl. A dish cooked before this keeps its old worth, and doesn't stack with new ones.
 - Stations' settings are part of the chain's metal. A chain cast on its own for stations, with no number asked, is cast for seven, so any number of gems can be set later. A chain cast before this is a few grams short for stations, but can be finished as anything lighter.
+
+## 2026-12-25: Fighting, spells and quests (Claude's choices, to check)
+
+- Harming with a spell counts as fighting whenever it lands on someone else, however little of it gets through, as a blocked blow does. A spell's poison counts as it is laid, not for as long as it lasts. Harming only yourself changes nothing new. Curses, paralysis, knocking about and draining Mana aren't fighting by themselves.
+- A vacuum pulls towards where whoever its where came from is now: the caster, or for a later where the creature the one before hit. From a spot with nobody on it, it stops at the spot. Cast on yourself alone it is still a hop back.
+- Abandon is refused in a fight in a group mate's copy of the quest's dungeon too. The reason is a notice at the top of the window. Anywhere else it works as before, fighting or not.

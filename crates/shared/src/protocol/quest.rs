@@ -30,7 +30,8 @@ pub enum QuestAsk {
     /// Take a quest on offer, from beside its giver's door.
     Accept(QuestId),
     /// Give up a quest taken, wherever the player is: progress is lost, and it
-    /// can't be taken again for an hour.
+    /// can't be taken again for an hour. `Refused` with `Fighting` in a fight
+    /// in its dungeon.
     Abandon(QuestId),
     /// Hand in a quest whose steps are all done, from beside its giver's door.
     TurnIn(QuestId),
@@ -255,4 +256,7 @@ pub enum QuestRefusal {
     /// Someone to escort would need a free hireling slot (Leading's limit,
     /// the group's slots), and there isn't one (companions plan PR 14).
     NoEscortRoom,
+    /// It can't be given up in the middle of a fight in its own dungeon,
+    /// which would take them out of it (owner).
+    Fighting,
 }

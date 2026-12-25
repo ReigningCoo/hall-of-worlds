@@ -77,7 +77,7 @@ An intent that arrives before there is energy for it waits on the server and is 
 
 **Skills** change costs in a straight line with the skill, in full at 100% (owner), and are measured against real records. Running reaches 4.1 times a walk, a marathon record's pace, and counts on the world map only. Jumping cuts the cost of jumps to 70%. Off roads and out of water the ground slows walking: grassland 1.2 times, forest 1.3, jungle 1.5, snow 1.8, desert twice. Each terrain has a Pioneering skill that takes away up to two thirds of the extra.
 
-**No changing floors in a fight** (owner): for 10 seconds after harming someone, being harmed or starting an attack, stairs, Up, Down and a map's edge do nothing. Up and Down are one pair of actions: they take the stairs underfoot, and otherwise Down explores from the world map and Up leaves for it.
+**No changing floors in a fight** (owner): for 10 seconds after harming someone, with a spell as with a weapon, being harmed or starting an attack, stairs, Up, Down and a map's edge do nothing. Up and Down are one pair of actions: they take the stairs underfoot, and otherwise Down explores from the world map and Up leaves for it.
 
 ## Finding a way
 

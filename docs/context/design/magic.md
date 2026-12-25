@@ -53,7 +53,7 @@ There are 18, each with its own skill. Each counts for more the better that skil
 | **Heal** | restores 12 Health, rising to 120 at full skill | harm |
 | **Fire** | harm on the same line; lights a fireplace with kindling in it; dries the wet | cold, which also harms |
 | **Water** | wets for 30 seconds, halving fire's harm; puts fires out | ice: slows by a third for 10 seconds, and freezes water to walk on for a minute |
-| **Air** | knocks away 1 to 2 cells, at most 5 | pulls in |
+| **Air** | knocks away 1 to 2 cells, at most 5 | pulls in, no further than beside whoever it came from (owner) |
 | **Earth** | holds still for 3 seconds | Stoneskin: 15% to 30% less harm from blows, never more than 75% off with everything worn (owner) |
 | **Poison** | harm over 10 seconds | cures poison |
 | **Curse** | the target's blows do 15% to 30% less harm | lifts curses, on what is worn too |

@@ -2,15 +2,17 @@
 //! the caster for the first, else from each thing the last where hit; and
 //! whom an effect step lands on.
 
+use shared::creature::Size;
 use shared::dungeon::Level;
 use shared::facing::Heading;
 use shared::spell::{
     Hit, Look, Origin, Shown, Toward, WhereStep, part_hits, shown, shown_part, where_hits,
 };
+use shared::spot::Spot;
 
 use super::creatures::Present;
 use super::spread::{MOST_SHOWN, Spread};
-use super::{Aimed, Cast};
+use super::{Aimed, Cast, Start};
 
 /// What `step`'s where now due (`Cast::part`) hits, as what comes next
 /// starts from (the caster facing `heading`), and how it looked from each
@@ -30,6 +32,7 @@ pub(super) fn where_step(
     let most_shown = MOST_SHOWN.saturating_sub(cast.shown);
     let part = cast.part;
     for (origin, toward) in origins(cast, present, heading) {
+        let from = start_of(&origin, present);
         let draw = looks.len() < most_shown;
         if part > 0 {
             let hits = part_hits(level, step, part, &origin, creatures);
@@ -37,7 +40,7 @@ pub(super) fn where_step(
                 let at = (step, part, look);
                 looks.extend(shown_part(level, at, &origin, creatures, &hits));
             }
-            aimed.extend(hits.iter().map(|hit| aimed_of(hit, present)));
+            aimed.extend(hits.iter().map(|hit| aimed_of(hit, present, from)));
             continue;
         }
         let hits = where_hits(level, step, &origin, toward, creatures);
@@ -45,7 +48,7 @@ pub(super) fn where_step(
             let at = (step, look);
             looks.extend(shown(level, at, &origin, toward, creatures, &hits));
         }
-        aimed.extend(hits.iter().map(|hit| aimed_of(hit, present)));
+        aimed.extend(hits.iter().map(|hit| aimed_of(hit, present, from)));
     }
     (aimed.done(), looks)
 }
@@ -102,6 +105,34 @@ pub(super) fn away_headings(
         .collect()
 }
 
+/// For each target (by its place in `present`), what a vacuum pulls it
+/// towards: whoever the last where came from, where they are now, with their
+/// size, or the spot it came from. `None` for one the spell is on without a
+/// where, or who was its own start.
+pub(super) fn pull_ends(
+    cast: &Cast,
+    present: &Present,
+    targets: &[usize],
+) -> Vec<Option<(Spot, Option<Size>)>> {
+    (targets.iter())
+        .map(|&index| {
+            let id = Some(present.ids[index]);
+            let from = cast.aimed.iter().find(|aimed| aimed.creature == id)?.from;
+            if from.creature == id {
+                return None;
+            }
+            let start = from.creature.and_then(|id| present.index_of(id));
+            Some(match start {
+                Some(start) => {
+                    let body = present.creatures[start].body;
+                    (body.at, Some(body.size))
+                }
+                None => (from.at, None),
+            })
+        })
+        .collect()
+}
+
 /// The cells an effect step lands on: every spot the last where hit,
 /// creature or not, or the caster's own cell.
 pub(super) fn landing_cells(cast: &Cast, present: &Present) -> Vec<(i64, i64)> {
@@ -136,12 +167,21 @@ fn origin_of(aimed: &Aimed, present: &Present) -> Origin {
     }
 }
 
-/// A hit kept by id.
-pub(super) fn aimed_of(hit: &Hit, present: &Present) -> Aimed {
+/// Where a where starting at `origin` came from, kept by id.
+fn start_of(origin: &Origin, present: &Present) -> Start {
+    Start {
+        creature: origin.creature.map(|index| present.ids[index]),
+        at: origin.at,
+    }
+}
+
+/// A hit of a where that started at `from`, kept by id.
+pub(super) fn aimed_of(hit: &Hit, present: &Present, from: Start) -> Aimed {
     Aimed {
         creature: hit.creature.map(|index| present.ids[index]),
         at: hit.at,
         height: hit.height,
         heading: hit.heading,
+        from,
     }
 }

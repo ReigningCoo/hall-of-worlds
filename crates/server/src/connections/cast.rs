@@ -125,12 +125,22 @@ struct Cast {
 
 /// Something a where hit, kept between steps by id so it is followed if it
 /// moves; a spot alone where it hit nobody.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Aimed {
     creature: Option<Id>,
     at: Spot,
     height: i32,
     heading: Heading,
+    /// Where the where that hit it started: what a vacuum pulls it towards.
+    from: Start,
+}
+
+/// Where a where started: the creature it left from, followed if it moves,
+/// or the spot alone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Start {
+    creature: Option<Id>,
+    at: Spot,
 }
 
 /// `SpellbookAsk::Cast` or `CastDesign`: the spell kept for when it begins,

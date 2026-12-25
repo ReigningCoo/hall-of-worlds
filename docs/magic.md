@@ -59,7 +59,7 @@ Each effect has its own skill, and does more the better you are at it. **Void** 
 | ------ | ------------ | -------- |
 | Fire | Burns; dries the wet; lights a fireplace that has kindling | Cold: burns with cold |
 | Water | Makes you wet (fire then does half the harm); puts out fires | Ice: chills (a third slower) and freezes water to walk on |
-| Air | Knocks away from where the spell came from | Pulls towards it |
+| Air | Knocks away from where the spell came from | Pulls towards it, no further than beside whoever it came from |
 | Earth | Holds still for a few seconds | Stoneskin: less harm from blows |
 | Identify | Finds out whether what someone wears is magical, blessed or cursed, for everyone; finds secret doors near where it lands. Cast at one item from its menu (Identify), it finds out that item's alone | Conceal: hides it again |
 | Curse | Weakens a creature's blows | Lifts curses, on what you wear too |

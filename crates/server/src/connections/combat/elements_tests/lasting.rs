@@ -1,7 +1,8 @@
 //! Air, Earth, Poison, Curse, Illusion and Warding (magic plan PR 12): Air
 //! knocks a mob away, Poison harms it over time, Stoneskin and Warding lie on
 //! the caster and change their blows and resistance, reversed Poison cures,
-//! reversed Warding dispels, reversed Curse lifts a worn curse.
+//! reversed Warding dispels, reversed Curse lifts a worn curse. A vacuum
+//! pulls a mob no further than beside the caster.
 
 use shared::bonus::Source;
 use shared::creature::CreatureKind;
@@ -9,6 +10,7 @@ use shared::id::Id;
 use shared::item::Favour;
 use shared::poi::PoiKind;
 use shared::protocol::ClientMessage;
+use shared::skill::{SkillId, practice_for};
 use shared::spell::{Effect, ILLUSION, STONESKIN, Spell, Step, WARDED, Where};
 
 use super::super::tests::mob_health;
@@ -61,6 +63,26 @@ fn air_knocks_the_mob_away() {
         mob_x(&test, mob) > before,
         "knocked east, away from the caster"
     );
+}
+
+#[test]
+fn a_vacuum_pulls_the_mob_no_further_than_beside_the_caster() {
+    let (mut test, mob) = mob_east();
+    // To the mob's other side, with open floor behind the caster.
+    let (x, y) = test.client.visit.as_ref().unwrap().position();
+    test.send(&[ClientMessage::DevTeleport { x: x + 2, y }]);
+    for path in ["magic/arcane/air", "magic/arcane/void"] {
+        let skill = SkillId::find(path).unwrap();
+        test.client.sheet.skills.practise(skill, practice_for(100));
+    }
+    let before = mob_x(&test, mob);
+    let pull = touch(&[(Effect::Void, 1), (Effect::Air, 4)]);
+    let _ = cast(&mut test, &pull, Some(mob));
+    let after = mob_x(&test, mob);
+    let caster = test.client.visit.as_ref().unwrap().spot().x;
+    let circles = test.client.size().radius() + CreatureKind::Dwarf.def().size.radius();
+    assert!(after > before, "pulled east, towards the caster");
+    assert!(after <= caster - circles, "{after} beside {caster}");
 }
 
 #[test]
