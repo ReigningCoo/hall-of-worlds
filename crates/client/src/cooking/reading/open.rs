@@ -22,6 +22,12 @@ pub(in crate::cooking) struct Reading {
     pub(super) entry: Option<Entry>,
 }
 
+impl crate::connection::KeepsPanel for Reading {
+    fn document(&self) -> Option<Entity> {
+        self.document
+    }
+}
+
 impl Reading {
     pub(in crate::cooking) fn is_open(&self) -> bool {
         self.document.is_some()

@@ -12,7 +12,7 @@ The Character Select screen: the account's characters in a grid on the left, eac
 - `change_user.rs`: `show_change_user`: its row, under the grid, is `hidden` unless `AccountEmail` is kept (never for a guest or single player).
 - `discord.rs`: `show_discord` (Link Discord shown for `CanLink`, `MustLink` ("This server is for its Discord's members: link Discord to play.") or `Failed`; while it must be linked (`LinkFirst`, kept through a failed link) Play is greyed and `presses` ignores Play and "+"; "Log in with Discord in your browser to link it." while `Linking` waits on the server; "Discord linked"; why it failed in red above the row, or that it can only be done at the server's own address in a browser), `Linking` (resource: pressed, not answered yet), `LinkFirst` (resource). Tests.
 - `presses.rs`: `press_buttons` (a cell chooses its character, "+" sends `CharacterChoice::New`, Play `Play(id)`, Delete opens the requester, Cancel `Cancel`, Change User `LoginChoice::ChangeUser`; while the requester is up, only its answers count).
-- `requester.rs`: `Answer`, and `show_requester`: "Delete <name>? This can't be undone.", the `asking` dialog with a red Delete (`CharacterChoice::Delete(id)`) and Cancel; a press outside it is Cancel.
+- `requester.rs`: `Answer`, and `show_requester`: "Delete <name>? This can't be undone.", the `asking` dialog with a red Delete (`CharacterChoice::Delete(id)`) and Cancel; a press outside it is Cancel. It goes with the screen (`screen.rs`'s `show_screen`), as its answers are only read while that is open.
 
 ## Public API
 

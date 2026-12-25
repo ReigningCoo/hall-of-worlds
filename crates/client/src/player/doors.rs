@@ -52,7 +52,8 @@ pub(super) fn send_door_asks(
 
 /// The server wouldn't open a door: a journey waiting at it ends there, and
 /// one found locked is remembered so (until the level is sent again). A door
-/// that opens lets the journey on, and may be asked again later.
+/// that opens lets the journey on, and may be asked again later; so may one
+/// asked before connecting again or being put elsewhere.
 pub(super) fn door_answers(
     mut from_server: MessageReader<FromServer>,
     mut dungeon: ResMut<CurrentDungeon>,
@@ -60,6 +61,15 @@ pub(super) fn door_answers(
 ) {
     let mut travel = travel.into_inner();
     for FromServer(message) in from_server.read() {
+        // Never answered now: it may be asked again.
+        if matches!(
+            message,
+            ServerMessage::Welcome { .. }
+                | ServerMessage::EnterLevel(_)
+                | ServerMessage::Teleported { .. }
+        ) {
+            travel.door_asked = None;
+        }
         let ServerMessage::DoorRefused { x, y, locked } = *message else {
             continue;
         };
@@ -80,3 +90,6 @@ pub(super) fn door_answers(
         travel.door_asked = None;
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -34,3 +34,4 @@ The Accounts panel, a moveable panel opened from the debug menu's Accounts under
 - Follow Discord (`follow`) is shown only when the server says `may_follow_discord` (it checks Discord's roles, the role was given by hand, the asker may give it and every role Discord might); it sends the reason typed for Apply. The server checks it all again.
 - The audit log is one piece of small writing, a line of the log to a line.
 - Giving a role to someone else can only be tried with a second account (the server's tests cover it); single player has only its own, which can't be changed.
+- Another character closes the panel and forgets what was found (`connection::KeepsPanel`).

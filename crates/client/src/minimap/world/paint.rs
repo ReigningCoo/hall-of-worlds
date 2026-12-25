@@ -1,21 +1,23 @@
 //! Painting the kept colours of the world map's chunks onto a map.
 
-use shared::poi::CHUNK_SIZE;
+use shared::poi::{CHUNK_SIZE, ChunkPos};
 
 use super::relief::Slope;
 use super::{Tile, WorldTiles, chunk_of, columns};
+use crate::common::KnownPois;
 use crate::minimap::canvas::Canvas;
 use crate::minimap::projection::Projection;
 use crate::minimap::shade::Light;
 
 impl WorldTiles {
-    /// Paints the chunks it has, unknown ones staying `parchment`. Pixels
+    /// Paints the chunks it has of those `known`, the others staying
+    /// `parchment` (one may have been forgotten since). Pixels
     /// further than `clip` from the middle of the picture are left alone.
     pub fn draw(
         &self,
         canvas: &mut Canvas,
         view: &Projection,
-        width: i64,
+        (width, known): (i64, &KnownPois),
         clip: f32,
         parchment: [u8; 3],
     ) {
@@ -34,6 +36,7 @@ impl WorldTiles {
         let light = Light::for_view(across, along);
         let mut lookup = Lookup {
             tiles: self,
+            known,
             width,
             last: None,
         };
@@ -99,14 +102,15 @@ fn floor(value: f64) -> i64 {
 /// is far quicker than working out which chunk a point is in.
 struct Lookup<'a> {
     tiles: &'a WorldTiles,
+    known: &'a KnownPois,
     width: i64,
     /// The last chunk: its west and north edges, how wide it is, and its tile.
     last: Option<(i64, i64, i64, Option<&'a Tile>)>,
 }
 
 impl<'a> Lookup<'a> {
-    /// The colour and slope kept for a grid point, if its chunk has been
-    /// worked out.
+    /// The colour and slope kept for a grid point, if its chunk is known and
+    /// has been worked out.
     fn colour(&mut self, x: i64, y: i64) -> Option<([u8; 3], Slope)> {
         // Wrapped first: chunks line up from the seam at `x` = 0.
         let x = if (0..self.width).contains(&x) {
@@ -128,7 +132,9 @@ impl<'a> Lookup<'a> {
                 } else {
                     CHUNK_SIZE
                 };
-                let last = (west, key.1 * CHUNK_SIZE, wide, self.tiles.tiles.get(&key));
+                let known = (self.known).is_known(ChunkPos { x: key.0, y: key.1 });
+                let tile = self.tiles.tiles.get(&key).filter(|_| known);
+                let last = (west, key.1 * CHUNK_SIZE, wide, tile);
                 self.last = Some(last);
                 last
             }

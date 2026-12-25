@@ -8,7 +8,7 @@ use shared::difficulty::Difficulty;
 
 use super::draft::Draft;
 use super::screen::FORM;
-use crate::common::{PlayDifficulty, difficulty_words};
+use crate::common::{MakingCharacter, PlayDifficulty, difficulty_words};
 use crate::widgets::{
     ButtonPressed, ButtonState, Dropdown, DropdownChosen, HoverTip, TextSize, UiId, spawn_dropdown,
 };
@@ -89,6 +89,17 @@ pub(super) fn fill_difficulty(
         });
 }
 
+/// The requester goes with the screen (the connection lost, say): its answers
+/// are only read while the screen is open.
+pub(super) fn close_requester(
+    making: Res<MakingCharacter>,
+    mut requester: Single<&mut Visibility, With<IronmanRequester>>,
+) {
+    if making.is_changed() && !making.0 {
+        requester.set_if_neq(Visibility::Hidden);
+    }
+}
+
 /// A choice goes into the draft; Ironman only once the requester says yes.
 pub(super) fn choose_difficulty(
     mut chosen: MessageReader<DropdownChosen>,
@@ -117,3 +128,6 @@ pub(super) fn choose_difficulty(
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

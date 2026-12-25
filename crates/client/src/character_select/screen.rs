@@ -4,6 +4,7 @@
 
 use bevy::prelude::*;
 
+use super::chosen::Chosen;
 use super::requester::Answer;
 use crate::common::CharacterSelect;
 use crate::dom::{Dom, Template, document};
@@ -109,10 +110,17 @@ pub(super) fn bind_screen(mut commands: Commands, new: Query<(Entity, &UiId), Ad
     }
 }
 
-/// Shows the screen while choosing.
-pub(super) fn show_screen(select: Res<CharacterSelect>, mut dom: Dom) {
-    if select.is_changed() {
-        dom.set_flag("character_select/layer", "hidden", !select.open);
+/// Shows the screen while choosing. As it closes (the connection lost, say),
+/// so does the question about deleting someone: its answers are only read
+/// while the screen is open.
+pub(super) fn show_screen(select: Res<CharacterSelect>, mut chosen: ResMut<Chosen>, mut dom: Dom) {
+    if !select.is_changed() {
+        return;
+    }
+    dom.set_flag("character_select/layer", "hidden", !select.open);
+    if !select.open && chosen.deleting {
+        chosen.deleting = false;
+        dom.set_flag("character_select/asking", "hidden", true);
     }
 }
 

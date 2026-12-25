@@ -36,3 +36,4 @@ Traps on the client (traps plan PR 7): the traps the player knows on their level
 
 - Walking up first: Disarm, Set and working a safety all need the cell within one of the player, as the server checks; walking never ends on a known trap.
 - Linking (`TrapAsk::Set`'s `after`) offers only the player's own traps (`KnownTrap::own`); the server refuses one too far (`LINK_CELLS`) or that can't be linked, worded by `notices`.
+- Set Trap's requester, choosing on the map and an ask waiting for the player to walk there are forgotten for another character (`connection::ForgetOn`).

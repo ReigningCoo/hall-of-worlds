@@ -77,3 +77,31 @@ fn a_hirelings_own_tools_and_skills_are_shown() {
     let cant = worker_details(("Tom", &bare), &carried, false, id(1)).expect("the sword");
     assert_eq!(cant.refused, Some(RepairRefused::NoTool));
 }
+
+#[test]
+fn a_repair_under_way_is_over_with_a_welcome_or_the_players_life() {
+    use bevy::prelude::*;
+    use shared::protocol::ServerMessage;
+
+    use super::answer::follow_repair;
+    use super::panel::RepairPanel;
+    use crate::connection::{FromServer, welcome_for_test};
+
+    for message in [
+        welcome_for_test(),
+        ServerMessage::Killed { permanent: false },
+    ] {
+        let mut app = App::new();
+        app.insert_resource(RepairPanel {
+            busy: true,
+            asked_until: 5.0,
+            ..default()
+        })
+        .add_message::<FromServer>()
+        .add_systems(Update, follow_repair);
+        app.world_mut().write_message(FromServer(message));
+        app.update();
+        let panel = app.world().resource::<RepairPanel>();
+        assert!(!panel.busy && !panel.waiting(0.0));
+    }
+}

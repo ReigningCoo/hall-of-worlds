@@ -57,7 +57,8 @@ pub(super) fn connect(world: &mut World) {
     {
         return;
     }
-    let delta = world.resource::<Time>().delta();
+    // Real time: game time stands still while the last server had it paused.
+    let delta = world.resource::<Time<Real>>().delta();
     let mut connecting = world.resource_mut::<Connecting>();
     if let Some(retry) = &mut connecting.retry
         && !retry.tick(delta).is_finished()
@@ -138,8 +139,10 @@ pub(super) fn give_up(commands: &mut Commands, status: &mut ServerStatus, reason
     hang_up(commands);
 }
 
-/// Ends the connection.
+/// Ends the connection: every way it ends comes here, so what else is over
+/// with it goes by the `ConnectionGone` this sends.
 pub(super) fn hang_up(commands: &mut Commands) {
+    commands.trigger(super::ConnectionGone);
     commands.remove_resource::<ServerConnection>();
     // A character half made is asked for again on connecting again.
     commands.insert_resource(crate::common::MakingCharacter(false));

@@ -169,6 +169,9 @@ fn dev_tools_move_a_player_to_another_world_and_back() {
         .inn
         .tutorial
         .told = true;
+    assert!(
+        app.resource_mut::<Connections>().clients[0].toggle(shared::ability::Ability::DetectTraps)
+    );
 
     end.send(&ClientMessage::DevGoToWorld {
         seed: Some(OTHER.value()),
@@ -177,6 +180,8 @@ fn dev_tools_move_a_player_to_another_world_and_back() {
     app.run_system_once(handle_messages).unwrap();
     // The client forgets the tutorial on a welcome: it is told it again.
     assert!(!app.resource::<Connections>().clients[0].inn.tutorial.told);
+    // And has its toggles off.
+    assert!(!app.resource::<Connections>().clients[0].detecting_traps());
     let told = answers(&end);
     let welcomed = told.iter().find_map(|message| match message {
         ServerMessage::Welcome { world, x, y, .. } => Some((world.id, (*x, *y))),

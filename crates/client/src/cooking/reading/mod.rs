@@ -23,18 +23,22 @@ pub(super) use entry::Shown;
 pub(super) use have::{foods_named, input_token};
 pub(super) use open::Reading;
 
+use crate::connection::ForgetOn;
+
 /// The reading panel's systems, in order.
 pub(super) fn add(app: &mut App) {
-    app.init_resource::<Reading>().add_systems(
-        Update,
-        (
-            open::open_reading,
-            open::bind_reading,
-            open::notice_closed,
-            show::show_reading.after(super::kitchen::keep_kitchen),
-        )
-            .chain(),
-    );
+    app.init_resource::<Reading>()
+        .forget_panel::<Reading>()
+        .add_systems(
+            Update,
+            (
+                open::open_reading,
+                open::bind_reading,
+                open::notice_closed,
+                show::show_reading.after(super::kitchen::keep_kitchen),
+            )
+                .chain(),
+        );
     #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
     debug_api::add(app);
 }

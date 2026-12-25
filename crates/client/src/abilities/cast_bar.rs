@@ -2,9 +2,10 @@
 //! "Casting Ball of Fire" from the wind-up the server started
 //! (`AbilityStarted` for Magic) through every step, finishing when the server
 //! says the spell is over (`CastEnded`), called off when it fizzles or is
-//! cancelled (Esc, moving). How full it is goes by the wind-up and the steps'
-//! waits (`spell::steps_millis`), held short of full until it ends, as a
-//! missile's flight can't be known ahead.
+//! cancelled (Esc, moving), and with the connection or the player's life. How
+//! full it is goes by the wind-up and the steps' waits
+//! (`spell::steps_millis`), held short of full until it ends, as a missile's
+//! flight can't be known ahead.
 
 use bevy::prelude::*;
 use shared::ability::Ability;
@@ -14,7 +15,7 @@ use shared::spell::{Spell, SpellKey, auto_name, steps_millis};
 
 use crate::character::CharacterSheet;
 use crate::common::{ProgressAsk, ProgressFill, Wording};
-use crate::connection::{FromServer, ToServer};
+use crate::connection::{ConnectionGone, FromServer, ToServer};
 
 /// The bar's key.
 const KEY: &str = "cast";
@@ -34,6 +35,9 @@ enum Asked {
 #[derive(Resource, Default)]
 pub(super) struct CastBar {
     asked: Option<Asked>,
+    /// The ability begun last was the cast, so one called off or come to
+    /// nothing is it; else the spell's later steps go on.
+    begun_last: bool,
     /// When the cast began, and how long it should take, in seconds.
     open: Option<(f64, f64)>,
 }
@@ -71,6 +75,22 @@ pub(super) fn note_cast_asked(mut to_server: MessageReader<ToServer>, mut bar: R
     }
 }
 
+/// Calls the bar off, if it is open.
+fn call_off(bar: &mut CastBar, asks: &mut MessageWriter<ProgressAsk>) {
+    if bar.open.take().is_some() {
+        asks.write(ProgressAsk::Cancel(KEY.to_owned()));
+    }
+}
+
+/// The connection has gone, and any spell with it.
+pub(super) fn stop_with_connection(
+    _: On<ConnectionGone>,
+    mut bar: ResMut<CastBar>,
+    mut asks: MessageWriter<ProgressAsk>,
+) {
+    call_off(&mut bar, &mut asks);
+}
+
 /// Opens, fills, finishes and calls off the bar by what the server says.
 pub(super) fn show_cast_bar(
     mut from_server: MessageReader<FromServer>,
@@ -80,6 +100,12 @@ pub(super) fn show_cast_bar(
 ) {
     let now = time.elapsed_secs_f64();
     for FromServer(message) in from_server.read() {
+        if let ServerMessage::AbilityStarted {
+            who: None, ability, ..
+        } = message
+        {
+            bar.begun_last = *ability == Ability::Magic;
+        }
         match message {
             ServerMessage::AbilityStarted {
                 who: None,
@@ -100,9 +126,9 @@ pub(super) fn show_cast_bar(
                 who: None,
                 landed: Landed::Fizzled | Landed::Cancelled,
                 ..
-            } if bar.open.is_some() => {
-                bar.open = None;
-                asks.write(ProgressAsk::Cancel(KEY.to_owned()));
+            } if bar.begun_last => call_off(&mut bar, &mut asks),
+            ServerMessage::Welcome { .. } | ServerMessage::Killed { .. } => {
+                call_off(&mut bar, &mut asks);
             }
             ServerMessage::CastEnded if bar.open.is_some() => {
                 bar.open = None;
@@ -120,3 +146,6 @@ pub(super) fn show_cast_bar(
         });
     }
 }
+
+#[cfg(test)]
+mod tests;

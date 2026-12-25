@@ -218,7 +218,8 @@ pub(super) fn draw_maps(
             (Some(looks), _) => super::grid::draw(&mut canvas, &projection, looks, PARCHMENT, clip),
             (None, Some(world)) => {
                 let width = world.surface.width();
-                tiles.draw(&mut canvas, &projection, width, clip, PARCHMENT);
+                let known = (width, &world.pois);
+                tiles.draw(&mut canvas, &projection, known, clip, PARCHMENT);
                 // Thicker when zoomed in, but less than the zoom.
                 rivers.draw(&mut canvas, &projection, world, zoom.sqrt() * dots, clip);
             }

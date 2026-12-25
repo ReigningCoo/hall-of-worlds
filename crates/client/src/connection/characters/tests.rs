@@ -20,3 +20,16 @@ fn coming_in_plays_the_latest_only_for_continue() {
     assert_eq!(at_once(&[], None, PlayFor::Latest), None);
     assert_eq!(at_once(&[a, b], None, PlayFor::Choose), None);
 }
+
+#[test]
+fn only_a_different_character_is_another() {
+    let on = |server: &str, n| CurrentCharacter {
+        server: server.into(),
+        id: Some(CharacterId(Id::for_test(n))),
+    };
+    let ash = on("here", 1);
+    assert!(!is_another(&ash, &ash), "connected again");
+    assert!(is_another(&ash, &on("here", 2)));
+    assert!(is_another(&ash, &on("there", 1)));
+    assert!(!is_another(&CurrentCharacter::default(), &ash), "the first");
+}

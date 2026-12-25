@@ -1,13 +1,15 @@
 //! `Draft`: the spell being designed on the panel (its steps, the name in
 //! the Name box, and the spell in the book it was loaded from to change),
 //! the tab shown, and every change the panel makes to it, one where or
-//! effect at a time (`units.rs`). Kept when the panel closes.
+//! effect at a time (`units.rs`). Kept when the panel closes, until another character is
+//! played.
 
 use bevy::prelude::*;
 use shared::spell::{BookSpell, Filters, MAX_STEPS, Spell, Step};
 
 use super::piece::FilterKind;
 use super::units::{Unit, click_joins, filters_of, step_of, units, with};
+use crate::connection::OtherCharacter;
 
 /// The design on the panel.
 #[derive(Resource, Debug, Default)]
@@ -29,6 +31,11 @@ pub(super) struct Draft {
     /// The spell in the book this design was loaded from by Edit, which
     /// Replace swaps for it.
     pub(super) editing: Option<Spell>,
+}
+
+/// The last character's design isn't kept for another.
+pub(super) fn forget_design(_: On<OtherCharacter>, mut draft: ResMut<Draft>) {
+    draft.clear();
 }
 
 impl Draft {

@@ -33,6 +33,7 @@ pub(super) fn log_out(
         hang_up(&mut commands);
         connecting.environment = false;
     }
+    commands.trigger(super::BackAtStart);
     commands.remove_resource::<CurrentWorld>();
     if !refused {
         *status = ServerStatus::Connecting;

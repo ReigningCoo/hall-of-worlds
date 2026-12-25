@@ -3,6 +3,7 @@
 
 mod actions;
 mod bodies;
+mod leaving;
 mod menu;
 mod panels;
 mod run;
@@ -13,8 +14,9 @@ use shared::movement::Step;
 
 use crate::common::{
     ClickMode, CurrentDungeon, DebugInfo, DebugTools, DetectMonsters, FreezeMobs, GameView,
-    GodMode, Truesight,
+    GodMode, InspectedMob, Truesight,
 };
+use crate::connection::{ForgetOn, OtherCharacter};
 use crate::dom::DomInput;
 use crate::player::{PlayerSystems, TakeStep};
 pub use actions::DebugAction;
@@ -35,6 +37,9 @@ impl Plugin for DebugMenuPlugin {
             .init_resource::<panels::ChosenChange>()
             .init_resource::<panels::PicturesForm>()
             .init_resource::<panels::TeleportForm>()
+            .forget_on::<OtherCharacter, InspectedMob>()
+            .add_observer(leaving::keep_what_is_allowed)
+            .add_observer(leaving::all_off_at_start)
             .add_message::<DebugAction>()
             .add_message::<panels::GenerateKind>()
             .add_plugins((
@@ -66,7 +71,12 @@ impl Plugin for DebugMenuPlugin {
                     panels::forget_closed,
                     run::remind_of_god_mode,
                     run::run_actions,
-                    (bodies::fill_panels, bodies::bind_bodies),
+                    (
+                        bodies::empty_panels,
+                        bodies::fill_panels,
+                        bodies::bind_bodies,
+                    )
+                        .chain(),
                     bodies::apply_sliders,
                     panels::open_generate_panel,
                     panels::press_generate_buttons,

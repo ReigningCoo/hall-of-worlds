@@ -7,6 +7,7 @@
 use bevy::prelude::*;
 
 use crate::common::FabSystems;
+use crate::connection::{ForgetOn, OtherCharacter};
 use crate::dom::DomInput;
 
 mod asks;
@@ -33,6 +34,9 @@ impl Plugin for TrapsPlugin {
             .init_resource::<choosing::Choosing>()
             .init_resource::<set_panel::SetPanel>()
             .init_resource::<pending::Pending>()
+            .forget_on::<OtherCharacter, choosing::Choosing>()
+            .forget_on::<OtherCharacter, set_panel::SetPanel>()
+            .forget_on::<OtherCharacter, pending::Pending>()
             .add_message::<UseTrapAbility>()
             .add_message::<TrapPicked>()
             .add_message::<SafetyClicked>()

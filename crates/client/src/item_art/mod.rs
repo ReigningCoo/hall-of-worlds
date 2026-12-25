@@ -125,6 +125,7 @@ mod hand;
 mod held;
 mod look;
 mod look_of;
+mod new_herbs;
 mod parts;
 mod pictures;
 mod ranged;
@@ -199,6 +200,7 @@ impl Plugin for ItemArtPlugin {
                 PostUpdate,
                 (
                     follow_interface_scale,
+                    new_herbs::follow_herbs,
                     warm_up::warm_up_next,
                     fill_pictures,
                     draw_pictures,

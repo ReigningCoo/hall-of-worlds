@@ -25,6 +25,8 @@ mod worker;
 
 use bevy::prelude::*;
 
+use crate::connection::ForgetOn;
+
 /// Opens the Repair panel, or closes it if it is open (the Repair ability
 /// used, by `abilities`). With an item (Repair in the menu of choices on
 /// it), opens it on Everything with that item chosen, or chooses it in the
@@ -39,6 +41,7 @@ pub struct RepairPlugin;
 impl Plugin for RepairPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<panel::RepairPanel>()
+            .forget_panel::<panel::RepairPanel>()
             .init_resource::<show::HammerIcon>()
             .add_message::<OpenRepair>()
             .add_systems(

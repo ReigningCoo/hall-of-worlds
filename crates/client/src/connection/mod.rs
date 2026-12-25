@@ -40,6 +40,7 @@ mod discord_link;
 mod home;
 #[cfg(not(target_arch = "wasm32"))]
 mod hosting;
+mod leaving;
 mod log_in;
 mod log_out;
 mod login_ways;
@@ -59,6 +60,7 @@ use come_back::{ComingBack, finish_login};
 use connect::pump_socket;
 use connect::{Connecting, connect, give_up, hang_up};
 use discord_link::keep_discord_link;
+pub use leaving::{BackAtStart, ConnectionGone, ForgetOn, KeepsPanel, OtherCharacter, Welcomed};
 use log_in::{answer_login, choose_login, show_account};
 use log_out::{back_at_start, log_out, now_playing, start_playing};
 pub use messages::{FromServer, ServerConnection, ToServer};
@@ -113,6 +115,7 @@ impl Plugin for ConnectionPlugin {
             )
             .add_systems(Update, send_steps.after(PlayerSystems::Travel))
             .add_systems(Update, keep_character)
+            .add_observer(clock::nothing_paused)
             .add_systems(
                 Update,
                 (

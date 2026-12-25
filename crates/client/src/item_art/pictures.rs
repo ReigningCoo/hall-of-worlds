@@ -37,6 +37,14 @@ impl Default for ItemPictures {
 }
 
 impl ItemPictures {
+    /// Forgets herbs' pictures, drawn or still to be: asked for again, they
+    /// are drawn from the herbs there are now.
+    pub(super) fn forget_herbs(&mut self) {
+        let is_herb = |look: &Look| matches!(look, Look::Herb(_));
+        self.made.retain(|(look, _), _| !is_herb(look));
+        self.waiting.retain(|waiting| !is_herb(&waiting.look));
+    }
+
     /// The picture of this, this many pixels along its longest side (more, on a
     /// large interface).
     pub fn picture(&mut self, look: Look, asked: u32, images: &mut Assets<Image>) -> Handle<Image> {

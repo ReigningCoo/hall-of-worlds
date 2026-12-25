@@ -37,6 +37,7 @@ mod words;
 use bevy::prelude::*;
 
 use crate::common::PointerSystems;
+use crate::connection::{ForgetOn, OtherCharacter};
 use crate::dom::{DomInput, HoldObjects};
 
 /// Opens the Tailoring panel, or closes it if it is open (the Tailor
@@ -49,11 +50,13 @@ pub struct TailoringPlugin;
 impl Plugin for TailoringPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<bench::Bench>()
+            .forget_panel::<bench::Bench>()
             .init_resource::<drag::BenchDrag>()
             .init_resource::<drag::BenchAim>()
             .init_resource::<spaces::SpaceIcons>()
             .init_resource::<here::Shop>()
             .init_resource::<designs::Designs>()
+            .forget_on::<OtherCharacter, designs::Designs>()
             .add_message::<OpenTailoring>()
             .add_systems(
                 PreUpdate,

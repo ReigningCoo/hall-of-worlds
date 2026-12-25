@@ -82,7 +82,10 @@ impl Client {
 
     /// Sets sneaking, searching and detecting traps, telling the client of
     /// each that changed.
-    fn set_toggles(&mut self, [sneaking, searching, detecting]: [bool; 3]) -> bool {
+    pub(in crate::connections) fn set_toggles(
+        &mut self,
+        [sneaking, searching, detecting]: [bool; 3],
+    ) -> bool {
         let sneak = &mut self.learning.sneak;
         let was = [sneak.on, sneak.searching, sneak.detecting];
         sneak.on = sneaking;

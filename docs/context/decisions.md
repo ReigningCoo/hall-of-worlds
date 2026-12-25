@@ -118,3 +118,10 @@ The burning from the mithril outwards is the owner's.
 - A creature off the screen, its shadow too, isn't posed, but its stride and actions go on, so it is right the moment it is seen. Bodies lie as they fell without being posed again.
 - A castrated or young animal's horns and coat are the nearer adult's kind, at a length between the two.
 - Antelope, bison and elk kick with their hooves.
+
+## 2026-12-25: Switching character or server (Claude's choices, to check)
+
+- What a client keeps is told apart by whether the connection, the character or the whole game being played is over. Connecting again as the same character keeps the spell being designed, the crafting panels' choices and debug tools still allowed; another character starts all of these afresh, with those panels closed.
+- Debug toggles and ways of clicking go off on going back to the startup menu, and on joining anywhere that doesn't allow them.
+- Losing the connection takes away what only the server could answer: a trade request, a group invite, naming a pet (it keeps the name it came with) and the pressing and fermenting dialogs.
+- Moving to another world turns Sneak, Search and Detect Traps off.

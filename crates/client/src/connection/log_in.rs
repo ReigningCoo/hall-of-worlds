@@ -146,6 +146,9 @@ pub(super) fn choose_login(
                 email.0 = None;
                 info!("Changing user: logging in again");
                 super::hang_up(&mut commands);
+                // Nothing is sent until the next welcome, though the last
+                // map may still be up behind the login choice.
+                *status = ServerStatus::Connecting;
                 connecting.leave();
                 connecting.retry = None;
                 // The new account's characters to choose from.

@@ -8,10 +8,11 @@ use bevy::prelude::*;
 use shared::protocol::{CharacterId, ClientMessage, DiscordLink, ServerMessage};
 
 use super::socket::Target;
-use super::{Connecting, FromServer, ServerConnection};
+use super::{Connecting, FromServer, OtherCharacter, ServerConnection, Welcomed};
 use crate::common::{
     AccountEmail, CharacterChoice, CharacterRefused, CharacterSelect, ChosenServer,
     CurrentCharacter, MakingCharacter, PlayDifficulty, PlayFor, PlayableHere, Preferences, Session,
+    WorldChanged,
 };
 
 /// What `Preferences::played_on` calls a server.
@@ -51,6 +52,11 @@ fn at_once(
     }
 }
 
+/// Whether `now` is another character than the last one played, if there was one.
+fn is_another(last: &CurrentCharacter, now: &CurrentCharacter) -> bool {
+    *last != CurrentCharacter::default() && last != now
+}
+
 /// Takes what the server offers. The first offer after connecting may go
 /// straight to a character (`at_once`): the one being played, on connecting
 /// again, or for Continue the one played last. Anything else (Characters or
@@ -69,6 +75,7 @@ pub(super) fn answer_characters(
     mut making: ResMut<MakingCharacter>,
     mut refused: ResMut<CharacterRefused>,
     mut current: ResMut<CurrentCharacter>,
+    mut world_changed: MessageWriter<WorldChanged>,
 ) {
     let mut link_first = false;
     for FromServer(message) in from_server.read() {
@@ -114,10 +121,17 @@ pub(super) fn answer_characters(
             }
             ServerMessage::Welcome { character, .. } => {
                 connecting.playing = *character;
-                *current = CurrentCharacter {
+                commands.trigger(Welcomed);
+                let now = CurrentCharacter {
                     server: played_key(&connecting.target),
                     id: *character,
                 };
+                if is_another(&current, &now) {
+                    commands.trigger(OtherCharacter);
+                    // Known to them: other parts of the same world, perhaps.
+                    world_changed.write(WorldChanged);
+                }
+                *current = now;
                 if !preferences
                     .played_on
                     .contains(&played_key(&connecting.target))

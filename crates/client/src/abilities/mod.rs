@@ -6,6 +6,7 @@
 use bevy::prelude::*;
 
 use crate::common::PointerSystems;
+use crate::connection::{ConnectionGone, ForgetOn, OtherCharacter};
 use crate::dom::DomInput;
 use crate::dom::{DrawObjects, HoldObjects};
 use crate::player::PlayerSystems;
@@ -63,6 +64,14 @@ impl Plugin for AbilitiesPlugin {
             .init_resource::<ferment::Fermenting>()
             .init_resource::<spellbook::SpellbookTab>()
             .init_resource::<cast_bar::CastBar>()
+            .add_observer(cast_bar::stop_with_connection)
+            // Asked of a server that has gone: closed.
+            .forget_on::<ConnectionGone, press_oil::PressChooser>()
+            .forget_on::<ConnectionGone, press_juice::JuiceChooser>()
+            .forget_on::<ConnectionGone, ferment::Fermenting>()
+            // Chosen by the last character.
+            .forget_on::<OtherCharacter, manual::Manual>()
+            .forget_on::<OtherCharacter, fab::GoingTo>()
             .add_message::<use_ability::UseSlot>()
             .add_message::<use_ability::UseListed>()
             .add_systems(

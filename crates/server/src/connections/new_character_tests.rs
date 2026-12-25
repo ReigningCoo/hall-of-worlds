@@ -164,6 +164,8 @@ fn deleting_a_character_offers_the_rest_and_a_new_one_has_a_new_id() {
     let told = answers(&end);
     assert!(matches!(told[1], ServerMessage::Welcome { .. }), "{told:?}");
     let old = connections.clients[0].character_id.unwrap();
+    let map = connections.clients[0].map;
+    assert_ne!(map, 0);
 
     end.send(&ClientMessage::DevDeleteCharacter);
     // Something sent before, still on its way: ignored, not refused.
@@ -176,6 +178,8 @@ fn deleting_a_character_offers_the_rest_and_a_new_one_has_a_new_id() {
     );
     assert_eq!(connections.clients[0].character_id, None);
     assert_eq!(connections.clients[0].phase, Phase::Choosing);
+    // The client counts its maps on from there.
+    assert_eq!(connections.clients[0].map, map);
 
     end.send(&make("Bo", CreatureKind::Dwarf, strong()));
     let (mut connections, _world) = tick(connections, world);
