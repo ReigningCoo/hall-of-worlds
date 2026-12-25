@@ -62,3 +62,11 @@ The burning from the mithril outwards is the owner's.
 - **Burn marks are only on planets,** as the Hall's floor is marble and nobody has fought there.
 - **A winner's water stays whole** while a gate recovers too, not only while it is dark.
 - **The maps show a gate as broken only while the server tells the client of it** (near the player). Farther ones look whole: the client can't know.
+
+## 2026-12-25: What dying, stopping and coming back do to time owed (Claude, to check)
+
+- Dying ends a drunken collapse, though not the drink: a character comes back able to move.
+- An order for a craft sent while a run of the same craft is under way isn't taken. The run under way finishes as it was ordered.
+- A shot winding up comes to nothing if a different weapon is held when it would be loosed.
+- Putting something on a bench, rack or chest takes the time that putting it down does.
+- A crafting panel's Stop works before the run has begun, and the panel waits for as long as the player still owes time.

@@ -24,7 +24,9 @@ use super::words::{chance_words, needs_words, planned, product_item, product_nam
 use crate::common::companions::OwnCompanions;
 use crate::common::{Wording, written};
 use crate::connection::ToServer;
-use crate::craft_panel::{Workers, beyond_words, press_count, show_buttons, space_shown, work_ask};
+use crate::craft_panel::{
+    Workers, beyond_words, press_count, show_buttons, space_shown, stop_run, work_ask,
+};
 use crate::dom::{Dom, SlotShown, UiEvent, UiValue};
 
 /// The product's frame.
@@ -57,7 +59,7 @@ pub(super) fn answer_panel(
         }
         match name {
             "start" if bench.is_running() => {
-                to_server.write(ToServer(ClientMessage::CancelAbility));
+                stop_run(&mut bench.running, &mut to_server);
             }
             "start" if let Some(who) = workers.of(FORM) => {
                 let Ok(mut order) = bench.order(bench.count, &checker.shop.0, carried) else {

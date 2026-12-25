@@ -5,7 +5,7 @@
 //! paralysis does, so they can't move until it is over. A gas trap's spores
 //! are laid on as a fungus handled is (`fungus_harm`, traps plan PR 8).
 
-use shared::bonus::{Cancel, Effect, Source};
+use shared::bonus::Cancel;
 use shared::combat::HarmKind;
 use shared::fungus::Guarded;
 use shared::id::Id;
@@ -47,8 +47,11 @@ pub(crate) fn trap_player(
     (hit, by): (&TrapHit, Id),
     tick: u64,
 ) -> bool {
+    if client.died_on(tick) {
+        return false;
+    }
     for effect in hit.effects.iter().chain(&hit.hold) {
-        lay_trap_effect(client, effect.clone(), tick);
+        client.lay_effect(effect.clone(), tick);
     }
     if let Some((def, effects)) = &hit.spores {
         let known = recognises(client, def);
@@ -92,19 +95,4 @@ pub(crate) fn trap_player(
     client.send_sheet(tick);
     client.send_vitals(tick);
     true
-}
-
-/// One lasting effect of a trap on `client`: a hold spends its energy.
-pub(crate) fn lay_trap_effect(client: &mut Client, effect: Effect, tick: u64) {
-    let holds = matches!(effect.source, Source::Entangled(tangle) if tangle.holds());
-    let ticks = effect.end.unwrap_or(tick).saturating_sub(tick);
-    let (sheet, situation) = client.sheet_and_situation();
-    sheet.add_effect(effect, situation, tick);
-    client.refresh_attributes(tick);
-    client.update_speed(tick);
-    if holds {
-        let cost = u32::try_from(u64::from(client.speed) * ticks).unwrap_or(u32::MAX);
-        client.energy.spend(tick, client.speed, cost);
-    }
-    client.unsaved = true;
 }

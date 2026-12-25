@@ -16,8 +16,8 @@ use super::own_bar::OwnBar;
 use super::spells::{Standing, ask_cast, auto_aim, can_cast, spell_of};
 use crate::character::{CharacterSheet, WithBonuses};
 use crate::common::{
-    CancelledEnergy, CurrentDungeon, DrawnGround, Facing, Flies, GameView, Other, OwnAbility,
-    OwnVitals, PlayerSize, PlayerSpeed, ServerTick, SpentEnergy, SpotPosition, Target,
+    CurrentDungeon, DrawnGround, Facing, Flies, GameView, Other, OwnAbility, OwnVitals, PlayerSize,
+    PlayerSpeed, ServerTick, SpotPosition, Target, WorkEnergy,
 };
 use crate::connection::{FromServer, ToServer};
 use crate::inventory::Carried;
@@ -44,8 +44,7 @@ pub(super) fn take_timing(
     speed: Res<PlayerSpeed>,
     mut own: ResMut<OwnAbility>,
     mut manual: ResMut<Manual>,
-    mut spent: MessageWriter<SpentEnergy>,
-    mut cancelled: MessageWriter<CancelledEnergy>,
+    mut work: MessageWriter<WorkEnergy>,
 ) {
     let now = time.elapsed_secs_f64();
     let seconds = |ticks: u32| f64::from(ticks) / ACTION_TICKS_PER_SECOND;
@@ -59,7 +58,7 @@ pub(super) fn take_timing(
                 ..
             } => {
                 // Steps wait for it here as on the server, and a journey stops.
-                spent.write(SpentEnergy(ready_in.saturating_mul(speed.0)));
+                work.write(WorkEnergy::Begun(ready_in.saturating_mul(speed.0)));
                 *own = OwnAbility {
                     started: now,
                     lands: now + seconds(*lands_in),
@@ -75,6 +74,11 @@ pub(super) fn take_timing(
                 landed: Landed::Cancelled,
                 ..
             } => {
+                // By harm, Stop or a tool put away too: they can walk again.
+                // Called off here already (`cancel.rs`), this changes nothing.
+                work.write(WorkEnergy::CalledOff {
+                    penalty: CANCEL_PENALTY,
+                });
                 let penalty = f64::from(CANCEL_PENALTY) / f64::from(speed.0.max(1));
                 if own.begun == Some(Ability::Magic) {
                     own.casting = false;
@@ -83,15 +87,17 @@ pub(super) fn take_timing(
                 own.ready = now + penalty / ACTION_TICKS_PER_SECOND;
                 manual.lands = now;
             }
-            // Over, or gone with the one who cast it.
-            ServerMessage::CastEnded | ServerMessage::Welcome { .. } => {
-                own.casting = false;
+            ServerMessage::CastEnded => own.casting = false,
+            // Gone with whoever was at it.
+            ServerMessage::Welcome { .. } => {
+                *own = OwnAbility::default();
+                manual.lands = now;
             }
             // Nothing is under way or owed any more, as on the server.
             ServerMessage::Killed { .. } => {
                 own.casting = false;
                 (own.lands, own.ready, manual.lands) = (now, now, now);
-                cancelled.write(CancelledEnergy(0));
+                work.write(WorkEnergy::Forgiven);
             }
             _ => {}
         }

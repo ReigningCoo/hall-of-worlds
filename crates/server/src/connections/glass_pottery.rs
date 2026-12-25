@@ -49,6 +49,9 @@ pub(super) struct Orders {
 /// `ClientMessage::Glassblow`: the order kept for when it begins, and
 /// Glassblowing asked for like any ability. Always stays.
 pub(super) fn ask_glass(client: &mut Client, mut order: GlassblowingOrder) -> bool {
+    if client.is_at(&Act::Glassblow) {
+        return true;
+    }
     order.count = order.count.max(1);
     client.glass_pottery.glass = Some(order);
     ask(client, Ability::Glassblowing)
@@ -56,6 +59,9 @@ pub(super) fn ask_glass(client: &mut Client, mut order: GlassblowingOrder) -> bo
 
 /// `ClientMessage::Pottery`: as `ask_glass`.
 pub(super) fn ask_pottery(client: &mut Client, mut order: PotteryOrder) -> bool {
+    if client.is_at(&Act::Pottery) {
+        return true;
+    }
     order.count = order.count.max(1);
     client.glass_pottery.pottery = Some(order);
     ask(client, Ability::Pottery)

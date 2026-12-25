@@ -54,6 +54,10 @@ pub(super) fn travel(
     // Levels and the Hall are `travel_on_level`'s.
     let Some(world) = world.filter(|_| *view.get() == GameView::WorldMap) else {
         requests.clear();
+        // Taken off the world map part way: that journey is over.
+        travel.route.clear();
+        travel.jump = None;
+        travel.turning = 0.0;
         return;
     };
     let rivers = &rivers.points;

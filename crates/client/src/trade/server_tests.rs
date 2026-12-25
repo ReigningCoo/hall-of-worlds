@@ -2,11 +2,9 @@
 
 use bevy::prelude::*;
 use shared::id::Id;
-use shared::item::{Item, ItemKind, StackLimits};
+use shared::item::{Item, ItemKind};
 use shared::protocol::{ServerMessage, TradeNews};
-use shared::rng::Seed;
 use shared::trade::{Received, TradingSetting};
-use shared::world::{ClockRate, WorldSeed, WorldTime};
 
 use super::server::read_server;
 use super::state::TradeWindow;
@@ -43,37 +41,10 @@ fn hear(app: &mut App, message: ServerMessage) {
     app.update();
 }
 
-fn welcome() -> ServerMessage {
-    ServerMessage::Welcome {
-        name: "Brin".into(),
-        character: None,
-        world: shared::protocol::WorldInfo {
-            id: WorldSeed::new(7).id(),
-            terrain_seed: Seed::new(8),
-            world_map_version: 1,
-            gates: Vec::new(),
-        },
-        time: WorldTime::at(5.25, 2.0, ClockRate::NORMAL),
-        server_clock: 2.0,
-        x: 0,
-        y: 0,
-        debug_tools: Default::default(),
-        can_pause: false,
-        stacks: StackLimits::default(),
-        role: shared::role::RoleBadge {
-            id: Default::default(),
-            name: "Player".into(),
-            title: None,
-        },
-        powers: Default::default(),
-        shown: Default::default(),
-    }
-}
-
 #[test]
 fn logging_in_forgets_the_last_characters_receive_box_and_setting() {
     let mut app = with_a_full_box();
-    hear(&mut app, welcome());
+    hear(&mut app, crate::connection::welcome_for_test());
     assert!(!app.world().resource::<TradeWindow>().receiving());
     let setting = app.world().resource::<TradeSetting>().0;
     assert_eq!(setting, TradingSetting::default());

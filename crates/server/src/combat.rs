@@ -19,8 +19,9 @@ pub(crate) enum Act {
     /// `casting` (`connections/cast.rs`).
     Cast,
     /// A shot or throw (players only, `connections/shoot.rs`) at
-    /// `Pending::target`, or the way they face when that is themselves.
-    Shoot,
+    /// `Pending::target`, or the way they face when that is themselves, with
+    /// this in hand: a player holding something else by then shoots nothing.
+    Shoot(Id),
     /// A kick at a creature (`Pending::target`).
     Kick(Swing),
     /// A bash with the shield held at a creature (`Pending::target`,
@@ -128,6 +129,8 @@ pub(crate) struct Fight {
     pub out_of_position: shared::combat::OutOfPosition,
     pub revealed: shared::combat::Revealed,
     pub bleed: Option<(shared::combat::Bleed, Id)>,
+    /// The tick a player was last killed at (`Client::died_on`).
+    pub died: Option<u64>,
     /// A caster mob's own casting lately (`entities::choice`'s cast).
     pub cast: crate::entities::CastMemory,
     /// A mob's potions and its drinking lately (`entities::choice`'s drink).

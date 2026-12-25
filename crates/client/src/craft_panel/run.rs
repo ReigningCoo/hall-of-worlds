@@ -6,15 +6,18 @@
 //! product's colour; drawing the wash and fill is here.
 
 use bevy::prelude::*;
+use shared::protocol::ClientMessage;
 
 use super::octagon::Octagon;
 use super::tool::GOLD;
 use crate::common::OwnAbility;
+use crate::connection::ToServer;
 
 /// Over a step's picture while it runs: washed out, as black and white.
 pub const WASH: Color = Color::srgba(0.9, 0.9, 0.88, 0.7);
 /// How long a run asked for may go unstarted before a panel gives up, in
-/// seconds: the server says nothing when what is carried no longer allows it.
+/// seconds, counted from when the player has time for it: the server says
+/// nothing when what is carried no longer allows it.
 pub const START_WAIT: f64 = 3.0;
 
 /// A run under way: when it was asked for (by `Time`, to give up if the
@@ -37,10 +40,22 @@ impl<P> Running<P> {
         }
     }
 
-    /// Whether the server has left it unstarted too long.
-    pub fn given_up(&self, now: f64) -> bool {
-        !self.started && now - self.asked > START_WAIT
+    /// Whether the server has left it unstarted too long, the player having
+    /// had time for it since `free` (`common::TimeFree`).
+    pub fn given_up(&self, now: f64, free: f64) -> bool {
+        !self.started && now - self.asked.max(free) > START_WAIT
     }
+}
+
+/// Stop pressed: the run under way is called off (the server says when it
+/// has been), or if it hasn't begun, taken back, and the panel is free again.
+pub fn stop_run<P>(running: &mut Option<Running<P>>, to_server: &mut MessageWriter<ToServer>) {
+    if running.as_ref().is_some_and(|run| !run.started) {
+        *running = None;
+        to_server.write(ToServer(ClientMessage::WithdrawAbility));
+    }
+    // Even then, in case it is beginning just now.
+    to_server.write(ToServer(ClientMessage::CancelAbility));
 }
 
 /// The colour fill along step `step` of the panel in `form`.

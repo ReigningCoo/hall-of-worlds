@@ -26,15 +26,7 @@ pub(crate) fn gaze_on_player(client: &mut Client, (eye, power): (Id, u64), tick:
     if !gaze_holds(power, resistance, &mut rng) {
         return false;
     }
-    let effect = gazed(tick);
-    let ticks = effect.end.unwrap_or(tick).saturating_sub(tick);
-    let (sheet, situation) = client.sheet_and_situation();
-    sheet.add_effect(effect, situation, tick);
-    client.refresh_attributes(tick);
-    client.update_speed(tick);
-    let cost = u32::try_from(u64::from(client.speed) * ticks).unwrap_or(u32::MAX);
-    client.energy.spend(tick, client.speed, cost);
-    client.unsaved = true;
+    client.lay_effect(gazed(tick), tick);
     client.send_sheet(tick);
     true
 }

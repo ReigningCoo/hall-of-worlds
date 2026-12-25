@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use shared::protocol::{CharacterId, ServerLink};
 use shared::sheet::{Appearance, Build, Feeling, Sheet};
-use shared::{creature::CreatureKind, energy::Energy, gender::Gender, id::Id, item::Inventory};
+use shared::{creature::CreatureKind, energy::TimeOwed, gender::Gender, id::Id, item::Inventory};
 use shared::{poi::ChunkPos, wear::WornLook, world::WorldId};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -67,6 +67,7 @@ pub(crate) mod glass_pottery;
 mod go_to_place;
 pub(crate) mod group;
 pub(crate) mod hands;
+mod holding;
 #[cfg(feature = "listen")]
 mod hosting;
 pub(crate) mod jewellery;
@@ -109,6 +110,7 @@ mod spellbook;
 pub(crate) mod stack_parts;
 pub(crate) mod stand;
 mod starting_kit;
+mod step_count;
 mod strength_room;
 mod stumble;
 mod systems;
@@ -228,7 +230,7 @@ pub struct Client {
     vitals_told: Option<shared::vitals::Limits>,
     bonused: bonuses::Bonused,
     /// How much it can do now, and how fast that comes back.
-    energy: Energy,
+    energy: TimeOwed,
     pub(crate) speed: u32,
     /// What it asked to do and hasn't the energy for yet, in order; the ability winding up and attacks.
     waiting: VecDeque<Action>,
@@ -272,11 +274,9 @@ pub struct Client {
     pub(crate) sent_roads: BTreeSet<shared::road::RoadLink>,
     /// Every poi shown, known or not: where all are known (`ServerOptions::all_pois_known`), or by dev tools.
     pub(crate) reveal_pois: bool,
-    /// Maps the player has been put on since `Welcome` (`Step`); the last step dealt with this tick.
+    /// Maps the player has been put on since `Welcome` (`Step`), and its steps there.
     pub(crate) map: u32,
-    last_step: Option<u32>,
-    /// The last step dealt with on this map, for Air's `Position` (0: none).
-    steps_done: u32,
+    steps: step_count::StepCount,
     /// Items it has asked after (`LookUpItems`), answered once this tick's messages are read.
     looking_up: Vec<Id>,
     /// Its chat: how fast it talks, and its lines waiting to be delivered (`chat.rs`).

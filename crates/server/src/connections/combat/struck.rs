@@ -73,6 +73,22 @@ pub(crate) fn die_of_poison(client: &mut Client, world: &mut ServerWorld, tick: 
     true
 }
 
+impl Client {
+    /// Whether they were killed this tick: whatever else would have harmed
+    /// them in it comes too late, as they are whole again and elsewhere.
+    pub(in crate::connections) fn died_on(&self, tick: u64) -> bool {
+        self.fight.died == Some(tick)
+    }
+}
+
+#[cfg(test)]
+impl Client {
+    /// `killed`, for tests elsewhere.
+    pub(crate) fn kill_for_test(&mut self, world: &mut ServerWorld, tick: u64) {
+        killed(self, world, tick);
+    }
+}
+
 /// Killed: their skills take their difficulty's rust, what it drops lies
 /// under their body where they died (Hard and Ironman), then they are put out of the site onto the world map, whole
 /// again, and told (owner, 2026-11-07, for now). On Ironman they are deleted
@@ -82,7 +98,8 @@ pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorl
     // time owed for anything is forgotten with it.
     client.stop_collecting(tick);
     client.fight.pending = None;
-    client.energy.cancel(tick, client.speed, 0);
+    client.energy.forgive(tick, client.speed);
+    client.fight.died = Some(tick);
     // A spell begun ends with them, so they can cast again.
     crate::connections::cast::stop(client);
     // Dying stanches a bleeding wound.
@@ -97,6 +114,7 @@ pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorl
     // is still to start too, so no poison can kill again.
     (client.sheet.effects.0).retain(|effect| !effect.ends_at_death());
     client.sheet.later.forget(Effect::ends_at_death);
+    client.sheet.alcohol.revived();
     client.sheet.vitals.fill();
     client.unsaved = true;
     let difficulty = client.playing_on();
@@ -122,8 +140,7 @@ pub(in crate::connections) fn killed(client: &mut Client, world: &mut ServerWorl
     client.died_for_good = permanent;
     crate::sites::killed(client, world);
     if let Some(number) = unwalked.filter(|_| client.map == map) {
-        client.last_step = Some(number);
-        client.steps_done = number;
+        client.steps.dealt_with(number);
     }
     client.send_sheet(tick);
     client.send_vitals(tick);

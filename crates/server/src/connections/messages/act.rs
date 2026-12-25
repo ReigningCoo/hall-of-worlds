@@ -34,6 +34,7 @@ pub(in crate::connections) fn act(client: &mut Client, world: &mut ServerWorld, 
         };
         tick = ready;
         let map = client.map;
+        let working = client.fight.pending.is_some();
         let (stayed, cost) = do_action(client, world, (action, size), tick);
         if !stayed {
             return false;
@@ -43,7 +44,12 @@ pub(in crate::connections) fn act(client: &mut Client, world: &mut ServerWorld, 
         } else {
             CHANGE_MAP_COST
         };
-        client.energy.spend(tick, client.speed, cost);
+        // An ability begun can be called off, its time given back.
+        if !working && client.fight.pending.is_some() {
+            client.energy.work(tick, client.speed, cost);
+        } else {
+            client.energy.spend(tick, client.speed, cost);
+        }
     }
     client.served_at = (!client.waiting.is_empty()).then_some(tick);
     // Walked or moved out of reach of a trade's shop: it closes.
@@ -61,18 +67,20 @@ fn do_action(
     let map = client.map;
     let from = client.standing();
     match action {
-        Action::Step { number, step } => {
-            client.last_step = Some(number);
-            client.steps_done = number;
-            let step = client.stumbled_step(number, step);
+        Action::Step {
+            number,
+            count,
+            step,
+        } => {
+            client.steps.dealt_with(number);
+            let step = client.stumbled_step(count, step);
             let taken = step_taken(client, world, step);
             client.moved_from(from, map);
             client.walked_on(from, map, tick, taken)
         }
-        Action::Move { number, to } => {
-            client.last_step = Some(number);
-            client.steps_done = number;
-            let taken = match client.stumbled_move(number, to) {
+        Action::Move { number, count, to } => {
+            client.steps.dealt_with(number);
+            let taken = match client.stumbled_move(count, to) {
                 Some(to) => move_taken(client, world, to),
                 // Stumbled on the spot.
                 None => (true, 0),
@@ -81,8 +89,7 @@ fn do_action(
             client.walked_on(from, map, tick, taken)
         }
         Action::Teleport { number, to } => {
-            client.last_step = Some(number);
-            client.steps_done = number;
+            client.steps.dealt_with(number);
             let taken = teleport::teleport_taken(client, world, to);
             client.moved_from(from, map);
             taken

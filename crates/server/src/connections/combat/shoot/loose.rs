@@ -55,12 +55,14 @@ pub(super) fn can_loose(client: &Client) -> bool {
 }
 
 /// The wind-up is over: it leaves aimed at `target` (the player's own id: the
-/// way they face), or fizzles if there is nothing to shoot any more.
+/// way they face), or fizzles if there is nothing to shoot any more, or not
+/// `with` what it was begun with.
 /// Whether the client stays.
 pub(in crate::connections) fn land_shot(
     client: &mut Client,
     world: &mut ServerWorld,
     target: Id,
+    with: Id,
 ) -> bool {
     let tick = world.action_clock.ticks();
     let me = client.entity_id();
@@ -71,8 +73,8 @@ pub(in crate::connections) fn land_shot(
         return false;
     }
     let shown_target = (target != me).then_some(target);
-    let (Some(ready), Some(body), Some(visit)) =
-        (ready(client), client.body(world), client.visit.as_ref())
+    let ready = ready(client).filter(|ready| ready.held == with);
+    let (Some(ready), Some(body), Some(visit)) = (ready, client.body(world), client.visit.as_ref())
     else {
         debug!("A shot fizzled: nothing to shoot, or off levels");
         return client.link.send(&ServerMessage::AbilityLanded {

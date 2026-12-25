@@ -103,10 +103,11 @@ pub(in super::super) fn archer_turn(
     // Mobs have no skills yet: aimed and reloaded as by someone unskilled.
     let timing = shot_timing(&held, strength, 0, Some(quiver.from), &[]);
     let lands_in = ticks_for(timing.wind_up(), mob.speed);
+    let with = held.item.id;
     mob.acts(Intention::KeepRange);
     mob.fight.pending = Some(Pending {
         target: after,
-        act: Act::Shoot,
+        act: Act::Shoot(with),
         lands_at: tick + lands_in,
     });
     // Whatever a player does to it now is self-defence.

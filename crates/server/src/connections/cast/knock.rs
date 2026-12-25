@@ -61,6 +61,6 @@ fn knock_player(client: &mut Client, heading: Heading, units: u64) -> bool {
     }
     moved(client, to);
     // `Position` puts the client right, after every move it has made.
-    client.last_step = Some(client.steps_done);
+    client.steps.last = Some(client.steps.done);
     true
 }

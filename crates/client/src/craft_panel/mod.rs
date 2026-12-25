@@ -53,7 +53,7 @@ pub use option_asking::asking;
 pub use option_value::{FIELDS, OptionValue, any, asked, ui_name, values, words};
 pub use picture::{EMPTY_TINT, space_shown, spawn_picture, spawn_place};
 pub use press::{Press, Presser, pick_up_input, pick_up_tool};
-pub use run::{Fill, Running, Wash, paint_fill, run_done, spawn_running};
+pub use run::{Fill, Running, Wash, paint_fill, run_done, spawn_running, stop_run};
 pub use side::{fit_side, press_count, show_buttons};
 pub use tabs::{BOOK, DESIGN, chosen_tab, show_tab};
 pub use tool::{

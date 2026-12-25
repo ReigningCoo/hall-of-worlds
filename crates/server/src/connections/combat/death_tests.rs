@@ -225,7 +225,11 @@ fn steps_not_walked_are_answered_where_no_other_map_follows() {
     let at = test.client.world_position();
     for number in 1..=2 {
         let step = shared::movement::Step::new(1, 0).unwrap();
-        test.client.waiting.push_back(Action::Step { number, step });
+        test.client.waiting.push_back(Action::Step {
+            number,
+            count: number,
+            step,
+        });
     }
     dies(&mut test);
     test.client.send_position();

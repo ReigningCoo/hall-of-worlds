@@ -51,9 +51,7 @@ impl Client {
         let collapsed = self.sheet.alcohol_stage() == Some(Stage::Collapsed);
         if collapsed && before != Some(Stage::Collapsed) {
             let ticks = self.sheet.alcohol.collapsed_until.saturating_sub(now);
-            let cost = u64::from(self.speed) * ticks;
-            self.energy
-                .spend(now, self.speed, u32::try_from(cost).unwrap_or(u32::MAX));
+            self.energy.hold(now, self.speed, ticks);
         }
     }
 }

@@ -63,6 +63,12 @@ impl Alcohol {
         self.peak = self.peak.max(after);
     }
 
+    /// It died and stands again: no longer collapsed, though as drunk as
+    /// before (`Effect::ends_at_death`).
+    pub fn revived(&mut self) {
+        self.collapsed_until = 0;
+    }
+
     /// Whether it is collapsed at `now`.
     pub fn collapsed(&self, now: u64) -> bool {
         now < self.collapsed_until

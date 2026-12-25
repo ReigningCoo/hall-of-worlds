@@ -131,8 +131,8 @@ pub(super) fn start_shot(
         debug!("Not shooting: {why}");
         return (true, 0);
     }
-    let Some(timing) = (client.inventory.held_launcher()).map(|held| client.shot_timing(&held))
-    else {
+    let held = client.inventory.held_launcher();
+    let Some((with, timing)) = held.map(|held| (held.item.id, client.shot_timing(&held))) else {
         return (true, 0);
     };
     let tick = world.action_clock.ticks();
@@ -140,7 +140,7 @@ pub(super) fn start_shot(
     let lands_in = ticks_for(timing.wind_up(), client.speed);
     client.fight.pending = Some(Pending {
         target: target.unwrap_or(me),
-        act: Act::Shoot,
+        act: Act::Shoot(with),
         lands_at: tick + lands_in,
     });
     if target.is_some() {
