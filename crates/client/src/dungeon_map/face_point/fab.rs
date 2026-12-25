@@ -71,18 +71,17 @@ fn find_ground(
     };
     let ray = bend.unbend_ray(ray, super::super::CELL_SIZE, 0.0);
     let (level, seen) = (&dungeon.level, &dungeon.remembered);
-    let Some((x, y)) = pick(ray, level, seen, &shown.solid_faces, Ground(Some(&heights))) else {
-        return;
-    };
+    // None where a wall is behind what stands there, high on it.
+    let cell = pick(ray, level, seen, &shown.solid_faces, Ground(Some(&heights)));
     let found = place_at(
         ray,
         (&dungeon, &shown, &known),
         Ground(Some(&heights)),
-        (x, y),
+        cell,
     );
     for thing in &mut open.things {
-        thing.cell = Some((x, y));
-        if thing.thing == FabThing::Ground {
+        thing.cell = cell;
+        if let Some((x, y)) = cell.filter(|_| thing.thing == FabThing::Ground) {
             let categories = ground_categories(level, (x, y));
             thing.name = match categories.has(FabCategory::Fire) {
                 true => "Campfire".to_owned(),

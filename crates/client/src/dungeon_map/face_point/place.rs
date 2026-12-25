@@ -46,12 +46,12 @@ impl Found {
 }
 
 /// Everything the ray falls on that a menu can be about, topmost first as a
-/// click takes it; `cell` is the ground cell under the point.
+/// click takes it; `cell` is the ground cell under the point, if there is one.
 pub(super) fn place_at(
     ray: Ray3d,
     (dungeon, shown, known): (&CurrentDungeon, &Shown, &KnownTraps),
     ground: Ground,
-    cell: (i64, i64),
+    cell: Option<(i64, i64)>,
 ) -> Found {
     let (level, seen, walls) = (&dungeon.level, &dungeon.remembered, &shown.solid_faces);
     let mut found = Found::default();
@@ -93,7 +93,9 @@ pub(super) fn place_at(
         found.at(front, FabPart::InnWay(front), &[C::Way]);
         found.name.get_or_insert("Way into The Way Inn");
     }
-    on_cell(&mut found, dungeon, cell);
+    if let Some(cell) = cell {
+        on_cell(&mut found, dungeon, cell);
+    }
     found
 }
 
