@@ -58,10 +58,14 @@ impl ServerWorld {
                 Some(desire) => into_gear(&mut gear, desire, item),
                 None => Err(item),
             };
-            let given = given.or_else(|item| {
-                (gear.give(item, StackLimits::default(), &mut new_id)).map(|()| Vec::new())
-            });
-            if let Ok(off) = given {
+            // What it takes off for it: nothing, when it goes into the pack.
+            let taken_off = match given {
+                Ok(off) => Some(off),
+                Err(item) => (gear.give(item, StackLimits::default(), &mut new_id))
+                    .is_ok()
+                    .then(Vec::new),
+            };
+            if let Some(off) = taken_off {
                 kept.retain(|had| !off.iter().any(|item| item.id == had.id));
                 kept.push(gift);
             }
