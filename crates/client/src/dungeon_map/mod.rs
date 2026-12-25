@@ -50,6 +50,7 @@ mod rack_casks;
 pub mod radiance_floors;
 mod rain;
 mod rampart;
+mod remembered_models;
 mod shots;
 mod sight_lines;
 mod spell_fx;

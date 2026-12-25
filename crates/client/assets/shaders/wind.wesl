@@ -29,6 +29,14 @@ const PERIOD: f32 = 256.0;
 const TREE_LEAN: f32 = 0.07;
 const TREE_BEND: f32 = 24.0;
 
+// How far across the level the swaying's waves go before they come round:
+// ten of the noise's repeats, so both of `gust`'s layers fit it whole.
+const SPAN: f32 = GUST_SIZE * PERIOD * 10.0;
+// Waves across the span, east and south: blades fluttering, trees rocking.
+// Whole numbers, so nothing jumps where the span starts again.
+const FLUTTER_WAVES: vec2<f32> = vec2<f32>(22613.0, 14057.0);
+const ROCK_WAVES: vec2<f32> = vec2<f32>(6723.0, 4278.0);
+
 // A hash of a whole noise cell, 0 to 1.
 fn hash(cell: vec2<f32>) -> f32 {
     let wrapped = cell - floor(cell / PERIOD) * PERIOD;
@@ -50,17 +58,21 @@ fn noise(at: vec2<f32>) -> f32 {
     return mix(mix(a, b, s.x), mix(c, d, s.x), s.y);
 }
 
-// A place in gust cells, pinned to the level (the drawing origin added back,
-// wrapped so large levels stay exact).
-fn gust_cell(world: vec2<f32>) -> vec2<f32> {
-    let span = GUST_SIZE * PERIOD;
-    let shift = mask.world_shift - floor(mask.world_shift / span) * span;
-    return (world + shift) / GUST_SIZE;
+// A place pinned to the level (the drawing origin added back, wrapped so
+// large levels stay exact), so nothing jumps when the origin moves.
+fn pinned(world: vec2<f32>) -> vec2<f32> {
+    let shift = mask.world_shift - floor(mask.world_shift / SPAN) * SPAN;
+    return world + shift;
+}
+
+// Where a place is in its sway, in radians, with `waves` across the span.
+fn sway_phase(world: vec2<f32>, waves: vec2<f32>) -> f32 {
+    return 6.2831853 * fract(dot(pinned(world) / SPAN, waves));
 }
 
 // How strong the gust is at a place now, 0 to 1, `speed` times grass's.
 fn gust(world: vec2<f32>, speed: f32) -> f32 {
-    let at = gust_cell(world) - sway.wind.xy * globals.time * GUST_SPEED * speed;
+    let at = pinned(world) / GUST_SIZE - sway.wind.xy * globals.time * GUST_SPEED * speed;
     return 0.65 * noise(at) + 0.35 * noise(at * 2.7 + vec2<f32>(17.0, 31.0));
 }
 
@@ -71,7 +83,7 @@ fn blade_push(root: vec2<f32>, height: f32) -> vec2<f32> {
     let strength = sway.wind.z;
     let towards = sway.wind.xy;
     let g = gust(root, 1.0);
-    let phase = dot(root, vec2<f32>(0.37, 0.23));
+    let phase = sway_phase(root, FLUTTER_WAVES);
     let flutter = sin(globals.time * 4.0 + phase) * (0.05 + 0.1 * strength);
     let across = vec2<f32>(-towards.y, towards.x);
     var push = (towards * strength * (0.1 + 0.6 * g) + across * flutter * strength) * height;
@@ -101,7 +113,7 @@ fn tree_lean(foot: vec2<f32>, height: f32) -> vec3<f32> {
         return vec3<f32>(0.0);
     }
     let g = gust(foot, 0.5);
-    let phase = dot(foot, vec2<f32>(0.11, 0.07));
+    let phase = sway_phase(foot, ROCK_WAVES);
     let rock = 0.55 + 0.45 * sin(globals.time * 0.9 + phase);
     let angle = TREE_LEAN * lean * (0.5 + 0.5 * g) * rock;
     let bend = min(height / TREE_BEND, 1.0);

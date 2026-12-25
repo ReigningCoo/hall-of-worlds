@@ -69,3 +69,11 @@ fn shadows_take_the_brightest_bodys_share_less_with_cloud() {
     let dark = [body(0.0)];
     assert_eq!(direct_share(&dark[0], &dark, 0.0), Vec3::ZERO);
 }
+
+#[test]
+fn lights_in_the_wilderness_keep_their_times_as_the_player_walks() {
+    let door = (81_234, 40_020);
+    let from = |wilderness, site| lights_place(wilderness, site, door);
+    assert_eq!(from(true, (5, 7)), from(true, (6, 7)));
+    assert_eq!(from(false, (5, 7)), (5, 7));
+}

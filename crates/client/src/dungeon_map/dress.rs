@@ -106,12 +106,17 @@ fn apply(materials: &mut Assets<SurfaceMaterial>, handle: &Handle<SurfaceMateria
 }
 
 /// The seed a site's textures are picked by: where it is on the world map (the
-/// Hall by where the player came in), so each site keeps its look.
+/// Hall by where the player came in), so each site keeps its look; the
+/// wilderness has one for all of it, as `place` moves with the player there.
 pub(super) fn site_seed(kind: Option<LevelKind>, place: MapPosition) -> Seed {
     let seed = Seed::new(0x7e47_0e5e_d0c5_17e5);
     match kind {
         Some(LevelKind::Hall { origin }) => Seed::new(seed.derive("hall").at(&[origin])),
         Some(LevelKind::Inn) => seed.derive("inn"),
+        Some(LevelKind::Wilderness) => seed.derive("wilderness"),
         _ => Seed::new(seed.derive("site").at(&[place.x, place.y])),
     }
 }
+
+#[cfg(test)]
+mod tests;

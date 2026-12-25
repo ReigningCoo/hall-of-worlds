@@ -159,7 +159,8 @@ fn drops_mesh(cells: &[(i64, i64)], heights: &DrawnGround) -> Mesh {
 }
 
 /// Every frame: the weather at the site's place for the shader, and, when what
-/// is in sight changed, drops over the outside cells in it.
+/// is in sight or the ground (its drawing origin too) changed, drops over the
+/// outside cells in it.
 #[allow(clippy::too_many_arguments)]
 pub fn update(
     clock: Res<ServerClock>,
@@ -180,7 +181,7 @@ pub fn update(
     };
     let (mesh, material, mut visibility) = part.into_inner();
 
-    if shown.is_changed()
+    if (shown.is_changed() || heights.is_changed())
         && let Some(sight) = &shown.sight
     {
         let level = &dungeon.level;
@@ -196,7 +197,7 @@ pub fn update(
                 }
             }
         }
-        if cells != *outside {
+        if cells != *outside || heights.is_changed() {
             visibility.set_if_neq(if cells.is_empty() {
                 Visibility::Hidden
             } else {

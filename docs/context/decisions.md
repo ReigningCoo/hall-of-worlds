@@ -268,3 +268,10 @@ The world map's water ripples at the same speed in any weather (a storm makes it
 - The full map closes when the player is killed.
 - The cook's quest says a Range or a Hearth, as the inn's kitchen has both.
 - A server of the same version but another build is refused as an older or newer build of it.
+
+## 2026-12-25: Furniture, plants and the wilderness redrawn (Claude's choices, to check)
+
+- Only a click on a ripe plant, or Pick in the menu of choices, picks it. Walk here, or any other journey that ends there, doesn't.
+- A campfire's light shows before the fire itself has been seen, as candles' does.
+- The whole wilderness is drawn with one stone and one floor, on every planet, so they don't change as the player walks.
+- Remembered Places on Hide and Dim also applies to what is drawn as models: beds, chests, hangings, tools, bottles, trees, fungi and known traps.

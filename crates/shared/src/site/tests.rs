@@ -1,6 +1,6 @@
 use grid::Reach;
 
-use super::descent::descent_way;
+use super::descent::{descent_way, other_end};
 use super::*;
 use crate::dungeon::Cell;
 use crate::dungeon::Level;
@@ -181,6 +181,22 @@ fn stairs_go_down_the_same_way_on_both_levels() {
     let (dx, dy) = descent_way(Some((&level, (0, -3))), Some((&level, (7, 0))));
     assert!(level.is_walkable(-dx, -3 - dy));
     assert!(level.is_walkable(7 + dx, dy));
+}
+
+/// Several staircases between two floors each join their own two ends.
+#[test]
+fn a_staircase_comes_out_on_its_own_cell_where_it_can() {
+    let to = |x, y, level| Stairs {
+        x,
+        y,
+        direction: StairsDirection::Up,
+        to: Exit::Level(level),
+    };
+    let above = [to(2, 2, 3), to(4, 4, 1), to(9, 9, 1)];
+    assert_eq!(other_end(&above, 1, (9, 9)), Some((9, 9)));
+    // A cave's ends are apart, and one leading elsewhere never counts.
+    assert_eq!(other_end(&above, 1, (2, 2)), Some((4, 4)));
+    assert_eq!(other_end(&above, 0, (2, 2)), None);
 }
 
 /// A number summing up a level (cells, rooms, stairs), for golden tests.

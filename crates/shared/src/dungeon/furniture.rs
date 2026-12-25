@@ -43,7 +43,8 @@ impl Level {
     /// Puts a piece on the level, replacing any it overlaps on its own layer.
     /// One standing on furniture goes only where it can
     /// (`can_stand_on_furniture`); a piece on the floor takes away whatever
-    /// stood on what it replaces.
+    /// stood on what it replaces. The very same piece already there (sent
+    /// again with other cells it covers) stays, with what stands on it.
     pub fn place_furniture(&mut self, piece: Piece) {
         if piece.furniture.stands_on_furniture() {
             if !self.can_stand_on_furniture(&piece) {
@@ -58,6 +59,9 @@ impl Level {
                 self.on_top_cells.insert(cell, piece.at);
             }
             self.on_top.insert(piece.at, piece);
+            return;
+        }
+        if self.furniture.get(&piece.at) == Some(&piece) {
             return;
         }
         for cell in piece.cells() {

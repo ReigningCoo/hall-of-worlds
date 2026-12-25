@@ -80,12 +80,7 @@ pub(super) fn draw_parts(
         if lean != Vec3::ZERO {
             // Whole, by the piece's cell nearest its middle.
             let middle = frame.place(part.middle());
-            let cell_of = |m: f32, at: i64, size: u8| {
-                ((m / CELL_SIZE + 0.5).floor() as i64).clamp(at, at + i64::from(size) - 1)
-            };
-            if cell_of(middle.x, piece.at.0, piece.size.0) == x
-                && cell_of(middle.z, piece.at.1, piece.size.1) == y
-            {
+            if cell_drawing(piece, scene.cell_of(middle)) == (x, y) {
                 drawing.box_faces(layers, &world, (low, high));
             }
             continue;
@@ -97,6 +92,16 @@ pub(super) fn draw_parts(
             drawing.box_faces(layers, &world, (clipped_low, clipped_high));
         }
     }
+}
+
+/// The cell of `piece` nearest `(x, y)`, which draws a leaning part whose
+/// middle is there.
+fn cell_drawing(piece: &Piece, (x, y): (i64, i64)) -> (i64, i64) {
+    let within = |at: i64, from: i64, size: u8| at.clamp(from, from + i64::from(size) - 1);
+    (
+        within(x, piece.at.0, piece.size.0),
+        within(y, piece.at.1, piece.size.1),
+    )
 }
 
 /// A part placed in the world: its whole box, lean, and which axis its grain
@@ -239,3 +244,6 @@ impl Drawing<'_> {
         at + Vec3::Y * (self.level - self.scene.surface(at))
     }
 }
+
+#[cfg(test)]
+mod tests;

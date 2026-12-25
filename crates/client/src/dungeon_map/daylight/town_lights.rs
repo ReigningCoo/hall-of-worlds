@@ -19,6 +19,13 @@ pub(super) fn lights_delay(world: Seed, place: (i64, i64), building: u16) -> u64
     world.at(&[place.0, place.1, i64::from(building)]) % LIGHTS_SPREAD_MINUTES
 }
 
+/// The place a building's lights are timed from: the town's on the world map
+/// (`site`), but in the wilderness the building's own door, as `site` moves
+/// with the player there.
+pub(super) fn lights_place(wilderness: bool, site: (i64, i64), door: (i64, i64)) -> (i64, i64) {
+    if wilderness { door } else { site }
+}
+
 /// Whether the light was low enough for lights at a time.
 pub(super) fn light_is_low(world: &CurrentWorld, minutes: f64) -> bool {
     let bodies = world
@@ -49,7 +56,9 @@ pub(in crate::dungeon_map) fn update_town_lights(
         .buildings
         .iter()
         .filter(|building| {
-            let delay = lights_delay(world.params.seed, (place.0.x, place.0.y), building.id);
+            let site = (place.0.x, place.0.y);
+            let from = lights_place(dungeon.is_wilderness(), site, building.door);
+            let delay = lights_delay(world.params.seed, from, building.id);
             light_is_low(&world, minute as f64 - delay as f64)
         })
         .map(|building| building.id)

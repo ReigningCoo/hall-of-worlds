@@ -18,13 +18,26 @@ use super::field::{CellRect, FogField, Mist};
 use super::material::{FogMaterial, FogParams};
 use super::slices::{HEIGHTS, covered, slices};
 use super::spell::SpellFog;
-use crate::common::{CurrentDungeon, DrawnGround, Preferences, RadianceLight, SmoothPosition};
+use crate::common::{
+    CurrentDungeon, DrawOrigin, DrawnGround, Preferences, RadianceLight, SmoothPosition,
+};
 use crate::player::Player;
 
 /// The longest step the fog eases in one frame, in seconds.
 const LONGEST_STEP: f32 = 0.25;
 /// How far the player moves, in cells, before the material is told.
 const VIEWER_STEP: f32 = 0.25;
+
+/// How many cells before the wisps' place on the level wraps, so it stays
+/// exact: `fog.wesl`'s noise fits it whole (its `WISP` cells a noise cell, and
+/// its `PERIOD` in both of its layers), so nothing jumps there.
+pub(super) const WISP_SPAN: i64 = 4000;
+
+/// Where the drawing origin is on the level, in world units, wrapped.
+pub(super) fn wisp_shift(origin: DrawOrigin) -> Vec2 {
+    let wrapped = |at: i64| at.rem_euclid(WISP_SPAN) as f32 * CELL_SIZE;
+    Vec2::new(wrapped(origin.x), wrapped(origin.y))
+}
 
 /// The fog's mesh, and what it was last built over.
 #[derive(Component, Default)]
@@ -172,6 +185,7 @@ pub(super) fn update_fog(
     let lit = wanted(&light, &dungeon).filter(|_| place.0.is_some());
     let corner = (ground.origin.cell(rect.x, rect.y) - Vec2::splat(0.5)) * CELL_SIZE;
     let size = Vec2::new(rect.width as f32, rect.height as f32) * CELL_SIZE;
+    let shift = wisp_shift(ground.origin);
     let params = FogParams {
         field_place: place_of(corner, size),
         mask_place: place_of(mask_min, mask_max - mask_min),
@@ -185,7 +199,7 @@ pub(super) fn update_fog(
             },
             if lit.is_some() { 1.0 } else { 0.0 },
         ),
-        slices: Vec4::new(HEIGHTS.len() as f32, 0.0, 0.0, 0.0),
+        slices: Vec4::new(HEIGHTS.len() as f32, shift.x, shift.y, 0.0),
     };
     let textures = (
         field.image.clone(),

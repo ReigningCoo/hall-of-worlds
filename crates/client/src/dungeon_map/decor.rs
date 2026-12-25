@@ -52,6 +52,9 @@ struct Drawn {
     look: DecorLook,
     /// Where it is, in tenths of a unit.
     at: IVec3,
+    /// How it is turned, in hundredths: the next floor may have the same
+    /// piece at the same place facing another way.
+    turn: IVec4,
 }
 
 /// What a drawn piece is known by: decor by its place, candles by their
@@ -71,7 +74,8 @@ pub(super) struct DrawnDecor {
     looks: Option<u64>,
 }
 
-/// One piece to draw: its key, look, cells and where it stands.
+/// One piece to draw: its key, look, the cells it is seen with and where it
+/// stands.
 struct Wanted {
     key: Key,
     look: DecorLook,
@@ -105,16 +109,11 @@ pub(super) fn update_decor(
     };
     let mut wanted: Vec<Wanted> = (level.decor())
         .map(|decor| {
-            let cells = decor.cells();
-            // A wall's own cell has no ground to speak of: the floor in front.
-            let under = match decor {
-                Decor::Wall { .. } => &cells[1..],
-                _ => &cells[..],
-            };
+            let cells = seen_with(decor);
             Wanted {
                 key: Key::Decor(decor.slot()),
                 look: DecorLook::of(decor),
-                place: placed(decor, heights.origin, ground(under)),
+                place: placed(decor, heights.origin, ground(&cells)),
                 cells,
             }
         })
@@ -159,6 +158,7 @@ pub(super) fn update_decor(
             lit: in_sight,
             look: want.look,
             at: (want.place.translation * 10.0).round().as_ivec3(),
+            turn: turn_of(want.place.rotation),
         };
         if let Some((entity, was)) = drawn.drawn.remove(&want.key) {
             if was == now {
@@ -206,6 +206,21 @@ pub(super) fn update_decor(
         commands.entity(entity).despawn();
     }
     drawn.drawn = keep;
+}
+
+/// The cells `decor` is seen with, which have the ground it stands over: for
+/// something on a wall only the one in front. The wall's own is seen from its
+/// other side too, where it doesn't hang.
+fn seen_with(decor: &Decor) -> Vec<(i64, i64)> {
+    match *decor {
+        Decor::Wall { wall, face, .. } => vec![face.beside(wall)],
+        _ => decor.cells(),
+    }
+}
+
+/// How something drawn is turned, in hundredths, to tell when it changes.
+pub(super) fn turn_of(rotation: Quat) -> IVec4 {
+    (Vec4::from(rotation) * 100.0).round().as_ivec4()
 }
 
 /// What furniture drawn with decor looks like (a games table's board, a
@@ -266,3 +281,6 @@ fn candles_place(piece: &Piece, origin: DrawOrigin, top: f32) -> Transform {
     let at = cell_centre(origin, x, y).with_y(top);
     Transform::from_translation(at).with_rotation(turn_to(piece.facing))
 }
+
+#[cfg(test)]
+mod tests;
