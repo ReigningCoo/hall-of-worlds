@@ -230,12 +230,20 @@ fn from_the_ground_onto_the_body_with_no_room_in_the_pack() {
 fn out_of_a_chest_into_the_own_grid_and_into_an_open_one() {
     let chest = Benches::id_of((3, 4), false);
     let inventory = carrying(&[ItemKind::Stone, ItemKind::Key]);
-    let key = Item::new(id(9), ItemKind::Key);
-    let from = QuickFrom::stock(chest, &key);
-    assert!(matches!(from, QuickFrom::Bench { with, .. } if with == chest));
-    let (held, aim) = quick_target(&inventory, &from, &[chest], LIMITS, (true, false))
-        .unwrap()
-        .unwrap();
+    let out_of = |kind| {
+        let from = QuickFrom::stock(chest, &Item::new(id(9), kind));
+        assert!(matches!(from, QuickFrom::Bench { with, .. } if with == chest));
+        quick_target(&inventory, &from, &[chest], LIMITS, (true, false))
+            .unwrap()
+            .unwrap()
+    };
+    // Onto a stack first, else in a free place.
+    let onto_the_key = Target::Stack {
+        onto: id(2),
+        allowed: true,
+    };
+    assert_eq!(out_of(ItemKind::Key).1, onto_the_key);
+    let (held, aim) = out_of(ItemKind::Ring);
     assert!(super::super::drop_move(&inventory, held, aim).is_some());
     // Something carried goes into it while it is open, and on the ground after.
     let from = QuickFrom::Carried(id(2));
