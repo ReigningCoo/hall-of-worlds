@@ -226,7 +226,7 @@ pub fn sells(kind: BuildingKind) -> &'static [(ItemKind, u64)] {
             (ItemKind::PackBelt, 1),
             (ItemKind::Saddle, 1),
         ],
-        BuildingKind::Tavern => &[(Recipe, 1), (Yeast, 1)],
+        BuildingKind::Tavern => &[(Recipe, 4), (Yeast, 1)],
         // Jewellery's tools, ingots, gems and abrasives (`jewellers.rs`).
         BuildingKind::Jeweller => super::jewellers::JEWELLER,
         BuildingKind::GemCutter => super::jewellers::GEM_CUTTER,
