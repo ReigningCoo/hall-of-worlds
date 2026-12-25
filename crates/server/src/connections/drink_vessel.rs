@@ -39,7 +39,8 @@ pub(super) fn drink_vessel(
         let changed = Item {
             form: Some(ItemForm::Vessel(after)),
             ..side.stack.top().clone()
-        };
+        }
+        .drink_mark_kept();
         if put_back(client, world, &side, changed)
             && let Some(liquid) = liquid
         {

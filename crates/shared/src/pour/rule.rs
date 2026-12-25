@@ -127,8 +127,10 @@ pub fn pour(from: &Item, into: &Item, tap: bool) -> Result<Poured, PourRefused> 
         // How good what is in it is goes with it, not the bottle's own.
         into_after.quality = from.quality;
     }
+    // Any of the inn's in it makes it all the inn's (`item::OfInn`).
+    into_after.inn.drink = from.inn.drink || (into.inn.drink && target.ml > 0);
     Ok(Poured {
-        from: holding(from, &liquid, source.ml - ml, false),
+        from: holding(from, &liquid, source.ml - ml, false).drink_mark_kept(),
         into: kept_clock(from, into, into_after),
         ml,
     })

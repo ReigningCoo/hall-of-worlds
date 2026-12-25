@@ -45,7 +45,7 @@ inn-quest-broken-gates-title = The Broken Gates
 inn-quest-welcome-offer = Ah, you're awake! Welcome to The Way Inn.
 inn-quest-room-offer = That room upstairs is yours for as long as you want it. There's a chest between the beds with a few things in it: a belt, a keyring, a pouch and a couple of candles. Take them out and come back down to me.
 inn-quest-cooking-offer = You'll want something in your belly before you go anywhere. Go and see the cook in the kitchen, who'll give you some eggs and water and show you how to cook them.
-inn-quest-ale-offer = Nobody stays at my inn without trying the ale. See the barkeep at the bar, buy yourself a tankard and drink it. A few coppers, no more.
+inn-quest-ale-offer = Nobody stays at my inn without trying the ale. See the barkeep at the bar, buy yourself a tankard and drink it. A few coppers for the ale; the silver's a deposit on the tankard, so bring it back empty and you'll have it back.
 inn-quest-given-spell-offer = There's a little magic in everyone, and a light is the first thing anyone should learn. I've written a spell of Light into your spellbook: put it on your action bar and cast it.
 inn-quest-own-spell-offer = Now make one of your own. Use Magic to open your spellbook, design a spell, save it and cast it. Mind, in here only spells on yourself will work: I'll have no fireballs in my inn.
 inn-quest-hall-offer = The inn's front door opens onto the Hall of Worlds. Step out, go through any gate you like onto its world, then come back. You get back in off the walkway's edge, halfway between two gates.
@@ -67,7 +67,7 @@ inn-quest-wild-under-way = Pick something growing out on a world, and come back.
 inn-quest-welcome-done = Good, good.
 inn-quest-room-done = There, that's better. A belt for your bags, a ring for your keys, and candles for when the night comes. Keep them.
 inn-quest-cooking-done = Nothing like a warm meal. Here, take this knife: every cook needs one.
-inn-quest-ale-done = Not bad, eh? The tankard's yours. And take this waterskin: water won't go to your head.
+inn-quest-ale-done = Not bad, eh? The tankard's yours. If you've no use for it, remember your deposit: give it back empty to the barkeep, or any of the waiters. And take this waterskin: water won't go to your head.
 inn-quest-given-spell-done = See? Light, whenever you need it.
 inn-quest-own-spell-done = A spell of your own making! Take this potion: it'll bring your Mana back when you've spent it.
 inn-quest-hall-done = Back in one piece. The Hall goes on further than anyone has walked. Here's a herb pouch for whatever you find out there.
@@ -145,8 +145,12 @@ inn-cook-hello = Mind the fires, they're hot.
 
 ## The barkeep.
 
-inn-barkeep-ale = A tankard of ale? Open the trade window with me and it's yours for a few coppers. Go easy, mind: drink too much and you'll be stumbling about, and worse in the morning. The more you drink over time, the better you'll hold it.
+inn-barkeep-ale = A tankard of ale? Open the trade window with me and it's yours: a few coppers for the ale and a silver on the tankard, which I pay back when it comes back empty. Go easy, mind: drink too much and you'll be stumbling about, and worse in the morning. The more you drink over time, the better you'll hold it.
 inn-barkeep-hello = What'll it be?
+
+## The waiters, who take empties.
+
+inn-waiter-hello = Done with that tankard? If you bought it here, open the trade window and I'll give you your deposit back.
 
 ## Anyone else on the staff.
 

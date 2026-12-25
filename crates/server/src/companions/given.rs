@@ -91,10 +91,10 @@ fn learn(
 }
 
 /// The top one of carried stack `item`, if it may be handed over: not worn,
-/// no quest item.
+/// no quest item, nor The Way Inn's own (`item::OfInn`).
 fn given_item(client: &Client, item: Id) -> Option<Item> {
     let found = client.inventory.find(item)?;
-    let held = found.holds_quest_item() || client.inventory.is_worn(item);
+    let held = found.holds_quest_item() || found.holds_inns() || client.inventory.is_worn(item);
     (!held).then(|| found.top().clone())
 }
 

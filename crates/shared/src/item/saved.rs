@@ -8,7 +8,7 @@ use serde::Deserialize;
 
 use crate::id::Id;
 use crate::item::item::one;
-use crate::item::{Favour, Item, ItemKind, Known, Made, MadeAt, Placed, Quality};
+use crate::item::{Favour, Item, ItemKind, Known, Made, MadeAt, OfInn, Placed, Quality};
 use crate::item_form::{ItemForm, RollRequest, give_form_to};
 use crate::item_set::SavedSet;
 use crate::quest::QuestId;
@@ -52,6 +52,8 @@ pub(super) struct Saved {
     decay: crate::durability::Decay,
     #[serde(default)]
     locked: bool,
+    #[serde(default)]
+    inn: OfInn,
 }
 
 impl From<Saved> for Item {
@@ -77,6 +79,7 @@ impl From<Saved> for Item {
             condition: saved.condition,
             decay: saved.decay,
             locked: saved.locked,
+            inn: saved.inn,
         };
         if item.kind.def().counted {
             // The bottom's id and `made_at` stay the stack's.

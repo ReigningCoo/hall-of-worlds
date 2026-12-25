@@ -2,12 +2,26 @@
 
 use shared::alchemy::{AlchemyOrder, OrderStep};
 use shared::brewing::brewed_into;
-use shared::item::Item;
+use shared::item::{Inventory, Item};
 use shared::potion::Liquid;
 
 use crate::ServerWorld;
 use crate::connections::hands::Hands;
 use crate::ids::new_id;
+
+/// Whether anything `order` uses is The Way Inn's own (`item::OfInn`), and so
+/// what it makes.
+pub(super) fn uses_inns(carried: &Inventory, order: &AlchemyOrder) -> bool {
+    let steps = order.steps.iter().flat_map(|step| match step {
+        OrderStep::Mortar { herbs, solvent } => herbs.iter().chain(solvent).copied().collect(),
+        OrderStep::Retort { liquids, solid } => liquids.iter().chain(solid).copied().collect(),
+        OrderStep::Alembic { alcohol: used } | OrderStep::Filter { powder: used } => {
+            used.iter().copied().collect::<Vec<_>>()
+        }
+        OrderStep::Cupel | OrderStep::Pelican => Vec::new(),
+    });
+    (steps.chain(order.source)).any(|id| carried.find(id).is_some_and(Item::makes_inns))
+}
 
 /// Takes what one run uses: the source, one of each herb, the solvent (an
 /// oil's bottle given back empty, pure alcohol's kept as a tincture's), the

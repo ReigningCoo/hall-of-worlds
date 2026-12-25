@@ -3,7 +3,7 @@
 //! setting how trades with players are taken, and telling both on joining.
 
 use bevy::prelude::*;
-use shared::item::Item;
+use shared::item::{Item, strip_loose};
 use shared::protocol::TradeNews;
 use shared::trade::{Place, TradingSetting};
 
@@ -42,6 +42,18 @@ pub(in crate::connections) fn set_setting(client: &mut Client, setting: TradingS
         client.unsaved = true;
     }
     tell(client, TradeNews::Setting(setting))
+}
+
+impl Client {
+    /// Takes The Way Inn's own things out of its receive box, telling it if
+    /// there were any. `false` if it has gone.
+    pub(crate) fn strip_received(&mut self) -> bool {
+        if !strip_loose(&mut self.trade.saved.received.items) {
+            return true;
+        }
+        let received = self.trade.received().clone();
+        tell(self, TradeNews::Received(received))
+    }
 }
 
 /// Tells a client joining its Trading setting and its receive box, unless

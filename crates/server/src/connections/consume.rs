@@ -25,6 +25,21 @@ use crate::ids::new_id;
 /// Eats one of `item`, carried or on the ground. Whether the client is still
 /// there, and what it cost (handling it), nothing if it was refused.
 pub(super) fn consume(client: &mut Client, world: &mut ServerWorld, item: Id) -> (bool, u32) {
+    let taken = match client.inventory.find(item) {
+        Some(found) => Some(found.top().clone()),
+        None => crate::ground::food_lying(client, world, item),
+    };
+    let inns = taken.is_some_and(|item| item.makes_inns());
+    let before = client.sheet.before_taking();
+    let done = take_in(client, world, item);
+    // What The Way Inn's own does ends on leaving it (`sites::inn`).
+    let (kind, now) = (client.inventory.creature, world.action_clock.ticks());
+    client.sheet.note_taken(&before, inns, kind, now);
+    done
+}
+
+/// `consume` itself.
+fn take_in(client: &mut Client, world: &mut ServerWorld, item: Id) -> (bool, u32) {
     if let Some((told, cost)) = super::drink_vessel::drink_vessel(client, world, item) {
         return (told && seen_at(client, Busy::Drink, cost), cost);
     }
@@ -35,6 +50,21 @@ pub(super) fn consume(client: &mut Client, world: &mut ServerWorld, item: Id) ->
     let (told, cost) = eat(client, world, item);
     let busy = if drinking { Busy::Drink } else { Busy::Eat };
     (told && seen_at(client, busy, cost), cost)
+}
+
+impl Client {
+    /// Leaving The Way Inn at `now`, its things just taken from them: what its
+    /// food and drink did to them ends (`Sheet::leave_inns_effects`), and what
+    /// they weigh and wear now counts. `false` if they have gone.
+    pub(crate) fn end_inns_effects(&mut self, now: u64) -> bool {
+        self.keep_worn(now);
+        let kind = self.inventory.creature;
+        let (sheet, situation) = self.sheet_and_situation();
+        sheet.leave_inns_effects(kind, situation, now);
+        self.refresh_attributes(now);
+        self.update_speed(now);
+        self.send_sheet(now) && self.send_vitals(now)
+    }
 }
 
 /// Tells the player and onlookers they eat or drink, if it cost anything

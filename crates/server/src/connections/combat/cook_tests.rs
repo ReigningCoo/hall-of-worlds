@@ -273,3 +273,26 @@ fn meat_is_cut_from_the_top_piece_and_the_rest_kept() {
     run(&mut test, MIXING_TICKS, false);
     assert_eq!(cuts(&test), [1_600]);
 }
+
+#[test]
+fn what_is_cooked_from_the_inns_things_is_the_inns() {
+    for inns in [true, false] {
+        let mut test = TestClient::new();
+        test.enter_a_castle();
+        carrying(&mut test, 1, ItemKind::Bowl);
+        let mut eggs = (test.client.inventory.find(Id::for_test(91)).cloned()).unwrap();
+        eggs.inn.own = inns;
+        test.client.inventory.replace_carried(eggs);
+        let before: Vec<Id> = (test.client.inventory.items.iter())
+            .map(|placed| placed.item.id)
+            .collect();
+        test.send(&[ClientMessage::Cook(order(Tool::Bowl, 1, None, 1))]);
+        run(&mut test, 1000, false);
+        let made: Vec<&Item> = (test.client.inventory.items.iter())
+            .map(|placed| &placed.item)
+            .filter(|item| !before.contains(&item.id))
+            .collect();
+        assert!(!made.is_empty(), "an egg alone in a bowl is certain");
+        assert!(made.iter().all(|item| item.holds_inns() == inns));
+    }
+}

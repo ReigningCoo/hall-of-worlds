@@ -9,7 +9,7 @@ use super::{Offer, Rates, Share, due, shop_asks, shop_pays_for};
 use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::site::BuildingKind;
-use crate::value::total;
+use crate::value::{FINE_PER_COPPER, total};
 
 /// A trade with the shop whose keeper is `with`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -25,6 +25,10 @@ pub struct ShopTrade {
     /// What the player offers to pay in copper (negative: to be paid), if
     /// not what is due: a tip or a haggle.
     pub paying: Option<i64>,
+    /// With The Way Inn's folk (`trade::bar`): they buy nothing but empty
+    /// vessels sold at the bar, back for their deposit (owner).
+    #[serde(default)]
+    pub bar: bool,
 }
 
 /// Why something in a trade was refused.
@@ -103,7 +107,21 @@ impl ShopTrade {
             buying: Vec::new(),
             selling: Vec::new(),
             paying: None,
+            bar: false,
         }
+    }
+
+    /// The same with nothing in it.
+    pub fn cleared(&self) -> Self {
+        Self {
+            bar: self.bar,
+            ..Self::new(self.with)
+        }
+    }
+
+    /// Whether whoever it is with buys `item` at all.
+    pub fn buys(&self, item: &Item) -> bool {
+        for_sale(item) && (!self.bar || item.deposit_back().is_some())
     }
 
     /// Whether `item` is in it, either side.
@@ -134,10 +152,13 @@ impl ShopTrade {
             if item.holds_locked() {
                 return Err(Refusal::Locked);
             }
-            if !for_sale(&item) {
+            if !self.buys(&item) {
                 return Err(Refusal::NotForSale);
             }
-            pays += shop_pays_for(&item, rates, shop);
+            pays += match item.deposit_back().filter(|_| self.bar) {
+                Some(copper) => copper * FINE_PER_COPPER,
+                None => shop_pays_for(&item, rates, shop),
+            };
             let taken = trial.take_share(share, &mut || Id::NOBODY);
             taken.ok_or(Refusal::NotForSale)?;
         }
@@ -150,12 +171,13 @@ impl ShopTrade {
 }
 
 /// Whether a shop takes it: never coins (they pay), quest items (the
-/// character's own), anything locked, or anything holding any of these.
+/// character's own), anything locked or The Way Inn's own (`item::OfInn`), or
+/// anything holding any of these.
 pub fn for_sale(item: &Item) -> bool {
     fn holds_coins(item: &Item) -> bool {
         item.kind.coin_value().is_some()
             || (item.contents.iter()).any(|placed| holds_coins(&placed.item))
             || item.above.iter().any(holds_coins)
     }
-    !holds_coins(item) && !item.holds_quest_item() && !item.holds_locked()
+    !holds_coins(item) && !item.holds_quest_item() && !item.holds_locked() && !item.holds_inns()
 }

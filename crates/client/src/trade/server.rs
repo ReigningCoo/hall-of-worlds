@@ -204,6 +204,7 @@ pub(super) fn heard_stock(window: &mut TradeWindow, trading: &Trading, with: Id,
 
 /// The trade as the server holds it: what is bought, with the shop's items.
 fn take_state(trade: &ShopTrade, window: &TradeWindow, trading: &mut Trading) {
+    trading.bar = trade.bar;
     trading.selling.clone_from(&trade.selling);
     trading.buying = (trade.buying.iter())
         .filter_map(|buy| {
@@ -231,6 +232,7 @@ pub(super) fn follow(window: &mut TradeWindow, trading: &mut Trading, carried: &
             buying: trading.buying.iter().map(|(buy, _)| *buy).collect(),
             selling: trading.selling.clone(),
             paying: None,
+            bar: trading.bar,
         };
         // Refused only while something has gone: the server says so too.
         let totals = trade.totals(&window.stock, &carried.0, rates, shop);

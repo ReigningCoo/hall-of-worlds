@@ -6,8 +6,8 @@
 //! bought stays the shop's and what is sold or offered stays carried, so
 //! closing, walking out of reach, leaving the level or going simply forgets
 //! the trade. While anything waits in the receive box (`received.rs`), no
-//! trade can start. The Way Inn's barkeeps trade as a shop that only sells
-//! (`bar.rs`).
+//! trade can start. The Way Inn's barkeeps trade as a shop that only sells,
+//! and with its waiters buys back empty vessels sold there (`bar.rs`).
 
 use bevy::prelude::*;
 use shared::id::Id;
@@ -92,10 +92,13 @@ pub(crate) fn trade_opened(
     {
         return false;
     }
-    client.trade.shop = Some(ShopTrade::new(with));
+    let trade = ShopTrade {
+        bar: town.is_none(),
+        ..ShopTrade::new(with)
+    };
+    client.trade.shop = Some(trade.clone());
     let rates = rates(client, town);
-    tell(client, TradeNews::Opened { with, rates, shop })
-        && tell(client, TradeNews::State(ShopTrade::new(with)))
+    tell(client, TradeNews::Opened { with, rates, shop }) && tell(client, TradeNews::State(trade))
 }
 
 /// Answers a change to the open trade, completing or closing it; taking from
@@ -131,7 +134,7 @@ pub(super) fn answer(
         TradeAsk::Close => end(client, trade.with, TradeEnd::Closed),
         // Cancel: never refused.
         TradeAsk::Clear => {
-            let cleared = ShopTrade::new(trade.with);
+            let cleared = trade.cleared();
             client.trade.shop = Some(cleared.clone());
             tell(client, TradeNews::State(cleared))
         }
@@ -161,6 +164,7 @@ pub(super) fn keep_in_reach(client: &mut Client, world: &mut ServerWorld) -> boo
     if !near {
         return end(client, with, TradeEnd::OutOfReach);
     }
+    bar::hold(client, world, with);
     // Anything sold that has gone (eaten, used up) drops out.
     let carried = client.inventory.clone();
     follow_carried(client, &carried)
