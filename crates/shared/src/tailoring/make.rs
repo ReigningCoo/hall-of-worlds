@@ -10,8 +10,8 @@ use super::dye_bath::{bath, ml_for};
 use super::making::cloth_of;
 use super::{MakeRefused, Making, Product, SEWING, Tool, padding_layers, request_for};
 use crate::craft::{
-    Draft, FinishRefused, MaterialUse, WorkForm, WorkHistory, finish, finish_seed, new_work_piece,
-    sub_root,
+    Draft, FinishRefused, MaterialUse, WorkForm, WorkHistory, finish, finish_seed,
+    least_material_quality, new_work_piece, sub_root,
 };
 use crate::creature::CreatureKind;
 use crate::id::{Id, stand_ins};
@@ -155,15 +155,15 @@ fn check_trim(making: &Making, fur: u32, gold: u32) -> Result<(), MakeRefused> {
     Ok(())
 }
 
-/// The offcuts given back: a piece of the first cloth weighing
-/// `uses.offcuts`, at its quality; none for none.
+/// The offcuts given back: a piece of the cloth weighing `uses.offcuts`, at
+/// the least quality of the pieces cut; none for none.
 pub fn offcuts(making: &Making, uses: &TailorUses, id: Id) -> Option<Item> {
     let first = making.cloth.first()?;
     let form: StockForm = StockForm {
         grams: uses.offcuts,
         ..cloth_of(first)?.clone()
     };
-    let quality = first.quality.unwrap_or(Quality::Common);
+    let quality = least_material_quality(making.cloth.iter().copied());
     (uses.offcuts > 0).then(|| new_item(form, quality, id, first.made_at))
 }
 

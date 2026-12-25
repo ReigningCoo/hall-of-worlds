@@ -34,7 +34,13 @@ fn torso(construction: Construction) -> Draft {
 
 /// `draft`'s blank of iron, shaped with `tools` (its history).
 fn blank(draft: &Draft, blank: Blank, tools: &[ItemKind], id: u128) -> Item {
-    let grams = product_grams(draft, Material::Iron, finish_seed(Id::for_test(id))).unwrap();
+    let grams = product_grams(
+        draft,
+        Material::Iron,
+        finish_seed(Id::for_test(id)),
+        CreatureKind::Human,
+    )
+    .unwrap();
     let mut history = WorkHistory::default();
     for &tool in tools {
         history.add_step(tool, 1, Some(Quality::Common));
@@ -249,13 +255,16 @@ fn a_japanese_weave_is_only_japanese() {
     };
     let shirt = draft(ItemKind::TorsoArmour, request);
     let seed = finish_seed(Id::for_test(7));
-    assert_eq!(product_grams(&shirt, Material::Iron, seed), None);
+    assert_eq!(
+        product_grams(&shirt, Material::Iron, seed, CreatureKind::Human),
+        None
+    );
     let japanese = RollRequest {
         style: Some(Style::Japanese),
         ..request
     };
     let shirt = draft(ItemKind::TorsoArmour, japanese);
-    assert!(product_grams(&shirt, Material::Iron, seed).is_some());
+    assert!(product_grams(&shirt, Material::Iron, seed, CreatureKind::Human).is_some());
 }
 
 #[test]

@@ -203,7 +203,10 @@ fn land_make(
                 .map(|item| vec![item])
                 .unwrap_or_default()
         }
-        false => made_blanks(work, job, used, (history, quality), made_at, &mut new_id),
+        false => {
+            let done = (&checked.histories, quality);
+            made_blanks(work, job, used, done, checked.rolls, made_at, &mut new_id)
+        }
     });
     if *finishing && !made.is_empty() {
         take_gems(hands, checked);

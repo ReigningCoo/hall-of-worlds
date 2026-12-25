@@ -75,7 +75,7 @@ fn made_worth(item: &Item) -> u64 {
     let def = item.kind.def();
     let grams = own_grams(item) as u64;
     let materials = match main_material(item) {
-        Some(material) => grams * per_kg(material) / 1000,
+        Some(material) => grams * metals_per_kg(item, material) / 1000,
         None => grams * FOOD_PER_KG / 1000,
     };
     // Glass by its colour; clay unfired at a quarter of what it fires into
@@ -95,6 +95,17 @@ fn made_worth(item: &Item) -> u64 {
     {
         Some((metal, pattern)) => (materials + labour) * pattern.value_percent(metal) / 100,
         None => materials + labour,
+    }
+}
+
+/// What a kilogram of its main `material` is worth: a pattern-welded item's
+/// both metals' by their shares.
+fn metals_per_kg(item: &Item, material: Material) -> u64 {
+    let stock = item.stock().and_then(|stock| stock.pattern);
+    let work = item.work().and_then(|work| work.pattern);
+    match stock.or(work).or(item.pattern) {
+        Some(pattern) => pattern.per_kg(material),
+        None => per_kg(material),
     }
 }
 

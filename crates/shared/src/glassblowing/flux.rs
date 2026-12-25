@@ -5,7 +5,6 @@
 use crate::glass::GlassColour;
 use crate::item::{Item, ItemKind};
 use crate::material::Material;
-use crate::stock::Stock;
 
 /// Ash pieces (20 g each) for each Sand: half a kilogram of wood ash.
 pub const ASH_PER_SAND: u32 = 25;
@@ -33,7 +32,7 @@ impl Flux {
             ItemKind::Soda => Some(Self::Soda),
             _ => item
                 .stock()
-                .filter(|stock| stock.stock == Stock::Ingot && stock.material == Material::Lead)
+                .filter(|stock| stock.plain_ingot() == Some(Material::Lead))
                 .map(|_| Self::Lead),
         }
     }

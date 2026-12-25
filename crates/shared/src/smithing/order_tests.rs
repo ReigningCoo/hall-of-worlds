@@ -228,7 +228,7 @@ fn a_blank_is_finished_only_into_what_it_becomes() {
     let piece = shaped(
         &draft,
         Material::Iron,
-        1500,
+        20_000,
         (Default::default(), Quality::Common, Quality::Common),
         Id::for_test(7),
         None,

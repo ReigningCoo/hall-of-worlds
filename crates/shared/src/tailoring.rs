@@ -36,7 +36,7 @@ pub use dress::dress;
 pub use dye_bath::{BOTTLE_ML, GRAMS_A_ML, bath, dye_in, ml_for};
 pub use dye_needed::bottles_for;
 pub use make::{LEAST_THREAD, OFFCUT_PERCENT, THREAD_PER_KG, TailorUses, make, offcuts, uses};
-pub use making::{MakeRefused, Making, cloth_of};
+pub use making::{MOST_CLOTH, MakeRefused, Making, cloth_of};
 pub use options::{OPTIONS, request_for};
 pub use order::{TailorJob, TailoringOrder};
 pub use plan::{HARD_UNTIL_ROOT, hard_steps, plan_making, plan_process, rolled};

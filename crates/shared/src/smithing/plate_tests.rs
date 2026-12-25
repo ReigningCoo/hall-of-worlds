@@ -29,7 +29,13 @@ fn cuirass() -> Draft {
 
 /// `draft`'s sheet of steel, as shaped at the anvil.
 fn sheet(draft: &Draft, id: u128) -> Item {
-    let grams = product_grams(draft, Material::Steel, finish_seed(Id::for_test(id))).unwrap();
+    let grams = product_grams(
+        draft,
+        Material::Steel,
+        finish_seed(Id::for_test(id)),
+        CreatureKind::Human,
+    )
+    .unwrap();
     let ranks = (WorkHistory::default(), Quality::Common, Quality::Common);
     let grams = blank_grams(Blank::Sheet, grams);
     shaped(draft, Material::Steel, grams, ranks, Id::for_test(id), None)

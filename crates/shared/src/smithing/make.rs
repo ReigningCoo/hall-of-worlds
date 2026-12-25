@@ -5,7 +5,7 @@
 //! leaving its weak bonus, a pattern-welded ingot's pattern carried through
 //! (PR 7).
 
-use super::{Blank, Step, request_for, used_tools, waste_percent};
+use super::{Blank, Step, finishing_draft, waste_percent};
 use crate::craft::{
     Draft, FinishRefused, MaterialUse, Quench, WorkForm, WorkHistory, finish, new_work_piece,
 };
@@ -18,9 +18,15 @@ use crate::rng::Seed;
 
 /// What `draft` would weigh made of `metal` at its usual make, rolled from
 /// `seed` (`craft::finish_seed` of the work piece to be) with every option
-/// it asks, a counted part's whole batch (`part::batch`); `None` for a draft
-/// its metal can't keep to.
-pub fn product_grams(draft: &Draft, metal: Material, seed: Seed) -> Option<u32> {
+/// it asks, a counted part's whole batch (`part::batch`), for `wearer` when it
+/// is worn and its size isn't asked; `None` for a draft its metal can't keep
+/// to.
+pub fn product_grams(
+    draft: &Draft,
+    metal: Material,
+    seed: Seed,
+    wearer: CreatureKind,
+) -> Option<u32> {
     let mut request = draft.request;
     if fields(draft.kind).contains(&Field::Material) {
         request.material = Some(metal);
@@ -32,14 +38,7 @@ pub fn product_grams(draft: &Draft, metal: Material, seed: Seed) -> Option<u32> 
         ..ItemOrder::plain(draft.kind, Quality::Common)
     };
     let mut ids = stand_ins();
-    let item = try_make_item(
-        &order,
-        CreatureKind::Human,
-        Id::stand_in(0),
-        seed,
-        None,
-        &mut ids,
-    );
+    let item = try_make_item(&order, wearer, Id::stand_in(0), seed, None, &mut ids);
     Some(item.ok()?.own_weight() * crate::part::batch(draft.kind))
 }
 
@@ -112,10 +111,7 @@ pub fn completed(
     new_id: &mut impl FnMut() -> Id,
 ) -> Result<Item, FinishRefused> {
     let work = piece.work().ok_or(FinishRefused::NotWorkPiece)?;
-    let mut draft = *draft;
-    draft.request.construction = work.construction.or(draft.request.construction);
-    let request = request_for(&draft, &used_tools(&work.history, steps));
-    let draft = Draft { request, ..draft };
+    let draft = finishing_draft(piece, draft, steps).ok_or(FinishRefused::NotWorkPiece)?;
     let mut item = finish(piece, &draft, quality, wearer, id, made_at, new_id)?;
     if let Some(liquid) = quench {
         liquid.apply(&mut item);

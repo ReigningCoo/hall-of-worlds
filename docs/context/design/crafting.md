@@ -41,7 +41,7 @@ In-between materials are **stock**: ingots, leather, cloth, thread, wood, raw fi
 
 A run takes the finished item's weight plus the craft's waste. Some waste comes back: kindling, offcuts of cloth, broken glass.
 
-A thing made in stages is a **work piece** in between: a blank, or unfired Greenware. It keeps the whole history of its steps, tools and materials, so the finished quality counts every step since the first.
+A thing made in stages is a **work piece** in between: a blank, or unfired Greenware. It keeps the whole history of its steps, tools and materials, so the finished quality counts every step since the first. A piece is finished only into something it holds the metal for.
 
 ## Drafts and options
 
@@ -109,7 +109,7 @@ Darkvision sees 2 cells a step plus one for each quality above Poor, at most 24,
 
 ### Doses
 
-- A herb gives its change × its potency, at most the square root of Alchemy% + 1 steps an effect. Doses of a stat add up, opposites cancelling, to at most four times that.
+- A herb gives its change × its potency, at most the square root of Alchemy% + 1 steps an effect. Doses of a stat add up, opposites cancelling, to at most four times that. No later step takes a stat past that cap, nor does a stored mixture count for more than its user's own cap (owner).
 - **Herbalism** cuts unwanted effects: the wanted way is that of the strongest dose, and the cube root of Herbalism% steps come off the others.
 - A mix may have 4 herb kinds plus the cube root of Alchemy%. Each kind over that halves the chance.
 - Everything stays at full strength between steps. Only the end product is diluted, once, over its 100 ml bottles, so more water makes more, weaker bottles.
@@ -176,7 +176,7 @@ Six tools: Cards (Carding), Spindle (Spinning), Band Loom (Weaving), Vat (Dyeing
 
 **Colour.** Stripes, checks and tartan come from thread of two colours. Fibre, thread, cloth or the finished garment can be dyed in a heated Vat, a ml of dye for 2 g. An unfixed dye costs a quality step.
 
-**Garments** take their cloth's weave, pattern and colours. 15% of the cloth comes back as offcuts. Padded armour is Tailoring's, quilted in 18 to 30 layers by Sewing.
+**Garments** take their cloth's weave, pattern and colours. 15% of the cloth comes back as offcuts, as good as the poorest piece cut. At most four pieces go into one garment. Padded armour is Tailoring's, quilted in 18 to 30 layers by Sewing.
 
 **Dividing line** (owner): cloth, felt, fur linings and padding are Tailoring's; leather garments, leather armour and brigandines are Leatherwork's.
 
@@ -197,7 +197,7 @@ Each metal asks a Smithing percent, and working below it halves the chance: tin 
 - Steel, mithril and adamantine harden by **quenching**. Copper, its alloys, gold and silver harden by **cold work**, a quality step better, but crack after three cold working steps with no hot one between. Iron does neither.
 - **The quench:** brine is worth two quality steps; water, oil or a potion one. It fails 33% of the time in brine, 25% in water and 15% in oil or a potion, falling to none at full Precision. A failed quench only leaves the blank a step poorer, to be finished again (owner). The hilt goes on after the quench, as history has it (owner).
 - **Alloys** are cast by a Found step: bronze from copper with 5 to 25% tin, brass from copper with 10 to 40% zinc, steel from iron with a piece of kindling a kilogram.
-- **Pattern welding** folds two ingots into one named for the stronger. Its strength is the two by weight plus a little a fold, up to 20 folds, and a weapon made from it hits with that strength. Copper alloys weld weaker, but are worth more for their looks. The pattern belongs to the metal, not to a decoration (owner).
+- **Pattern welding** folds two ingots into one named for the stronger. Its strength is the two by weight plus a little a fold, up to 20 folds, and a weapon made from it hits with that strength. Copper alloys weld weaker, but are worth more for their looks. The pattern belongs to the metal, not to a decoration (owner). At least a quarter must be the stronger metal (first guess), what is made of it is priced by both metals, and no craft takes it as one pure metal.
 
 ### Shaping, then finishing
 
@@ -263,7 +263,7 @@ It makes drinking vessels, jugs, bowls, mortars, and the Cupel and smith's Cruci
 Known gaps in what is built, not settled in detail:
 
 - Woodwork: taps' brass spigots, and shields' facings of hide or leather.
-- Smithing: nothing makes pewter or its vessels; plain tools keep no metal of their own; a pattern-welded weapon has a plain one's name and value, and hafting drops a head's pattern; brigandines' plates are hardened leather until there is a metal plate part.
+- Smithing: nothing makes pewter or its vessels; plain tools keep no metal of their own; a pattern-welded weapon has a plain one's name; brigandines' plates are hardened leather until there is a metal plate part.
 - Tailoring: nothing wholly of fur; cloth stored in a Tailor's Table can't be used from there; near a bench only a campfire heats the Vat, and a lit hearth is to as well (owner).
 - Alchemy: dye formulas can't be written in the Codex.
 

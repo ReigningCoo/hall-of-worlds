@@ -142,6 +142,19 @@ fn every_weapon_head_is_hafted_into_its_own_weapon() {
 }
 
 #[test]
+fn a_heads_pattern_goes_with_it_onto_its_haft() {
+    let mut axe = design(ItemKind::WeaponHead, PartDesign::Weapon(HeadOf::Axe));
+    axe.pattern = Some(crate::smithing::Pattern {
+        with: Material::Iron,
+        with_percent: 50,
+        folds: 5,
+    });
+    let becomes = part_form(&axe).and_then(PartForm::fitted).unwrap().becomes;
+    let made = run(plain(becomes), std::slice::from_ref(&axe)).unwrap();
+    assert_eq!(made.pattern, axe.pattern);
+}
+
+#[test]
 fn a_head_of_another_kind_is_refused() {
     let axe = design(ItemKind::WeaponHead, PartDesign::Weapon(HeadOf::Axe));
     let becomes = part_form(&axe).and_then(PartForm::fitted).unwrap().becomes;

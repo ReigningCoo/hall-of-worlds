@@ -112,7 +112,7 @@ How good the result is depends on what went in, each tool's quality and your ski
 
 ### Garments
 
-A design cuts its cloth with the Shears and sews it with the Needle and a little thread. Some of the cloth comes back as offcuts, a smaller piece of the same cloth. What you make takes the cloth's weave, pattern and colours: a tartan wool cloth makes a tartan kilt.
+A design cuts its cloth with the Shears and sews it with the Needle and a little thread. Some of the cloth comes back as offcuts, a smaller piece of the same cloth, as good as the poorest piece you cut. You can use up to four pieces of cloth. What you make takes the cloth's weave, pattern and colours: a tartan wool cloth makes a tartan kilt.
 
 | Kind | Made from |
 | ---- | --------- |

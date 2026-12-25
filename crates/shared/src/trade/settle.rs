@@ -1,7 +1,9 @@
 //! Settling a shop trade: what is due in copper, and what the player offers
 //! to pay instead. More than is due is a tip; less is haggling, allowed up
 //! to 5% short at full Trading skill and less with less skill, a fixed rule
-//! with no dice so the client can say beforehand (owner).
+//! with no dice so the client can say beforehand (owner). A haggle never goes
+//! past the best rates anyone gets (`Rates::BEST`), so never past the items'
+//! own value (owner).
 
 use serde::{Deserialize, Serialize};
 
@@ -48,8 +50,14 @@ pub enum Payment {
 }
 
 /// What is paid (copper, negative when the shop pays) and how, when the
-/// player offers to pay `paying` (none: what is due).
-pub fn judge(due: i64, paying: Option<i64>, trading: u32) -> Result<(i64, Payment), Refusal> {
+/// player offers to pay `paying` (none: what is due). `least` is what would
+/// be due at the best rates (`Rates::BEST`), which no haggle goes below.
+pub fn judge(
+    due: i64,
+    least: i64,
+    paying: Option<i64>,
+    trading: u32,
+) -> Result<(i64, Payment), Refusal> {
     let Some(paying) = paying else {
         return Ok((due, Payment::Exact));
     };
@@ -62,7 +70,7 @@ pub fn judge(due: i64, paying: Option<i64>, trading: u32) -> Result<(i64, Paymen
         }
         std::cmp::Ordering::Less => {
             let copper = (due - paying).unsigned_abs();
-            if copper > haggle_room(due, trading) {
+            if copper > haggle_room(due, trading) || paying < least {
                 return Err(Refusal::TooShort);
             }
             Payment::Haggled { copper }

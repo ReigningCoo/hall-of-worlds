@@ -98,10 +98,11 @@ pub fn pour(from: &Item, into: &Item, tap: bool) -> Result<Poured, PourRefused> 
                 return Err(PourRefused::TooWatery);
             }
             Some(Mixed::JuiceIntoWater(cordial)) => made = cordial,
-            // Vinegar added to a drink speeds its turning (drinks decision 13).
+            // Vinegar added to a drink speeds its turning (drinks decision 13),
+            // and enough of it makes the drink poorer, then vinegar.
             None => match (&liquid, held) {
                 (Liquid::Vinegar(_), Liquid::Drink(drink)) => {
-                    made = Liquid::Drink(Box::new((**drink).clone().with_vinegar(target.ml, ml)));
+                    made = (**drink).clone().with_vinegar(target.ml, ml);
                 }
                 // Dyes blend their colours by the millilitre (owner, 2026-12-01).
                 (Liquid::Dye(poured), Liquid::Dye(there)) => {

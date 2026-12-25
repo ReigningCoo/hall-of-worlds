@@ -1,4 +1,5 @@
 //! Working a process out (Alchemy plan): every step in order at full amount,
+//! each stat held to the brewer's `stat_cap` after every Retort and Filter,
 //! dilution only at the end, the chance, and the least quality. The same on
 //! both sides: the client's preview and the server's result.
 
@@ -15,6 +16,7 @@ use super::{
     AlchemySkills, Apparatus, Contribution, Form, Mix, Process, Refused, Step, chance,
     least_quality, skill_steps,
 };
+use crate::brewing::stat_cap;
 use crate::item::Quality;
 use crate::potion::Contents;
 
@@ -108,6 +110,9 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
         form: source.map(|stored| stored.form),
         ..Batch::default()
     };
+    // No stat ever passes what a grinding could give it (owner).
+    let cap = stat_cap(skills.brew);
+    batch.mix.hold_to(cap);
     let mut extra_kinds = 0;
     let mut contributions = Vec::new();
     let mut practised = Vec::new();
@@ -136,6 +141,7 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
             }
             Step::Retort { liquids, solid } => {
                 retort(&mut batch, liquids, *solid)?;
+                batch.mix.hold_to(cap);
                 if batch.form.is_some() || batch.dye.is_some() {
                     practised.push(Apparatus::Retort);
                 }
@@ -150,6 +156,7 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
             }
             Step::Filter { powder } => {
                 filter(&mut batch, powder.as_ref())?;
+                batch.mix.hold_to(cap);
                 practised.push(Apparatus::Filter);
             }
             Step::Pelican => {
@@ -158,6 +165,7 @@ pub fn plan(process: &Process, skills: AlchemySkills) -> Result<Planned, Refused
             }
         }
     }
+    batch.mix.hold_to(cap);
     let product = batch.finished();
     let steps = process.steps.len() as u32;
     let chance = chance(skills.alchemy_percent(), steps, extra_kinds);

@@ -3,8 +3,7 @@
 use super::tests::knowing;
 use super::*;
 use crate::bonus::{Bonus, Stat as BonusStat};
-use crate::brewing::Ingredient;
-use crate::brewing::drunk;
+use crate::brewing::{BrewSkills, Ingredient, drunk};
 use crate::dungeon::{MOST_DARKVISION, darkvision_reach};
 use crate::herb::{HerbKnowledge, Stat};
 use crate::id::Id;
@@ -12,6 +11,17 @@ use crate::item::{ItemKind, Quality};
 use crate::potion::{Contents, Dose, Liquid, Water};
 use crate::sheet::Row;
 use crate::vegetable::{VegetableTag, Vegetables, new_item};
+
+/// Skilled enough (a quarter) for 24 steps of a stat.
+fn brewer() -> AlchemySkills {
+    AlchemySkills {
+        brew: BrewSkills {
+            alchemy: 2500,
+            herbalism: 0,
+        },
+        ..AlchemySkills::default()
+    }
+}
 
 fn dose(stat: Stat, step: i16) -> Dose {
     Dose { stat, step }
@@ -36,7 +46,7 @@ fn retorted(doses: &[(Stat, i16)], solid: Option<Solid>) -> Result<Planned, Refu
         }],
         at_bench: false,
     };
-    plan(&process, AlchemySkills::default())
+    plan(&process, brewer())
 }
 
 fn carrot() -> Solid {
@@ -115,7 +125,7 @@ fn a_solid_alone_needs_something_before_it() {
         }],
         at_bench: false,
     };
-    let planned = plan(&paste, AlchemySkills::default()).unwrap();
+    let planned = plan(&paste, brewer()).unwrap();
     assert_eq!(
         planned.product,
         Product::Mixture {

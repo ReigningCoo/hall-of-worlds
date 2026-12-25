@@ -5,9 +5,9 @@ The rules every trade goes by (trading plan PR 3, `docs/context/design/items.md`
 ## Files
 
 - `crates/shared/src/trade.rs`: the module list and re-exports; `REACH_CELLS` (5), `REACH` (units), `shop_in_reach(at, door)`. Tests in `trade/tests.rs`.
-- `trade/rates.rs`: `Rates { buys, sells }` (percent of value), `Rates::for_shop(standing, trading)`, `BUYS_AT` 50, `SELLS_AT` 150, `MOST_STANDING` and `MOST_SKILL` (25 each), `standing_percent`, `skill_percent`.
-- `trade/price.rs`: `shop_pays(value, rates, normally_sold)`, `shop_asks(value, rates)`, `NOT_SOLD_PERCENT` (50), `normally_sold(shop kind, item kind)` (`shop::sells`).
-- `trade/settle.rs`: `due(asks, pays)`, `haggle_room(due, trading)`, `judge(due, paying, trading)`, `Payment` (`Exact`, `Tip { copper, generous }`, `Haggled { copper }`), `HAGGLE_PERCENT`, `TIP_PERCENT`, `TRADE_PRACTICE`.
+- `trade/rates.rs`: `Rates { buys, sells }` (percent of value), `Rates::for_shop(standing, trading)`, `BUYS_AT` 50, `SELLS_AT` 150, `MOST_STANDING` and `MOST_SKILL` (25 each), `standing_percent`, `skill_percent`, `KEEPS_PERCENT` (5), `Rates::BEST` (95 and 105).
+- `trade/price.rs`: `shop_pays(value, rates, normally_sold)`, `shop_pays_for(item, rates, shop kind)`, `shop_asks(value, rates)`, `NOT_SOLD_PERCENT` (50), `normally_sold(shop kind, item kind)` (`shop::sells`).
+- `trade/settle.rs`: `due(asks, pays)`, `haggle_room(due, trading)`, `judge(due, least, paying, trading)`, `Payment` (`Exact`, `Tip { copper, generous }`, `Haggled { copper }`), `HAGGLE_PERCENT`, `TIP_PERCENT`, `TRADE_PRACTICE`.
 - `trade/share.rs` (owner, 2026-12-17): `Share { item, count }` (one item by its own id, even from inside a stack, never what is above it; or `count` of a counted stack; `one`, `whole`), `Inventory::member` (`find`, also inside stacks), `share_of` (as it would be handed over), `take_share`, `lift_share` (made a thing of its own where its stack lies), `follow_shares(shares, before, after)`. Tests in `trade/share_tests.rs`.
 - `trade/follow.rs`: `ShopTrade::follow` and `Side::follow` (unlocking when changed), after what is carried changed.
 - `trade/unchanged.rs`: `unchanged(then, now)`: whether something offered is still as it was shown: the same things, as many, holding the same (where in a bag doesn't matter); clocks, a lantern burning and wear under a whole percent aren't changes. Tests in `unchanged_tests.rs`.
@@ -21,10 +21,10 @@ The rules every trade goes by (trading plan PR 3, `docs/context/design/items.md`
 
 ## Public API
 
-- `Rates::for_shop(Standing, trading %)`: 50% and 150% moved towards 100% by standing (Stranger 0 to Champion 25, evenly) and Trading (25 at 100%), added.
-- `shop_pays`, `shop_asks`: fine units (`shared::value`) from a stack's `value::total`; not normally sold pays half again less, after everything; resold at the normal price.
+- `Rates::for_shop(Standing, trading %)`: 50% and 150% moved towards 100% by standing (Stranger 0 to Champion 25, evenly) and Trading (25 at 100%), added, never past `Rates::BEST`: a shop keeps at least 5% each way (owner).
+- `shop_pays`, `shop_asks`: fine units (`shared::value`) from a stack's `value::total`; not normally sold pays half again less, after everything. `shop_pays_for` is what a trade pays by: a stack or a container, each thing in it by its own kind, never the bag's; resold at the normal price.
 - `due(asks, pays)`: copper the player pays (negative: is paid), rounded up when paying and **down** when paid.
-- `judge(due, paying, trading)`: what is paid and how: more than due a tip (`generous` past 5% of due), less a haggle allowed up to `haggle_room` (5% of due at 100% Trading, in step with the skill), else `Refusal::TooShort`.
+- `judge(due, least, paying, trading)`: what is paid and how: more than due a tip (`generous` past 5% of due), less a haggle allowed up to `haggle_room` (5% of due at 100% Trading, in step with the skill) and never below `least`, what would be due at `Rates::BEST` (so never past the items' own value, owner), else `Refusal::TooShort`.
 - `ShopTrade::totals(stock, carried, rates, shop kind)`: worked out on a copy, refusing what has gone or isn't for sale (coins, quest items, anything holding either); something sold inside something sold is refused.
 - `ShopTrade::buy(item, at, stock)`: into the Buying box (8 wide, `buying_rows` = 4 or down to its lowest thing): at a free place within the rows it has, or moved there if in it already; a place taken or outside while there is room elsewhere is `NoRoom`; with no place, or when it fits nowhere in the box as it is, the first free place below, growing it (turned a quarter if too wide). `AlreadyIn` if being sold, `NotStocked` if not the shop's.
 - `complete(trade, stock, carried, (rates, kind), trading, limits, made_at, new_id)`: all or nothing, on copies: sold things into the stock, coins paid highest first with change, the shop's coins, then what is bought wherever it fits (`Inventory::give`), in the order bought, the rest in `Completed::received` for the receive box; pets bought (`ItemKind::Pet`) are never carried but listed in `Completed::pets` for the server to make companions (companions plan PR 7).

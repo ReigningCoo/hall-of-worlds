@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{Offer, Rates, Share, due, normally_sold, shop_asks, shop_pays};
+use super::{Offer, Rates, Share, due, shop_asks, shop_pays_for};
 use crate::id::Id;
 use crate::item::{Inventory, Item};
 use crate::site::BuildingKind;
@@ -137,8 +137,7 @@ impl ShopTrade {
             if !for_sale(&item) {
                 return Err(Refusal::NotForSale);
             }
-            let sold = normally_sold(shop, item.kind);
-            pays += shop_pays(total(&item), rates, sold);
+            pays += shop_pays_for(&item, rates, shop);
             let taken = trial.take_share(share, &mut || Id::NOBODY);
             taken.ok_or(Refusal::NotForSale)?;
         }

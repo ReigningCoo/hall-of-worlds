@@ -51,3 +51,11 @@ Going into a site makes each level it needs once, shared by everything that look
 - **The server's secret is its own file** (`gate-secret.ron`). Lost, a new one is made; damaged, the server won't start, since a new one would quietly change every planet's dark gate and, later, the key beyond the Hall. The relightings (`gates.ron`) matter less, so a damaged file is put aside and started again.
 - **A planet with fewer than 8 gates found** (all of 360 tried had 8) may have none dark at times: the dark one is then a gate it lacks, whose Hall side stays dark. Finding out from the Hall would mean making every planet in sight.
 - **Relighting and moving the gates' clock need a permission only Owners and Admins have**, as they change every player's world. Has Won doesn't.
+
+## 2026-12-25: What stock and half-made things are worth
+
+Ingots, cloth, leather, planks and the rest of stock are valued with the few minutes of labour their own rows give, and a work piece with half an item's, as was meant: a Common kilogram of iron is 19 copper. Shops restock them a little sooner by the same figures.
+
+## 2026-12-25: A ready jewellery blank is worked again only by a new tool
+
+A blank worked further without finishing it takes only tools it hasn't had, each once, so a piece made in several goes is no better than one made in one. Finishing it may use any of them again. Blanks cast together each keep only their own row's work.

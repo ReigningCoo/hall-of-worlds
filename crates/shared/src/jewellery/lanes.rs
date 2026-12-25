@@ -44,7 +44,29 @@ pub(super) fn check(
             None => JewelRefused::Top,
         })?,
     };
+    if !finishing {
+        reworked(work.top, &rows.top)?;
+        reworked(work.bottom, &rows.bottom)?;
+    }
     Ok((top, bottom, metal))
+}
+
+/// Refuses working a ready blank further, without finishing it, with a tool
+/// that has worked it already: each adds to its quality once.
+fn reworked(item: Option<&Item>, tools: &[Tool]) -> Result<(), JewelRefused> {
+    let Some(work) = item.and_then(Item::work) else {
+        return Ok(());
+    };
+    let had = |tool: Tool| {
+        let mut before = work.history.roots.iter();
+        before.any(|&(kind, _)| tool.item() == Some(kind))
+    };
+    let again =
+        (tools.iter().enumerate()).find(|&(at, &tool)| had(tool) || tools[..at].contains(&tool));
+    match again {
+        Some((_, &tool)) => Err(JewelRefused::Reworked(tool)),
+        None => Ok(()),
+    }
 }
 
 /// What a row does with `item` for `blank` (none for a cord) under `tools`:
@@ -73,6 +95,9 @@ fn lane(
     if let Some(ingot) = item.stock().filter(|form| form.stock == Stock::Ingot) {
         if !jewellery_metals().any(|metal| metal == ingot.material) {
             return None;
+        }
+        if ingot.plain_ingot().is_none() {
+            return Some(Err(JewelRefused::Patterned));
         }
         if tools.first() != Some(&Tool::Crucible) {
             return Some(Err(JewelRefused::CrucibleFirst));

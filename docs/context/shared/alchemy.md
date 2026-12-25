@@ -7,7 +7,7 @@ The Alchemy rules (Alchemy plan PR 2, `docs/context/design/crafting.md`): a proc
 - `crates/shared/src/alchemy.rs`: the module list and re-exports. Tests in `alchemy/tests.rs`.
 - `alchemy/apparatus.rs`: `Apparatus` (Mortar, Retort, Alembic, Cupel, Filter, Pelican; `ALL`, `name`, `sub_skill`, `index`) and the sub-skills' paths (`GRINDING` ... `CIRCULATING`).
 - `alchemy/skills.rs`: `AlchemySkills { brew, sub }` (`of`, `alchemy_percent`, `sub_root`).
-- `alchemy/mix.rs`: `Mix` (each stat in hundredths: `of`, `is_empty`, `scale`, `boost_row`, `boost_way`, `lean`, `transform`, `remove_strongest`, `diluted`), `boosted`, `HUNDREDTHS`.
+- `alchemy/mix.rs`: `Mix` (each stat in hundredths: `of`, `hold_to`, `is_empty`, `scale`, `boost_row`, `boost_way`, `lean`, `transform`, `remove_strongest`, `diluted`), `boosted`, `HUNDREDTHS`.
 - `alchemy/batch.rs`: `Batch` (crate-private: what a process holds between steps: mix, form, 100 ml units, alcohol in ml, Salt Water units, salt made, whether distilled, Pelicans gone through) and `finished` (the product), `ALCOHOL_A_BOTTLE`.
 - `alchemy/process.rs`: `Process { source, steps }`, `Step`, `Solvent`, `Stored`, `Form`, `Refused`, `RETORT_UNITS`.
 - `alchemy/mortar.rs`: the Mortar step, `Contribution`, `TINCTURE_PERCENT`.
@@ -19,7 +19,7 @@ The Alchemy rules (Alchemy plan PR 2, `docs/context/design/crafting.md`): a proc
 - `alchemy/cupel.rs`: the Cupel and Filter steps, `POWDER_PERCENT`. Tests in `alchemy/cupel_tests.rs`.
 - `alchemy/dye.rs` (tailoring plan PR 2): `DyeBatch` (crate-private: a Grind's colours, whether any wants a mordant, whether Alum went in), `BOTTLES_A_DYESTUFF`, `ALUM_A_STONE`, `DYE_PURITY`. Tests in `alchemy/dye_tests.rs`.
 - `alchemy/pelican.rs`: the Pelican step, `CIRCULATION_PERCENT`, `circulated_quality`, `worked_quality`. Tests in `alchemy/pelican_tests.rs`.
-- `alchemy/plan.rs`: `plan`, `Planned`, `Product`.
+- `alchemy/plan.rs`: `plan`, `Planned`, `Product`. Every stat is held to `brewing::stat_cap` when a stored source is read, after each Retort and Filter, and at the end (owner).
 - `alchemy/quality.rs`: `skill_steps`, `least_quality`. `CERTAIN`, `square_root_up`, `steps_allowed`, `chance`, `succeeds`, `moved`, `luck_steps`, `LUCKY_ONCE` and `LUCKY_TWICE` are every craft's sums (`shared::craft`, moved unchanged), re-exported here.
 - `alchemy/outcome.rs`: `outcome`, `Outcome`. Dirty Water's tests are in `alchemy/dirty_tests.rs`.
 - `alchemy/learn.rs`: `preview`, `Seen`, `lesson`, `Lesson` (`learn`), `Known`, `Contribution::is_known`.

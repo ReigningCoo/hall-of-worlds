@@ -164,7 +164,7 @@ Each yeast keeps its own clock, even in a stack (owner). It is fed with a sack o
 - **Quality** is the yeasts' average, a step less for cordial or whole fruit, and another for a pine cask.
 - **Ageing sealed** in oak raises it: 1 step for ale, cider and perry, 2 for fruit wine, 3 for wine. Pine spoils it, and other woods do little or nothing. A cask toasted in Woodwork ages faster.
 - **In glass**, a sealed bottle ages at half oak's pace, to one step less than oak. Bottles age anywhere (owner). Nothing in an open tankard ages or turns: it keeps no clock.
-- **Vinegar:** an opened cask's drink turns in 6 game days plus a quarter of its strength squared: 12 at 5%, 42 at 12%, never from 20%. Only a cask's drink turns: one poured into a jug keeps, which is accepted for now (owner).
+- **Vinegar:** an opened cask's drink turns in 6 game days plus a quarter of its strength squared: 12 at 5%, 42 at 12%, never from 20%. Only a cask's drink turns: one poured into a jug keeps, which is accepted for now (owner). Vinegar poured into a drink changes nothing up to a tenth of the mix. Past that the drink loses a quality step, and another for each further quarter; from half, or below Poor, it is all vinegar (owner).
 - Opened juice doesn't spoil: after 2 game days it ferments wild into a Poor drink (owner).
 
 The owner set the division by 68, the vinegar rule's shape and roughly these times. The other numbers are first guesses.

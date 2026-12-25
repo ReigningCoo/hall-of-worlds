@@ -250,6 +250,38 @@ fn offcuts_come_back_as_a_smaller_piece_of_the_same_cloth() {
 }
 
 #[test]
+fn offcuts_are_as_good_as_the_poorest_piece_cut() {
+    let tunic = draft(ItemKind::Tunic);
+    let quality = |quality| Item {
+        quality: Some(quality),
+        ..cloth(Material::Wool, 5_000, Textile::default())
+    };
+    let (fine, poor) = (quality(Quality::Epic), quality(Quality::Poor));
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let pieces = [&fine, &poor];
+    let making = making(&tunic, &row, &pieces, Some(&thread));
+    let (_, used) = made(&making);
+    let left = offcuts(&making, &used, Id::for_test(60)).unwrap();
+    assert_eq!(left.quality, Some(Quality::Poor));
+}
+
+#[test]
+fn a_making_takes_four_pieces_of_cloth_at_most() {
+    let tunic = draft(ItemKind::Tunic);
+    let wool = cloth(Material::Wool, 5_000, Textile::default());
+    let thread = thread();
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let check = |count: usize| {
+        let pieces = vec![&wool; count];
+        let making = making(&tunic, &row, &pieces, Some(&thread));
+        making.check().map(|_| ())
+    };
+    assert_eq!(check(MOST_CLOTH), Ok(()));
+    assert_eq!(check(MOST_CLOTH + 1), Err(MakeRefused::TooManyPieces));
+}
+
+#[test]
 fn every_product_finishes_from_a_plain_design() {
     for product in Product::all() {
         let fabric = match product.kind {
