@@ -35,6 +35,11 @@ impl Awaited {
         }
     }
 
+    /// Whether a trade with `with` was asked for and isn't answered yet.
+    pub(super) fn is_asked(&self, with: Id) -> bool {
+        self.asked == Some(with)
+    }
+
     /// Whether a trade with `with` was called off, and hasn't opened since.
     pub(super) fn is_called_off(&self, with: Id) -> bool {
         self.called_off == Some(with)

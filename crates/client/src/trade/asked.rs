@@ -1,6 +1,6 @@
 //! Being asked to trade by another player (their asker's request reaching a
 //! character set to Ask): a requester saying who, with Allow and Deny. Allow
-//! opens the trade window on them (the server's `TradeStock` does); Deny, or
+//! opens the trade window on them (the server's `Between` does); Deny, or
 //! a press outside, tells them no. It goes by itself if they give up or go.
 
 use bevy::prelude::*;

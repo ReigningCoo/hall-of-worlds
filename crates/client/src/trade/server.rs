@@ -1,7 +1,8 @@
 //! What the server says of trades: who keeps each shop, a shop's stock (which
-//! opens the window on it, as a click on its door asks), the trade opened, as
-//! it stands after each change, refused, or ended; trades with characters,
-//! the receive box and the setting are `between`'s. The trade is kept in
+//! opens the window on it when it was asked for, as at its door), the trade
+//! opened, as it stands after each change, refused, or ended; trades with
+//! characters (whose opening opens the window too), the receive box and the
+//! setting are `between`'s. The trade is kept in
 //! `common::Trading`, its sums worked out as the server works them.
 
 use bevy::prelude::*;
@@ -58,14 +59,20 @@ pub(super) fn read_server(
             }
             // The window was closed before this came.
             ServerMessage::TradeStock { with, .. } if window.awaited.is_called_off(*with) => {}
+            // Not asked for: the last word of a trade just completed, which
+            // opens nothing, or the things of someone opening a trade with
+            // the player, kept for the `Between` that follows and opens it.
+            ServerMessage::TradeStock { with, items }
+                if window.document.is_none() && !window.awaited.is_asked(*with) =>
+            {
+                window.stock.clone_from(items);
+            }
             ServerMessage::TradeStock { with, items } => {
                 heard_stock(&mut window, &trading, *with, items);
                 if window.document.is_none() {
                     // A shop's door was clicked: the window opens on it, with
                     // the inventory to drag into.
-                    open_window(&mut window, &mut commands);
-                    window.just_opened = false;
-                    inventory.write(OpenCharacter);
+                    open_on_trade(&mut window, &mut inventory, &mut commands);
                 }
                 follow(&mut window, &mut trading, &carried);
             }
@@ -92,6 +99,10 @@ pub(super) fn read_server(
                     notify.write(Notify(RECEIVED.to_owned()));
                 }
                 if hear_between(news, &mut window, &mut trading, &mut setting) {
+                    if matches!(news, TradeNews::Between(_)) && window.document.is_none() {
+                        // The other side opened it.
+                        open_on_trade(&mut window, &mut inventory, &mut commands);
+                    }
                     follow(&mut window, &mut trading, &carried);
                     continue;
                 }
@@ -110,6 +121,18 @@ pub(super) fn read_server(
             _ => {}
         }
     }
+}
+
+/// Opens the window on a trade already chosen, not the nearest shop, with the
+/// inventory to drag into.
+fn open_on_trade(
+    window: &mut TradeWindow,
+    inventory: &mut MessageWriter<OpenCharacter>,
+    commands: &mut Commands,
+) {
+    open_window(window, commands);
+    window.just_opened = false;
+    inventory.write(OpenCharacter);
 }
 
 /// One piece of a trade's news.
