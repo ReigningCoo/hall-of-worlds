@@ -6,16 +6,18 @@
 //! queue first, so what was just saved is what is read back: reconnecting saves
 //! the old connection's character and loads it straight away.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use bevy::prelude::*;
+use shared::world::WorldId;
 
 use crate::accounts::AccountId;
 use crate::saves::{FileBackend, LoadError, Save, SaveBackend, SaveKey};
+use crate::storage::SiteId;
 
 /// How long stopping waits for saves to be written. Under the 10 seconds Docker
 /// gives a stopping container before killing it.
@@ -178,6 +180,31 @@ impl SaveQueue {
             }
         }
         Ok(found)
+    }
+
+    /// Every copy of a quest's dungeon saved in `world`
+    /// (`SaveBackend::quest_copies`), as `read` would find them.
+    pub fn quest_copies(&self, world: WorldId) -> Result<Vec<SiteId>, String> {
+        let shared = &self.0.shared;
+        // Taken first: one written while the backend looks is then in both,
+        // never in neither.
+        let waiting = shared.lock().pending.clone();
+        let mut found: BTreeSet<SiteId> = shared.backend.quest_copies(world)?.into_iter().collect();
+        if waiting.contains_key(&SaveKey::Sites(world)) {
+            found.clear();
+        }
+        for (key, pending) in &waiting {
+            let SaveKey::Site(of, site @ SiteId::Quest { .. }) = key else {
+                continue;
+            };
+            if *of == world {
+                match pending.change {
+                    Change::Save(_) => found.insert(*site),
+                    Change::Remove => found.remove(site),
+                };
+            }
+        }
+        Ok(found.into_iter().collect())
     }
 
     #[cfg_attr(not(feature = "listen"), allow(dead_code))]

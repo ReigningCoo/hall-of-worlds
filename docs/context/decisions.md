@@ -95,3 +95,14 @@ A blank worked further without finishing it takes only tools it hasn't had, each
 - Footwear's and clothes' Speed, light and Darkvision fade as they wear, like their other good bonuses. What they ask of their wearer still doesn't change those three.
 - Taking less harm is a good bonus, so it shrinks on someone who doesn't meet what the item asks.
 - Yeast in a chest or wardrobe weakens by real time, as on the ground. Yeast already lying in one starts from when it is next looked at.
+
+## 2026-12-25: Quests and their words (Claude's choices, for the owner to check)
+
+- **A boss's step names it**: "Slay the orc Skarnak the Grey", not the creatures round it.
+- **The wilds round a town are "just outside town"**, not "in town".
+- **Whoever a quest brought home stays home** in the chain's later stories, pets too. Someone told of as dead or gone for good is never the one to walk home later: that is another relative.
+- **Each of a town's hidden ways down has a map chunk of its own.** Two share one only if there is no other land for it.
+- **The cook hands over the eggs, water and scroll once.** Taking the quest again teaches the recipe without another scroll.
+- **A hireling is hired from the day's board they were seen on.** Once the day has changed they have gone.
+- **Quest items can't be put in chests or other furniture.**
+- **In The Way Inn the Quest Log is that of the world the character came from**, and quests can be given up from there.

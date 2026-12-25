@@ -206,8 +206,10 @@ impl Storage {
             .unwrap_or_default())
     }
 
-    /// Deletes a character's save (dev tools), if they have one.
+    /// Deletes a character's save, if they have one, and with it their copies
+    /// of quests' dungeons in every world.
     pub fn remove_character(&self, id: &CharacterId) {
+        self.remove_quest_copies(id);
         if let Some(queue) = &self.queue {
             queue.remove(SaveKey::Character(*id));
         }

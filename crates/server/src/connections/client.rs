@@ -203,6 +203,12 @@ impl Client {
         false
     }
 
+    /// The world the character is in, whose quests are theirs: the one they
+    /// came from while in the inn, which the home world keeps.
+    pub(crate) fn own_world(&self) -> Option<shared::world::WorldId> {
+        self.inn.from.or(self.world)
+    }
+
     /// Saves the character if anything changed (only once welcomed: before
     /// that nothing has been loaded).
     pub(super) fn save(&mut self, world: &mut ServerWorld) {

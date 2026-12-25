@@ -11,7 +11,8 @@ use crate::storage::QuestBook;
 /// waits to be handed in: the world the character is in (or came from) and
 /// every other they have been to.
 pub(crate) fn planets(client: &Client) -> Vec<PlanetQuests> {
-    let here = client.world.map(|world| (world, &client.character.quests));
+    let own = client.own_world();
+    let here = own.map(|world| (world, &client.character.quests));
     let others = (client.other_worlds().iter()).map(|(&world, save)| (world, &save.quests));
     here.into_iter()
         .chain(others)
@@ -19,7 +20,7 @@ pub(crate) fn planets(client: &Client) -> Vec<PlanetQuests> {
         .map(|(world, book)| PlanetQuests {
             world,
             code: book.code,
-            here: Some(world) == client.world,
+            here: Some(world) == own,
             taken: !book.taken.is_empty(),
             ready: any_ready(book),
         })

@@ -232,3 +232,21 @@ fn yeast_weakens_in_a_chest_as_on_the_ground() {
     let form = back.yeast().expect("yeast");
     assert_eq!(form.lying_since, None, "on the player's clock again");
 }
+
+#[test]
+fn a_chest_refuses_what_belongs_to_a_quest() {
+    let mut test = beside_them();
+    let quest = shared::quest::QuestId {
+        town: shared::poi::ChunkPos { x: 1, y: 0 },
+        slot: shared::quest::Slot::Feeder,
+    };
+    let ring = Item {
+        quest: Some(quest),
+        ..Item::new(Id::for_test(1), ItemKind::Ring)
+    };
+    give(&mut test, ring);
+    let (_, refused) = put(&mut test, (6, 10), 1);
+    assert!(refused);
+    assert!(test.client.inventory.find(Id::for_test(1)).is_some());
+    assert!(in_the_chest(&mut test).is_empty());
+}

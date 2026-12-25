@@ -63,6 +63,7 @@ impl ServerWorlds {
         let mut shared = Shared::new(seconds, ticks);
         shared.herbs = Arc::new(herbs);
         shared.dark_gates = GateStore::load(&storage, shared.action_clock.clone())?;
+        crate::quests::clear_left_copies(&storage);
         let world = ServerWorld::open_in(home, storage.clone(), &shared)?;
         let mut worlds = Self::with_home(world);
         worlds.storage = storage;
@@ -177,7 +178,9 @@ impl ServerWorlds {
     pub(crate) fn open(&mut self, seed: WorldSeed) -> Result<WorldId, String> {
         let id = seed.id();
         if !self.open.contains_key(&id) {
-            let world = ServerWorld::open_in(seed, self.storage.for_world(id), &self.shared)?;
+            let storage = self.storage.for_world(id);
+            crate::quests::clear_left_copies(&storage);
+            let world = ServerWorld::open_in(seed, storage, &self.shared)?;
             info!("Opened world {:?}", id.0);
             self.open.insert(id, world);
         }

@@ -686,7 +686,10 @@ beat-heirloom-lost =
 beat-driven-off =
     .a = My family worked { the-place } for as long as anyone can remember, until { creatures-some } came and drove us out { $time-ago }.
     .b = We used to live at { the-place }, { $place-direction }. Then the { $creatures } came, and we left with nothing but what we could carry.
-    .c = I grew up at { the-place }, { $place-distance }. It's the { $creatures } who sleep there now, and my family makes do with a borrowed room here in { $home }.
+    .c = I grew up at { the-place }, { $place-distance }. It's the { $creatures } that { $creature-count ->
+        [one] sleeps
+       *[other] sleep
+    } there now, and my family makes do with a borrowed room here in { $home }.
     .d = Not a morning goes by that I don't think of { the-place }. We had a good living there before the { $creatures } took it from us.
     .e = Our stores, our tools, our beds, all still sitting at { the-place }. The { $creatures } chased us off { $time-ago } and nobody has dared go back since.
 
@@ -848,7 +851,7 @@ beat-study-wanted =
 beat-murdered =
     .a = My { $relative-relation }, { $relative-given }, is dead, and I know who did it. { $rival-name } killed { relative-him }, whatever the rest of { $home } wants to believe.
     .b = I'll not dress it up. { $rival-name } murdered my { $relative-relation }, and { rival-he } still walks past my door every morning as if nothing happened.
-    .c = { POSSESSIVE($relative-given) } gone. My { $relative-relation }, { $relative-nature } as { relative-he } { $relative-gender ->
+    .c = { $relative-given } is gone. My { $relative-relation }, { $relative-nature } as { relative-he } { $relative-gender ->
         [neutral] were
        *[other] was
     }, never hurt a soul, and { $rival-given } cut { relative-him } down all the same.
@@ -874,7 +877,7 @@ beat-creatures-moved-in =
         [one] has
        *[other] have
     } taken the place over since, and I'm no fighter.
-    .c = It was bad enough before. Now { the-place } belongs to the { $creatures }, and they don't share.
+    .c = It was bad enough before. Now { the-place } belongs to the { $creatures }, and there's no sharing it.
     .d = Folk who've passed by say { creatures-some } { $creature-count ->
         [one] has
        *[other] have
@@ -1195,11 +1198,20 @@ beat-memory =
     .e = Folk in { $home } tell me to let it go, but how do you let go of the only thing left of someone you loved?
 
 beat-safety =
-    .a = Better it's done now, before the { $creatures } find their way into { $home } and somebody gets hurt.
+    .a = Better it's done now, before the { $creatures } { $creature-count ->
+        [one] finds its
+       *[other] find their
+    } way into { $home } and somebody gets hurt.
     .b = I'd sooner not wait until there's blood on someone's doorstep.
-    .c = If nobody stops the { $creatures } out there, sooner or later they'll come here, and then it'll be one of us they're dragging off.
-    .d = We're not fighting folk in { $home }. If the { $creatures } come down our lane, we've got pitchforks and prayers, and that's all.
-    .e = Do it for { $home }, if not for me. Nobody here wants to find out what the { $creatures } do once they stop keeping to the wilds.
+    .c = If nobody stops the { $creatures } out there, sooner or later { $creature-count ->
+        [one] it'll
+       *[other] they'll
+    } come here, and then it'll be one of us being dragged off.
+    .d = We're not fighting folk in { $home }. If the { $creatures } { $creature-count ->
+        [one] comes
+       *[other] come
+    } down our lane, we've got pitchforks and prayers, and that's all.
+    .e = Do it for { $home }, if not for me. Nobody here wants to find out what the { $creatures } will do after leaving the wilds.
 
 beat-honour =
     .a = { CAP($rival-name) } has been telling half of { $home } that my family are liars, and I mean to prove { rival-him } wrong.
@@ -1249,7 +1261,10 @@ beat-warning =
     } no small thing to cross.
     .b = Don't take the { $creatures } lightly, whatever you've faced before.
     .c = I've heard what the { $creatures } can do, so keep your wits about you and come back in one piece.
-    .d = Go carefully, please, there's no shame in turning back if the { $creatures } prove too much.
+    .d = Go carefully, please, there's no shame in turning back if the { $creatures } { $creature-count ->
+        [one] proves
+       *[other] prove
+    } too much.
     .e = I'll say it plain: the { $creatures } won't go easy on you, so be ready for a hard fight.
 
 beat-revenge =
@@ -1351,13 +1366,14 @@ story-title-learning =
     .b = The Wish to Know
     .c = Beyond { $home }
 
-## Steps' words, plain and counted ($done of $count); a boss alone is slain
-## by clearing the place.
+## Steps' words, plain and counted ($done of $count); a boss is slain by name,
+## and a place cleared when there are no creatures to name.
 
 step-slay =
     .plain = Slay the { $creatures }
     .counted = Slay { $creatures } { $done }/{ $count }
     .place = Clear { the-place }
+    .boss = Slay the { $slain-kind } { $slain-name }
 step-explore =
     .plain = Explore { the-place }
     .counted = Explore { the-place } { $done }/{ $count }

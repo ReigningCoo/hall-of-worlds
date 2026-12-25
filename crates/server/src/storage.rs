@@ -34,6 +34,7 @@ mod gate_saves;
 mod known_poi;
 mod mob_record;
 mod quest_book;
+mod quest_copies;
 mod remembered;
 mod roads;
 mod saves;

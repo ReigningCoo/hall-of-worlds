@@ -109,6 +109,10 @@ fn put(
     let Some(item) = super::stack_parts::lift_now(client, item, part) else {
         return true;
     };
+    // It would outlive its quest there.
+    if (client.inventory.find(item)).is_some_and(shared::item::Item::holds_quest_item) {
+        return false;
+    }
     // Of a stack (bottles), only one goes, one to a place; a log basket's
     // place takes a stack of kindling, up to as many as it holds.
     let per_place = here.holder.per_place();

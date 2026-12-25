@@ -4,7 +4,7 @@
 //! `hash(text seed, beat) % wordings`, so languages needn't have as many.
 
 use super::told::{Ending, Story, Truth};
-use super::{Beat, words};
+use super::{Beat, CountBand, Goal, words};
 use crate::lang::{Args, Lang, RenderError, Selector};
 use crate::rng::Seed;
 
@@ -75,8 +75,20 @@ impl Story {
         if let Some(count) = ask.count {
             args = (args.count("count", i64::from(count))).count("done", i64::from(done));
         }
-        // A boss alone, with no creatures to name: the place instead.
-        let words = if ask.goal == super::Goal::Slay && self.facts.creatures.is_none() {
+        let slays = ask.goal == Goal::Slay;
+        let words = if let Some(boss) =
+            (self.facts.boss.as_ref()).filter(|_| slays && ask.count.is_none())
+        {
+            // By name and kind, never as one of the creatures round it.
+            args = args
+                .text(
+                    "slain-kind",
+                    words::creatures(lang, &boss.kind, CountBand::One)?,
+                )
+                .name("slain-name", boss.full_name(lang)?);
+            "boss"
+        } else if slays && self.facts.creatures.is_none() {
+            // No creatures to name: the place instead.
             "place"
         } else if ask.count.is_some() {
             "counted"

@@ -8,7 +8,7 @@ use shared::id::Id;
 use shared::mob::Occupation;
 use shared::protocol::{InnNews, InnOffer, InnOfferState};
 use shared::recipe::RecipeForm;
-use shared::tutorial::{Deed, TutorialStage};
+use shared::tutorial::{Deed, Gift, TutorialStage};
 
 use super::gifts::gift_items;
 use super::news::tell;
@@ -85,8 +85,10 @@ fn offer(stage: TutorialStage) -> Option<InnOffer> {
 }
 
 /// The quest's handout from the staff talked to, if this talk was the step
-/// that waits for them: into what is carried (or onto the ground). A recipe
-/// already in the book isn't given again, and its reading counts as done.
+/// that waits for them: into what is carried (or onto the ground), only ever
+/// once. Taken again after giving it up, its recipe is only told, so that a
+/// scroll lost unread doesn't stop them. A recipe already in the book isn't
+/// given, and either way its reading counts as done.
 fn hand_out(
     client: &mut Client,
     world: &mut ServerWorld,
@@ -96,12 +98,23 @@ fn hand_out(
     let Some(handout) = quest.chapter().handout.filter(|h| h.by == occupation) else {
         return;
     };
-    let mut known = Vec::new();
+    let handed_out = &mut client.inn.tutorial.saved.handed_out;
+    let given = handed_out.contains(&quest);
+    if !given {
+        handed_out.push(quest);
+    }
+    let (mut known, mut told) = (Vec::new(), false);
     for gift in &handout.gifts {
-        if let shared::tutorial::Gift::Recipe(dish) = gift
-            && client.sheet.book.knows(&RecipeForm::cooking(dish.clone()))
-        {
-            known.push(dish.clone());
+        if let Gift::Recipe(dish) = gift {
+            let form = RecipeForm::cooking(dish.clone());
+            let new = given && client.sheet.book.learn(&form, false);
+            told |= new;
+            if new || client.sheet.book.knows(&form) {
+                known.push(dish.clone());
+                continue;
+            }
+        }
+        if given {
             continue;
         }
         for item in gift_items(gift, client.inventory.creature, world.made_now()) {
@@ -117,6 +130,9 @@ fn hand_out(
     client.unsaved = true;
     client.update_speed(world.action_clock.ticks());
     client.send_inventory();
+    if told {
+        client.send_sheet(world.action_clock.ticks());
+    }
     for dish in known {
         super::deed(client, Deed::ReadRecipe(dish));
     }

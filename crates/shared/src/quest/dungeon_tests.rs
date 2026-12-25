@@ -132,6 +132,25 @@ fn towns_and_cities_have_hidden_ways_down_nearby() {
 }
 
 #[test]
+fn a_towns_hidden_ways_down_are_each_in_a_chunk_of_their_own() {
+    let world = TestWorld::new();
+    let (mut ways, mut most) = (0, 0);
+    for town in world.towns(48) {
+        let quests = town_quests(&world.view(), &town, &buildings(&town));
+        let chunks: Vec<_> = (quests.iter())
+            .filter_map(|quest| quest.dungeon)
+            .filter(|dungeon| dungeon.way == DungeonWay::Hidden)
+            .map(|dungeon| dungeon.poi.chunk)
+            .collect();
+        let own: std::collections::BTreeSet<_> = chunks.iter().collect();
+        assert_eq!(own.len(), chunks.len(), "{town:?}: {chunks:?}");
+        ways += chunks.len();
+        most = most.max(chunks.len());
+    }
+    assert!(ways > 0 && most > 1, "{ways} ways, at most {most} a town");
+}
+
+#[test]
 fn bigger_towns_have_bigger_cellars() {
     let cellars = dungeons();
     let most = |kind| {

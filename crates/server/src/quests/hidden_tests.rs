@@ -100,3 +100,37 @@ fn a_hidden_entrance_is_on_the_questers_map_alone_and_goes_in_from_there() {
     assert_eq!(told_of(&mut test, poi.chunk), None);
     assert!(matches!(site, SiteId::Quest { .. }));
 }
+
+#[test]
+fn of_two_entrances_in_one_chunk_the_near_one_is_gone_into() {
+    let mut test = TestClient::new();
+    let (_, quest) = a_dungeon(&mut test, DungeonWay::Hidden);
+    assert!(accept(
+        &mut test.client,
+        &mut test.world,
+        quest.id,
+        NOW,
+        false
+    ));
+    let poi = quest.dungeon.unwrap().poi;
+    // Another town's, away to the side in the same chunk.
+    let mut other = quest.id;
+    other.town.x += 1;
+    let book = &mut test.client.character.quests;
+    let progress = book.taken[&quest.id].clone();
+    book.taken.insert(other, progress);
+    let stay = book.dungeons.entry(other).or_default();
+    stay.entrance = Some(shared::poi::Poi {
+        x: poi.x + 40,
+        ..poi
+    });
+    let width = test.world.width;
+    for (x, wanted) in [(poi.x, quest.id), (poi.x + 40, other)] {
+        test.client.character.world_position = (x, poi.y);
+        let found = super::entrance_wanted(&test.client, poi.chunk, width);
+        assert_eq!(found, Some(wanted));
+    }
+    // Near neither: still one of them, to be refused as too far away.
+    test.client.character.world_position = (poi.x + 20, poi.y + 40);
+    assert!(super::entrance_wanted(&test.client, poi.chunk, width).is_some());
+}
