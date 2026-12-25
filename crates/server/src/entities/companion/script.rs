@@ -98,7 +98,7 @@ impl Mob {
     }
 
     /// A hireling's script moving its options (`choose`): no going after an
-    /// enemy further than its leash from its owner (unless beside it), and
+    /// enemy further than its leash (`leash.rs`) from its owner (unless beside it), and
     /// its flanking bonus for one already fighting someone else on its side.
     pub(in crate::entities) fn script_options(
         &self,
@@ -112,12 +112,13 @@ impl Mob {
         let owner_at = (spots.iter())
             .find(|spot| spot.id == tie.owner)
             .map(|spot| spot.position);
+        let leash = self.leash();
         let at = |who: Id| spots.iter().find(|spot| spot.id == who).map(|s| s.position);
         options.retain(|option| {
             let Choice::Attack(who) = option.choice else {
                 return true;
             };
-            match (def.leash, owner_at, at(who)) {
+            match (leash, owner_at, at(who)) {
                 (Some(leash), Some(owner), Some(them)) => {
                     cells_apart(owner, them) <= leash || cells_apart(self.position, them) <= 1
                 }

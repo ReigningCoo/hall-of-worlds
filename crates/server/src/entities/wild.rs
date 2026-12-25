@@ -14,6 +14,7 @@ mod blocks;
 mod core;
 mod gear;
 mod living;
+mod parted;
 mod parties;
 mod places;
 mod resets;
@@ -76,6 +77,8 @@ pub(crate) struct WildAreas {
     /// What those of the wilderness's own about were made with, by their ids,
     /// until something of theirs is saved (`gear.rs`).
     gear: BTreeMap<Id, Inventory>,
+    /// Companions let go of with their blocks this tick (`parted.rs`).
+    parted: Vec<Mob>,
 }
 
 /// A live area.

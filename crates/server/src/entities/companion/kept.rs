@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 use shared::companion::{Script, Stance, Toggles, Trick};
 use shared::facing::Heading;
 use shared::id::Id;
+use shared::livestock::Stage;
 
 use super::super::{Mob, cells_apart};
 use super::Scouting;
@@ -42,6 +43,8 @@ pub(crate) struct Orders<'a> {
     /// suits it) and its toggles (PR 12).
     pub(crate) script: Option<Script>,
     pub(crate) toggles: Toggles,
+    /// A pet's stage of life (`grown.rs`); `None` for the rest.
+    pub(crate) stage: Option<Stage>,
 }
 
 impl ServerWorld {
@@ -112,6 +115,7 @@ impl ServerWorld {
         tie.morale = orders.morale;
         tie.script = tie.kit.script_now(orders.script);
         tie.toggles = orders.toggles;
+        tie.stage = orders.stage;
         Some(tie.out)
     }
 

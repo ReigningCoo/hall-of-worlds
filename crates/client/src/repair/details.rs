@@ -3,6 +3,8 @@
 //! one found (none: not to hand), what it uses and whether enough is
 //! carried, the time, its condition after, and why it can't be done now.
 
+use shared::companion::CompanionSheet;
+use shared::companion::work_repair::WorkBench;
 use shared::durability::{
     Condition, Method, RepairMaterial, RepairPlace, RepairRefused, RepairTool, ToolNeed,
     find_repairable, material_grams, method, plan_repair, repair_seconds, repaired_to,
@@ -28,6 +30,38 @@ pub(super) struct Details {
     pub(super) refused: Option<RepairRefused>,
     /// A repair is under way or awaited.
     pub(super) waiting: bool,
+    /// The hireling who would do it, if not the player.
+    pub(super) worker: Option<String>,
+}
+
+/// The details of `id`, carried by the player, as hireling `name` would mend
+/// it: with the tools and materials in its own pack (`sheet`), a town's Forge
+/// and its own skills, as `shared::companion::work_repair` has it. (The
+/// server also finds what is in the player's chest, at the inn.)
+pub(super) fn worker_details(
+    (name, sheet): (&str, &CompanionSheet),
+    carried: &Inventory,
+    town_forge: bool,
+    id: Id,
+) -> Option<Details> {
+    let (gear, skills) = (sheet.gear.as_ref()?, sheet.skills.clone());
+    let skills = skills.unwrap_or_default();
+    let place = RepairPlace {
+        town_forge,
+        ..RepairPlace::default()
+    };
+    let work = WorkBench {
+        gear,
+        chest: &[],
+        theirs: Some(carried.find(id)?),
+        place,
+        skills: &skills,
+    };
+    let details = details_of(&work.to_hand(), &place, (id, &skills), false)?;
+    Some(Details {
+        worker: Some(name.to_owned()),
+        ..details
+    })
 }
 
 /// The details of `id`, if it can still be found here.
@@ -72,5 +106,6 @@ pub(super) fn details_of(
         to,
         refused: plan_repair(carried, place, id, skills).err(),
         waiting,
+        worker: None,
     })
 }

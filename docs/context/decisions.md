@@ -77,3 +77,10 @@ The burning from the mithril outwards is the owner's.
 - A journey clicked from there goes to the nearest side first, up to 40 cells off.
 - A walk that brushes under 8 units of a trapped cell's corner doesn't count as going into it.
 - A developer's teleport sets off no traps, so they can still be placed and looked at.
+
+## 2026-12-25: Companions, from the playtest (Claude's choices, to check)
+
+- An invite accepted by someone whose hirelings don't fit in the group is dropped, and both are told the group is full. They can be invited again.
+- A pet never grows younger: the furthest it has grown is saved with it, as each world has its own time.
+- A pet for sale weighs what its animal does. Nothing goes by it: a pet is never carried.
+- The Repair panel with a hireling chosen goes by their own tools and skills, but Repair can still be pressed while it says something is missing, as they may also use what is in their owner's chest at the inn or on a bench they face.

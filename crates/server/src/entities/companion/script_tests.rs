@@ -153,12 +153,18 @@ fn a_guardian_goes_after_no_enemy_far_from_its_owner() {
         Choice::Flee(far),
     ];
     assert_eq!(left, want);
-    // A Berserker has no leash.
+    // A Berserker has no leash, but when following.
     let mut berserker = hireling(Script::Berserker);
     let mut options = vec![attack(far)];
     berserker.position = (1, 0);
     berserker.script_options(&spots, &[], &mut options);
     assert_eq!(options.len(), 1);
+    let further = [spot(owner, (0, 0)), spot(far, (11, 0))];
+    if let Some(tie) = berserker.companion.as_mut() {
+        tie.stance = Stance::Follow;
+    }
+    berserker.script_options(&further, &[], &mut options);
+    assert!(options.is_empty());
 }
 
 #[test]

@@ -8,6 +8,7 @@
 
 use bevy::prelude::*;
 
+mod asks;
 mod given;
 mod grids;
 mod input;
@@ -26,12 +27,14 @@ pub(super) use state::SheetPanel;
 pub(super) fn add_systems(app: &mut App) {
     app.init_resource::<SheetPanel>()
         .init_resource::<crate::common::companions::TheirGear>()
+        .init_resource::<crate::common::companions::CompanionSheets>()
         .add_message::<crate::common::companions::OpenCompanionSheet>()
         .add_systems(
             Update,
             (
                 open::notice_closed,
                 open::open_sheet,
+                asks::ask_sheets,
                 read::hear_sheets,
                 grids::bind_grids,
                 given::mark_heading,

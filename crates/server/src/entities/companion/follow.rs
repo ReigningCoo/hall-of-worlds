@@ -72,6 +72,11 @@ pub(in crate::entities) fn mind_follow(
     };
     // Where it goes back to when it has given up on someone.
     mob.home = at;
+    // Who it was after has got away from its owner: it lets them go.
+    if owner.is_some() && mob.past_leash(at) {
+        mob.doing = Doing::GoingHome { since: tick };
+        mob.target = None;
+    }
     let own_way = !matches!(
         mob.doing,
         Doing::Idle | Doing::GoingHome { .. } | Doing::Settling { .. }

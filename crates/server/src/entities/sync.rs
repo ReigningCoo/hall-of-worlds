@@ -1,7 +1,7 @@
 //! Telling each client what it can see of mobs and other players.
 
 use shared::hall;
-use shared::livestock::{Stage, stage_of};
+use shared::livestock::Stage;
 use shared::mob::{EntityLook, HealthSeen};
 use shared::protocol::{ServerMessage, WORLD_MAP_SIGHT};
 use shared::sheet::Feeling;
@@ -56,7 +56,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
         (world.busy).extend(client.busy.drain(..).map(|(busy, ticks)| (me, busy, ticks)));
     }
     let width = world.width;
-    // Whole game minutes, for mobs' ages (`shared::livestock::stage_of`).
+    // Whole game minutes, for mobs' ages (`Mob::stage`).
     let minutes = world.minutes().max(0.0) as u64;
     let tick = world.action_clock.ticks();
     for client in clients.iter_mut().filter(playing) {
@@ -169,7 +169,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                         rank: mob.boss,
                         boss: mob.is_quest_boss().then(|| boss_look(mob)).flatten(),
                         void: mob.void,
-                        stage: stage_of(mob.kind, mob.id, minutes),
+                        stage: mob.stage(minutes),
                         // Mobs carry no light: they have no darkness rule yet.
                         light: 0,
                         never_trades: false,

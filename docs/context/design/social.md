@@ -46,9 +46,9 @@ Pets, hirelings and escortees are one thing underneath: an owned mob, saved with
 
 | Stance | What it does |
 | --- | --- |
-| Follow | Keeps within about 3 cells and fights what threatens you (the usual one) |
+| Follow | Keeps within about 3 cells and fights what threatens you; a hireling chases no more than 10 cells from you, or 20 with a script that keeps its distance (first guesses) (the usual one) |
 | Stay here | Holds its place, but still comes along to another level |
-| Guard me | Fights only to defend you and your group |
+| Guard me | Fights only to defend you and your group; a hireling chases no further than on Follow |
 | Assist | Goes for whoever you harmed in the last 10 seconds |
 | Free | Fights whatever its kind would |
 | Passive | Never fights, and keeps from danger |
@@ -57,7 +57,7 @@ Pets, hirelings and escortees are one thing underneath: an owned mob, saved with
 
 - Pets with you: the cube root of your Animals skill as a percentage, rounded down, and always at least 1. So 2 at 8%, 3 at 27% and 4 at 64%. Hirelings are the same from Leading, which is practised every 2 minutes while one is with you. Escortees count as hirelings.
 - Pets and hirelings together are never more than the group size.
-- **Hirelings take group slots** (owner), so players, waiting invites and every member's hirelings must fit in the group size. Pets take none.
+- **Hirelings take group slots** (owner), so players, waiting invites and every member's hirelings must fit in the group size. Someone whose hirelings don't fit can't accept an invite. Pets take none.
 - You can own as many as can come with you plus those you have beds for at the inn. Hiring, buying or taming one more is refused.
 
 ## Companions at The Way Inn
@@ -74,7 +74,7 @@ Rooms, beds and buying a larger room are in [way-inn](way-inn.md). For companion
 
 - Food, potions, recipe scrolls and spell scrolls are given by dropping them on a companion within 2 cells. Only hirelings read and learn. A pet eats only what its kind eats.
 - The trade window works with your own hireling within 5 cells. They carry anything given, change into better gear, and what came off goes to your receive box.
-- **Anything they hold can be asked for** (owner). Giving raises morale by its worth and taking lowers it. They refuse a taking that would leave morale under 30 (first guess). Giving and taking in one trade are weighed together.
+- **Anything they hold can be asked for** (owner). Giving raises morale by its worth and taking lowers it by half as much (owner). They refuse a taking that would leave morale under 30 (first guess). Giving and taking in one trade are weighed together.
 - A knocked-out hireling can also be looted without asking. Morale falls by the same worth, but never below 1, so they don't walk out on the spot.
 - **Locked** items can't be sold or offered in a trade, and a companion never swaps one for something it thinks better. Whatever you make a companion wear is locked on. A dismissed hireling hands back what you locked on them and keeps the rest.
 

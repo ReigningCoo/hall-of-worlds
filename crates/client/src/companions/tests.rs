@@ -235,3 +235,10 @@ fn dismiss_asks_in_words_for_a_hireling_or_a_pet() {
     assert!(dismiss_question(&owned(5, true)).starts_with("Dismiss Tom?"));
     assert!(dismiss_question(&owned(6, false)).starts_with("Let Rex go?"));
 }
+
+#[test]
+fn a_row_is_one_narrow_column() {
+    // Its controls wrap in it, so that the panel fits a small window.
+    assert_eq!(PANEL.source.matches("<td").count(), 1);
+    assert!(PANEL.source.contains("<div width=\"400\">"));
+}

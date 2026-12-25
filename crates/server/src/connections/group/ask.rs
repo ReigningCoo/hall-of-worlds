@@ -1,9 +1,11 @@
 //! Doing what a client asked of groups: inviting, cancelling an invite,
 //! answering one, removing, promoting, leaving. Inviting, cancelling,
-//! removing and promoting are the leader's alone; members and pending
-//! invites together never pass the server's limit.
+//! removing and promoting are the leader's alone; members, their hirelings and
+//! pending invites together never pass the server's limit, so whoever is asked
+//! needs room for the hirelings they bring too.
 
 use bevy::prelude::*;
+use shared::companion::GroupSlots;
 use shared::group::{GroupAsk, GroupNews, GroupRefusal};
 use shared::id::Id;
 use shared::name;
@@ -12,6 +14,7 @@ use std::time::Instant;
 use super::groups::{Groups, Invite};
 use super::tell::{refuse, seat_of, tell};
 use super::{find, playing};
+use crate::companions::hirelings_with;
 use crate::connections::Client;
 
 /// Does one ask of client `i`'s, or tells it why not.
@@ -26,7 +29,7 @@ pub(super) fn answer(
     let done = match ask {
         GroupAsk::Invite(name) => invite(clients, groups, i, &name, size, now),
         GroupAsk::Cancel(id) => cancel(clients, groups, i, id),
-        GroupAsk::Answer { by, allow } => answer_invite(clients, groups, i, by, allow),
+        GroupAsk::Answer { by, allow } => answer_invite(clients, groups, i, (by, allow), size),
         GroupAsk::Remove(id) => remove(clients, groups, i, id),
         GroupAsk::Promote(id) => promote(clients, groups, i, id),
         GroupAsk::Leave => leave(clients, groups, i),
@@ -84,7 +87,15 @@ fn invite(
     if groups.invited_to(them).is_some() {
         return Err(GroupRefusal::Invited { name: theirs });
     }
-    if mine.is_some_and(|g| groups.all[&g].taken() >= usize::from(size)) {
+    let slots = match mine {
+        Some(g) => groups.all[&g].slots(),
+        None => GroupSlots {
+            players: 1,
+            hirelings: hirelings_with(&clients[i]),
+            ..GroupSlots::default()
+        },
+    };
+    if !fits(slots, &clients[j], size) {
         return Err(GroupRefusal::Full { size });
     }
     let g = match mine {
@@ -114,6 +125,13 @@ fn invite(
     Ok(())
 }
 
+/// Whether `client` and the hirelings with them fit in a group of `size` at
+/// most with these places taken.
+fn fits(slots: GroupSlots, client: &Client, size: u8) -> bool {
+    let brings = hirelings_with(client).saturating_add(1);
+    slots.used().saturating_add(brings) <= size
+}
+
 /// Takes away any invite waiting for `id`, telling them.
 fn drop_invite_of(clients: &[Client], groups: &mut Groups, id: Id) {
     let Some(g) = groups.invited_to(id) else {
@@ -138,13 +156,14 @@ fn cancel(clients: &[Client], groups: &mut Groups, i: usize, id: Id) -> Result<(
     Ok(())
 }
 
-/// Client `i`'s answer to the invite from `by`: allowing joins their group.
+/// Client `i`'s answer to the invite from `by`: allowing joins their group,
+/// unless their hirelings no longer fit, which both are told.
 fn answer_invite(
     clients: &[Client],
     groups: &mut Groups,
     i: usize,
-    by: Id,
-    allow: bool,
+    (by, allow): (Id, bool),
+    size: u8,
 ) -> Result<(), GroupRefusal> {
     let me = clients[i].entity_id();
     let g = groups.invited_to(me).ok_or(GroupRefusal::NoInvite)?;
@@ -152,6 +171,12 @@ fn answer_invite(
     let at = (group.invites.iter()).position(|invite| invite.id == me && invite.by == by);
     group.invites.remove(at.ok_or(GroupRefusal::NoInvite)?);
     group.changed = true;
+    if allow && !fits(group.slots(), &clients[i], size) {
+        if let Some(j) = find(clients, by) {
+            refuse(&clients[j], GroupRefusal::Full { size });
+        }
+        return Err(GroupRefusal::Full { size });
+    }
     if allow {
         group.seats.push(seat_of(&clients[i]));
         info!("{} joined group {}", clients[i].in_log(), g.0);

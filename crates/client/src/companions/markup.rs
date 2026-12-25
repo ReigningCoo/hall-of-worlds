@@ -1,4 +1,5 @@
-//! The Companions panel as markup: a row per companion owned (name, what it
+//! The Companions panel as markup: a few short lines per companion owned,
+//! narrow enough for a phone, in a scroll (name, what it
 //! is and where, its stance as a dropdown, a hireling's morale and pay
 //! (PR 11), a hireling's script as a dropdown and its toggles as checkboxes
 //! (companions plan PR 12), a pet's trick and training (PR 9), Leave here or Call at The Way Inn, and
@@ -15,30 +16,37 @@ pub(super) static PANEL: Template = html!(
 <form id="companions">
   <panel id="panel" title="Companions" moveable left="25%" top="25%">
     <p id="none" class="faint" width="420">You have no companions.</p>
-    <table id="list" class="striped" cellpadding="4"/>
+    <scroll id="scroll" max-height="60%">
+      <table id="list" class="striped" cellpadding="4"/>
+    </scroll>
   </panel>
   <template id="row">
     <tr>
-      <td fills><p id="name" width="150"/></td>
-      <td><p id="what" class="faint" width="130"/></td>
-      <td><select id="stance" width="140"><option>Follow</option></select></td>
-      <td><select id="script" width="230"><option value="own">Its own</option></select></td>
-      <td>
-        <input id="potions" type="checkbox" label="Potions"/>
-        <input id="spells" type="checkbox" label="Spells"/>
-        <input id="coins" type="checkbox" label="Coins"/>
-        <input id="hold" type="checkbox" label="Hold"/>
+      <td fills>
+        <div width="400">
+          <span><p id="name" class="medium"/><p id="what" class="faint"/></span>
+          <p id="pay" class="faint"/>
+          <span>
+            <select id="stance" width="140"><option>Follow</option></select>
+            <select id="script" width="230"><option value="own">Its own</option></select>
+            <select id="trick" width="230"><option value="none">No trick</option></select>
+          </span>
+          <span id="toggles">
+            <input id="potions" type="checkbox" label="Potions"/>
+            <input id="spells" type="checkbox" label="Spells"/>
+            <input id="coins" type="checkbox" label="Coins"/>
+            <input id="hold" type="checkbox" label="Hold"/>
+          </span>
+          <span>
+            <select id="train" width="140"><option value="train">Train...</option></select>
+            <button id="sheet">Character</button>
+            <button id="rename">Rename</button>
+            <button id="leave" disabled>Leave here</button>
+            <button id="call" disabled hidden>Call</button>
+            <button id="dismiss">Dismiss</button>
+          </span>
+        </div>
       </td>
-      <td><p id="pay" class="faint" width="200"/></td>
-      <td><select id="trick" width="150"><option value="none">No trick</option></select></td>
-      <td><select id="train" width="170"><option value="train">Train...</option></select></td>
-      <td>
-        <button id="leave" disabled>Leave here</button>
-        <button id="call" disabled hidden>Call</button>
-      </td>
-      <td><button id="sheet">Character</button></td>
-      <td><button id="rename">Rename</button></td>
-      <td><button id="dismiss">Dismiss</button></td>
     </tr>
   </template>
   <dialog id="asking" title="Dismiss" depth="1" hidden>

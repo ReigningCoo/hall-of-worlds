@@ -19,7 +19,7 @@ use crate::ServerWorld;
 use crate::connections::{Client, Phase};
 use crate::entities::Mob;
 use crate::entities::companion::{
-    CompanionBody, Orders, Tie, companion_mob, hireling_book, hireling_sheet,
+    CompanionBody, Orders, Tie, companion_mob, furthest, hireling_book, hireling_sheet,
 };
 use crate::storage::SiteId;
 
@@ -32,21 +32,29 @@ pub(crate) fn keep(clients: &mut [Client], world: &mut ServerWorld) {
     let owned: BTreeMap<Id, Vec<Id>> = (clients.iter().filter(playing))
         .map(|client| (client.entity_id(), client.companions.ids().collect()))
         .collect();
+    let people: Vec<Standing> = (clients.iter().filter(playing))
+        .filter_map(|client| client.visit.as_ref())
+        .map(|visit| (visit.population(), visit.position()))
+        .collect();
     for client in clients
         .iter_mut()
         .filter(|client| client.phase == Phase::Playing)
     {
-        keep_theirs(client, world, &owned, tick);
+        keep_theirs(client, world, (&owned, &people), tick);
     }
+    world.wilderness.areas.forget_parted();
     let wanted: BTreeSet<Id> = owned.into_values().flatten().collect();
     world.sweep_companions(&wanted);
 }
+
+/// Where a player stands: their level, and the cell there.
+type Standing = ((SiteId, u32), (i64, i64));
 
 /// One client's companions kept: on their level beside them, or held.
 fn keep_theirs(
     client: &mut Client,
     world: &mut ServerWorld,
-    owned: &BTreeMap<Id, Vec<Id>>,
+    (owned, people): (&BTreeMap<Id, Vec<Id>>, &[Standing]),
     tick: u64,
 ) {
     if super::waiting::wait_or_rejoin(client) {
@@ -65,17 +73,19 @@ fn keep_theirs(
         .map(|visit| (visit.population(), visit.spot()));
     let at = client.world_position();
     let room = room_cells(client, world);
+    let minutes = world.minutes().max(0.0) as u64;
     let mut changed = false;
     let mut placed = Vec::new();
     for kept in &mut client.companions.kept {
         let id = kept.save.companion.id;
+        changed |= grow(kept, minutes);
         let in_room = match kept.save.at_inn || kept.save.waiting {
             true => match keep_in_room(world, kept, room.as_ref(), at) {
                 Some(cell) => Some(cell),
                 None => continue,
             },
             false => {
-                bring(world, kept, here, at);
+                bring(world, kept, (here, people), at);
                 None
             }
         };
@@ -100,6 +110,7 @@ fn keep_theirs(
                 .then_some(kept.save.companion.morale.value()),
             script: kept.save.companion.default_script(),
             toggles: kept.save.companion.toggles,
+            stage: kept.save.stage,
         };
         if in_room.is_none() {
             placed.push((id, place));
@@ -130,6 +141,19 @@ fn keep_theirs(
     super::tricks::do_tricks(client, world, &placed, tick);
     let _ = super::training::keep_training(client, world, tick);
     feel_and_pay(client, world, &placed, tick);
+}
+
+/// A pet grows up as this world's time (`minutes`) passes. Whether it did.
+fn grow(kept: &mut Kept, minutes: u64) -> bool {
+    let save = &mut kept.save;
+    if save.companion.kind != CompanionKind::Pet {
+        return false;
+    }
+    let who = (save.creature, save.companion.id);
+    let now = Some(furthest(save.stage, who, minutes));
+    let grew = save.stage != now;
+    save.stage = now;
+    grew
 }
 
 /// Morale moved by fights and low Health, and wages paid (PR 11): each
@@ -163,30 +187,34 @@ fn side_of(client: &Client, owned: &BTreeMap<Id, Vec<Id>>) -> Vec<Id> {
 }
 
 /// Puts a companion where its owner is: held while they are on no level
-/// (`here`), else on their level beside them (`Spot`), taken from wherever
-/// it was, from being held, or made again from its save.
+/// (`here`), else on their level beside them (`Spot`), on no cell one of
+/// `people` stands on, taken from wherever it was, from being held, or made
+/// again from its save. Held for now if there is no room beside them.
 fn bring(
     world: &mut ServerWorld,
     kept: &mut Kept,
-    here: Option<((SiteId, u32), Spot)>,
+    (here, people): (Option<((SiteId, u32), Spot)>, &[Standing]),
     at: (i64, i64),
 ) {
     let id = kept.save.companion.id;
     let found = world.escortee_at(id).map(|(place, _)| place);
-    match (found, here) {
-        (Some(_), None) => kept.held = world.take_escortee(id),
-        (None, None) => {}
-        (Some(place), Some((mine, _))) if place == mine => {}
-        (_, Some((mine, spot))) => {
-            let mob = match found {
-                Some(_) => world.take_escortee(id),
-                None => kept.held.take(),
-            };
-            let mob = mob.unwrap_or_else(|| made(world, kept, at, spot.cell()));
-            // No room beside them (rare): made again next tick.
-            world.put_escortee(mine, mob, spot);
-        }
+    if found.is_some() && found == here.map(|(mine, _)| mine)
+        || here.is_none() && kept.held.is_some()
+    {
+        return;
     }
+    // (Also one an area of the wilderness let go of this tick.)
+    let mob = world.take_escortee(id).or_else(|| kept.held.take());
+    let cell = here.map_or((0, 0), |(_, spot)| spot.cell());
+    let mob = mob.unwrap_or_else(|| made(world, kept, at, cell));
+    kept.held = match here {
+        None => Some(mob),
+        Some((mine, spot)) => {
+            let theirs = people.iter().filter(|(place, _)| *place == mine);
+            let cells: Vec<_> = theirs.map(|&(_, cell)| cell).collect();
+            world.put_beside(mine, mob, spot, &cells)
+        }
+    };
 }
 
 /// A companion made again from its save, standing at `cell`, its food

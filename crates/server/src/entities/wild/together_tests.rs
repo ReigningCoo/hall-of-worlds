@@ -12,7 +12,7 @@ use crate::connections::tests::TestClient;
 
 /// Two players come down at the same place in the wilderness, the areas not
 /// worked out yet.
-fn two_down() -> (Vec<Client>, ServerWorld) {
+pub(super) fn two_down() -> (Vec<Client>, ServerWorld) {
     let mut world = crate::ServerWorld::new(shared::world::WorldSeed::new(12345));
     let mut clients = Vec::new();
     for _ in 0..2 {
@@ -25,16 +25,16 @@ fn two_down() -> (Vec<Client>, ServerWorld) {
 }
 
 /// Puts a player `blocks` east of where the first came down.
-fn put(client: &mut Client, from: (i64, i64), blocks: i64) {
+pub(super) fn put(client: &mut Client, from: (i64, i64), blocks: i64) {
     let visit = client.visit.as_mut().expect("in the wilderness");
     visit.move_for_test((from.0 + blocks * BLOCK_SIZE, from.1));
 }
 
-fn at(client: &Client) -> (i64, i64) {
+pub(super) fn at(client: &Client) -> (i64, i64) {
     client.visit.as_ref().expect("in the wilderness").position()
 }
 
-fn area(client: &Client) -> u32 {
+pub(super) fn area(client: &Client) -> u32 {
     client.visit.as_ref().unwrap().wild_area()
 }
 

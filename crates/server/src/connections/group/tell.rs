@@ -31,6 +31,7 @@ pub(super) fn seat_of(client: &Client) -> Seat {
         look: look_of(client),
         online: true,
         won: client.endgame.saved.won,
+        hirelings: crate::companions::hirelings_with(client),
         effects_told: None,
         fresh: true,
     }

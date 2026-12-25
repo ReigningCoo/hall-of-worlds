@@ -1,13 +1,15 @@
 //! The Worker dropdown on the Repair panel (companions' home plan PR 11):
 //! filled from the hirelings owned when the panel opens or they change;
 //! with a hireling chosen, Its own things shows and Repair is offered for
-//! any item chosen (its own pack and tools are the server's to check).
+//! any item chosen, as the server may find it more to work with than the
+//! panel knows of (what is in the player's chest at the inn, the bench it
+//! faces).
 
 use bevy::prelude::*;
 
 use super::panel::RepairPanel;
 use super::show::ToolsCanvas;
-use crate::common::companions::OwnCompanions;
+use crate::common::companions::{CompanionSheets, OwnCompanions};
 use crate::craft_panel::Workers;
 use crate::dom::Dom;
 
@@ -15,8 +17,12 @@ pub(super) fn show_workers(
     panel: Res<RepairPanel>,
     (owned, mut workers): (Res<OwnCompanions>, ResMut<Workers>),
     added: Query<(), Added<ToolsCanvas>>,
+    mut sheets: ResMut<CompanionSheets>,
     mut dom: Dom,
 ) {
+    // Its gear and skills are told while the panel may show them.
+    let looking = workers.of("repair").filter(|_| panel.document.is_some());
+    sheets.want("repair", looking);
     if panel.document.is_none() {
         return;
     }
