@@ -34,6 +34,11 @@ pub(crate) fn follow_tutorial(clients: &mut [Client], world: &mut ServerWorld) {
             client.inn.tutorial.dots = dots.clone();
             let _ = tell(client, InnNews::Dots(dots));
         }
+        let way_back = super::way_back::way_back(client, world);
+        if way_back != client.inn.tutorial.way_back {
+            client.inn.tutorial.way_back = way_back;
+            let _ = tell(client, InnNews::WayBack(way_back));
+        }
     }
 }
 
@@ -69,12 +74,9 @@ fn markers(client: &Client, world: &ServerWorld) -> Vec<(Id, Marker)> {
         .collect()
 }
 
-/// Who of the staff the step under way waits on, if anyone.
+/// Who of the staff the chain's step under way waits on, if anyone.
 pub(super) fn staff_wanted(book: &TutorialBook) -> Option<Occupation> {
-    let TutorialStage::UnderWay(quest) = book.stage() else {
-        return None;
-    };
-    let step = book.step_at()?;
+    let (quest, step) = (book.taken?, book.step_at()?);
     match &quest.chapter().steps.get(step)?.deed {
         Deed::TalkedTo(occupation) => Some(*occupation),
         Deed::Bought => Some(Occupation::Barkeep),

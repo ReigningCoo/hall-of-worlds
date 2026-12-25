@@ -20,6 +20,14 @@ pub struct TutorialBook {
     /// The quests done (the welcome note once read), in the order done.
     #[serde(default)]
     pub done: Vec<InnQuest>,
+    /// The story's quest under way, beside the chain's. It has no steps: it
+    /// is ready to hand in from the start.
+    #[serde(default)]
+    pub story: Option<InnQuest>,
+    /// The story's quest was given up: it isn't begun again until they next
+    /// leave the inn (`Deed::ReachedHall`).
+    #[serde(default)]
+    pub story_given_up: bool,
 }
 
 /// Where a character stands with Garrick, for his marker.
@@ -31,7 +39,7 @@ pub enum TutorialStage {
     UnderWay(InnQuest),
     /// This one is ready to hand in ("?").
     Ready(InnQuest),
-    /// Every quest is done: nothing over him.
+    /// Every quest of the chain is done: nothing over him.
     Finished,
 }
 
@@ -48,13 +56,33 @@ impl TutorialBook {
         if self.taken.is_some() {
             return None;
         }
-        InnQuest::ALL
-            .into_iter()
-            .find(|quest| quest.is_offered() && !self.is_done(*quest))
+        InnQuest::chain().find(|quest| quest.is_offered() && !self.is_done(*quest))
     }
 
-    /// Where the character stands, for Garrick's marker.
+    /// Whether this quest is under way, ready or not.
+    pub fn is_under_way(&self, quest: InnQuest) -> bool {
+        self.taken == Some(quest) || self.story == Some(quest)
+    }
+
+    /// The story's quest begins, if it is neither done, under way nor just
+    /// given up. Whether it did.
+    pub fn begin_story(&mut self, quest: InnQuest) -> bool {
+        let begins = quest.is_story()
+            && self.story.is_none()
+            && !self.story_given_up
+            && !self.is_done(quest);
+        if begins {
+            self.story = Some(quest);
+        }
+        begins
+    }
+
+    /// Where the character stands, for Garrick's marker and what he talks of
+    /// first: the story's quest, then the chain's.
     pub fn stage(&self) -> TutorialStage {
+        if let Some(quest) = self.story {
+            return TutorialStage::Ready(quest);
+        }
         match (self.taken, self.offered()) {
             (Some(quest), _) if self.is_ready() => TutorialStage::Ready(quest),
             (Some(quest), _) => TutorialStage::UnderWay(quest),
@@ -100,6 +128,9 @@ impl TutorialBook {
     /// Something was done: the step under way moves on if it waits for it.
     /// Whether it did.
     pub fn deed(&mut self, deed: &Deed) -> bool {
+        if *deed == Deed::ReachedHall {
+            self.story_given_up = false;
+        }
         let (Some(quest), Some(at)) = (self.taken, self.step_at()) else {
             return false;
         };
@@ -113,13 +144,23 @@ impl TutorialBook {
         true
     }
 
-    /// Whether the quest under way has every step done.
+    /// Whether the chain's quest under way has every step done.
     pub fn is_ready(&self) -> bool {
         self.taken.is_some() && self.step_at().is_none()
     }
 
-    /// Hand in the quest under way, if it is this one and ready.
+    /// Whether this quest can be handed in now.
+    pub fn can_turn_in(&self, quest: InnQuest) -> bool {
+        self.story == Some(quest) || (self.taken == Some(quest) && self.is_ready())
+    }
+
+    /// Hand in this quest, if it is under way and ready.
     pub fn turn_in(&mut self, quest: InnQuest) -> bool {
+        if self.story == Some(quest) {
+            self.story = None;
+            self.done.push(quest);
+            return true;
+        }
         if self.taken != Some(quest) || !self.is_ready() {
             return false;
         }
@@ -129,9 +170,14 @@ impl TutorialBook {
         true
     }
 
-    /// Give up the quest under way, if it is this one: Garrick offers it
-    /// again from the start.
+    /// Give up this quest, if it is under way: Garrick offers the chain's
+    /// again from the start, and the story's begins again as it first did.
     pub fn abandon(&mut self, quest: InnQuest) -> bool {
+        if self.story == Some(quest) {
+            self.story = None;
+            self.story_given_up = true;
+            return true;
+        }
         if self.taken != Some(quest) {
             return false;
         }

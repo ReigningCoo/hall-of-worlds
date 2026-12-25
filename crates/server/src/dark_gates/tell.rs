@@ -1,5 +1,6 @@
 //! Telling each player of the broken gates near enough to be drawn, about once
-//! a second and only when something has changed.
+//! a second and only when something has changed; and sending whoever sees a
+//! dark one to ask Garrick about it (`seen.rs`).
 
 use bevy::prelude::*;
 use shared::dark_gate::{GateState, PlanetGates};
@@ -31,7 +32,7 @@ pub(crate) fn tell_of_gates(
     });
 }
 
-fn tell(client: &mut Client, world: &ServerWorld) {
+pub(super) fn tell(client: &mut Client, world: &ServerWorld) {
     let (now, map) = (world.action_clock.ticks(), client.map);
     let told = &client.endgame;
     if told.told.is_some() && told.told_on == map && now < told.look_at {
@@ -40,6 +41,9 @@ fn tell(client: &mut Client, world: &ServerWorld) {
     let near = broken_near(client, world);
     client.endgame.look_at = now + ACTION_TICKS_PER_SECOND as u64;
     client.endgame.told_on = map;
+    if super::seen::sees_dark(client, world, &near) {
+        crate::quests::tutorial::ask_about_gates(client);
+    }
     if client.endgame.told.as_ref() != Some(&near) {
         client
             .link

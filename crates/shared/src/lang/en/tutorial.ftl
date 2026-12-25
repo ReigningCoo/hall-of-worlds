@@ -38,6 +38,7 @@ inn-quest-given-spell-title = A Little Light
 inn-quest-own-spell-title = A Spell of Your Own
 inn-quest-hall-title = Out into the Hall
 inn-quest-wild-title = Into the Wild
+inn-quest-broken-gates-title = The Broken Gates
 
 ## Garrick's offers.
 
@@ -75,6 +76,29 @@ inn-quest-wild-done = Well found! Take this mortar and pestle: with it you can s
 ## Garrick once every quest is done.
 
 inn-quest-finished = Good to see you again. Pull up a stool, the ale's still cold.
+
+## The Broken Gates (endgame): begun by the player's first sight of a dark
+## gate, and no part of his chain. Its `offer` is the Quest Log's, in nobody's
+## voice; what he tells them when asked is a paragraph each, as many as there
+## are; then his send-off.
+
+inn-quest-broken-gates-offer = One of the World Gates has gone dark. Its marble is cracked and burnt, and nothing gets through it. Garrick Tailor at The Way Inn may know something about it.
+inn-quest-broken-gates-under-way = So you've seen one: a gate gone dark, its marble cracked and burnt, and no way through. Nearly every world has one. I don't know what's behind it.
+inn-quest-broken-gates-under-way-2 = What I do know is that a dark gate can be relit. It has to be done out on its own world, standing at the gate, so you'll need to go there through one of that world's other gates. Then it takes a quiet moment: move away, or get hurt, and you'll have to start again.
+inn-quest-broken-gates-under-way-3 = It won't be left alone, mind. Things stand guard there, in the shape of people or beasts but black as the void, with stars in them. You don't have to fight them. Go quietly and you may get by without a blow.
+inn-quest-broken-gates-under-way-4 = Once it's lit, the gate takes about an hour to come all the way back. Go back into the Hall through it before then, and you'll come away knowing one of the runes carved on it. That's worth having.
+inn-quest-broken-gates-done = Go carefully, then. I'll be here when you get back.
+
+# The short notice as the quest begins. $title: its name.
+inn-quest-began = New quest: { $title }
+
+# In the Quest Log, in place of who gave it.
+inn-to-ask = For Garrick Tailor of The Way Inn
+
+# The way to him, a step at a time from where the player is (then
+# inn-step-talked-to-innkeeper).
+inn-way-from-planet = Go through a World Gate into the Hall of Worlds
+inn-way-from-hall = Step off the walkway's edge, halfway between two gates, into The Way Inn
 
 ## Each quest's reward, as the talk panel and the Quest Log show it (after
 ## "Reward:").

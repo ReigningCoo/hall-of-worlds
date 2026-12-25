@@ -11,9 +11,13 @@ use shared::tutorial::{InnQuest, TutorialBook};
 pub struct TutorialSave {
     #[serde(default)]
     pub book: TutorialBook,
-    /// Its quest under way followed (in place of a town quest).
+    /// The quest of its followed (in place of a town quest), if any.
     #[serde(default)]
-    pub tracked: bool,
+    pub followed: Option<InnQuest>,
+    /// How older saves said that the quest under way was followed. Only read:
+    /// `brought_up_to_date` turns it into `followed`.
+    #[serde(default, rename = "tracked", skip_serializing)]
+    pub was_tracked: bool,
     /// The room chest has been filled (`Chapter::chest`): only ever once, so
     /// giving up the Room quest and taking it again gives nothing more.
     #[serde(default)]
@@ -25,6 +29,21 @@ pub struct TutorialSave {
 }
 
 impl TutorialSave {
+    /// As loaded, an older save's `tracked` taken in.
+    pub fn brought_up_to_date(mut self) -> Self {
+        if std::mem::take(&mut self.was_tracked) {
+            self.followed = self.followed.or(self.book.taken);
+        }
+        self
+    }
+
+    /// This quest is no longer followed, if it was.
+    pub fn stop_following(&mut self, quest: InnQuest) {
+        if self.followed == Some(quest) {
+            self.followed = None;
+        }
+    }
+
     /// As a new character's: nothing worth writing.
     pub fn is_default(&self) -> bool {
         *self == Self::default()

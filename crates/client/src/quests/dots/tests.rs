@@ -25,6 +25,8 @@ fn a_level_shows_what_the_server_sent_for_the_quest_followed() {
         .init_resource::<QuestBook>()
         .init_resource::<LevelDots>()
         .init_resource::<InnDots>()
+        .init_resource::<InnBook>()
+        .init_resource::<InnWayBack>()
         .init_resource::<TrackedDots>()
         .add_systems(Update, find_tracked_dots);
     let quest = entry(QuestState::Taken, vec![0, 0]);

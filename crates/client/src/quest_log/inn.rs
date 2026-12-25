@@ -11,7 +11,8 @@ use super::entries::Group;
 use super::page::{id, id_at};
 use crate::dom::Dom;
 use crate::quests::{
-    InnBook, MarkLook, inn_reward_line, inn_said, inn_step_lines, inn_title, plain,
+    InnBook, MarkLook, Whereabouts, inn_reward_line, inn_said, inn_step_lines, inn_title, inn_told,
+    plain, way_to_garrick,
 };
 
 /// The section's heading and a row for each of its quests in the tab shown
@@ -48,31 +49,47 @@ pub(super) fn inn_rows(
 
 /// One of Garrick's quests in full: its name, who gives it, where it
 /// stands, what he says of it, its steps, its reward, and Track and Abandon
-/// while it is under way. The places list is never used.
+/// while it is under way. The places list is never used. The story's quest
+/// says how to get to him from here, and once done all that he told.
 pub(super) fn show_inn_detail(
     entry: &InnEntry,
-    tracked: bool,
-    abandoning: bool,
+    (tracked, abandoning, whereabouts): (bool, bool, Whereabouts),
     lang: &Lang,
     dom: &mut Dom,
 ) {
     let quest = entry.quest;
     dom.set_text(&id("title"), inn_title(lang, quest));
-    dom.set_text(&id("giver"), plain(lang, "inn-giver"));
-    dom.set_text(&id("state"), plain(lang, state_message(entry.state)));
+    let story = quest.is_story();
+    let giver = if story { "inn-to-ask" } else { "inn-giver" };
+    dom.set_text(&id("giver"), plain(lang, giver));
+    // The story's is ready from the start, with him still to be asked.
+    let state = match entry.state {
+        QuestState::Ready if story => QuestState::Taken,
+        state => state,
+    };
+    let state = match state {
+        QuestState::Done if story => "log-tab-completed",
+        state => state_message(state),
+    };
+    dom.set_text(&id("state"), plain(lang, state));
     let active = matches!(entry.state, QuestState::Taken | QuestState::Ready);
     dom.empty(&id("paras"));
-    let said = if entry.state == QuestState::Done {
-        inn_said(lang, quest, "done")
-    } else {
-        inn_said(lang, quest, "offer")
+    let said = match entry.state {
+        QuestState::Done if story => inn_told(lang, quest),
+        QuestState::Done => vec![inn_said(lang, quest, "done")],
+        _ => vec![inn_said(lang, quest, "offer")],
     };
-    dom.copy_template(&id("para"), &id("paras"), 0);
-    dom.set_text(&id_at("para", 0), said);
+    for (at, words) in said.into_iter().enumerate() {
+        dom.copy_template(&id("para"), &id("paras"), at);
+        dom.set_text(&id_at("para", at), words);
+    }
     let mut steps = inn_step_lines(lang, entry);
-    if active {
+    if active && story {
+        steps = way_to_garrick(lang, whereabouts);
+    } else if active {
         steps.push(plain(lang, "inn-return"));
     }
+    dom.set_flag(&id("steps_head"), "hidden", steps.is_empty());
     dom.set_text(&id("steps_head"), plain(lang, "talk-steps"));
     dom.empty(&id("steps"));
     for (at, step) in steps.into_iter().enumerate() {

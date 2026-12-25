@@ -44,9 +44,9 @@ fn the_chain_runs_in_order_on_its_deeds() {
             None => break,
         }
     }
-    assert_eq!(order, InnQuest::ALL[1..].to_vec());
+    assert_eq!(order, InnQuest::chain().skip(1).collect::<Vec<_>>());
     assert_eq!(book.stage(), TutorialStage::Finished);
-    assert_eq!(book.done.len(), InnQuest::ALL.len());
+    assert_eq!(book.done.len(), InnQuest::chain().count());
 }
 
 #[test]
@@ -184,4 +184,31 @@ fn the_cook_gives_what_the_recipe_asks() {
     // Every bottle poured in still makes the soup.
     let made = makes(&recipe, ingredients, dishes);
     assert_eq!(made, Some(DishName::Real(TUTORIAL_DISH.to_owned())));
+}
+
+#[test]
+fn the_storys_quest_stands_beside_the_chain() {
+    let story = InnQuest::BrokenGates;
+    let mut book = TutorialBook::default();
+    book.read_welcome();
+    assert!(!book.begin_story(InnQuest::Hall), "one of the chain's");
+    assert!(book.begin_story(story));
+    assert!(!book.begin_story(story), "under way");
+    // He talks of it first, with the chain's as it was.
+    assert_eq!(book.stage(), TutorialStage::Ready(story));
+    assert_eq!(book.taken, Some(InnQuest::Room));
+    assert!(book.deed(&Deed::TookFromChest));
+    assert!(!book.can_turn_in(InnQuest::Room));
+    assert!(book.can_turn_in(story) && book.turn_in(story));
+    assert_eq!(book.stage(), TutorialStage::UnderWay(InnQuest::Room));
+    assert!(!book.begin_story(story), "done");
+    assert_eq!(InnQuest::Wild.next(), None);
+    // Never offered: someone past the whole chain has nothing from him.
+    let done = InnQuest::chain().collect();
+    let mut book = TutorialBook {
+        done,
+        ..TutorialBook::default()
+    };
+    assert_eq!(book.stage(), TutorialStage::Finished);
+    assert!(book.begin_story(story));
 }

@@ -49,11 +49,14 @@ pub(super) fn read_events(
                     let again = book.tracked == Some(id);
                     if !again {
                         // The server forgets Garrick's following unsaid.
-                        inn.tracked = false;
+                        inn.tracked = None;
                     }
                     QuestAsk::Track((!again).then_some(id))
                 }
-                AnyQuest::Inn(_) => QuestAsk::Inn(InnAsk::Track(!inn.tracked)),
+                AnyQuest::Inn(quest) => {
+                    let again = inn.tracked == Some(quest);
+                    QuestAsk::Inn(InnAsk::Track((!again).then_some(quest)))
+                }
             }),
             (UiValue::Pressed, "abandon") => {
                 let sure = panel.abandoning;
