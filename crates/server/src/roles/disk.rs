@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use super::file::RolesFile;
 use super::stamp::file_stamp;
+use crate::saves::write_whole;
 
 /// How many earlier copies are kept.
 pub(super) const BACKUPS: usize = 10;
@@ -53,9 +54,7 @@ impl Disk {
         } else {
             fs::create_dir_all(&self.data).map_err(fail)?;
         }
-        let new = path.with_extension("ron.new");
-        fs::write(&new, text).map_err(fail)?;
-        fs::rename(&new, &path).map_err(fail)
+        write_whole(&path, &text).map_err(fail)
     }
 
     fn back_up(&self, path: &Path, now: u64) -> io::Result<()> {

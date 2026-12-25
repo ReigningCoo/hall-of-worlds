@@ -1,10 +1,12 @@
-//! Adding clients to the server's `Connections`, and asking about them.
+//! Adding clients to the server's `Connections`, asking about them, and
+//! sending all but the host away.
 
-use shared::protocol::{CharacterId, ServerLink};
+use shared::protocol::{CharacterId, ServerLink, ServerMessage};
 
 mod arena_view;
 
 use super::{Client, Connections};
+use crate::ServerWorlds;
 use crate::accounts::Accounts;
 
 impl Connections {
@@ -43,8 +45,19 @@ impl Connections {
         }
     }
 
-    pub fn is_empty(&self) -> bool {
-        self.clients.is_empty()
+    /// Whether the embedded server's own player is still here.
+    pub(crate) fn has_host(&self) -> bool {
+        self.clients.iter().any(|client| client.host)
+    }
+
+    /// Tells everyone but the host this, and disconnects them, saving them
+    /// (the server is closing to others).
+    pub(crate) fn send_others_away(&mut self, worlds: &mut ServerWorlds, message: &ServerMessage) {
+        for client in self.clients.iter_mut().filter(|client| !client.host) {
+            client.link.send(message);
+            client.disconnect(worlds.of(client.world));
+        }
+        self.clients.retain(|client| !client.gone);
     }
 
     /// Everyone connected, to change in tests and from the debug API.

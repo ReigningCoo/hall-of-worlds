@@ -161,7 +161,7 @@ pub(crate) fn answer(
         ClientMessage::SetLockdown(_)
             if !options.lockable || !client.may(Permission::ServerOptions) =>
         {
-            warn!("A client asked to change lockdown, which isn't possible here or for them");
+            client.log_refused("to change lockdown, which isn't possible here or for them");
             true
         }
         ClientMessage::SetLockdown(on) => {
@@ -179,7 +179,7 @@ pub(crate) fn answer(
             true
         }
         ClientMessage::SetPaused(_) if !options.pausable || !client.may(Permission::Pause) => {
-            warn!("A client asked to pause, which isn't allowed here or for them");
+            client.log_refused("to pause, which isn't allowed here or for them");
             true
         }
         ClientMessage::SetPaused(paused) => {
@@ -232,11 +232,12 @@ pub(crate) fn answer(
         | ClientMessage::BinItem { .. } => answer_items(client, message, world),
         // Only for those allowed them; for anyone else a stray key or click is
         // ignored rather than ending the game.
-        _ if message
-            .dev_tool()
-            .is_some_and(|tool| !client.may_debug(tool, options)) =>
+        _ if let Some(tool) = message.dev_tool()
+            && !client.may_debug(tool, options) =>
         {
-            warn!("A client asked for dev tools ({message:?}), which it may not use");
+            client.log_refused(&format!(
+                "for the debug tool {tool:?}, which it may not use"
+            ));
             true
         }
         ClientMessage::Door(ask) => {

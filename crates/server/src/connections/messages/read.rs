@@ -48,6 +48,8 @@ fn effort(message: &ClientMessage) -> u32 {
         | ClientMessage::LookUpItems(_)
         | ClientMessage::Quest(_)
         | ClientMessage::Role(_) => 8,
+        // Few are ever sent by hand, and most go in a log.
+        _ if message.dev_tool().is_some() => 8,
         _ => 1,
     }
 }
@@ -89,3 +91,6 @@ pub(super) fn read_messages(
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

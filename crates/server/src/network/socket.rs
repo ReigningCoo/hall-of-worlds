@@ -40,6 +40,8 @@ pub(super) async fn upgrade(
     };
     upgrade
         .max_message_size(MAX_MESSAGE)
+        // Else a message in one frame is taken in whole before it is measured.
+        .max_frame_size(MAX_MESSAGE)
         .on_upgrade(async move |socket| {
             carry(socket, sockets).await;
             drop((place, by_proxy));

@@ -87,6 +87,7 @@ pub(crate) fn handle_messages(
     look_up::answer_look_ups(clients, &mut worlds, chat_items);
     crate::quests::answer_planet_logs(clients, &mut worlds);
     super::role_ask::refresh_roles(clients, accounts, &mut worlds);
+    accounts.forget_new_guests(|id| clients.iter().any(|c| !c.gone && c.account == Some(id)));
     clients.retain(|client| !client.gone);
 }
 
@@ -116,7 +117,9 @@ fn keep_going(client: &mut Client, world: &mut ServerWorld, options: &ServerOpti
 /// account or character is disconnected first (and saved, so the character
 /// loads as they left it): the newest connection wins, for coming back after a
 /// connection drops before the server has noticed. One character per account
-/// is online at a time. `false` if the client has gone.
+/// is online at a time. On a full server, one who has just made a character is
+/// told so and may try again; anyone else is turned away. `false` if the client
+/// has gone.
 pub(super) fn join(
     clients: &mut [Client],
     i: usize,
@@ -126,24 +129,24 @@ pub(super) fn join(
 ) -> bool {
     let account = clients[i].account;
     let character = clients[i].character_id;
+    let same = |other: &Client| {
+        let same_account = account.is_some() && other.account == account;
+        same_account || other.character_id == character
+    };
+    // Not their own older connection, whose place they take.
     let playing = clients
         .iter()
-        .filter(|other| !other.gone && other.phase == Phase::Playing)
+        .filter(|other| !other.gone && other.phase == Phase::Playing && !same(other))
         .count();
     if options.player_limit > 0
         && !clients[i].may(Permission::PastPlayerLimit)
         && playing >= options.player_limit.into()
     {
         info!("A player was turned away: the server is full");
-        clients[i].link.send(&ServerMessage::Refused(
-            "this server is full: try again later".into(),
-        ));
-        return false;
+        return clients[i].turn_away_full(accounts);
     }
     for (j, other) in clients.iter_mut().enumerate() {
-        let same_account = account.is_some() && other.account == account;
-        let same = same_account || other.character_id == character;
-        if j != i && !other.gone && other.phase == Phase::Playing && same {
+        if j != i && !other.gone && other.phase == Phase::Playing && same(other) {
             let who = account.map_or_else(|| other.in_log(), |id| format!("Account {}", id.0));
             info!("{who} connected again: dropping the older connection");
             other.link.send(&ServerMessage::Refused(
@@ -164,7 +167,13 @@ pub(super) fn join(
         return false;
     };
     clients[i].world = Some(world);
-    welcome(&mut clients[i], worlds.of(Some(world)), options)
+    let world = worlds.of(Some(world));
+    let stays = welcome(&mut clients[i], world, options);
+    // At once, so that a character on an account always has a save.
+    if stays {
+        clients[i].save(world);
+    }
+    stays
 }
 
 /// The world a joining character is in: the one their save says, opened if

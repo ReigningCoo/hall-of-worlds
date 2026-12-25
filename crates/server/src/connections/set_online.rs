@@ -2,6 +2,7 @@
 //! close it. Only the host may; without the `listen` feature (mobile clients)
 //! it never opens.
 
+#[cfg(not(feature = "listen"))]
 use bevy::prelude::*;
 use shared::protocol::OnlineSettings;
 #[cfg(not(feature = "listen"))]
@@ -13,7 +14,7 @@ use super::Client;
 /// `true` as the client stays connected.
 pub(super) fn set_online(client: &mut Client, settings: Option<OnlineSettings>) -> bool {
     if !client.host {
-        warn!("A client asked to open the server to others, which only its host may");
+        client.log_refused("to open the server to others, which only its host may");
         return true;
     }
     #[cfg(feature = "listen")]

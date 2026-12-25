@@ -91,7 +91,7 @@ impl TestClient {
     pub fn options(&self) -> ServerOptions {
         ServerOptions {
             dev_tools: self.dev_tools,
-            exit_when_alone: false,
+            exit_without_host: false,
             pausable: self.pausable,
             guests: true,
             all_pois_known: self.all_pois_known,
@@ -286,7 +286,7 @@ pub(crate) const MAKES: ClientMessage = ClientMessage::Hello {
     difficulty: shared::difficulty::Difficulty::Normal,
 };
 
-pub(super) const GUEST: ClientMessage =
+pub(crate) const GUEST: ClientMessage =
     ClientMessage::Login(Credentials::Guest(GuestToken([1; 32])));
 
 /// Gives one of `kind`. Tests always give a seed: without one the server rolls from a
@@ -1025,7 +1025,7 @@ pub(crate) fn tick_both(connections: &mut Connections, world: &mut ServerWorld) 
     app.insert_resource(ServerWorlds::with_home(world_now));
     app.insert_resource(ServerOptions {
         dev_tools: true,
-        exit_when_alone: false,
+        exit_without_host: false,
         pausable: false,
         guests: true,
         ..Default::default()
@@ -1047,16 +1047,26 @@ fn tick_with(
     world: ServerWorld,
     guests: bool,
 ) -> (Connections, ServerWorld) {
-    let mut app = World::new();
-    app.insert_resource(connections);
-    app.insert_resource(ServerWorlds::with_home(world));
-    app.insert_resource(ServerOptions {
+    let options = ServerOptions {
         dev_tools: true,
-        exit_when_alone: false,
+        exit_without_host: false,
         pausable: false,
         guests,
         ..Default::default()
-    });
+    };
+    tick_on(connections, world, options)
+}
+
+/// `tick`, on a server with these options.
+pub(super) fn tick_on(
+    connections: Connections,
+    world: ServerWorld,
+    options: ServerOptions,
+) -> (Connections, ServerWorld) {
+    let mut app = World::new();
+    app.insert_resource(connections);
+    app.insert_resource(ServerWorlds::with_home(world));
+    app.insert_resource(options);
     bevy::ecs::system::RunSystemOnce::run_system_once(&mut app, handle_messages).unwrap();
     (
         app.remove_resource::<Connections>().unwrap(),
@@ -1539,7 +1549,7 @@ fn the_hour_and_moved_clocks_are_told_and_a_restart_carries_on() {
     let mut connections = connections;
     let options = ServerOptions {
         dev_tools: true,
-        exit_when_alone: false,
+        exit_without_host: false,
         pausable: false,
         guests: true,
         ..Default::default()
@@ -1629,7 +1639,7 @@ fn messages_before_hello_are_refused() {
     let mut accounts = Accounts::default();
     let options = ServerOptions {
         dev_tools: false,
-        exit_when_alone: false,
+        exit_without_host: false,
         pausable: false,
         guests: true,
         ..Default::default()

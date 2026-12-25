@@ -21,7 +21,7 @@ const fn default_options() -> ServerOptions {
     ServerOptions {
         dev_tools: false,
         claims: false,
-        exit_when_alone: false,
+        exit_without_host: false,
         guests: true,
         pausable: false,
         online: false,

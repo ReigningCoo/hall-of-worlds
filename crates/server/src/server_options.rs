@@ -13,9 +13,9 @@ pub struct ServerOptions {
     /// Whether, while no account is the Owner, a claim code is made at start
     /// (a networked server: the embedded server's own player is its Owner).
     pub claims: bool,
-    /// Whether the server stops (after saving) once its last client has
-    /// left: the embedded server, whose one client is the game.
-    pub exit_when_alone: bool,
+    /// Whether the server stops (after saving) once its own player has left,
+    /// whoever else is playing: the embedded server's, the game it is in.
+    pub exit_without_host: bool,
     /// Whether clients may play without an account (`HOW_GUESTS`).
     pub guests: bool,
     /// Whether a client may stop the world's clock: only the embedded server,

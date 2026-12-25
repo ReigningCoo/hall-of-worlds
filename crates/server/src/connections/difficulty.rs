@@ -76,7 +76,7 @@ impl Client {
         if self.may(Permission::ServerOptions) {
             self.asked_difficulties = Some(allowed.or_all());
         } else {
-            warn!("Ignoring SetDifficulties from someone without the permission");
+            self.log_refused("to change the difficulties allowed, which it may not");
         }
     }
 }

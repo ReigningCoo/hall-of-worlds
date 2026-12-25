@@ -16,7 +16,7 @@ A server is set up entirely by environment variables, and none of them are requi
 | `HOW_TLS_ADDRESS` | `0.0.0.0:24691` | The secure port's address, for HTTPS and `wss://`. |
 | `HOW_BEHIND_PROXY` | `false` | `true` also serves everything on the plain port, for a reverse proxy to reach. The secure port stays open, so the proxy can use either. |
 | `HOW_CONNECTION_LIMIT` | `800` | The most connections open at once, players and browsers loading the game alike. `0` is no limit. |
-| `HOW_ADDRESS_CONNECTION_LIMIT` | `100` | The most connections open at once from one public address, which many players can share. Addresses on your own network aren't limited, nor is anyone by address when `HOW_BEHIND_PROXY` is on, unless `HOW_PROXY_ADDRESS_HEADER` is set. `0` is no limit. |
+| `HOW_ADDRESS_CONNECTION_LIMIT` | `100` | The most connections open at once from one public address, which many players can share. An IPv6 network counts as one address if it is a /64, 2 if a /56 and 4 if a /48. Addresses on your own network aren't limited, nor is anyone by address when `HOW_BEHIND_PROXY` is on, unless `HOW_PROXY_ADDRESS_HEADER` is set. `0` is no limit. |
 | `HOW_PROXY_ADDRESS_HEADER` | none | The header your reverse proxy puts each player's own address in, such as `X-Real-IP`, `X-Forwarded-For` or `CF-Connecting-IP`, so that `HOW_ADDRESS_CONNECTION_LIMIT` counts players by it. Only name one your proxy always sets itself, and only if players can't reach the server without the proxy. The server refuses to start with it unless `HOW_BEHIND_PROXY` is on. |
 | `HOW_DISABLE_SSL` | `false` | `true` doesn't open the secure port or set up a certificate. The server refuses to start unless `HOW_BEHIND_PROXY` is on too, and if a certificate of your own or Let's Encrypt is set. |
 | `HOW_UPNP` | `false` | `true` asks this network's router to forward the secure port to the server (UPnP) while it runs, and says in the log how that went. With `HOW_LETS_ENCRYPT_DOMAIN` it forwards the router's port 443, which Let's Encrypt needs. Ignored, with a warning, when `HOW_BEHIND_PROXY` is on. In Docker it needs host networking. In the native client, if set, it decides instead of Server Options' switch. |
@@ -109,7 +109,7 @@ A real server can ignore these.
 | `HOW_DEBUG_AREAS` | the `dev_areas` folder of the source code | Where the debug tools keep Saved Areas, snapshots of a place saved and loaded only by a game's own single-player server. |
 | `HOW_DEBUG_INN_EXIT` | none | A tile of the Hall of Worlds' walkway, `x` or `x,y` (`y` its row, 0 to 2), where every new character first comes out of [The Way Inn](the-way-inn), in place of a place picked for each, to test leaving from somewhere known. |
 | `HOW_DEBUG_MEMLOG` | `false` | `true` logs the web client's memory log: a page opened with `?memlog` at the end of its address (`/web/?memlog`) sends a short line a second of how much memory the game is using, which the server logs as `memlog` lines. For finding out why a browser (such as Safari on an iPad) closes the game. Nothing about the player is in it. |
-| `HOW_DEBUG_LETS_ENCRYPT_STAGING` | `false` | `true` uses Let's Encrypt's test service, whose certificates nobody trusts, to try things without its rate limits. |
+| `HOW_DEBUG_LETS_ENCRYPT_STAGING` | `false` | `true` uses Let's Encrypt's test service, whose certificates nobody trusts, to try things without its rate limits. What it gives is kept apart from the real service's. |
 
 ## For the native client
 

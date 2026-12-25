@@ -31,6 +31,10 @@ const ASK_WITHIN: Duration = Duration::from_secs(30);
 /// The same behind a proxy, which keeps connections open for the next player.
 const PROXY_ASKS_WITHIN: Duration = Duration::from_secs(120);
 
+/// How long an answer may wait with none of it being read. Slow connections
+/// always take some; one that takes none for this long has gone.
+const READ_WITHIN: Duration = Duration::from_secs(60);
+
 /// How many connections a server takes, and how it tells who they are from.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConnectionLimits {
@@ -45,6 +49,8 @@ pub struct ConnectionLimits {
     pub address_header: Option<HeaderName>,
     /// How long a connection may take to ask for something.
     pub ask_within: Duration,
+    /// How long an answer may wait with none of it being read.
+    pub read_within: Duration,
 }
 
 impl Default for ConnectionLimits {
@@ -55,6 +61,7 @@ impl Default for ConnectionLimits {
             behind_proxy: false,
             address_header: None,
             ask_within: ASK_WITHIN,
+            read_within: READ_WITHIN,
         }
     }
 }
@@ -106,6 +113,7 @@ impl ConnectionLimits {
             } else {
                 ASK_WITHIN
             },
+            read_within: READ_WITHIN,
         })
     }
 
@@ -123,8 +131,46 @@ impl ConnectionLimits {
     }
 }
 
+/// The networks an IPv6 address is also counted in, by how many of its bits they
+/// share, each with how many times one address's connections it may have. A
+/// provider gives one customer anything from a /64 to a /48, so counting only
+/// /64s would give some of them hundreds of addresses' worth.
+const WIDER: [(u8, usize); 2] = [(56, 2), (48, 4)];
+
+/// Some addresses whose connections are counted together: those with the first
+/// `bits` of `start`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) struct Network {
+    start: IpAddr,
+    bits: u8,
+}
+
+/// Every network a counted address is in, with how many times one address's
+/// connections each may have.
+pub(super) fn networks(counted: IpAddr) -> Vec<(Network, usize)> {
+    match counted {
+        IpAddr::V4(_) => vec![(
+            Network {
+                start: counted,
+                bits: 32,
+            },
+            1,
+        )],
+        IpAddr::V6(v6) => [(64, 1)]
+            .into_iter()
+            .chain(WIDER)
+            .map(|(bits, times)| {
+                let mask = u128::MAX << (128 - u32::from(bits));
+                let start = IpAddr::V6((u128::from(v6) & mask).into());
+                (Network { start, bits }, times)
+            })
+            .collect(),
+    }
+}
+
 /// What connections from an address are counted by: the address, or for IPv6
-/// the network of 2^64 one customer has; `None` for one only counted in all.
+/// its network of 2^64 (and wider ones: `networks`); `None` for one only
+/// counted in all.
 fn counted(address: IpAddr) -> Option<IpAddr> {
     match address.to_canonical() {
         IpAddr::V4(v4) => {

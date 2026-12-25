@@ -13,8 +13,12 @@ use shared::world::WorldId;
 
 mod old_saves;
 mod site_file;
+mod whole_file;
 pub(crate) use old_saves::set_aside_old_saves;
 use site_file::site_file_name;
+pub(crate) use whole_file::write_whole;
+#[cfg(feature = "listen")]
+pub(crate) use whole_file::write_whole_with;
 
 use crate::accounts::{AccountId, AccountSave, LoginSave, NameIndex};
 use crate::storage::{CharacterSave, RoadSave, ServerSave, SiteId, SiteSave, WorldSave};
@@ -243,9 +247,7 @@ fn write<T: Serialize>(file: &Path, value: &T) -> Result<(), String> {
         if let Some(folder) = file.parent() {
             fs::create_dir_all(folder)?;
         }
-        let temporary = file.with_extension("ron.new");
-        fs::write(&temporary, text)?;
-        fs::rename(&temporary, file)
+        write_whole(file, &text)
     })();
     result.map_err(|error| format!("can't write {}: {error}", file.display()))
 }

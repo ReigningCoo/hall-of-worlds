@@ -11,6 +11,8 @@ use std::sync::Arc;
 use std::{fs, io};
 use time::{Duration, OffsetDateTime};
 
+use crate::saves::{write_whole, write_whole_with};
+
 use super::{
     Current, LASTS, LOCAL_NAMES, RENEW_WITHIN, certificate_facts, key_fingerprint, modified,
 };
@@ -116,7 +118,7 @@ pub(super) fn generated(
         params.not_before = now - Duration::days(1);
         params.not_after = now + LASTS;
         let certificate = params.self_signed(&key).map_err(|error| failed(&error))?;
-        fs::write(&certificate_path, certificate.pem()).map_err(|error| failed(&error))?;
+        write_whole(&certificate_path, &certificate.pem()).map_err(|error| failed(&error))?;
         info!("Made a new certificate in {}", folder.display());
     }
     Ok((certificate_path, key_path))
@@ -157,16 +159,12 @@ pub(crate) fn create_private_folder(folder: &Path) -> io::Result<()> {
 /// Writes a private key that only this user can read (on Unix; on Windows the
 /// user's data folder is already private).
 pub(crate) fn write_private(path: &Path, contents: &str) -> io::Result<()> {
-    use std::io::Write;
-
-    let new = path.with_extension("pem.new");
+    #[cfg_attr(not(unix), allow(unused_mut))]
     let mut options = fs::OpenOptions::new();
-    options.write(true).create(true).truncate(true);
     #[cfg(unix)]
     {
         use std::os::unix::fs::OpenOptionsExt;
         options.mode(0o600);
     }
-    options.open(&new)?.write_all(contents.as_bytes())?;
-    fs::rename(new, path)
+    write_whole_with(path, contents, options)
 }

@@ -242,3 +242,39 @@ fn a_player_is_refused_before_any_account_is_looked_for() {
         assert_eq!(why, "your role doesn't allow that");
     }
 }
+
+#[test]
+fn a_role_given_for_a_time_ends_while_its_player_plays() {
+    let mut accounts = Accounts::default();
+    let player = accounts.log_in(&LoginKey::Test("player")).unwrap();
+    let mut worlds = ServerWorlds::with_home(ServerWorld::new(WorldSeed::new(1)));
+    let (end, link) = local_pair();
+    let mut clients = vec![Client::new(link, None)];
+    clients[0].account = Some(player);
+    // Taken while it still held, and over by now.
+    let role = RoleId::new(MODERATOR);
+    let change = Change {
+        to: &role,
+        until: Some(500),
+        reason: "",
+    };
+    let given = accounts
+        .roles
+        .set_role(Actor::Server, player, false, change, 100);
+    given.unwrap();
+    accounts.roles.take_changed();
+    let held = accounts.roles.held(player, false, 400);
+    clients[0].take_role(held, &accounts.roles);
+    assert!(clients[0].may(shared::role::Permission::LookUp));
+
+    refresh_roles(&mut clients, &mut accounts, &mut worlds);
+    let told = end.receive().unwrap();
+    assert!(
+        matches!(&told, Some(ServerMessage::Role(RoleAnswer::Changed { role, .. })) if role.id.is(PLAYER)),
+        "{told:?}"
+    );
+    assert!(!clients[0].may(shared::role::Permission::LookUp));
+    // Told once.
+    refresh_roles(&mut clients, &mut accounts, &mut worlds);
+    assert_eq!(end.receive().unwrap(), None);
+}

@@ -156,7 +156,7 @@ fn main() {
         ServerOptions {
             dev_tools,
             claims: true,
-            exit_when_alone: false,
+            exit_without_host: false,
             pausable: false,
             guests,
             player_limit,

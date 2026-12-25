@@ -35,6 +35,25 @@ pub(super) fn join_or_make(
     true
 }
 
+impl Client {
+    /// Tells a joining client that the server is full. One who has just made
+    /// their character is back to making them, with nothing kept of it (their
+    /// client still shows what they chose); `false` for anyone else, who should
+    /// be disconnected.
+    pub(super) fn turn_away_full(&mut self, accounts: &mut Accounts) -> bool {
+        let reason = "this server is full: try again later";
+        if self.starting_as.take().is_none() || self.account.is_none() {
+            self.link.send(&ServerMessage::Refused(reason.into()));
+            return false;
+        }
+        if let Some(made) = self.character_id.take() {
+            accounts.remove_character(&made);
+        }
+        self.phase = Phase::Choosing;
+        NotMade::Again(reason.into()).tell(self)
+    }
+}
+
 /// Why a new character wasn't made: as a turn the player can put right
 /// (`ServerMessage::CharacterRefused`, still choosing), or as one that ends the
 /// connection (`Refused`).

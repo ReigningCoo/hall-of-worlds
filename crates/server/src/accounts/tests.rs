@@ -223,10 +223,9 @@ fn saves_that_cant_be_reached_dont_make_a_new_account() {
     let backend = Arc::new(MemoryBackend::default());
     let queue = SaveQueue::new(backend.clone());
     let token = LoginKey::Guest(GuestToken([3; 32]));
-    let id = Accounts::new(Some(queue.clone()), Default::default())
-        .unwrap()
-        .log_in(&token)
-        .unwrap();
+    let mut accounts = Accounts::new(Some(queue.clone()), Default::default()).unwrap();
+    let id = accounts.log_in(&token).unwrap();
+    accounts.create_character(&id, "Brin").unwrap();
     assert!(queue.flush(Duration::from_secs(5)));
 
     // Starting needs the names taken, so it fails too, rather than giving one twice.

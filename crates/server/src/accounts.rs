@@ -62,6 +62,8 @@ pub struct Accounts {
     /// By login hash.
     logins: BTreeMap<String, AccountId>,
     loaded: BTreeMap<AccountId, AccountSave>,
+    /// Guests not saved yet, with their login's hash (`new_guests.rs`).
+    new_guests: BTreeMap<AccountId, String>,
     /// Sessions used since starting, by login hash (`session`).
     sessions: BTreeMap<String, LoginSave>,
     /// Which accounts hold which role.
@@ -83,22 +85,30 @@ impl Accounts {
         Ok(accounts)
     }
 
-    /// The account this login belongs to: made now if it is the first time. An
+    /// The account this login belongs to: made now if it is the first time (a
+    /// guest's is only saved once they make a character). An
     /// error if saves can't be reached: making another account would lose theirs.
     pub(crate) fn log_in(&mut self, key: &LoginKey) -> Result<AccountId, String> {
         if let Some(id) = self.login_of(key)? {
             return Ok(id);
         }
         let id = key.account_id().unwrap_or_else(|| AccountId(new_id()));
-        self.add_login(key, id);
+        let guest = key.is_guest();
+        if guest {
+            self.add_new_guest(key, id);
+        } else {
+            self.add_login(key, id);
+        }
         let account = AccountSave {
-            guest: key.is_guest(),
+            guest,
             created: now(),
             characters: Vec::new(),
             discord: None,
         };
         self.loaded.insert(id, account);
-        self.save(&id);
+        if !guest {
+            self.save(&id);
+        }
         Ok(id)
     }
 
@@ -128,7 +138,8 @@ impl Accounts {
         Ok(&self.loaded[id])
     }
 
-    fn save(&self, id: &AccountId) {
+    fn save(&mut self, id: &AccountId) {
+        self.save_new_guest(id);
         if let (Some(queue), Some(save)) = (&self.queue, self.loaded.get(id)) {
             queue.save(SaveKey::Account(*id), Save::Account(save.clone()));
         }
@@ -267,6 +278,7 @@ mod find;
 mod link;
 mod login_key;
 mod names;
+mod new_guests;
 mod session;
 
 pub(crate) use login_key::{DiscordKey, EmailKey, LoginKey};

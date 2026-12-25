@@ -33,9 +33,14 @@ pub(super) fn offer_characters(
                     accounts.remove_character(&summary.id);
                     continue;
                 }
-                // Brand new and not saved yet (for a few seconds): nothing to
-                // show of them, but they are still the account's.
-                None => {}
+                // Played, so saved as they joined, but the save has gone or was
+                // broken (and put aside): it would take a place for good.
+                None => {
+                    let (account, lost) = (account.0, summary.id.0);
+                    warn!("Character {lost} of account {account} has no save: taken off it");
+                    accounts.remove_character(&summary.id);
+                    continue;
+                }
             }
             kept.push(summary);
         }

@@ -1,10 +1,15 @@
+use std::fs;
+use std::path::Path;
+
+use super::order::{certificate_request, check_certificate};
 use super::*;
+use crate::tls::read_pair;
 
 use x509_parser::certificate::X509Certificate;
 use x509_parser::prelude::FromDer;
 
 use crate::storage::tests::TestFolder;
-use crate::tls::tests::own_files;
+use crate::tls::tests::{own_files, own_files_for};
 
 /// Waiting for a domain check, with its answer ready.
 pub(crate) fn expect_check(issuing: &Issuing) -> Arc<CertifiedKey> {
@@ -79,23 +84,65 @@ fn only_the_check_protocol_counts_as_a_check() {
     assert!(!is_domain_check(None));
 }
 
+/// Saves a certificate as if it had been issued for `domain`: its fingerprint.
+fn save_one(issuing: &Issuing, folder: &TestFolder, domain: &str) -> String {
+    let (certificate, key) = own_files_for(&folder.0, domain);
+    fs::copy(key, issuing.key_path()).unwrap();
+    let chain = fs::read_to_string(certificate).unwrap();
+    issuing.save(&chain).unwrap().fingerprint
+}
+
+/// The fingerprint of what it picked up on starting.
+fn picked_up(issuing: &Issuing) -> Option<String> {
+    let now = OffsetDateTime::now_utc().unix_timestamp();
+    issuing.with_issued(now, |issued| issued.fingerprint.clone())
+}
+
 #[test]
 fn a_saved_certificate_is_used_on_starting() {
     let folder = TestFolder::new();
-    let (certificate, key) = own_files(&folder.0, "own");
-    let first = issuing(&folder);
-    let saved = first
-        .save(
-            &fs::read_to_string(&certificate).unwrap(),
-            &fs::read_to_string(&key).unwrap(),
-        )
-        .unwrap();
+    let saved = save_one(&issuing(&folder), &folder, "game.example.com");
+    assert_eq!(picked_up(&issuing(&folder)), Some(saved));
+}
 
-    let next = issuing(&folder);
+#[test]
+fn a_saved_certificate_for_another_domain_is_not_used() {
+    let folder = TestFolder::new();
+    save_one(&issuing(&folder), &folder, "old.example.com");
+    assert_eq!(picked_up(&issuing(&folder)), None);
+}
 
-    let now = OffsetDateTime::now_utc().unix_timestamp();
-    let fingerprint = next.with_issued(now, |issued| issued.fingerprint.clone());
-    assert_eq!(fingerprint, Some(saved.fingerprint));
+#[test]
+fn the_test_services_files_are_kept_apart_and_never_used_for_real() {
+    let tls = Path::new("tls");
+    assert_eq!(folder_within(tls, false), tls.join("acme"));
+    assert_eq!(folder_within(tls, true), tls.join("acme").join("staging"));
+
+    // Saved in the real one's folder, as both once were.
+    let folder = TestFolder::new();
+    let tested = issuing(&folder);
+    save_one(&tested, &folder, "game.example.com");
+    let account = r#"(directory:Some("https://acme-staging-v02.api.letsencrypt.org/directory"))"#;
+    fs::write(folder.0.join("acme/account.ron"), account).unwrap();
+    let real = Issuing::new(
+        "game.example.com".into(),
+        None,
+        false,
+        folder.0.join("acme"),
+    );
+    assert_eq!(picked_up(&real.unwrap()), None);
+    assert!(picked_up(&issuing(&folder)).is_some());
+}
+
+#[test]
+fn renewing_keeps_the_key() {
+    let folder = TestFolder::new();
+    let key = issuing(&folder).key().unwrap();
+    let again = issuing(&folder).key().unwrap();
+    assert_eq!(key.serialize_der(), again.serialize_der());
+    let request = certificate_request("game.example.com", &again).unwrap();
+    let raw = key.public_key_raw();
+    assert!(request.windows(raw.len()).any(|part| part == raw));
 }
 
 #[test]

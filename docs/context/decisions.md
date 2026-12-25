@@ -31,3 +31,10 @@ Players 4 blocks (256 cells) apart or nearer are in one live area, which grows t
 ## 2026-12-24: The wilderness's creatures drop what they carry
 
 Those of the wilderness's own, such as bandits in ambush, leave the weapons, armour, potions and coins they were made with when they die, as a site's do. This adds loot to the wilderness.
+
+## 2026-12-25: What a server keeps when it stops, and of whom
+
+- A player's own server stops when they quit, whoever else is playing: the others are saved and told that it is going offline.
+- A guest is saved only once they make a character, so looking at a server leaves nothing on it.
+- A character whose save is lost or broken comes off its account (the broken file is put aside, not deleted). It used to hold its place unseen, which left a guest with nothing to play.
+- Let's Encrypt's certificates keep one key as they are renewed, as players may only accept a server with the key they know.

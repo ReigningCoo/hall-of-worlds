@@ -19,6 +19,20 @@ fn old_folder() -> TestFolder {
     folder
 }
 
+#[test]
+fn a_file_is_replaced_whole_and_leaves_nothing_beside_it() {
+    let folder = TestFolder::new();
+    fs::create_dir_all(&folder.0).unwrap();
+    let file = folder.0.join("a.ron");
+    // Left by a crash while writing, longer than what is written next.
+    fs::write(folder.0.join("a.ron.new"), "x".repeat(100)).unwrap();
+    for text in ["first", "2nd"] {
+        write_whole(&file, text).unwrap();
+        assert_eq!(fs::read_to_string(&file).unwrap(), text);
+    }
+    assert_eq!(fs::read_dir(&folder.0).unwrap().count(), 1);
+}
+
 fn set_aside_folders(data: &Path) -> Vec<PathBuf> {
     fs::read_dir(data)
         .unwrap()
