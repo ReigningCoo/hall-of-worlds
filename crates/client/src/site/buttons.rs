@@ -4,15 +4,16 @@
 //! stairs, or exploring from the world map and leaving to it. While the player
 //! is fighting they are disabled and the keys do nothing: no changing floors
 //! in a fight. Beside a dark World Gate in the wilderness Down relights it,
-//! fighting or not (being hurt stops it: `abilities/relight.rs`).
+//! fighting or not (being hurt stops it: `abilities/relight.rs`). At The Way
+//! Inn's Astrolabe it opens its panel (`astrolabe`).
 
 use bevy::prelude::*;
 use shared::protocol::{ClientMessage, LevelKind};
 use shared::site::{StairsDirection, can_leave};
 
 use crate::common::{
-    Action, CurrentDungeon, DarkGateHere, GameView, MapPosition, OwnAbility, OwnVitals, PadButton,
-    Preferences,
+    Action, Astrolabe, CurrentDungeon, DarkGateHere, GameView, MapPosition, OwnAbility, OwnVitals,
+    PadButton, Preferences, SpotPosition, UseAstrolabe,
 };
 use crate::connection::ToServer;
 use crate::player::Player;
@@ -21,8 +22,7 @@ use crate::widgets::{ButtonPressed, ButtonState, HoverTip};
 /// The buttons' tip while fighting.
 const FIGHTING: &str = "Not while fighting";
 /// Their tips when they would do nothing here.
-const NO_DOWN: &str =
-    "Down: on stairs going down, Explore from the world map, or relight a dark gate beside you";
+const NO_DOWN: &str = "Down: on stairs going down, Explore from the world map, relight a dark gate or use the Astrolabe beside you";
 const NO_UP: &str = "Up: on stairs going up, or Leave where a way out is";
 
 /// Whether the server would let the player leave from where they stand, as
@@ -67,14 +67,17 @@ pub(super) fn down_or_up(
     dungeon: Res<CurrentDungeon>,
     (dark_gate, own): (DarkGateHere, Res<OwnAbility>),
     (vitals, time): (Res<OwnVitals>, Res<Time>),
-    player: Option<Single<&MapPosition, With<Player>>>,
+    player: Option<Single<(&MapPosition, &SpotPosition), With<Player>>>,
     mut pressed: MessageReader<ButtonPressed>,
     mut buttons: Query<(Entity, &PadButton, &mut ButtonState, &mut HoverTip)>,
-    mut to_server: MessageWriter<ToServer>,
+    (mut to_server, mut use_astrolabe): (MessageWriter<ToServer>, MessageWriter<UseAstrolabe>),
 ) {
     let on_world_map = *view.get() == GameView::WorldMap;
     let in_site = *view.get() == GameView::Dungeon;
-    let at = player.map(|at| **at).filter(|_| in_site);
+    let standing = player.map(|player| (*player.0, player.1.0));
+    let by_astrolabe =
+        in_site && standing.is_some_and(|(_, spot)| Astrolabe::in_reach(&dungeon, spot));
+    let at = standing.map(|(at, _)| at).filter(|_| in_site);
     let stairs = at.and_then(|at| {
         let here = dungeon.stairs.iter().find(|s| (s.x, s.y) == (at.x, at.y));
         here.map(|stairs| stairs.direction)
@@ -89,6 +92,7 @@ pub(super) fn down_or_up(
     let (down_shown, up_shown) = (on_world_map || on_down, on_up || can_leave);
     let down_words = match (fighting, down_shown, on_down) {
         _ if relights => "Relight the gate",
+        _ if by_astrolabe => "Use the Astrolabe",
         (true, ..) => FIGHTING,
         (_, false, _) => NO_DOWN,
         (_, true, true) => "Down",
@@ -108,7 +112,10 @@ pub(super) fn down_or_up(
                 show(
                     state,
                     tip,
-                    (relights || down_shown && !fighting, down_words),
+                    (
+                        relights || by_astrolabe || down_shown && !fighting,
+                        down_words,
+                    ),
                 );
             }
             PadButton::Up => {
@@ -128,13 +135,16 @@ pub(super) fn down_or_up(
             to_server.write(ToServer(ClientMessage::Relight));
         }
     }
+    if by_astrolabe && (controls.just_pressed(&keys, Action::Down) || down_button) {
+        use_astrolabe.write(UseAstrolabe);
+    }
     if fighting {
         return;
     }
     // The keys whatever the buttons show: the server decides (a Dev Area is
     // left from anywhere).
     let down_key = (on_world_map || in_site) && controls.just_pressed(&keys, Action::Down);
-    if !relights && (down_key || (down_shown && down_button)) {
+    if !relights && !by_astrolabe && (down_key || (down_shown && down_button)) {
         to_server.write(ToServer(ClientMessage::Down));
     }
     if (in_site && controls.just_pressed(&keys, Action::Up))

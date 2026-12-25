@@ -23,7 +23,7 @@ Moving between maps: entering a world map poi (into the wilderness where it is s
 - Map changes run in `PostUpdate`, so the view being left never runs with the new position; the state changes next frame.
 - Arriving means travel ended (`Arrived`), so keyboard steps onto stairs or ground don't use them, and passing over stairs on the way somewhere doesn't either. Clicking the cell the player stands on uses it at once (e.g. the stairs just arrived by).
 - Nothing changes floors while fighting (owner, 2026-11-08): arriving on stairs then leaves the player standing on them, and Down or Up takes them once the fight is over. The server refuses too.
-- Down (its key, pad button and the menu alike) beside a dark World Gate in the wilderness relights it instead (`site/buttons.rs`, `common::DarkGateHere`), fighting or not.
+- Down (its key, pad button and the menu alike) beside a dark World Gate in the wilderness relights it instead (`site/buttons.rs`, `common::DarkGateHere`), fighting or not. At The Way Inn's Astrolabe it opens its panel (`common::UseAstrolabe`).
 - The Up key (`<`) off stairs leaves from any outside cell of a site's first level, a cave's only from its edge (owner's rule, `can_leave`); the server keeps the cell in `left_at` as for walking out, so coming back in arrives there.
 - Leaving by walking needs a cell on the very edge of the level (owner's rule): ground with walls or more ground on all four sides doesn't count, so a building's outside can be walked round to another door. The server checks it again.
 - The way each staircase goes down is worked out by the server (`shared::site::MadeLevels::stairs_descend`) and arrives with its cell.

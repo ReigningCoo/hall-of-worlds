@@ -141,6 +141,10 @@ fn do_action(
         Action::Butcher { ask, now } => connections::butcher::act(client, world, ask, now),
         Action::Extinguish => connections::campfire::extinguish::start_out(client, world),
         Action::Relight => connections::combat::start_relight(client, world),
+        Action::Astrolabe(ask) => (
+            crate::dark_gates::choose_on_astrolabe(client, world, ask),
+            0,
+        ),
         // Nothing may harm anyone in The Way Inn.
         Action::UseAbility { ability, .. } if sites::refuses_harm(client, ability) => (true, 0),
         Action::UseAbility {

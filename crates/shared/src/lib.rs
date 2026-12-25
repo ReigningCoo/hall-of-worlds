@@ -10,6 +10,7 @@ pub mod alcohol;
 pub mod alertness;
 pub mod alignment;
 pub mod armour;
+pub mod astrolabe;
 pub mod bar;
 pub mod behaviour;
 pub mod blade;

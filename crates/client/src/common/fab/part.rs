@@ -14,6 +14,8 @@ pub enum FabPart {
     Building(u16),
     /// A piece of furniture with places (a bench, rack, fireplace, chest).
     Piece(Piece),
+    /// The Astrolabe in The Way Inn: Use (`astrolabe`).
+    Astrolabe,
     /// Stairs, up or down.
     Stairs { up: bool },
     /// One of the Hall's gates.

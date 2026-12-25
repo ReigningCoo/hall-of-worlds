@@ -22,6 +22,7 @@ pub(super) fn style_of(class: Option<&str>) -> Option<ButtonStyle> {
         Some("quiet") => Some(ButtonStyle::Quiet),
         Some("danger") => Some(ButtonStyle::Danger),
         Some("folder") => Some(ButtonStyle::Folder),
+        Some("stone") => Some(ButtonStyle::Stone),
         _ => None,
     }
 }

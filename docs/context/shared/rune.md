@@ -19,7 +19,7 @@ A rune is its index in `hall::RUNES`, as in a `GateCode`.
 
 ## Used by
 
-- The server's `dark_gates` (`KnownRunes`, saved with a character's `EndgameSave`), `protocol` (`GateNews::Own`) and the client's `common::OwnEndgame`. Nothing uses `BeyondKey` yet.
+- The server's `dark_gates` (`KnownRunes`, saved with a character's `EndgameSave`), `protocol` (`GateNews::Own`) and the client's `common::OwnEndgame`; `astrolabe` (`can_change`). Nothing uses `BeyondKey` yet.
 
 ## Notes
 

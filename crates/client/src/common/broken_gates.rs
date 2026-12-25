@@ -9,7 +9,7 @@ use shared::protocol::BrokenGate;
 use shared::rune::KnownRunes;
 use std::collections::BTreeMap;
 
-pub use astrolabe::Astrolabe;
+pub use astrolabe::{Astrolabe, UseAstrolabe};
 pub use dark_gate_here::DarkGateHere;
 
 /// Every gate near the player that is dark or recovering, by the Hall gate it

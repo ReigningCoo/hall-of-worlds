@@ -13,7 +13,7 @@ use shared::furniture::Holder;
 use shared::potion::holds_water;
 
 use super::super::Shown;
-use super::super::bench_picking::bench_clicked;
+use super::super::bench_picking::{astrolabe_clicked, bench_clicked};
 use super::super::fruit_picking::fruit_clicked;
 use super::super::gate_picking::gate_clicked;
 use super::super::ground_hit::Ground;
@@ -74,6 +74,10 @@ pub(super) fn place_at(
             _ => &[C::Bench],
         };
         found.at(piece.at, FabPart::Piece(piece), categories);
+    }
+    if let Some(piece) = astrolabe_clicked(ray, level, seen, walls, ground) {
+        found.at(piece.at, FabPart::Astrolabe, &[C::Bench]);
+        found.name.get_or_insert("Astrolabe");
     }
     if let Some(at) = fruit_clicked(ray, level, seen, walls, ground) {
         found.at(at, FabPart::None, &[C::Pickable]);

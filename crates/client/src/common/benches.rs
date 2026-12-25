@@ -13,6 +13,10 @@ use shared::furniture::{Held, Piece};
 use shared::id::Id;
 use shared::protocol::SeenBench;
 
+mod at_piece;
+
+pub use at_piece::{front_cell, nearest_cell};
+
 /// What tells a bench's stand-in id from others' (`Id::stand_in`): the
 /// top 16 bits of its number (the UUID's variant bits agree with them).
 const BENCH_MARK: u64 = 0xBE0C << 48;

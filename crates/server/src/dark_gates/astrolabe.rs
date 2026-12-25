@@ -1,7 +1,7 @@
 //! The gate each character's Astrolabe is set to (endgame decisions 13 and
 //! 17): the one they step out of The Way Inn opposite, whatever has happened
-//! to it since. Set by going through a gate and by dying; the player's own
-//! choosing of it comes later. The last of these wins, so what the Astrolabe
+//! to it since. Set by going through a gate, by dying and by the player's own
+//! choosing (`choosing.rs`). The last of these wins, so what the Astrolabe
 //! shows is always where they come out.
 
 use shared::dark_gate::GateState;
@@ -21,6 +21,7 @@ impl Client {
     /// Sets their Astrolabe to a gate. Any gate of the Hall will do: they are
     /// let out opposite it even while it is dark.
     pub(crate) fn set_astrolabe(&mut self, gate: GatePlace) {
+        self.put_back_astrolabe();
         let number = Some(gate.number());
         if self.endgame.saved.astrolabe != number {
             self.endgame.saved.astrolabe = number;
@@ -53,6 +54,9 @@ impl Client {
 /// changed; and sends them to ask Garrick about it if they see it broken.
 pub(super) fn tell_astrolabe(client: &mut Client, world: &ServerWorld) {
     if !crate::sites::in_inn(client) {
+        return;
+    }
+    if client.endgame.nowhere.is_some() {
         return;
     }
     let address = client.astrolabe().address();

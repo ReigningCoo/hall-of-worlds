@@ -106,9 +106,9 @@ pub use acting::Acting;
 pub use action_tick::{ServerTick, take_clock};
 pub use audio::{AudioPrefs, SoundChannel, SoundCue, SoundHeard, SoundMarkers, SoundSwitches};
 pub use bench_ghost::{BenchGhost, PlacingGhost};
-pub use benches::{BenchHere, Benches};
+pub use benches::{BenchHere, Benches, front_cell, nearest_cell};
 pub use bonus_words::{amount_of, bonus_line, does_words, effect_lines, stat_words, written};
-pub use broken_gates::{Astrolabe, BrokenGates, DarkGateHere, OwnEndgame};
+pub use broken_gates::{Astrolabe, BrokenGates, DarkGateHere, OwnEndgame, UseAstrolabe};
 #[cfg(target_os = "ios")]
 pub use browser::open_waiting_pages;
 pub use browser::{open_in_browser, open_login_page};

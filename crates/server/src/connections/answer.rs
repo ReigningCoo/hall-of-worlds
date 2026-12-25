@@ -250,6 +250,7 @@ pub(crate) fn answer(
         ClientMessage::Butcher(ask) => client.queue(Action::Butcher { ask, now: false }),
         ClientMessage::Extinguish => client.queue(Action::Extinguish),
         ClientMessage::Relight => client.queue(Action::Relight),
+        ClientMessage::Astrolabe(ask) => client.queue(Action::Astrolabe(ask)),
         ClientMessage::Bench(BenchAsk::Dev(order)) => {
             crate::sites::create_bench(client, world, order)
         }

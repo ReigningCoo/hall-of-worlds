@@ -4,6 +4,7 @@
 //! gates near them. The rules are `shared::dark_gate`'s and `shared::rune`'s.
 
 mod astrolabe;
+mod choosing;
 mod crossing;
 mod dev;
 mod guards;
@@ -13,6 +14,7 @@ mod state;
 mod store;
 mod tell;
 
+pub(crate) use choosing::choose_on_astrolabe;
 pub(crate) use dev::dev_gates;
 #[cfg_attr(test, allow(unused_imports))]
 pub(crate) use secret::random_seed;
@@ -22,6 +24,8 @@ pub(crate) use tell::tell_of_gates;
 
 #[cfg(test)]
 mod astrolabe_tests;
+#[cfg(test)]
+mod choosing_tests;
 #[cfg(test)]
 mod seen_tests;
 #[cfg(test)]

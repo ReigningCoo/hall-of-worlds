@@ -8,6 +8,7 @@ mod ink;
 mod look;
 mod marks;
 mod over_view;
+mod stone;
 
 use std::collections::HashMap;
 
@@ -206,6 +207,7 @@ impl Theme {
         accordion::add(&mut theme);
         ink::add(&mut theme);
         chat::add(&mut theme);
+        stone::add(&mut theme);
         // The frame round a grid: its rows stacked, its controls close.
         theme.set(Tag::Container, "", stacked);
         theme.set(Tag::Header, "", inline);
@@ -227,7 +229,7 @@ impl Theme {
         let controls = [
             (
                 Tag::Button,
-                &["", "main", "quiet", "danger", "folder", "small"][..],
+                &["", "main", "quiet", "danger", "folder", "stone", "small"][..],
             ),
             (Tag::Input, &["", "error"]),
             (Tag::Textarea, &["", "error"]),
