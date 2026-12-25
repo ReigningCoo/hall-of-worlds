@@ -195,7 +195,9 @@ fn nothing_fits(test: &mut TestClient) {
     let pack = &mut test.client.inventory;
     pack.items.clear();
     pack.worn.clear();
-    pack.size = (0, 0);
+    pack.bag_slots.clear();
+    // What sizes a player's own grid (`strength_room`), not `size`.
+    pack.own_cells = Some(0);
 }
 
 /// Has the wolf fetched `copper` in coins.
