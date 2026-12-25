@@ -19,7 +19,8 @@ pub enum Burst {
     Dust,
 }
 
-/// A trap's burst over these cells of the player's level, lasting `seconds`.
+/// A trap's burst over these cells of the player's level, those they see,
+/// lasting `seconds` more.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TrapBurst {
     pub cells: Vec<(i64, i64)>,
@@ -35,15 +36,28 @@ pub const DUST_SECONDS: u16 = 2;
 /// milliseconds on the server's clock (Claude's first guess).
 pub const SPREAD_MS: u64 = 1_000;
 
+impl Burst {
+    /// How long it shows, in seconds. One told with less than this went off
+    /// before whoever is told came to see it.
+    pub const fn seconds(self) -> u16 {
+        match self {
+            Self::Fire => BURN_SECONDS as u16,
+            Self::Spores => CLOUD_SECONDS,
+            Self::Dust => DUST_SECONDS,
+        }
+    }
+}
+
 impl Device {
     /// What it shows on going off, and for how long, if anything.
     pub const fn burst(self) -> Option<(Burst, u16)> {
-        match self {
-            Self::Flaming(_) => Some((Burst::Fire, BURN_SECONDS as u16)),
-            Self::Gas => Some((Burst::Spores, CLOUD_SECONDS)),
-            Self::Deadfall => Some((Burst::Dust, DUST_SECONDS)),
-            _ => None,
-        }
+        let burst = match self {
+            Self::Flaming(_) => Burst::Fire,
+            Self::Gas => Burst::Spores,
+            Self::Deadfall => Burst::Dust,
+            _ => return None,
+        };
+        Some((burst, burst.seconds()))
     }
 }
 

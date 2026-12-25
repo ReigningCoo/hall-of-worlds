@@ -5,8 +5,8 @@
 
 use bevy::prelude::*;
 
-use crate::common::{Companioned, Flies, HoverName, Lying, Other, Target};
-use crate::view3d::{HoveredToken, MODEL_SCALE, ModelAnchor, TokenView, ViewCamera};
+use crate::common::{Companioned, HoverName, Lying, Other, Target};
+use crate::view3d::{Aloft, HoveredToken, MODEL_SCALE, ModelAnchor, TokenView, ViewCamera};
 use crate::widgets::TextSize;
 
 /// A model's height when it has none yet, in its millimetres.
@@ -25,7 +25,6 @@ type Named = (
     Option<&'static Companioned>,
     Option<&'static HoverName>,
     Option<&'static Lying>,
-    Has<Flies>,
 );
 
 /// What is written over someone's head, if anything.
@@ -50,7 +49,7 @@ pub(super) fn show_names(
     tokens: Query<(&TokenView, &GlobalTransform, &InheritedVisibility)>,
     owners: Query<Named>,
     models: Query<&ModelAnchor>,
-    joints: Query<&Transform>,
+    aloft: Aloft,
     mut names: Query<(Entity, &NameOver, &mut Node, &mut Visibility)>,
     mut commands: Commands,
 ) {
@@ -58,7 +57,7 @@ pub(super) fn show_names(
     let scale = ui_scale.0.max(0.01);
     let mut placed = Vec::new();
     for (view, token, seen) in &tokens {
-        let Ok((other, companion, name, lying, flies)) = owners.get(view.owner) else {
+        let Ok((other, companion, name, lying)) = owners.get(view.owner) else {
             continue;
         };
         let chosen = target.0 == Some(other.id) || hovered.0 == Some(view.owner);
@@ -72,13 +71,7 @@ pub(super) fn show_names(
                 .map_or(NO_MODEL_HEIGHT, |model| model.0.height),
         };
         // A flyer's whole body is up there (`animation` lifts its root joint).
-        let aloft = anchor.filter(|_| flies).map_or(0.0, |anchor| {
-            let rest = anchor.model().map(|model| model.0.rig.rest_local(0).y);
-            let root = anchor.joints().first();
-            let now = root.and_then(|&joint| joints.get(joint).ok());
-            now.zip(rest)
-                .map_or(0.0, |(now, rest)| now.translation.y - rest)
-        });
+        let aloft = anchor.map_or(0.0, |anchor| aloft.of(view.owner, anchor));
         let over =
             token.translation() + Vec3::Y * (height * (1.0 + OVER_HEAD) + aloft) * MODEL_SCALE;
         let at = (camera.world_to_viewport(eye, over).ok()).filter(|_| seen.get());

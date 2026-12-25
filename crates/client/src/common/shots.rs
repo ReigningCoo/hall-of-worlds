@@ -9,6 +9,7 @@
 use std::collections::HashMap;
 
 use bevy::prelude::*;
+use shared::id::Id;
 use shared::item::Item;
 use shared::protocol::ShotId;
 use shared::ranged::Flight;
@@ -46,7 +47,7 @@ impl InFlight {
 #[derive(Clone, Debug)]
 pub struct Held {
     pub item: Item,
-    pub on: shared::id::Id,
+    pub on: Id,
 }
 
 /// The shots flying now, and nets and lassos holding someone, by id.
@@ -54,6 +55,8 @@ pub struct Held {
 pub struct Shots {
     flying: HashMap<ShotId, InFlight>,
     held: HashMap<ShotId, Held>,
+    /// The player's own id as a shooter, once a shot of theirs has been seen.
+    own: Option<Id>,
 }
 
 impl Shots {
@@ -65,7 +68,7 @@ impl Shots {
     }
 
     /// One caught `on`: it holds them, no longer flying.
-    pub fn hold(&mut self, id: ShotId, on: shared::id::Id) {
+    pub fn hold(&mut self, id: ShotId, on: Id) {
         if let Some(shot) = self.flying.remove(&id) {
             self.held.insert(
                 id,
@@ -94,6 +97,17 @@ impl Shots {
         self.flying.retain(|_, shot| {
             now - shot.left < shot.flight.millis() as f64 / 1000.0 + KEPT_PAST_END
         });
+    }
+
+    /// `id` is the player themself: no id is told a client as its own, so it
+    /// is learnt from a shot leaving where they stand.
+    pub fn learn_own(&mut self, id: Id) {
+        self.own = Some(id);
+    }
+
+    /// The player's own id as a shooter, if known yet.
+    pub fn own(&self) -> Option<Id> {
+        self.own
     }
 
     /// Every one flying, by id.

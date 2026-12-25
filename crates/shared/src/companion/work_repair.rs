@@ -50,6 +50,12 @@ impl WorkBench<'_> {
         (work, borrowed)
     }
 
+    /// What it has to hand for the work: its gear, the chest's tools and the
+    /// owner's thing.
+    pub fn to_hand(&self) -> Inventory {
+        self.work().0
+    }
+
     /// The repair it would do of `item` (the owner's thing when given, its
     /// own worst with `None`).
     pub fn plan(&self, item: Option<Id>) -> Result<RepairPlan, CompanionRefusal> {

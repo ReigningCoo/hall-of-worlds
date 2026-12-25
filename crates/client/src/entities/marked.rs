@@ -1,47 +1,51 @@
-//! What else is known of someone as they come into sight, on their `Other`: a staff
-//! mark, a lantern's light, sneaking, flying, how old they are, an inn title, a void
-//! skin, a boss's rank and look.
+//! What else is known of someone in sight, on their `Other`: a staff mark, a
+//! lantern's light, sneaking, flying, how old they are, an inn title, a void
+//! skin, a boss's rank and look. Told of again, what no longer holds is taken
+//! off.
 
 use bevy::prelude::*;
 use shared::mob::EntityLook;
 
-use super::boss_look;
+use super::boss_look::SeenBoss;
 use super::health_bars::Ranked;
 use crate::common::{
-    AtStage, Clickable, Flies, LANTERN_COLOUR, LightSource, Occupied, Sneaks, StaffMark, VoidSkin,
+    AtStage, Clickable, Flies, LANTERN_COLOUR, LightSource, Occupied, Sneaks, StaffMark, TokenGlow,
+    VoidSkin,
 };
 
-pub(super) fn mark(commands: &mut Commands, spawned: Entity, look: &EntityLook) {
-    let mut spawned = commands.entity(spawned);
-    spawned.insert(AtStage(look.stage));
-    if let Some(mark) = &look.mark {
-        spawned.insert(StaffMark(mark.shown().to_owned()));
-    }
-    if look.light > shared::dungeon::CARRIED_LIGHT {
-        // A burning lantern: others see by it too.
-        spawned.insert(LightSource {
+pub(super) fn mark(commands: &mut Commands, token: Entity, look: &EntityLook) {
+    let token = &mut commands.entity(token);
+    token.insert(AtStage(look.stage));
+    let mark = look.mark.as_ref();
+    set(token, mark.map(|mark| StaffMark(mark.shown().to_owned())));
+    // A burning lantern: others see by it too.
+    let lit = look.light > shared::dungeon::CARRIED_LIGHT;
+    set(
+        token,
+        lit.then_some(LightSource {
             radius: look.light,
             colour: LANTERN_COLOUR,
             darkvision: 0,
-        });
+        }),
+    );
+    set(token, look.sneaking.then_some(Sneaks));
+    set(token, look.flight.map(Flies));
+    // The inn's folk: a click or tap talks to them (`talk`).
+    let title = look.title.as_ref();
+    set(token, title.map(|title| Occupied(title.occupation)));
+    set(token, title.map(|_| Clickable));
+    set(token, look.void.then_some(VoidSkin));
+    set(token, look.rank.map(Ranked));
+    set(token, look.boss.clone().map(SeenBoss));
+    if look.boss.is_none() {
+        token.remove::<TokenGlow>();
     }
-    if look.sneaking {
-        spawned.insert(Sneaks);
-    }
-    if let Some(flight) = look.flight {
-        spawned.insert(Flies(flight));
-    }
-    if let Some(title) = &look.title {
-        // The inn's folk: a click or tap talks to them (`talk`).
-        spawned.insert((Occupied(title.occupation), Clickable));
-    }
-    if look.void {
-        spawned.insert(VoidSkin);
-    }
-    if let Some(rank) = look.rank {
-        spawned.insert(Ranked(rank));
-    }
-    if let Some(boss) = &look.boss {
-        spawned.insert(boss_look::SeenBoss(boss.clone()));
-    }
+}
+
+/// Puts this on, or takes off what was there.
+fn set<C: Component>(token: &mut EntityCommands, held: Option<C>) {
+    match held {
+        Some(held) => token.insert(held),
+        None => token.remove::<C>(),
+    };
 }

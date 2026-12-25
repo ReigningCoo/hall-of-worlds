@@ -36,7 +36,7 @@ The **action clock** counts simulation ticks. Fights, effects and playtime go by
 
 ## Networking
 
-**WebSockets only, on one port** (owner). The server serves the web client's files and the game's socket together, so it works behind Cloudflare or any HTTPS proxy with nothing else opened. One game message is one binary WebSocket message, and reaches the game as the same `Link` single player uses. Clients reconnect by themselves.
+**WebSockets only, on one port** (owner). The server serves the web client's files and the game's socket together, so it works behind Cloudflare or any HTTPS proxy with nothing else opened. One game message is one binary WebSocket message, and reaches the game as the same `Link` single player uses. Clients reconnect by themselves, as the character being played; Character Select shows only if that fails (owner).
 
 Not a replication library (`bevy_replicon`, `lightyear`): our own pushed chunks need the control and simplicity more, though those remain options if replicating creatures gets too complex. Not `ewebsock` either, which could deliver a browser's messages out of order and natively sent only one message each 10 ms.
 

@@ -16,6 +16,11 @@ pub const CELL_SPAN: i64 = UNITS_PER_CELL as i64;
 /// Units from a cell's middle to its edge.
 pub const HALF_SPAN: i64 = CELL_SPAN / 2;
 
+/// Lengths that energy is worked out from are measured in this many parts of a
+/// unit (`Spot::fine_distance`), so a short move's rounding never makes it
+/// cheaper than the same way walked in one go.
+pub const FINE: u64 = 64;
+
 /// How near a cell's middle someone's middle must be to stand on what is
 /// there (stairs, say): half a cell.
 pub const UNDERFOOT: u64 = HALF_SPAN as u64;
@@ -71,6 +76,15 @@ impl Spot {
     /// The distance to `other`, rounded down to a whole unit.
     pub fn distance(self, other: Self) -> u64 {
         root(self.distance_squared(other))
+    }
+
+    /// The distance to `other` in `FINE` parts of a unit, rounded up.
+    pub fn fine_distance(self, other: Self) -> u64 {
+        let squared = self
+            .distance_squared(other)
+            .saturating_mul(u128::from(FINE * FINE));
+        let whole = root(squared);
+        whole.saturating_add(u64::from(u128::from(whole).pow(2) < squared))
     }
 
     /// The spot `numerator / denominator` of the way to `other` (rounded

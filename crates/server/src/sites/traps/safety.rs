@@ -1,5 +1,6 @@
 //! Safeties worked (traps plan PR 4): a lever pulled, a key turned,
-//! something pushed into a hole by a player beside it (`ClientMessage::Trap`,
+//! something pushed into a hole by a player beside it who has found it
+//! (`ClientMessage::Trap`,
 //! in turn with their steps), a heat catch warmed by Fire landing on it
 //! (`connections::cast`). A sky safety works by itself (`now.rs`). The
 //! server answers nothing: what a player is told of traps comes with the
@@ -10,7 +11,7 @@
 use shared::combat::Wielded;
 use shared::door::{carries_key, door_cost};
 use shared::id::Id;
-use shared::trap::{ByHand, SafetyKind, TrapAsk, Work, WorkRefused};
+use shared::trap::{ByHand, SafetyKind, Setter, TrapAsk, Work, WorkRefused};
 
 use super::{TrapNow, TrapPlace, trap_mut, traps_on};
 use crate::ServerWorld;
@@ -61,6 +62,17 @@ pub(crate) fn heat(world: &mut ServerWorld, visit: &Visit, at: (i64, i64)) -> bo
     warmed
 }
 
+/// Whether `client` has found the safety of trap `id` on `place`, or the trap
+/// is their own.
+fn knows_safety(client: &Client, world: &mut ServerWorld, (place, id): (TrapPlace, Id)) -> bool {
+    let me = Setter::Character(client.entity_id());
+    let known = client.remembered_trap(place, id);
+    known.is_some_and(|known| known.safety)
+        || traps_on(world, place)
+            .iter()
+            .any(|trap| trap.id == id && trap.setter == me)
+}
+
 /// `client` asks to work the safety in cell `at` beside them. Whether they
 /// are still there, and what it cost (a door's opening, if anything was
 /// worked).
@@ -99,6 +111,9 @@ pub(crate) fn answer_trap(
     }
     let mut worked = false;
     for (id, kind) in safeties_at(world, place, cell) {
+        if !knows_safety(client, world, (place, id)) {
+            continue;
+        }
         let work = match (by, kind) {
             (ByHand::Pull, _) => Work::Pull,
             (ByHand::Push, _) if holding => Work::Push,

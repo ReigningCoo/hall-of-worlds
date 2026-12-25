@@ -32,3 +32,49 @@ fn a_list_goes_under_its_button_or_above_if_there_is_no_room() {
     let corner = list_corner(low, 200.0, 100.0, window);
     assert_eq!(corner, Vec2::new(700.0, 500.0 - GAP - 200.0));
 }
+
+/// What the map reads after a press while a list is open.
+#[test]
+fn a_press_anywhere_while_a_list_is_open_goes_no_further() {
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy::window::PrimaryWindow;
+
+    let mut world = World::new();
+    world.init_resource::<ButtonInput<KeyCode>>();
+    world.init_resource::<ButtonInput<MouseButton>>();
+    world.init_resource::<bevy::input::mouse::AccumulatedMouseScroll>();
+    world.init_resource::<crate::common::TouchGesture>();
+    world.init_resource::<super::super::TextFocus>();
+    world.init_resource::<UiScale>();
+    world.init_resource::<Messages<super::super::ButtonPressed>>();
+    world.init_resource::<Messages<super::super::TextEdited>>();
+    world.init_resource::<Messages<DropdownChosen>>();
+    world.spawn((Window::default(), PrimaryWindow));
+    let of = Dropdown {
+        options: vec!["One".into(), "Two".into()],
+        ..default()
+    };
+    let laid = (
+        ComputedNode::default(),
+        bevy::ui::UiGlobalTransform::default(),
+    );
+    let dropdown = world.spawn((of, laid)).id();
+    let backing = world.spawn(ListBacking).id();
+    world.insert_resource(OpenList(Some(List {
+        dropdown,
+        backing,
+        search: None,
+        filter: String::new(),
+        highlight: None,
+        first: 0,
+        dragged: 0.0,
+        drawn: None,
+    })));
+    let mut mouse = world.resource_mut::<ButtonInput<MouseButton>>();
+    mouse.press(MouseButton::Left);
+    world.run_system_once(run_dropdowns).unwrap();
+    let mouse = world.resource::<ButtonInput<MouseButton>>();
+    assert!(!mouse.just_pressed(MouseButton::Left));
+    assert!(mouse.pressed(MouseButton::Left), "a drag goes on");
+    assert!(world.resource::<OpenList>().0.is_some(), "still open");
+}

@@ -9,6 +9,7 @@ use shared::protocol::{MissileId, MissileNews, ServerMessage, SpellNews};
 use shared::spell::{Look, Shown};
 use shared::spot::Spot;
 
+use super::fade::Fx;
 use crate::common::Missiles;
 use crate::connection::FromServer;
 
@@ -32,10 +33,12 @@ pub(crate) struct FxQueue {
     pub(super) looks: HashMap<MissileId, Look>,
 }
 
-/// Keeps `Missiles` and the queue as the server tells, forgetting both when
-/// the player goes to another map.
+/// Keeps `Missiles` and the queue as the server tells, forgetting both, and
+/// taking away what is drawn, when the player goes to another map.
 pub(crate) fn take_news(
+    mut commands: Commands,
     mut from_server: MessageReader<FromServer>,
+    drawn: Query<Entity, With<Fx>>,
     mut missiles: ResMut<Missiles>,
     mut queue: ResMut<FxQueue>,
     time: Res<Time>,
@@ -73,6 +76,9 @@ pub(crate) fn take_news(
                 missiles.clear();
                 queue.pending.clear();
                 queue.looks.clear();
+                for piece in &drawn {
+                    commands.entity(piece).try_despawn();
+                }
             }
             _ => {}
         }

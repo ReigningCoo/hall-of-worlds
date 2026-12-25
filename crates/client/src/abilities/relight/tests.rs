@@ -23,8 +23,7 @@ fn world() -> World {
     world.insert_resource(PlayerSpeed(100));
     world.init_resource::<Messages<FromServer>>();
     world.init_resource::<Messages<ProgressAsk>>();
-    world.init_resource::<Messages<SpentEnergy>>();
-    world.init_resource::<Messages<CancelledEnergy>>();
+    world.init_resource::<Messages<WorkEnergy>>();
     let system = world.register_system(show_relighting);
     world.insert_resource(Relighting(system));
     world

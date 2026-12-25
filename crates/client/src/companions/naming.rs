@@ -11,7 +11,7 @@ use shared::protocol::ClientMessage;
 
 use super::markup::NAMING;
 use crate::common::companions::OwnCompanions;
-use crate::connection::ToServer;
+use crate::connection::{ConnectionGone, ToServer};
 use crate::dom::{Dom, UiEvent, UiValue, document, top_strip};
 
 /// Who is waiting to be named, and who is being.
@@ -48,11 +48,6 @@ impl Naming {
         }
     }
 
-    /// Forgets everything (logging out): told again on logging in.
-    pub(super) fn forget(&mut self) {
-        *self = Self::default();
-    }
-
     /// Rename pressed for `who`: asked about next.
     pub(super) fn rename(&mut self, who: Id) {
         self.waiting.retain(|&(id, _)| id != who);
@@ -62,6 +57,14 @@ impl Naming {
 
 pub(super) fn spawn_naming(mut commands: Commands) {
     commands.spawn(document(&NAMING)).insert(top_strip());
+}
+
+/// With no server to tell, nobody is being named: the requester goes. A pet
+/// keeps the name it has (Rename is in the Companions panel), and all are
+/// told of again on joining.
+pub(super) fn stop_naming(_: On<ConnectionGone>, mut naming: ResMut<Naming>, mut dom: Dom) {
+    *naming = Naming::default();
+    dom.set_flag("naming/dialog", "hidden", true);
 }
 
 /// Asks about the next one waiting, while nothing else is asked.

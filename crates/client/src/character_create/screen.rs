@@ -24,7 +24,7 @@ pub(super) static CHARACTER_CREATE: Template = html!(
     "character_create",
     r#"
 <form id="character_create">
-  <dialog id="layer" modal depth="0" width="90%" height="90%" hidden>
+  <dialog id="layer" modal depth="10" width="90%" height="90%" hidden>
     <span class="apart" nowrap align="center" valign="middle" fills>
       <div width="300">
         <h1>New character</h1>
@@ -62,7 +62,7 @@ pub(super) static CHARACTER_CREATE: Template = html!(
       </div>
     </span>
   </dialog>
-  <dialog id="ironman" title="Ironman" depth="1" hidden>
+  <dialog id="ironman" title="Ironman" depth="11" hidden>
     <p id="ironman_question" class="medium" width="420"/>
     <footer>
       <button id="ironman_yes" class="main">Yes, Ironman</button>

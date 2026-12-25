@@ -33,6 +33,15 @@ impl Goal {
             speed: None,
         }
     }
+
+    /// Going on to `at` instead, as fast as before.
+    pub(super) fn moved_to(self, at: SmoothPosition) -> Self {
+        Self {
+            x: at.x,
+            y: at.y,
+            ..self
+        }
+    }
 }
 
 /// Where someone the server says is at `at` is shown: their cell (or point),

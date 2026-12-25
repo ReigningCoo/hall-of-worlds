@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 
 use super::super::ViewCamera;
-use super::{ICON_ART_SIZE, IconAnchor, MODEL_SCALE, ModelAnchor, TokenView};
+use super::{Aloft, ICON_ART_SIZE, IconAnchor, MODEL_SCALE, ModelAnchor, TokenView};
 use crate::common::{Clickable, HoverName, Lying, PointerPosition};
 use crate::dom::Hit;
 
@@ -31,7 +31,7 @@ pub fn find_token_under_cursor(
     views: Views,
     anchors: Anchors,
     models: Models,
-    lying: Query<&'static Lying>,
+    (lying, aloft): (Query<&'static Lying>, Aloft),
     clickable: Query<(), With<Clickable>>,
     named: Query<(), With<HoverName>>,
     hit: Res<Hit>,
@@ -46,6 +46,7 @@ pub fn find_token_under_cursor(
                 anchors: &anchors,
                 models: &models,
                 lying: &lying,
+                aloft: &aloft,
             };
             token_at(cursor, camera, camera_transform, &shown, wanted)
         })
@@ -84,6 +85,34 @@ pub(super) struct Shown<'a, 'w, 's> {
     pub(super) models: &'a Models<'w, 's>,
     /// Models lying down (corpses): their box is low and long.
     pub(super) lying: &'a Query<'w, 's, &'static Lying>,
+    /// How far up flyers are drawn.
+    pub(super) aloft: &'a Aloft<'w, 's>,
+}
+
+/// A model's upright box: the middle of its underside, half its width and its
+/// height, in 3D units.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct UprightBox {
+    feet: Vec3,
+    half: f32,
+    tall: f32,
+}
+
+impl UprightBox {
+    /// The box round a model `reach` out and `height` tall, drawn `aloft` off
+    /// the ground (all in its millimetres), its anchor at `at`; low and long
+    /// for one lying down.
+    fn of(at: Vec3, (reach, height): (f32, f32), aloft: f32, lying: Option<&Lying>) -> Self {
+        let (up, half, tall) = match lying {
+            Some(lying) => (-lying.lift, reach.max(height / 2.0), lying.thick),
+            None => (aloft, reach, height),
+        };
+        Self {
+            feet: at + Vec3::Y * up * MODEL_SCALE,
+            half: half * MODEL_SCALE,
+            tall: tall * MODEL_SCALE,
+        }
+    }
 }
 
 /// The nearest token at a point on the screen whose owner is `wanted`: on its
@@ -114,8 +143,7 @@ pub(super) fn token_at(
             offset.length() <= reach
         }
     };
-    // Whether the cursor is on a box standing on `feet`, `half` across and `tall`.
-    let on_box = |feet: Vec3, half: f32, tall: f32| {
+    let on_box = |UprightBox { feet, half, tall }| {
         let corners = [feet + right * half, feet - right * half + Vec3::Y * tall];
         let (Ok(a), Ok(b)) = (
             camera.world_to_viewport(camera_transform, corners[0]),
@@ -146,16 +174,12 @@ pub(super) fn token_at(
         if let Ok((anchor, model_transform)) = shown.models.get(view.model)
             && let Some(model) = anchor.model()
         {
-            let (reach, height) = (model.0.reach, model.0.height);
-            let mut feet = model_transform.translation();
-            let (half, tall) = match shown.lying.get(view.owner) {
-                Ok(lying) => {
-                    feet -= Vec3::Y * lying.lift * MODEL_SCALE;
-                    (reach.max(height / 2.0), lying.thick)
-                }
-                Err(_) => (reach, height),
-            };
-            hit |= on_box(feet, half * MODEL_SCALE, tall * MODEL_SCALE);
+            hit |= on_box(UprightBox::of(
+                model_transform.translation(),
+                (model.0.reach, model.0.height),
+                shown.aloft.of(view.owner, anchor),
+                shown.lying.get(view.owner).ok(),
+            ));
         }
         let distance = eye.distance(base);
         if hit && best.is_none_or(|(d, _)| distance < d) {
@@ -164,3 +188,6 @@ pub(super) fn token_at(
     }
     best.map(|(_, owner)| owner)
 }
+
+#[cfg(test)]
+mod tests;

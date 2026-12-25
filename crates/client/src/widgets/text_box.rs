@@ -25,6 +25,7 @@ mod lines;
 mod raise;
 mod selection;
 mod show;
+mod soft;
 mod spots;
 mod units;
 

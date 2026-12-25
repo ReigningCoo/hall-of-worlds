@@ -33,6 +33,7 @@ mod words;
 use bevy::prelude::*;
 
 use crate::common::PointerSystems;
+use crate::connection::{ForgetOn, OtherCharacter};
 use crate::dom::{DomInput, HoldObjects};
 
 /// Opens the Woodwork panel, or closes it if it is open (the Woodwork
@@ -45,12 +46,14 @@ pub struct WoodworkPlugin;
 impl Plugin for WoodworkPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<bench::Bench>()
+            .forget_panel::<bench::Bench>()
             .init_resource::<drag::BenchDrag>()
             .init_resource::<drag::BenchAim>()
             .init_resource::<spaces::SpaceIcons>()
             .init_resource::<tools::ToolIcons>()
             .init_resource::<here::Shop>()
             .init_resource::<plans::Plans>()
+            .forget_on::<OtherCharacter, plans::Plans>()
             .add_message::<OpenWoodwork>()
             .add_systems(
                 PreUpdate,

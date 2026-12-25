@@ -3,15 +3,18 @@
 //! Companions panel, the Group panel's section and the menu of choices on a
 //! companion read it. Stances' words and dropdown lines live here as both
 //! panels show them. The companion whose Character panel is open, and the
-//! stand-in ids of its grids, are `TheirGear` (`sheet.rs`).
+//! stand-in ids of its grids, are `TheirGear` (`sheet.rs`); what the
+//! server tells of one while a panel wants it is `CompanionSheets`.
 
 use bevy::prelude::*;
 use shared::companion::{Owned, Stance};
 use shared::id::Id;
 
 mod sheet;
+mod sheets;
 
 pub use sheet::{OpenCompanionSheet, TheirGear};
+pub use sheets::CompanionSheets;
 
 #[derive(Resource, Clone, Debug, Default)]
 pub struct OwnCompanions {

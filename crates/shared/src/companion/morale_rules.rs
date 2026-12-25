@@ -51,14 +51,14 @@ pub fn gift_raise(copper: u64, wage: u32) -> u8 {
 
 /// What gear worth `copper` takes off a hireling paid `wage` a day when taken
 /// back from it, knocked out or through trade (companions plan PR 13,
-/// companions' home plan PR 3): as much as
-/// giving it raised morale (`gift_raise`), without the gift cap, at most all
-/// of it. `Morale::fall_keeping_one` never takes it below 1.
+/// companions' home plan PR 3): half as much as giving it raised morale
+/// (`gift_raise`; owner), without the gift cap, at least 1 and at most all of
+/// it. `Morale::fall_keeping_one` never takes it below 1.
 pub fn gear_taken_fall(copper: u64, wage: u32) -> u8 {
     if copper == 0 {
         return 0;
     }
-    let fall = copper * GIFT_PER_WAGE / u64::from(wage.max(1));
+    let fall = copper * GIFT_PER_WAGE / (2 * u64::from(wage.max(1)));
     fall.clamp(1, u64::from(super::MORALE_MOST)) as u8
 }
 

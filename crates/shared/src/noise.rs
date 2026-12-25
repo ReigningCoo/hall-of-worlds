@@ -40,6 +40,8 @@ pub enum Source {
     Impact,
     /// An alarm trap's bell (traps plan PR 2).
     Trap,
+    /// Noisy work begun: a tree chopped at, kindling split, hammering.
+    Work,
 }
 
 impl Source {
@@ -56,6 +58,7 @@ impl Source {
             Self::Shot => 4,
             Self::Impact => 6,
             Self::Trap => 16,
+            Self::Work => 8,
         }
     }
 }

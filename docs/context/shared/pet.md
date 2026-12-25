@@ -5,7 +5,7 @@ Pets sold by towns (companions plan PR 7, `docs/context/design/social.md`): whic
 ## Files
 
 - `crates/shared/src/pet.rs`: the module, re-exports.
-- `pet/form.rs`: `PET_GRAMS`, `PetForm { animal, creature, seed, name }` (`of(def, seed)`: named by `story::animal_name`; `name()` the animal's, `shape()` 2 × 2), `new_pet(animal, id, made_at)`, `Item::pet()`.
+- `pet/form.rs`: `PET_GRAMS` (the kind's weight; one with a form weighs what its creature does), `PetForm { animal, creature, seed, name }` (`of(def, seed)`: named by `story::animal_name`; `name()` the animal's, `shape()` 2 × 2), `new_pet(animal, id, made_at)`, `Item::pet()`.
 - `pet/choose.rs`: `sold(def)` (a `livestock` animal with a creature kind, never an insect), `animal_for(biome, seed)` (by `Pet::often`'s weights, kept in the biome where any is, else any).
 - `pet/price.rs`: `WORTH` (copper by animal, a first guess), `copper`, `fine` (what `value::each` gives a pet).
 

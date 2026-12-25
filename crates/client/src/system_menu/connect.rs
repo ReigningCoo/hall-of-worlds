@@ -32,7 +32,7 @@ static CONNECT: Template = html!(
     "system_menu.connect",
     r#"
 <form id="connect">
-  <dialog id="layer" title="Connect" modal closable depth="1" width="520" hidden>
+  <dialog id="layer" title="Connect" modal closable depth="11" width="520" hidden>
     <p class="medium">For example: play.example.com, or play.example.com:24691</p>
     <small id="browser_note" hidden>
       A browser only connects to servers whose certificate is from a certificate authority.

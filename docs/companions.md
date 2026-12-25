@@ -28,14 +28,14 @@ Right-click your companion, or hold a finger on it, for **Stance**, which tells 
 
 | Stance | What it does |
 | ------ | ------------ |
-| Follow | Keeps close and fights what threatens you (the usual one) |
+| Follow | Keeps close and fights what threatens you; a hireling never chases far from you (the usual one) |
 | Stay here | Waits where it is and guards that spot; still comes along when you change level |
 | Guard me | Fights only to defend you and your group |
 | Assist | Goes for whoever you last attacked |
 | Free | Fights whatever its kind would fight anyway |
 | Passive | Never fights, and keeps away from danger |
 
-The same menu has **Companions**, which opens the **Companions panel**; it also opens from the Companions button in the Group panel (G). The panel has a row for each companion you own: its stance, a hireling's script and toggles, a pet's trick and training, its morale and pay, and these buttons:
+The same menu has **Companions**, which opens the **Companions panel**; it also opens from the Companions button in the Group panel (G). The panel lists each companion you own: its stance, a hireling's script and toggles, a pet's trick and training, its morale and pay, and these buttons:
 
 - **Character**: opens its [Character panel](#a-companions-character-panel).
 - **Rename**: give it a new name.
@@ -152,7 +152,7 @@ The toggles beside the script: **Potions** (drink potions when hurt), **Spells**
 Open the trade window on your hireling, within 5 cells, to give them things or ask for them back.
 
 - **Giving:** they carry anything you give them, as long as they have room for it. Better gear than they have (a weapon, armour or a shield) they change into, and whatever came off comes back to your receive box, with anything they had no room for. What you give raises their morale by what it is worth.
-- **Asking:** everything they carry and wear is shown on their side, and you can ask for any of it but quest items. Taking lowers their morale by what it is worth, and they refuse a trade that would leave them too unhappy (under 30). Given and taken are weighed together, so giving them something at the same time helps.
+- **Asking:** everything they carry and wear is shown on their side, and you can ask for any of it but quest items. Taking lowers their morale by half as much as giving it would raise it, and they refuse a trade that would leave them too unhappy (under 30). Given and taken are weighed together, so giving them something at the same time helps.
 
 While they are knocked out you can still take their things without asking: right-click them and choose **Open**, or click or tap them, and their gear opens like a bag on the ground. Taking things this way lowers their morale too, though never to 0 at once.
 
@@ -180,7 +180,7 @@ When you take an escort quest, the person you are escorting joins you as a hirel
 - **Pets with you**: 1 at first, more as your Animals skill grows (2 at 8%, 3 at 27%, 4 at 64%).
 - **Hirelings with you**: the same from your Leading skill, which you practise while a hireling is with you. An escort counts as a hireling.
 - **All together**: pets and hirelings with you together are never more than the group size (6 unless the server sets another).
-- **Group slots**: hirelings take places in your group. The players, the invites waiting and every member's hirelings together can't be more than the group size. On your own you count as a group of one. Pets take no place.
+- **Group slots**: hirelings take places in your group. The players, the invites waiting and every member's hirelings together can't be more than the group size. On your own you count as a group of one. You can't accept an invite to a group your hirelings don't fit in. Pets take no place.
 
 You can own more than you bring, as long as each one you leave behind has a bed at The Way Inn. Hiring, buying or taming one with no room with you and no free bed is refused.
 
@@ -215,4 +215,4 @@ Every crafting panel (Cooking, Repair, Alchemy, Woodwork, Smithing, Leatherwork,
 - **How well:** by their own skills, which they practise as they work, as you would.
 - **What comes of it:** what they make goes into their pack, or to your receive box when it has no room. A notice tells you of each run. They stop when they run out of what they need, are knocked out or can't reach the place.
 - **[Cooking](cooking):** load a recipe from the Recipes tab, or put a process in, and they cook it.
-- **Repair:** with a hireling chosen, **Repair** has them mend the item you chose for you (while you share a level), and **Its own things** has them mend the worst of their own.
+- **Repair:** with a hireling chosen, the panel shows their own tools and what they could do. **Repair** has them mend the item you chose for you (while you share a level), and **Its own things** has them mend the worst of their own.

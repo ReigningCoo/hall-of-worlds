@@ -17,6 +17,9 @@ mod blocker;
 mod cell_blockers;
 mod crowd;
 mod footing;
+mod gaps;
+mod out_of_depth;
+mod passed;
 mod room_map;
 mod segment;
 mod slide;
@@ -29,6 +32,8 @@ pub use cell_blockers::{
 };
 pub use crowd::{Crowding, Other, check_among, crowd_per_mille, crowded_at, passes_through};
 pub use footing::{Footing, has_footing, has_footing_by, swims_in, under_door};
+pub use out_of_depth::FLOUNDER_PER_MILLE;
+pub use passed::cells_passed;
 pub use room_map::RoomMap;
 pub use segment::{
     JUMP_REACH, Passage, check_segment, check_segment_by, segment_cost, segment_is_legal,

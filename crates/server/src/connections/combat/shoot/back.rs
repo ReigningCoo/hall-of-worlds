@@ -8,14 +8,15 @@
 //! their pack. Anything not taken lies where it arrived.
 
 use shared::item::Item;
-use shared::protocol::{ServerMessage, ShotNews};
+use shared::protocol::ShotNews;
 use shared::ranged::{
     Flight, HeldLauncher, PULL_UNITS_PER_SECOND, catch_per_mille, line_units, returns,
 };
 use shared::rng::Seed;
 use shared::spot::{CELL_SPAN, Spot};
 
-use super::fly::{Present, tell};
+use super::fly::Present;
+use super::seen::tell_watching;
 use super::stop::drop_left;
 use super::{InFlight, Way};
 use crate::ServerWorld;
@@ -25,7 +26,8 @@ use crate::ids::new_id;
 /// How near a boomerang must come back to its thrower to be caught, in units.
 const CATCH_UNITS: u64 = CELL_SPAN as u64 * 3 / 2;
 
-/// `shot` flies `flight` back from `tick`, told to the level again.
+/// `shot` flies `flight` back from `tick`, told again to those who see it and
+/// those who saw it leave.
 pub(super) fn turn_back(shot: &mut InFlight, flight: Flight, tick: u64) {
     shot.flight = flight;
     shot.way = Way::Back;
@@ -92,7 +94,7 @@ pub(super) fn arrive(
         on,
         left,
     };
-    tell(clients, present, &ServerMessage::Shot(news));
+    tell_watching(clients, present, shot, news);
 }
 
 /// Whether `client` catches the boomerang `shot` coming back: a roll on its

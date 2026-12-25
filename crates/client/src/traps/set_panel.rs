@@ -30,6 +30,23 @@ pub(super) struct SetPanel {
     pub(super) link: Option<Id>,
 }
 
+impl SetPanel {
+    /// Set Trap used: opens it with nothing chosen on the map before, or
+    /// closes it.
+    pub(super) fn toggle(&mut self) {
+        let open = !self.open;
+        self.close();
+        self.open = open;
+    }
+
+    /// Closes it, forgetting what the menu of choices chose.
+    fn close(&mut self) {
+        self.open = false;
+        self.here = None;
+        self.link = None;
+    }
+}
+
 pub(super) fn spawn_panel(mut commands: Commands) {
     commands.spawn(crate::dom::document(&markup::SET_TRAP));
 }

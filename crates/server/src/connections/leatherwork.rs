@@ -38,6 +38,9 @@ pub(super) use vat::answer_vat;
 /// `ClientMessage::Leatherwork`: the order kept for when it begins, and
 /// Leatherwork asked for like any ability, one at a time. Always stays.
 pub(super) fn ask_leatherwork(client: &mut Client, mut order: LeatherworkOrder) -> bool {
+    if client.is_at(&Act::Leatherwork) {
+        return true;
+    }
     order.count = order.count.max(1);
     client.leatherwork = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {

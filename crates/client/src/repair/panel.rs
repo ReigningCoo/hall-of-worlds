@@ -50,6 +50,12 @@ pub(super) struct RepairPanel {
     pub(super) busy: bool,
 }
 
+impl crate::connection::KeepsPanel for RepairPanel {
+    fn document(&self) -> Option<Entity> {
+        self.document
+    }
+}
+
 impl RepairPanel {
     /// Whether a repair is under way or awaited.
     pub(super) fn waiting(&self, now: f64) -> bool {

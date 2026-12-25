@@ -102,9 +102,9 @@ fn wages_and_leaving_are_worded() {
 }
 
 #[test]
-fn gear_taken_back_costs_its_worth_uncapped() {
+fn gear_taken_back_costs_half_its_worth_uncapped() {
     assert_eq!(gear_taken_fall(0, 40), 0);
     assert_eq!(gear_taken_fall(1, 40), 1);
-    assert_eq!(gear_taken_fall(40, 40), gift_raise(40, 40));
+    assert_eq!(gear_taken_fall(80, 40), gift_raise(40, 40));
     assert_eq!(gear_taken_fall(1_000_000, 40), MORALE_MOST);
 }

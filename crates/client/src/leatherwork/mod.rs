@@ -37,6 +37,7 @@ mod words;
 use bevy::prelude::*;
 
 use crate::common::PointerSystems;
+use crate::connection::{ForgetOn, OtherCharacter};
 use crate::dom::{DomInput, HoldObjects};
 
 /// Opens the Leatherwork panel, or closes it if it is open (the
@@ -49,6 +50,7 @@ pub struct LeatherworkPlugin;
 impl Plugin for LeatherworkPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<bench::Bench>()
+            .forget_panel::<bench::Bench>()
             .init_resource::<drag::BenchDrag>()
             .init_resource::<drag::BenchAim>()
             .init_resource::<spaces::SpaceIcons>()
@@ -56,6 +58,7 @@ impl Plugin for LeatherworkPlugin {
             .init_resource::<here::Shop>()
             .init_resource::<vat::Vat>()
             .init_resource::<templates::Templates>()
+            .forget_on::<OtherCharacter, templates::Templates>()
             .add_message::<OpenLeatherwork>()
             .add_systems(
                 PreUpdate,

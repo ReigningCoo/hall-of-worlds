@@ -21,7 +21,7 @@ pub(super) static TRADE: Template = html!(
     "trade",
     r#"
 <form id="trade">
-  <panel id="panel" title="Trade" moveable left="37%" top="12%">
+  <panel id="panel" title="Trade" moveable left="46%" top="12%">
     <span nowrap valign="middle">
       <label for="with" width="60">With</label>
       <select id="with" width="320" disabled>
@@ -59,7 +59,8 @@ pub(super) static TRADE: Template = html!(
           <p fills/>
           <span id="their_total" class="columns" nowrap valign="middle" hidden/>
         </span>
-        <container id="stock_frame" title="Stock">
+        <container id="stock_frame">
+          <p id="stock_title" class="medium">Stock</p>
           <scroll id="scroll" height="260">
             <object-grid id="stock" type="item" places="packed" stacks="false" columns="8"/>
           </scroll>

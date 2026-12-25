@@ -179,3 +179,66 @@ What it is and does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - **A winner's crystal** is cracked round a clear planet, as the gate itself is burnt stone round good water.
 - **The planet has no gates marked** and its clouds are only for looks; its pole is tipped towards the viewer.
 - **It took the place of two of the foyer's three chests,** which couldn't be opened.
+
+## 2026-12-25: What dying, stopping and coming back do to time owed (Claude, to check)
+
+- Dying ends a drunken collapse, though not the drink: a character comes back able to move.
+- An order for a craft sent while a run of the same craft is under way isn't taken. The run under way finishes as it was ordered.
+- A shot winding up comes to nothing if a different weapon is held when it would be loosed.
+- Putting something on a bench, rack or chest takes the time that putting it down does.
+- A crafting panel's Stop works before the run has begun, and the panel waits for as long as the player still owes time.
+
+## 2026-12-25: Moving (Claude's choices, to check)
+
+- Someone left in deep water or over a hole gets out by themselves, at half the pace on top of wading (first guess), instead of being put on the side. Going out over the last cell is part of it, no longer a jump.
+- A journey clicked from there goes out over whichever side, up to 40 cells off, makes the whole way quickest, so not onto an islet with no way on. If the place clicked can't be reached, it goes to the reachable ground nearest it.
+- A walk that brushes under 8 units of a trapped cell's corner doesn't count as going into it.
+- A developer's teleport sets off no traps, so they can still be placed and looked at.
+
+## 2026-12-25: Companions, from the playtest (Claude's choices, to check)
+
+- An invite accepted by someone whose hirelings don't fit in the group is dropped, and both are told the group is full. They can be invited again.
+- A pet never grows younger: the furthest it has grown is saved with it, as each world has its own time.
+- A pet for sale weighs what its animal does. Nothing goes by it: a pet is never carried.
+- The Repair panel with a hireling chosen goes by their own tools and skills, but Repair can still be pressed while it says something is missing, as they may also use what is in their owner's chest at the inn or on a bench they face.
+
+## 2026-12-25: Traps and what is seen of them and of spells (Claude's choices, to check)
+
+- A trap going off, and a spell, is told only to players who can see some of it, and to the spell's caster. Fire or gas still there when somebody comes to see it is shown to them then, silently. A Light's glow and a spell's fog are still told to everyone on the level, as they last.
+- A trap's explosion out of sight makes no sound. Making it heard would have to go by the noise rules, and would alert mobs too.
+- A trap one player sets off catches the other players there in the same tick.
+- A lever, lock or hole can only be worked by a player who has found it, or whose trap it is. A puzzle's parts can be flipped by anyone, as before.
+- An arrow trap with nobody to aim at shoots straight out from its wall. One in a door or chest keeps its arrows.
+- Two parts of trap puzzles are never set in the same wall, in places entered from now on.
+- In the wilderness no trap can be set on the edge of a place set into it.
+- The rope of a net or lasso is only drawn to people in sight, and to the player once they have loosed something themselves.
+
+## 2026-12-25: Typing, the pointer and connecting again (Claude's choices, to check)
+
+- A player who chose to go in as a guest goes in as a guest again on connecting again, rather than being asked.
+- While the connection is lost, everything in play, dialogs and the full map too, is behind the loading screen and the menu. Opening the menu then closes the full map; without it, the map is still open on coming back. On a first connection the menu stays shut, as before.
+- Logging out while the connection is lost leaves that server, as logging out in play does.
+- A grid of things on the ground is at most 255 rows, which is 85 logs. What there is no room for is counted under it ("And 5 more, with no room to show them") and comes into view as things are taken.
+- Letting go of a held press where it was pressed leaves the menu of choices open even if a choice is there, as one is near the window's edges.
+- The list of group members down the left had the effect bar's fault too (a strip across the window took clicks), and was mended with it.
+
+## 2026-12-25: Memory in the inn (Claude's choices, to check)
+
+- A creature's model is dropped once nothing has shown it for a minute, so coming back after longer builds it again. Item pictures are still kept for good, as they would blink when a panel opens.
+- A smooth body's corners are shared between its triangles, which changes nothing seen.
+
+## 2026-12-25: Creatures on screen, and fights heard out of sight (Claude's choices, to check)
+
+- A blow is heard once, as its wind-up begins, by mobs and by players who can't see it. Mobs have one chance to hear each blow rather than one every moment it is wound up.
+- Felling, splitting kindling, smithing, woodwork and repairing are heard once each time they are begun, about as far as a blow, with no marker, as for all crafting. Other crafts, and drawing a bow, make no noise; a shot is heard as it leaves.
+- Shots are told to whoever sees some of their way, as spells are, and to the shooter.
+- A creature off the screen, its shadow too, isn't posed, but its stride and actions go on, so it is right the moment it is seen. Bodies lie as they fell without being posed again.
+- A castrated or young animal's horns and coat are the nearer adult's kind, at a length between the two.
+- Antelope, bison and elk kick with their hooves.
+
+## 2026-12-25: Switching character or server (Claude's choices, to check)
+
+- What a client keeps is told apart by whether the connection, the character or the whole game being played is over. Connecting again as the same character keeps the spell being designed, the crafting panels' choices and debug tools still allowed; another character starts all of these afresh, with those panels closed.
+- Debug toggles and ways of clicking go off on going back to the startup menu, and on joining anywhere that doesn't allow them.
+- Losing the connection takes away what only the server could answer: a trade request, a group invite, naming a pet (it keeps the name it came with) and the pressing and fermenting dialogs.
+- Moving to another world turns Sneak, Search and Detect Traps off.

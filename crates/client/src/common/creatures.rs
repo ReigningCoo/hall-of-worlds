@@ -143,10 +143,24 @@ pub struct Rummaging(pub u32);
 #[derive(Message, Clone, Copy, Debug, Default)]
 pub struct Attacked;
 
-/// What the player spent energy on was called off before it was done: all
-/// they still owe comes back but for this much (`Energy::cancel`).
-#[derive(Message, Clone, Copy, Debug)]
-pub struct CancelledEnergy(pub u32);
+/// What became of the player's work (an ability winding up), whose time can be
+/// given back, unlike `SpentEnergy`'s (`energy::TimeOwed`).
+#[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WorkEnergy {
+    /// It began, taking this much energy.
+    Begun(u32),
+    /// It was called off before it was done: what is still owed for it comes
+    /// back but for `penalty`. Said twice, it counts once.
+    CalledOff { penalty: u32 },
+    /// The player died: nothing is owed any more, for anything.
+    Forgiven,
+}
+
+/// When the player can last be sure of having time for something (by `Time`,
+/// in seconds): while they owe any, when that is over; since then, in the
+/// past. `player` keeps it.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct TimeFree(pub f64);
 
 /// The server asked for a new character to be made (`ServerMessage::Characters`
 /// with none to choose): `character_create` shows its screen until it is sent,

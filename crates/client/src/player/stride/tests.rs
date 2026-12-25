@@ -226,3 +226,22 @@ fn sneaking_walks_on_without_stalling() {
     let cells = unit_distance(start, stride.at) / CELL_SPAN as f64;
     assert!((cells - 5.0).abs() < 0.5, "{cells} cells in {seconds} s");
 }
+
+#[test]
+fn walking_out_of_deep_water_reaches_the_side() {
+    let mut level = room(5);
+    for x in -3..=3 {
+        for y in -5..=5 {
+            level.set(x, y, Cell::Water);
+        }
+    }
+    let start = Spot::middle_of((0, 0)).offset(10, 7);
+    let mut stride = Stride::at(start);
+    let mut moves = Vec::new();
+    let way = (1100.0, LONGEST);
+    let walked = stride.walk(&walker(&level), DVec2::X, way, None, &mut moves);
+    assert!(!walked.stuck);
+    assert_eq!(stride.at.cell(), (5, 0));
+    moves.extend(stride.finish());
+    check_chain(&level, start, &moves);
+}

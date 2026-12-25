@@ -61,6 +61,7 @@ static SECTION: Template = html!(
     <scroll id="scroll" max-height="50%">
       <object-grid id="grid" type="item" places="packed" grows/>
     </scroll>
+    <p id="more" class="faint" hidden/>
   </container>
 </form>
 "#
@@ -153,6 +154,7 @@ pub(super) fn show_section(
     new_holders: Query<(), Added<GroundHolder>>,
     mut commands: Commands,
     mut drawn_without: Local<Option<Id>>,
+    mut dom: Dom,
 ) {
     let reached = (ground.bags.iter()).any(|&bag| in_reach(size.0, player.0, bag));
     let shown = *view.get() == GameView::Dungeon && reached && !ground.grid.is_empty();
@@ -169,7 +171,18 @@ pub(super) fn show_section(
         for holder in &holders {
             ground.grid.show(&mut commands, holder, held.0);
         }
+        // (Not there until the panel has been opened: then `new_holders`.)
+        if !holders.is_empty() {
+            let more = ground.grid.more();
+            dom.set_flag("ground/more", "hidden", more == 0);
+            dom.set_text("ground/more", more_words(more));
+        }
     }
+}
+
+/// What is said under the grid of things it has no room to show.
+fn more_words(more: usize) -> String {
+    format!("And {more} more, with no room to show them")
 }
 
 /// Green where something held would land.

@@ -113,6 +113,10 @@ fn show_save_area(
     if opened {
         *shown = None;
     }
+    // Not open: all of it is said once it is.
+    if !boxes.iter().any(|(id, _)| id.parts() == (FORM, "name")) {
+        return;
+    }
     let wild = *view.get() == GameView::Dungeon && dungeon.is_wilderness();
     if *shown != Some(wild) {
         dom.set_flag(&format!("{FORM}/size_row"), "hidden", !wild);

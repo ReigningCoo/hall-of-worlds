@@ -8,9 +8,15 @@ use crate::common::interface_area;
 use crate::phone::SafeArea;
 
 /// Where a panel of this size goes, wanted at `at`: wholly on the screen if it
-/// fits, otherwise with its top left on the screen, for the title bar.
+/// fits, otherwise with the top of it on the screen, for the title bar. One too
+/// wide moves across as far as its far edge, so its close button can always be
+/// reached.
 pub(super) fn on_screen(at: Vec2, size: Vec2, window: Vec2) -> Vec2 {
-    at.min(window - size).max(Vec2::ZERO)
+    let room = window - size;
+    Vec2::new(
+        at.x.clamp(room.x.min(0.0), room.x.max(0.0)),
+        at.y.min(room.y).max(0.0),
+    )
 }
 
 /// Where a panel of this size first goes in the window: a place given from
@@ -90,7 +96,7 @@ pub(in crate::widgets) fn place_panels(
         let laid_out = computed.size() * computed.inverse_scale_factor;
         let size = moveable.size.unwrap_or(laid_out);
         if let Some(first) = moveable.first.take() {
-            moveable.at = first_place(first, size, window, inset);
+            moveable.at = first_place(first, size, window, inset).max(Vec2::ZERO);
         }
         let at = on_screen(moveable.at, size, window);
         if moveable.at != at {

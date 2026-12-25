@@ -109,7 +109,7 @@ impl ItemForm {
             Self::SpellScroll(_) => Some(crate::spell_scroll::SCROLL_GRAMS),
             Self::Butchered(part) => Some(part.grams),
             Self::Spoiled(spoiled) => Some(spoiled.grams),
-            Self::Pet(_) => Some(crate::pet::PET_GRAMS),
+            Self::Pet(pet) => Some(pet.creature.def().weight),
             Self::Stock(stock) => Some(stock.grams),
             Self::Work(work) => Some(work.grams),
             Self::Furniture(furniture) => Some(furniture.grams()),

@@ -1,7 +1,7 @@
 //! Travel and energy as the client knows them, and making the player.
 
 use bevy::prelude::*;
-use shared::energy::{ACTION_TICKS_PER_SECOND, Energy};
+use shared::energy::{ACTION_TICKS_PER_SECOND, TimeOwed};
 use shared::movement::Step;
 use shared::spot::Spot;
 use std::collections::VecDeque;
@@ -59,10 +59,10 @@ pub(super) struct Travel {
 }
 
 /// The player's energy as far as the client can tell, the same way the server
-/// does, so steps aren't shown sooner than it will allow them.
+/// does (`keep_energy`), so steps aren't shown sooner than it will allow them.
 #[derive(Resource, Default)]
 pub(super) struct PlayerEnergy {
-    pub(super) energy: Energy,
+    pub(super) energy: TimeOwed,
     /// The speed the energy has been going at.
     pub(super) speed: u32,
     /// Steps asked for and waiting for energy, in order.

@@ -17,6 +17,7 @@ mod full_screen_key;
 mod icons;
 mod input;
 mod online;
+mod over_loading;
 mod panel;
 mod refusal;
 mod requesters;
@@ -63,6 +64,15 @@ impl Plugin for SystemMenuPlugin {
                 PreUpdate,
                 take_input.in_set(DomInput::Front).run_if(takes_input),
             )
+            .add_systems(
+                PreUpdate,
+                over_loading::open_over_loading
+                    .run_if(crate::loading_screen::takes_input)
+                    .run_if(over_loading::was_playing)
+                    .after(crate::common::PointerSystems)
+                    .before(crate::loading_screen::TakesAllInput),
+            )
+            .add_systems(Update, over_loading::raise_gear)
             .add_systems(
                 Update,
                 (

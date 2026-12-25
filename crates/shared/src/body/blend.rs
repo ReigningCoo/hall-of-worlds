@@ -19,10 +19,10 @@ pub(super) use parts::scaled as scaled_parts;
 pub const WHOLE: i32 = 1000;
 /// Halfway, where what can't be blended (the kind of snout, feet, a limb's role)
 /// changes from the first body's to the second's.
-const HALF: i32 = WHOLE / 2;
+pub(super) const HALF: i32 = WHOLE / 2;
 
 /// `t` thousandths of the way from `a` to `b`: exactly `a` at 0 and `b` at `WHOLE`.
-fn mix(a: i32, b: i32, t: i32) -> i32 {
+pub(super) fn mix(a: i32, b: i32, t: i32) -> i32 {
     a + (b - a) * t / WHOLE
 }
 

@@ -5,10 +5,11 @@
 use shared::combat::{Critical, Swing};
 use shared::creature::CreatureKind;
 use shared::id::Id;
-use shared::noise::Loudness;
 use shared::rng::{Rng, Seed};
 use shared::skill::{SkillId, Windows};
 use shared::vitals::{Limits, Vital, Vitals};
+
+mod sounds;
 
 /// What an ability winding up will do when it lands.
 #[derive(Clone, Copy, Debug)]
@@ -19,8 +20,9 @@ pub(crate) enum Act {
     /// `casting` (`connections/cast.rs`).
     Cast,
     /// A shot or throw (players only, `connections/shoot.rs`) at
-    /// `Pending::target`, or the way they face when that is themselves.
-    Shoot,
+    /// `Pending::target`, or the way they face when that is themselves, with
+    /// this in hand: a player holding something else by then shoots nothing.
+    Shoot(Id),
     /// A kick at a creature (`Pending::target`).
     Kick(Swing),
     /// A bash with the shield held at a creature (`Pending::target`,
@@ -97,19 +99,6 @@ pub(crate) enum Act {
     Tame(u8),
 }
 
-impl Act {
-    /// How loud winding it up is (`noise::Noise::blow`): a strike by its
-    /// weapon's loudness, anything else a fight's usual. `None` for relighting
-    /// a dark gate, silent so that sneaking past its guards can work.
-    pub(crate) fn loudness(&self) -> Option<Loudness> {
-        match self {
-            Self::Strike(swing) => Some(swing.weapon.loudness),
-            Self::Relight(_) => None,
-            _ => Some(Loudness::Ordinary),
-        }
-    }
-}
-
 /// An ability begun and not landed yet.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Pending {
@@ -128,10 +117,14 @@ pub(crate) struct Pending {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Fight {
     pub pending: Option<Pending>,
+    /// The `lands_at` of the last wind-up heard to begin (`begins`).
+    pub heard: Option<u64>,
     pub attacks: u64,
     pub out_of_position: shared::combat::OutOfPosition,
     pub revealed: shared::combat::Revealed,
     pub bleed: Option<(shared::combat::Bleed, Id)>,
+    /// The tick a player was last killed at (`Client::died_on`).
+    pub died: Option<u64>,
     /// A caster mob's own casting lately (`entities::choice`'s cast).
     pub cast: crate::entities::CastMemory,
     /// A mob's potions and its drinking lately (`entities::choice`'s drink).

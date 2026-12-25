@@ -15,6 +15,7 @@ mod path;
 mod sized_path;
 mod straighten;
 mod straighten_spots;
+mod way_ashore;
 mod world_path;
 
 pub use distance_map::DistanceMap;

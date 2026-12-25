@@ -3,6 +3,7 @@
 
 use shared::body::Frame;
 use shared::creature::CreatureKind;
+use shared::gender::Gender;
 use shared::sheet::{Appearance, HEIGHT_SHARES, HEIGHT_WHOLE};
 use shared::wear::WornLook;
 
@@ -20,10 +21,11 @@ const TALLEST_SHARE: f32 = 0.85;
 /// portrait. `None` for a kind with no frame to wear things on (animals).
 pub fn portrait_look(
     kind: CreatureKind,
+    gender: Gender,
     appearance: &Appearance,
     worn: &[WornLook],
 ) -> Option<Look> {
-    match character_look(kind, shared::gender::Gender::default(), appearance, worn)? {
+    match character_look(kind, gender, appearance, worn)? {
         character @ Look::Character { .. } => Some(Look::Portrait(Box::new(character))),
         _ => None,
     }

@@ -4,10 +4,10 @@
 use shared::bonus::Source;
 use shared::item::Quality;
 use shared::ranged::Tangle;
-use shared::trap::{Device, Fuel, SetTrap, Setter, TrapPiece};
+use shared::trap::{Device, Fuel, SetTrap, Setter, TrapAt, TrapPiece};
 
 use super::play_tests::{cave, cell, place, set, trap};
-use super::{kindle, run_traps};
+use super::{TrapNow, Victim, kindle, run_traps, set_off};
 use crate::connections::tests::TestClient;
 use crate::ids::new_id;
 
@@ -74,10 +74,43 @@ fn a_deadfall_knocks_down_and_harms_without_holding() {
     assert_ne!(health(&cave.test), before);
 }
 
+/// An arrow trap in the wall east of `at`, set off from there.
+fn in_a_wall(at: (i64, i64)) -> SetTrap {
+    let mut arrows = device(at, Device::ArrowTrap);
+    let (x, y) = arrows.at.cell();
+    let wall = (x + 1, y);
+    arrows.at = TrapAt::Wall { x, y, wall };
+    arrows
+}
+
+/// Sets `trap` in the cave and has it go off with nobody to aim at; its
+/// arrows left.
+fn left_with_no_mark(mut trap: SetTrap) -> u8 {
+    let mut cave = cave();
+    trap.arrows = 9;
+    let id = trap.id;
+    set(&mut cave.test, trap);
+    let (at, now) = (place(&cave.test), TrapNow::of(&cave.test.world));
+    let clients = std::slice::from_mut(&mut cave.test.client);
+    set_off(&mut cave.test.world, clients, (at, id), Victim::Nobody, now);
+    super::play_tests::trap(&mut cave.test, id).arrows
+}
+
+#[test]
+fn with_no_mark_a_wall_trap_shoots_straight_out_and_a_chests_keeps_its_arrows() {
+    let to = cave().to;
+    let volley = shared::trap::ARROW_VOLLEY;
+    assert_eq!(left_with_no_mark(in_a_wall(to)), 9 - volley);
+    let mut chest = device(to, Device::ArrowTrap);
+    let (x, y) = chest.at.cell();
+    chest.at = TrapAt::Chest { x, y };
+    assert_eq!(left_with_no_mark(chest), 9);
+}
+
 #[test]
 fn an_arrow_trap_shoots_a_volley_and_keeps_the_rest() {
     let mut cave = cave();
-    let mut arrows = device(cave.to, Device::ArrowTrap);
+    let mut arrows = in_a_wall(cave.to);
     arrows.arrows = 9;
     let id = arrows.id;
     set(&mut cave.test, arrows);

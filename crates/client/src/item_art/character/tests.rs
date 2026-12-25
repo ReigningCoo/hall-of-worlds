@@ -34,3 +34,15 @@ fn animals_are_their_bare_bodies_and_centaurs_characters() {
     );
     assert!(matches!(centaur, Some(Look::Character { .. })));
 }
+
+#[test]
+fn a_portrait_shows_the_characters_own_gender() {
+    let (kind, looks) = (CreatureKind::Dwarf, Appearance::default());
+    let portrait = |gender| portrait_look(kind, gender, &looks, &[]);
+    for gender in [Gender::Neutral, Gender::Male, Gender::Female] {
+        let same = character_look(kind, gender, &looks, &[]).map(Box::new);
+        assert_eq!(portrait(gender), same.map(Look::Portrait), "{gender:?}");
+    }
+    // A dwarf has a beard unless she is a woman.
+    assert_ne!(portrait(Gender::Female), portrait(Gender::Neutral));
+}

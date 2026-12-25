@@ -29,6 +29,7 @@ mod fishes;
 mod game_trunks;
 mod insects;
 mod kept_trunks;
+mod lasting;
 mod livestock;
 mod livestock_birds;
 mod livestock_more;

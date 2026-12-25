@@ -1,5 +1,5 @@
 //! Shots in flight, once every client has had its turn: each newly loosed
-//! one told to the level, then every one flown on a stretch a tick
+//! one told to those who see it (`seen.rs`), then every one flown on a stretch a tick
 //! (`Flight::meets`), stopping on the first creature in its way (the shooter
 //! never), or at its flight's end (`stop.rs`); one coming back meets nobody
 //! and arrives in its thrower's hands (`back.rs`). They fly on whether or not
@@ -7,12 +7,12 @@
 
 use shared::combat::Body;
 use shared::id::Id;
-use shared::protocol::{ServerMessage, ShotNews};
 use shared::world::WorldId;
 
 use super::Way;
 use super::back::arrive;
 use super::hold::keep_holds;
+use super::seen::tell_flying;
 use super::stop::{at_end, on_creature};
 use crate::connections::Client;
 use crate::storage::SiteId;
@@ -61,13 +61,7 @@ pub(in crate::connections) fn fly_due(
         }
         let present = present(clients, world, on, shot.place);
         if !shot.told {
-            let news = ShotNews::Flying {
-                id: shot.id,
-                flight: shot.flight,
-                item: Box::new(shot.item.clone()),
-            };
-            tell(clients, &present, &ServerMessage::Shot(news));
-            shot.told = true;
+            tell_flying(clients, &present, shot);
             return true;
         }
         let millis = tick.saturating_sub(shot.launched) * 1000 / TICKS_PER_SECOND as u64;
@@ -130,11 +124,4 @@ pub(super) fn present(
         }
     }
     present
-}
-
-/// Tells every player on the level.
-pub(super) fn tell(clients: &mut [Client], present: &Present, message: &ServerMessage) {
-    for player in present.players.iter().flatten() {
-        clients[*player].link.send(message);
-    }
 }

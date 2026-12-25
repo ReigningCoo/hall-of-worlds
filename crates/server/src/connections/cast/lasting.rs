@@ -77,20 +77,7 @@ fn lay_on_player(client: &mut Client, effect: Timed, tick: u64) -> bool {
     if effect.source == Source::Spell(TELEPORTING) && client.sheet.has_spell(ANCHORED) {
         return false;
     }
-    let paralysis = effect.source == Source::Spell(PARALYSED);
-    let ticks = effect.end.unwrap_or(tick).saturating_sub(tick);
-    let (sheet, situation) = client.sheet_and_situation();
-    sheet.add_effect(effect, situation, tick);
-    client.refresh_attributes(tick);
-    // Haste and Slow change how fast they go.
-    client.update_speed(tick);
-    if paralysis {
-        // Held still: no energy until it is over (as `alcohol.rs`'s collapse).
-        let cost = u64::from(client.speed) * ticks;
-        let cost = u32::try_from(cost).unwrap_or(u32::MAX);
-        client.energy.spend(tick, client.speed, cost);
-    }
-    client.unsaved = true;
+    client.lay_effect(effect, tick);
     client.send_sheet(tick);
     client.send_vitals(tick);
     true

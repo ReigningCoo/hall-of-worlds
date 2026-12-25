@@ -61,8 +61,6 @@ fn only_pets_newly_owned_after_joining_wait_to_be_named() {
     // Rename puts one first, not new.
     naming.rename(Id::for_test(2));
     assert_eq!(naming.waiting[0], (Id::for_test(2), false));
-    naming.forget();
-    assert!(!naming.heard && naming.waiting.is_empty());
 }
 
 #[test]
@@ -234,4 +232,11 @@ fn leave_here_and_call_ask_only_at_the_inn_and_never_to_leave_an_escort() {
 fn dismiss_asks_in_words_for_a_hireling_or_a_pet() {
     assert!(dismiss_question(&owned(5, true)).starts_with("Dismiss Tom?"));
     assert!(dismiss_question(&owned(6, false)).starts_with("Let Rex go?"));
+}
+
+#[test]
+fn a_row_is_one_narrow_column() {
+    // Its controls wrap in it, so that the panel fits a small window.
+    assert_eq!(PANEL.source.matches("<td").count(), 1);
+    assert!(PANEL.source.contains("<div width=\"400\">"));
 }

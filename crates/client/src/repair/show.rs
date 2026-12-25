@@ -2,18 +2,20 @@
 //! `craft_panel`'s octagons (in the quality of the one found, or a red
 //! edge when none is to hand), what it uses, the time, how much comes back
 //! and how well it will work then, why it can't be done now, and Repair or
-//! Clean (greyed by `worker.rs`). Drawn
+//! Clean (greyed by `worker.rs`). With a hireling as the Worker, all of it is
+//! by its own tools and skills. Drawn
 //! again only when any of that changes.
 
 use bevy::prelude::*;
 use shared::durability::{Condition, Method, RepairRefused, ToolNeed};
 
-use super::details::{Details, details_of};
+use super::details::{Details, details_of, worker_details};
 use super::here::Near;
 use super::panel::RepairPanel;
 use super::rows::{condition_words, percent};
 use crate::character::CharacterSheet;
-use crate::craft_panel::{ToolLook, spawn_tool};
+use crate::common::companions::{CompanionSheets, OwnCompanions};
+use crate::craft_panel::{ToolLook, Workers, spawn_tool};
 use crate::dom::Dom;
 use crate::inventory::Carried;
 use crate::widgets::{GRID_COLOUR, ToolEdge};
@@ -51,11 +53,20 @@ fn refused_words(details: &Details) -> Option<String> {
                 .filter(|(_, found)| found.is_none())
                 .map(|(need, _)| need.word())
                 .collect();
-            format!("Needs {} to hand.", missing.join(" and "))
+            let missing = missing.join(" and ");
+            match &details.worker {
+                Some(name) => format!("{name} needs {missing} to hand."),
+                None => format!("Needs {missing} to hand."),
+            }
         }
-        RepairRefused::NoMaterial => match details.uses {
-            Some((material, grams)) => format!("Needs {grams} g of {} carried.", material.word()),
-            None => "Needs more carried.".to_owned(),
+        RepairRefused::NoMaterial => match (details.uses, &details.worker) {
+            (Some((material, grams)), Some(name)) => {
+                format!("{name} needs {grams} g of {} carried.", material.word())
+            }
+            (Some((material, grams)), None) => {
+                format!("Needs {grams} g of {} carried.", material.word())
+            }
+            (None, _) => "Needs more carried.".to_owned(),
         },
         RepairRefused::NothingToRepair => {
             "Nothing more comes back: decay is never undone.".to_owned()
@@ -68,8 +79,11 @@ fn refused_words(details: &Details) -> Option<String> {
 pub(super) fn show_details(
     mut panel: ResMut<RepairPanel>,
     (carried, sheet, near, time): (Res<Carried>, Res<CharacterSheet>, Near, Res<Time>),
-    canvases: Query<Entity, With<ToolsCanvas>>,
-    added: Query<(), Added<ToolsCanvas>>,
+    (workers, owned, sheets): (Res<Workers>, Res<OwnCompanions>, Res<CompanionSheets>),
+    (canvases, added): (
+        Query<Entity, With<ToolsCanvas>>,
+        Query<(), Added<ToolsCanvas>>,
+    ),
     hammer: Res<HammerIcon>,
     mut dom: Dom,
     mut commands: Commands,
@@ -79,9 +93,18 @@ pub(super) fn show_details(
     }
     let near = near.now();
     let waiting = panel.waiting(time.elapsed_secs_f64());
-    let details = panel
-        .chosen
-        .and_then(|id| details_of(&carried.0, &near.place(), (id, &sheet.0.skills), waiting));
+    let details = match workers.of("repair") {
+        None => panel
+            .chosen
+            .and_then(|id| details_of(&carried.0, &near.place(), (id, &sheet.0.skills), waiting)),
+        // A hireling's own tools, materials and skills, once told.
+        Some(who) => (owned.get(who).zip(sheets.of(who)).zip(panel.chosen)).and_then(
+            |((one, theirs), id)| {
+                let worker = (one.companion.name.as_str(), theirs);
+                worker_details(worker, &carried.0, near.town, id)
+            },
+        ),
+    };
     if details == panel.details && added.is_empty() {
         return;
     }

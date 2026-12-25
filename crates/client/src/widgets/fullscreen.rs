@@ -2,6 +2,7 @@
 //! any layer above it smaller, so what is outside both is darkened twice. Only
 //! what is on the top layer can be used.
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
 use super::theme::DARKENING;
@@ -13,6 +14,11 @@ use crate::dom::Opaque;
 const FIRST_LAYER_Z: i32 = 1_000_000;
 const Z_PER_LAYER: i32 = 10;
 
+/// The first layer of the menus: the system menu, logging in, and choosing and
+/// making characters. The loading screen is just under it, and so in front of
+/// every layer of play's own (depths below it).
+pub const MENU_DEPTH: i32 = 10;
+
 /// How much of the window the first layer takes, and how much less each one
 /// above it.
 const DIALOG_MARGIN: f32 = 16.0;
@@ -23,6 +29,20 @@ const SHARE_PER_LAYER: f32 = 0.15;
 /// A layer's darkening, which while it shows stops anything under it being used.
 #[derive(Component, Clone, Copy, Debug)]
 pub(super) struct Darkening;
+
+/// The layers on show, for what may be under one.
+#[derive(SystemParam)]
+pub struct ShownLayers<'w, 's> {
+    layers: Query<'w, 's, (&'static GlobalZIndex, &'static InheritedVisibility), With<Darkening>>,
+}
+
+impl ShownLayers<'_, '_> {
+    /// Whether one lies over something this far in front (its `GlobalZIndex`).
+    pub fn cover(&self, z: i32) -> bool {
+        let mut shown = self.layers.iter().filter(|(_, visible)| visible.get());
+        shown.any(|(layer, _)| layer.0 > z)
+    }
+}
 
 /// The `GlobalZIndex` of the layer `depth` above the first, for its darkening.
 pub fn layer_z(depth: i32) -> i32 {

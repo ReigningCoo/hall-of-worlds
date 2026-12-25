@@ -56,7 +56,7 @@ pub use option_asking::asking;
 pub use option_value::{FIELDS, OptionValue, any, asked, ui_name, values, words};
 pub use picture::{EMPTY_TINT, space_shown, spawn_picture, spawn_place};
 pub use press::{Press, Presser, pick_up_input, pick_up_tool};
-pub use run::{Fill, Running, Wash, paint_fill, run_done, spawn_running};
+pub use run::{Fill, Running, Wash, paint_fill, run_done, spawn_running, stop_run};
 pub use runs::{no_waste, runs_in_a_row, take_count, take_grams, take_kind};
 pub use side::{fit_side, press_count, show_buttons};
 pub use tabs::{BOOK, DESIGN, chosen_tab, show_tab};
@@ -71,11 +71,14 @@ pub use work_space::draft_shown;
 pub use work_space::work_refusal;
 pub use worker::{Workers, work_ask};
 
+use crate::connection::{ForgetOn, OtherCharacter};
+
 pub struct CraftPanelPlugin;
 
 impl Plugin for CraftPanelPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Workers>()
+            .forget_on::<OtherCharacter, Workers>()
             .add_plugins(UiMaterialPlugin::<octagon::OctagonMaterial>::default())
             .add_systems(PostUpdate, octagon::give_octagons);
     }

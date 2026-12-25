@@ -18,6 +18,9 @@ use crate::spot::{CELL_SPAN, Spot};
 /// The longest a `SoundClass::Key` may be, in characters.
 pub const MOST_KEY: usize = 64;
 
+/// The key noisy work is heard by (`noise::Source::Work`).
+pub const WORK_KEY: &str = "heard.work";
+
 /// What a sound heard was (`noise::Source`), or a key of a server's or a
 /// mod's own (`Key`, at most `MOST_KEY` characters).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -49,6 +52,7 @@ impl SoundClass {
             Source::Shot => Self::Shot,
             Source::Impact => Self::Impact,
             Source::Trap => Self::Trap,
+            Source::Work => Self::Key(WORK_KEY.to_owned()),
         }
     }
 

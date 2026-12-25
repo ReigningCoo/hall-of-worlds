@@ -153,9 +153,9 @@ impl CreatureKind {
     pub const fn kick_with(self) -> Natural {
         use CreatureKind::*;
         match self {
-            Alpaca | BactrianCamel | Cattle | Centaur | Coo | Donkey | Dromedary | Goat | Horse
-            | Llama | Minotaur | Mule | Pig | Reindeer | Sheep | WaterBuffalo | Yak | Deer
-            | Boar => Natural::Hooves,
+            Alpaca | Antelope | BactrianCamel | Bison | Boar | Cattle | Centaur | Coo | Deer
+            | Donkey | Dromedary | Elk | Goat | Horse | Llama | Minotaur | Mule | Pig
+            | Reindeer | Sheep | WaterBuffalo | Yak => Natural::Hooves,
             Chicken | Guineafowl | Turkey => Natural::Spurs,
             _ => Natural::Foot,
         }

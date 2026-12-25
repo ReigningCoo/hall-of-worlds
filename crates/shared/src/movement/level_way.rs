@@ -6,7 +6,7 @@
 use super::{Gait, SLOPE_COST, STRAIGHT_COST, Terrain, footing_on, wading::wade_cost};
 use crate::dungeon::Level;
 use crate::relief::{Relief, UNITS_PER_16TH};
-use crate::spot::{CELL_SPAN, Spot};
+use crate::spot::{CELL_SPAN, FINE, Spot};
 
 /// How far apart a move's ground is sampled, in units: a quarter of a cell,
 /// so a hump between two spots still counts.
@@ -35,15 +35,22 @@ impl LevelWay<'_> {
     /// taken whole: its length and slope, less by Jumping, then by where it
     /// lands. Not squeezes: those are the passage's (`clearance::Passage`).
     pub fn cost(&self, from: Spot, to: Spot, jumped: bool) -> u64 {
+        self.fine_cost(from, to, jumped) / FINE
+    }
+
+    /// `cost` in `spot::FINE` parts of a unit: what a move's energy is worked
+    /// out from (`energy::level_move_energy`), so short moves lose nothing to
+    /// rounding.
+    pub fn fine_cost(&self, from: Spot, to: Spot, jumped: bool) -> u64 {
         if jumped {
-            let cost = from.distance(to) + self.slope(self.climb(from, to));
-            let cost = self.gait.jump(cost as u32);
+            let cost = from.fine_distance(to) + self.slope(self.climb(from, to));
+            let cost = self.gait.jump(whole(cost));
             return u64::from(self.footed(to, cost));
         }
         self.pieces(from, to)
             .map(|(end, length, climb)| {
                 let cost = length + self.slope(climb);
-                u64::from(self.footed(end, cost as u32))
+                u64::from(self.footed(end, whole(cost)))
             })
             .sum()
     }
@@ -54,11 +61,11 @@ impl LevelWay<'_> {
         self.pieces(from, to).map(|(_, _, climb)| climb).sum()
     }
 
-    /// The pieces a move is sampled in: where each ends, its length (adding
-    /// up to the move's exactly) and how far it climbs or descends.
+    /// The pieces a move is sampled in: where each ends, its length in
+    /// `spot::FINE` parts of a unit (adding up to the move's exactly) and how far it climbs or descends.
     fn pieces(&self, from: Spot, to: Spot) -> impl Iterator<Item = (Spot, u64, u32)> + '_ {
-        let length = from.distance(to);
-        let count = length.div_ceil(PIECE).max(1) as i64;
+        let length = from.fine_distance(to);
+        let count = from.distance(to).div_ceil(PIECE).max(1) as i64;
         let height = |at: Spot| self.relief.map_or(0, |relief| relief.at(at.x, at.y));
         let mut last = (from, height(from), 0);
         (1..=count).map(move |i| {
@@ -71,11 +78,13 @@ impl LevelWay<'_> {
         })
     }
 
-    /// A climb's extra cost in units of walking, by Climbing.
+    /// A climb's extra cost in `spot::FINE` parts of a unit of walking, by
+    /// Climbing.
     fn slope(&self, climb: u32) -> u64 {
         // SLOPE_COST is in step costs (STRAIGHT_COST a cell) per 16th.
         let cost = self.gait.climb(climb * SLOPE_COST);
-        u64::from(cost) * CELL_SPAN as u64 / (UNITS_PER_16TH as u64 * u64::from(STRAIGHT_COST))
+        u64::from(cost) * CELL_SPAN as u64 * FINE
+            / (UNITS_PER_16TH as u64 * u64::from(STRAIGHT_COST))
     }
 
     /// `cost` waded or slowed by the ground at `at`, and by any furniture
@@ -83,7 +92,8 @@ impl LevelWay<'_> {
     /// growing back).
     fn footed(&self, at: Spot, cost: u32) -> u32 {
         let (x, y) = at.cell();
-        let cost = cost * self.level.move_cost_per_mille(x, y) / 1000;
+        let slowed = u64::from(cost) * u64::from(self.level.move_cost_per_mille(x, y)) / 1000;
+        let cost = whole(slowed);
         let footing = footing_on(self.level, at.cell(), self.terrain);
         match (footing.wades(), footing.slowed_by()) {
             (true, _) => wade_cost(footing, self.gait, cost),
@@ -99,6 +109,11 @@ impl LevelWay<'_> {
         let climb = u64::from(self.climb(from, to));
         (climb * CELL_SPAN as u64 / (UNITS_PER_16TH as u64 * length)) as u32
     }
+}
+
+/// `cost` as a `Gait` takes it: as much as fits.
+fn whole(cost: u64) -> u32 {
+    u32::try_from(cost).unwrap_or(u32::MAX)
 }
 
 #[cfg(test)]

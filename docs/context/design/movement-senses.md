@@ -14,9 +14,12 @@ The client never says where the player is. It sends intents: a step on the world
 
 The one rule for a move on a level:
 
-- It must end where the creature has footing. The start need not have any, so someone left over water when a Levitate ends can still jump out.
+- It must end where the creature has footing.
+- Someone left out of their depth, over deep water or a hole when ice thaws or a Levitate ends, makes their own way to the side however far it is: over more of the same only, at half the pace, wading counted too. Nobody can go in from the side this way. A click picks the side that is quickest for where they are going, not simply the nearest.
+- A line along the edge between two cells is beside whichever has footing. If neither has, it goes over them.
 - The circle swept along the line must stay at least half its radius from everything that blocks.
 - A jump is a single move over exactly one cell that can be jumped (liquid, a hole or a fence), at most two cells diagonally.
+- A walk that goes through several cells sets off the traps in each on the way, and ends at one that holds. A jump goes over them.
 - A move between the middles of two neighbouring cells goes by the simple cell rule for anyone up to Medium, so routes of whole steps are never refused.
 
 Keys and the movement pad walk any way at all, the way they point on the screen however the camera is turned. Walking into something at an angle slides along it, and pushing at a wall never squeezes the player into it. Walking straight at water or a hole jumps it, and at a closed door opens it. Clicking or tapping walks there by a found route, opening doors on the way. If the place can't be reached, the player goes to the nearest place that can. A blocked journey looks for a new way once, then stops.
@@ -61,6 +64,10 @@ Climbing and descending both cost time, measured every quarter cell along the mo
 ## Time and energy
 
 Everything a creature does costs energy, and it gains its speed in energy each tick, 20 ticks a second. It can act with 0 or more, and an action's cost may take it below 0. Creatures of different speeds therefore really do act at different speeds, and one clock covers walking, fighting, dressing and searching a bag. Energy is worked out by a formula from the last tick stored, not by a loop over creatures (owner), so an idle creature costs nothing. It stops just under one tick's worth, so waiting saves nothing up.
+
+A move's energy is worked out from its length in 64ths of a unit and rounded up, squeezes and all, so a way walked in many short moves is never cheaper than in one.
+
+Time owed is of two sorts. Work, such as a craft or an attack winding up, gives its time back when it is called off, but for a small penalty. Everything else, such as being held still, dressing or searching a bag, is owed until it has passed, whatever is called off meanwhile. Dying clears both. Coming back while something still holds a character owes what is left of it. The server and the client keep this with the same code.
 
 An intent that arrives before there is energy for it waits on the server and is not refused. A bad connection then only delays things, while sending faster gains a cheater nothing. At most 64 intents wait, and more are dropped.
 

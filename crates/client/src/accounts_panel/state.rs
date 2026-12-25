@@ -95,6 +95,12 @@ pub(super) struct Panel {
     pub audit_skip: u32,
 }
 
+impl crate::connection::KeepsPanel for Panel {
+    fn document(&self) -> Option<Entity> {
+        self.document
+    }
+}
+
 impl Panel {
     pub fn tab(&self) -> Option<Tab> {
         self.tabs.get(self.tab).copied()

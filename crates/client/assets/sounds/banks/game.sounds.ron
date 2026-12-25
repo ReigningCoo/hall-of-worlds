@@ -92,5 +92,7 @@
         "heard.blow.loud": (files: ["sounds/impact/impactPlate_heavy_000.ogg", "sounds/impact/impactPlate_heavy_001.ogg", "sounds/impact/impactPlate_heavy_002.ogg", "sounds/impact/impactPlate_heavy_003.ogg", "sounds/impact/impactPlate_heavy_004.ogg"], gain: 0.4, pitch: 0.06, channel: Effects),
         "heard.impact": (files: ["sounds/impact/impactWood_light_000.ogg", "sounds/impact/impactWood_light_001.ogg", "sounds/impact/impactWood_light_002.ogg", "sounds/impact/impactWood_light_003.ogg", "sounds/impact/impactWood_light_004.ogg"], gain: 0.45, pitch: 0.06, channel: Effects),
         "heard.trap": (files: ["sounds/rpg/metalLatch.ogg"], gain: 0.45, pitch: 0.06, channel: Effects),
+        // Felling, splitting kindling, hammering.
+        "heard.work": (files: ["sounds/rpg/chop.ogg"], gain: 0.4, pitch: 0.06, channel: Effects),
     },
 )

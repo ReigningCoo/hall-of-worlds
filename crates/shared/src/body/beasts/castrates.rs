@@ -6,6 +6,7 @@
 
 use super::super::Layout;
 use super::super::blend::WHOLE;
+use super::lasting::between;
 use crate::creature::CreatureKind;
 use crate::gender::Gender;
 
@@ -96,7 +97,7 @@ pub(super) fn castrate_body(kind: CreatureKind) -> Option<Layout> {
     let build = castrate(kind)?;
     let male = Layout::of_gender(kind, Gender::Male)?;
     let female = Layout::of_gender(kind, Gender::Female)?;
-    let mut body = Layout::blend(&male, &female, build.toward_female)
+    let mut body = between(&male, &female, build.toward_female)
         .with_legs(build.legs)
         .with_girth(build.girth);
     body.parts.udder = 0;

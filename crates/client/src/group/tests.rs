@@ -231,3 +231,53 @@ fn the_companions_section_asks_for_a_new_stance_or_the_panel() {
     let pressed = super::companions::ask_of(&rows, &owned, "companions", None, &UiValue::Pressed);
     assert_eq!(pressed, Some(Err(())));
 }
+
+/// An element takes the pointer over all of its box, and a form in the strip
+/// would be as wide as the window.
+#[test]
+fn nothing_as_wide_as_the_window_is_in_front_of_the_map() {
+    let mut app = crate::dom::test_app();
+    app.add_systems(bevy::prelude::Startup, super::members::spawn_members);
+    app.update();
+    app.update();
+    crate::dom::test_find(&mut app, "group_members/entries");
+    let world = app.world_mut();
+    let mut elements = world.query::<&crate::dom::Element>();
+    assert!(
+        elements
+            .iter(world)
+            .all(|on| on.tag != crate::dom::Tag::Form)
+    );
+}
+
+/// A group that ended while the connection was lost is never told of; one
+/// still there is told again after the welcome.
+#[test]
+fn a_group_is_forgotten_at_the_first_welcome_after_losing_the_connection() {
+    use bevy::prelude::*;
+
+    use super::state::MayHaveEnded;
+    use crate::connection::{ConnectionGone, FromServer, welcome_for_test};
+
+    let mut group = led_group();
+    // As the welcome says: the same character.
+    group.me = None;
+    let mut app = App::new();
+    app.insert_resource(group)
+        .insert_resource(Asked(Some((Id::for_test(5), "Bo".into()))))
+        .init_resource::<MayHaveEnded>()
+        .init_resource::<Time>()
+        .add_message::<FromServer>()
+        .add_observer(super::read::doubt_when_gone)
+        .add_systems(Update, super::read::read_server);
+    let welcomed = |app: &mut App| {
+        app.world_mut()
+            .write_message(FromServer(welcome_for_test()));
+        app.update();
+        app.world().resource::<OwnGroup>().in_group()
+    };
+    assert!(welcomed(&mut app), "moved to another world");
+    app.world_mut().trigger(ConnectionGone);
+    assert!(app.world().resource::<Asked>().0.is_none());
+    assert!(!welcomed(&mut app));
+}

@@ -71,7 +71,7 @@ pub(super) fn answer_panel(
 }
 
 /// Follows the server: Repair begun holds the button until it lands or is
-/// called off.
+/// called off, or the player is welcomed again or killed.
 pub(super) fn follow_repair(
     mut from_server: MessageReader<FromServer>,
     mut panel: ResMut<RepairPanel>,
@@ -88,6 +88,11 @@ pub(super) fn follow_repair(
             }
             ServerMessage::AbilityLanded { who: None, .. } if panel.busy => {
                 panel.busy = false;
+            }
+            // Whatever was under way went with the connection, or the life.
+            ServerMessage::Welcome { .. } | ServerMessage::Killed { .. } => {
+                panel.busy = false;
+                panel.asked_until = 0.0;
             }
             _ => {}
         }

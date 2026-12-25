@@ -87,3 +87,17 @@ fn good_swimmers_swim_water_at_any_angle() {
         None
     );
 }
+
+#[test]
+fn getting_out_of_deep_water_is_slow() {
+    let mut level = Level::test_room();
+    for x in 1..=4 {
+        for y in -3..=3 {
+            level.set(x, y, Cell::Water);
+        }
+    }
+    let out = moved(&level, Size::Medium, (2, 0), Spot::middle_of((3, 0)));
+    let out = out.expect("on through the water");
+    assert!(!out.jumped());
+    assert_eq!(out.squeeze_per_mille(), FLOUNDER_PER_MILLE);
+}

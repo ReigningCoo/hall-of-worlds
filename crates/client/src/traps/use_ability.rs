@@ -39,7 +39,7 @@ pub(super) fn use_trap_abilities(
             },
             (Ability::SetTrap, _) => {
                 *choosing = Choosing::Off;
-                panel.open = !panel.open;
+                panel.toggle();
             }
             _ => {}
         }

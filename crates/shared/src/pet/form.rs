@@ -11,8 +11,9 @@ use crate::item_form::ItemForm;
 use crate::livestock::LivestockDef;
 use crate::rng::Seed;
 
-/// What the item weighs: it is never carried (bought, it follows), so only
-/// the stock's sums see it.
+/// What the kind of item weighs with no form to say which animal it is (one
+/// with a form weighs what its creature does). A pet is never carried:
+/// bought, it follows.
 pub const PET_GRAMS: u32 = 1000;
 
 /// Which pet, as a shop has it.

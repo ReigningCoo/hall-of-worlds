@@ -110,7 +110,7 @@ pub(super) fn land_juice(client: &mut Client, world: &mut ServerWorld) -> bool {
     }
     // The next pressing, at once.
     let (stayed, cost) = start_juice(client, world);
-    client.energy.spend(tick, client.speed, cost);
+    client.energy.work(tick, client.speed, cost);
     stayed
 }
 

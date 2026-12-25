@@ -7,7 +7,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use shared::celestial::{BodyKind, colour_along};
 
-use crate::common::CurrentWorld;
+use crate::common::{CurrentWorld, WorldChanged};
 use crate::dom::{Dom, Pictures, Template, document_in};
 use crate::html;
 use crate::widgets::{INK, SliderMoved};
@@ -98,6 +98,25 @@ static SUNS_AND_MOONS: Template = html!(
 </form>
 "#
 );
+
+/// The player has moved to another world, with other suns and moons: the
+/// panel, if it is open, is emptied to be filled again.
+pub(super) fn empty_panels(
+    mut changed: MessageReader<WorldChanged>,
+    holders: Query<(Entity, &UiId)>,
+    mut commands: Commands,
+) {
+    if changed.read().count() == 0 {
+        return;
+    }
+    for (holder, id) in &holders {
+        if id.parts() == ("debug.suns_and_moons", "holder") {
+            (commands.entity(holder))
+                .despawn_related::<Children>()
+                .insert(BodiesToShow);
+        }
+    }
+}
 
 /// Fills a panel's contents, once there is a world to fill them from: the
 /// document, then a row for each body, set to how it is.

@@ -20,7 +20,8 @@ pub struct ScriptDef {
     /// stepping back as archers and casters do; else it stands and shoots.
     pub keeps_range: bool,
     /// Goes after no enemy further than this many cells from its owner
-    /// (when its owner is on the level and seen): it stays by them.
+    /// (when its owner is on the level and seen): it stays by them. One that
+    /// follows its owner has a leash whatever its script.
     pub leash: Option<i64>,
     /// Added to attacking an enemy already fighting someone else on its
     /// side: going round to flank them.

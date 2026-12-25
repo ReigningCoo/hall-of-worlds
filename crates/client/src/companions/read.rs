@@ -89,19 +89,14 @@ pub(super) fn read_server(
     }
 }
 
-/// Forgets them on logging out or losing the connection: the server tells
-/// them again on logging in.
+/// Forgets them on logging out: the server tells them again on logging in.
 pub(super) fn forget_when_gone(
     session: Res<Session>,
     view: Res<State<GameView>>,
     mut owned: ResMut<OwnCompanions>,
-    mut naming: ResMut<Naming>,
 ) {
     let gone = !session.is_playing() || *view.get() == GameView::Connecting;
     if gone && !owned.owned.is_empty() {
         owned.owned.clear();
-    }
-    if gone && naming.heard {
-        naming.forget();
     }
 }

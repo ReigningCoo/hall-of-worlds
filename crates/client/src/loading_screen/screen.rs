@@ -10,7 +10,7 @@ use super::{
 use crate::common::{Session, interface_area};
 use crate::dom::{BuildAtOnce, Template, document};
 use crate::html;
-use crate::widgets::{UiId, layer_z};
+use crate::widgets::{MENU_DEPTH, UiId, layer_z};
 
 /// The screen: the title, drawn by code in its own font, and the bar at the
 /// bottom. The dark behind them, and its place over everything, are the
@@ -36,9 +36,9 @@ pub(super) fn spawn_screen(mut commands: Commands) {
         flex_direction: FlexDirection::Column,
         ..default()
     };
-    // Above everything but the full-screen layers, so the system menu can be
-    // the startup menu over it.
-    let over = GlobalZIndex(layer_z(0) - 1);
+    // Above everything in play, dialogs and all, but not the menus' layers, so
+    // the system menu can be the startup menu over it.
+    let over = GlobalZIndex(layer_z(MENU_DEPTH) - 1);
     // The one document the first frame shows: the others wait (`dom`).
     let screen = (
         LoadingScreen,

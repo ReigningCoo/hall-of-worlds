@@ -18,9 +18,10 @@ use super::{GameClock, KnownRoads};
 /// How many times round the planet `KnownPois::in_area` will look.
 const MOST_PLANETS_IN_AN_AREA: i64 = 8;
 
-/// The player has been moved to another world while playing (a `Welcome` for
-/// a world other than `CurrentWorld`'s): whatever was kept of the last one,
-/// such as the maps' caches, is to be forgotten.
+/// What was shown of the last world is to be forgotten, such as the maps'
+/// caches: the player has been welcomed to a world other than `CurrentWorld`'s,
+/// or to any with none there (joining after the startup menu), or as another
+/// character, who knows other parts of it. Not on connecting again.
 #[derive(Message, Clone, Copy, Debug)]
 pub struct WorldChanged;
 

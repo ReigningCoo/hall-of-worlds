@@ -32,6 +32,7 @@ mod write;
 use bevy::prelude::*;
 
 use crate::common::PointerSystems;
+use crate::connection::{ForgetOn, OtherCharacter};
 use crate::dom::{DomInput, HoldObjects};
 
 /// Opens the Alchemy panel, or closes it if it is open (the Alchemy ability
@@ -44,11 +45,14 @@ pub struct AlchemyPlugin;
 impl Plugin for AlchemyPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<bench::Bench>()
+            .forget_panel::<bench::Bench>()
             .init_resource::<drag::BenchDrag>()
             .init_resource::<drag::BenchAim>()
             .init_resource::<spaces::SpaceIcons>()
             .init_resource::<codex::Codex>()
+            .forget_on::<OtherCharacter, codex::Codex>()
             .init_resource::<write::Writing>()
+            .forget_on::<OtherCharacter, write::Writing>()
             .add_message::<OpenAlchemy>()
             .add_systems(
                 PreUpdate,

@@ -15,6 +15,8 @@ mod hover;
 pub use events::{Click, ContextMenu, PointerEnter, PointerLeave, Press, Release, Wheel};
 #[cfg(test)]
 pub use hit::find_now;
+#[cfg(test)]
+pub(super) use hit::tests::laid;
 pub use hit::{Finder, Hit, PointerCapture};
 
 /// When the pointer and the keys are read, in `PreUpdate`, in this order.

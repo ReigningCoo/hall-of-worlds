@@ -5,7 +5,7 @@
 
 use bevy::prelude::*;
 
-use super::edit::Motion;
+use super::edit::{Edited, Motion};
 use super::keys::{Held, current, keep};
 use super::layout::Labels;
 use super::{Cursor, TextBox, TextFocus};
@@ -110,6 +110,33 @@ pub(in crate::widgets) fn select_by_pointer(
     }
 }
 
+/// Where a finger's selection began: the box, where the finger landed and the
+/// place in the writing there. Kept for as long as it is down, as the writing
+/// may slide along under it.
+#[derive(Default)]
+pub(in crate::widgets) struct Started(Option<(Entity, Vec2, usize)>);
+
+impl Started {
+    /// The finger didn't move this frame, or has lifted.
+    fn rests(&mut self, down: bool) {
+        if !down {
+            self.0 = None;
+        }
+    }
+
+    /// The place this finger selects from: `place`, asked once.
+    fn anchor(&mut self, entity: Entity, landed: Vec2, place: impl FnOnce() -> usize) -> usize {
+        match self.0 {
+            Some((on, from, anchor)) if (on, from) == (entity, landed) => anchor,
+            _ => {
+                let anchor = place();
+                self.0 = Some((entity, landed, anchor));
+                anchor
+            }
+        }
+    }
+}
+
 /// A finger sliding over the box with the keyboard selects from where it
 /// landed, rather than scrolling or moving what the box is on. Before
 /// `scroll_areas` and `take_presses`, which would take the drag.
@@ -122,13 +149,13 @@ pub(in crate::widgets) fn drag_to_select(
     mut boxes: Query<(&mut TextBox, &mut Cursor)>,
     (labels, finder): (Labels, Finder),
     time: Res<Time<Real>>,
-    mut started: Local<Option<(Vec2, usize)>>,
+    mut started: Local<Started>,
 ) {
     let (Some(entity), Some(at)) = (focus.0, pointer.0) else {
         return;
     };
     if gesture.drag == Vec2::ZERO {
-        *started = None;
+        started.rests(gesture.first_finger.is_some());
         return;
     }
     let Ok((mut text_box, mut cursor)) = boxes.get_mut(entity) else {
@@ -140,15 +167,9 @@ pub(in crate::widgets) fn drag_to_select(
         return;
     }
     let mut edited = current(&text_box, &cursor);
-    let anchor = match *started {
-        Some((from, anchor)) if from == gesture.drag_start => anchor,
-        _ => {
-            let anchor = labels.place_at(entity, &edited, start);
-            *started = Some((gesture.drag_start, anchor));
-            anchor
-        }
-    };
-    edited.anchor = anchor;
+    let landed = |edited: &Edited| labels.place_at(entity, edited, start);
+    let anchor = started.anchor(entity, gesture.drag_start, || landed(&edited));
+    edited.anchor = anchor.min(edited.len());
     edited.caret = labels.place_at(entity, &edited, at);
     keep(edited, &mut text_box, &mut cursor, time.elapsed_secs());
     *gesture = TouchGesture::default();

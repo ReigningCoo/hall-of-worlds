@@ -54,9 +54,9 @@ impl LevelCosts<'_> {
     /// The energy a move takes before squeezing: no quicker than a sneaking
     /// pace while sneaking or searching, dearer while Defend recharges with a shield.
     fn time(&self, from: Spot, to: Spot, jumped: bool) -> u32 {
-        let cost = level_move_energy(self.way(to).cost(from, to, jumped));
+        let cost = level_move_energy(self.way(to).fine_cost(from, to, jumped));
         let cost = if self.sneaking {
-            sneak_move_energy(cost, from.distance(to), self.speed)
+            sneak_move_energy(cost, from.fine_distance(to), self.speed)
         } else {
             cost
         };
@@ -69,7 +69,7 @@ impl LevelCosts<'_> {
         let landing = move_on_level(self.level, self.size, self.gait, from, to);
         let jumped = landing.is_some_and(|landing| landing.jumped());
         let squeeze = u64::from(self.squeeze(from, to));
-        (u64::from(self.time(from, to, jumped)) * squeeze / 1000) as u32
+        paced_move(self.time(from, to, jumped), squeeze)
     }
 
     /// How much slower squeezing makes a move, in thousandths (1000: not at

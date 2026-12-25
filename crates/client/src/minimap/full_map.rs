@@ -80,7 +80,7 @@ impl Default for FullMap {
 impl FullMap {
     /// Opens (or closes) it on the player, at the zoom it was last at on this
     /// kind of map.
-    pub(super) fn set_open(&mut self, open: bool) {
+    pub fn set_open(&mut self, open: bool) {
         let (kept, on_world) = (self.kept, self.on_world);
         *self = Self {
             open,

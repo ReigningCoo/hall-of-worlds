@@ -49,8 +49,6 @@ pub(crate) struct Someone {
     /// What their steps sound like (`noise::Footsteps`, sneaking, searching or
     /// neither).
     pub(super) footsteps: Footsteps,
-    /// Winding up a blow, this loud: a noise mobs near enough hear.
-    pub(super) fighting: Option<shared::noise::Loudness>,
     /// How far their light reaches (`Inventory::light_reach`: a lit lantern's
     /// further), which everyone who sees them is told.
     pub(super) light: u32,
@@ -101,7 +99,6 @@ pub(super) fn everyone_playing(clients: &mut [Client], tick: u64) -> Vec<Someone
                     &client.sheet.skills,
                     &client.inventory.worn,
                 ),
-                fighting: client.winding_up(),
                 light: client.sheet.light_reach(&client.inventory),
                 never_trades: client.never_trades(),
                 sneaking: client.sneaking(),

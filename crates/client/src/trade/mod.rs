@@ -43,10 +43,12 @@ impl Plugin for TradePlugin {
             .init_resource::<Trading>()
             .init_resource::<TradeSetting>()
             .init_resource::<TradePartners>()
+            .add_observer(asked::nobody_asks)
             .add_message::<OpenTradeWith>()
             .add_systems(Startup, (button::spawn_button, asked::spawn_asked))
             .init_resource::<fab::WalkingToTrade>()
             .add_systems(Update, (button::bind_button, button::show_button))
+            .add_systems(Update, open::come_in_front.after(open::toggle_trade))
             .add_systems(
                 Update,
                 (

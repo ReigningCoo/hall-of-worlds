@@ -125,3 +125,34 @@ fn opening_again_sorts_gifts_in_with_the_rest() {
     ];
     assert_eq!(place_of(&arranged(&items), 1), (0, 0));
 }
+
+/// Logs, as wide as the ground's grid and 3 rows each.
+fn logs(count: u128) -> Vec<Item> {
+    let log = |n| made(n, ItemKind::Log, n as u64);
+    (0..count).map(log).collect()
+}
+
+fn ground(items: &[Item]) -> StockGrid {
+    StockGrid::new(Id::for_test(0), 8, items)
+}
+
+#[test]
+fn a_great_pile_is_all_there() {
+    // With the empty rows below it is longer than a grid can be.
+    let grid = ground(&logs(85));
+    assert_eq!((grid.items().count(), grid.more()), (85, 0));
+    assert_eq!(place_of(&grid.stock, 84), (0, 252));
+    assert_eq!(rows_for(&grid.stock), u8::MAX);
+}
+
+#[test]
+fn a_pile_longer_than_a_grid_can_be_says_how_many_more_there_are() {
+    let items = logs(120);
+    let mut grid = ground(&items);
+    assert_eq!((grid.items().count(), grid.more()), (85, 35));
+    // The oldest gone: as many more come into view.
+    grid.heard(&items[20..]);
+    assert_eq!((grid.items().count(), grid.more()), (85, 15));
+    grid.heard(&items[100..]);
+    assert_eq!((grid.items().count(), grid.more()), (20, 0));
+}

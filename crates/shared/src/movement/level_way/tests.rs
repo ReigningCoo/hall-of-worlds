@@ -42,7 +42,8 @@ fn flat_ground_costs_its_length_as_ever() {
         ] {
             let cost = way.cost(from, to, false);
             assert_eq!(cost, from.distance(to));
-            assert_eq!(level_move_energy(cost), site_move_cost(from, to));
+            let energy = level_move_energy(way.fine_cost(from, to, false));
+            assert_eq!(energy, site_move_cost(from, to));
             assert_eq!(way.climb(from, to), 0);
         }
     }
@@ -60,7 +61,7 @@ fn slopes_cost_extra_less_by_climbing() {
     assert_eq!(way.steepness(from, to), 1);
     // A 16th climbed costs SLOPE_COST on top of a straight step, as in the
     // wilderness before (`wild_step_cost`).
-    let energy = level_move_energy(way.cost(from, to, false));
+    let energy = level_move_energy(way.fine_cost(from, to, false));
     let flat = site_move_cost(from, to);
     let expected = (STRAIGHT_COST + SLOPE_COST) * crate::energy::SITE_STEP_SCALE;
     assert!(energy.abs_diff(expected) <= crate::energy::SITE_STEP_SCALE);
@@ -109,4 +110,22 @@ fn wading_and_terrain_slow_the_pieces_in_them() {
         wild.cost(near.0, near.1, false),
         2 * near.0.distance(near.1)
     );
+}
+
+#[test]
+fn short_moves_are_never_cheaper_wading_or_on_dry_land() {
+    let mut level = floor(4);
+    for y in 0..3 {
+        level.set(2, y, Cell::Shallows);
+    }
+    let way = way(&level, None);
+    let energy = |from, to| level_move_energy(way.fine_cost(from, to, false));
+    for x in [0, 2] {
+        let from = Spot::middle_of((x, 1)).offset(-50, -50);
+        let whole = energy(from, from.offset(60, 60));
+        for part in [1, 2, 3, 5] {
+            let short = energy(from, from.offset(part, part)) * (60 / part as u32);
+            assert!(short >= whole, "{part} at a time: {short}, {whole}");
+        }
+    }
 }

@@ -9,7 +9,6 @@ use shared::creature::{CreatureKind, coiled};
 use shared::ranged::Tangle;
 
 use crate::connections::Client;
-use crate::connections::trapped::lay_trap_effect;
 
 /// After a blow by a mob of `kind` and `strength` with `swing` landed on
 /// `client` (on a place of their body: `struck`), leaving them `left` per
@@ -44,7 +43,7 @@ pub(super) fn coils_in(
     ) else {
         return false;
     };
-    lay_trap_effect(client, effect, tick);
+    client.lay_effect(effect, tick);
     client.send_sheet(tick);
     true
 }

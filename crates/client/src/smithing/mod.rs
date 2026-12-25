@@ -36,6 +36,7 @@ mod words;
 use bevy::prelude::*;
 
 use crate::common::PointerSystems;
+use crate::connection::{ForgetOn, OtherCharacter};
 use crate::dom::{DomInput, HoldObjects};
 
 /// Opens the Smithing panel, or closes it if it is open (the Smith ability
@@ -48,12 +49,14 @@ pub struct SmithingPlugin;
 impl Plugin for SmithingPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<bench::Bench>()
+            .forget_panel::<bench::Bench>()
             .init_resource::<drag::BenchDrag>()
             .init_resource::<drag::BenchAim>()
             .init_resource::<spaces::SpaceIcons>()
             .init_resource::<tools::StepIcons>()
             .init_resource::<here::Forge>()
             .init_resource::<patterns::Patterns>()
+            .forget_on::<OtherCharacter, patterns::Patterns>()
             .add_message::<OpenSmithing>()
             .add_systems(
                 PreUpdate,

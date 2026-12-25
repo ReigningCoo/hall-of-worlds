@@ -16,6 +16,7 @@ mod morph;
 mod moving;
 mod names;
 mod pictures;
+mod seen;
 mod wind_up_bars;
 
 use pictures::{picture, picture_size};
@@ -28,12 +29,12 @@ use shared::id::Id;
 use shared::protocol::{ClientMessage, ServerMessage};
 use shared::sheet::Feeling;
 
-use crate::common::{Attitude, DetectMonsters, Icon, MapPosition, Other, SpotPosition, Token};
+use crate::common::{Attitude, DetectMonsters, Icon, Token};
 use crate::connection::{FromServer, ToServer};
 use crate::inventory::Carried;
 use crate::player::{Player, PlayerSystems};
 
-use moving::{Goal, show_moving};
+use moving::show_moving;
 
 pub struct EntitiesPlugin;
 
@@ -99,91 +100,22 @@ struct Others(HashMap<Id, Entity>);
 fn read_server(
     mut from_server: MessageReader<FromServer>,
     mut others: ResMut<Others>,
-    mut positions: Query<(&mut MapPosition, &mut SpotPosition, &mut Goal), With<Other>>,
     mut on_level: Local<bool>,
-    seen: Query<(
-        &Other,
-        &morph::SeenLooks,
-        Option<&crate::common::Companioned>,
-    )>,
+    mut seeing: seen::Seeing,
     time: Res<Time>,
     detect: Res<DetectMonsters>,
     mut to_server: MessageWriter<ToServer>,
-    mut drawing: dressed::Drawing,
-    wording: Res<crate::common::Wording>,
-    group: Res<crate::common::OwnGroup>,
     mut commands: Commands,
 ) {
     for FromServer(message) in from_server.read() {
         match message {
             ServerMessage::EntitySeen(look) => {
-                let (at, smooth) = moving::placed(*on_level, (look.x, look.y));
-                let spawned = commands
-                    .spawn((
-                        Other {
-                            id: look.id,
-                            kind: look.kind,
-                            feeling: look.feeling,
-                            player: look.name.is_some() && look.companion.is_none(),
-                            never_trades: look.never_trades,
-                            size: look.size.unwrap_or(look.kind.def().size),
-                        },
-                        at,
-                        // Where the server has it (units on a level).
-                        SpotPosition(shared::spot::Spot::new(look.x, look.y)),
-                        crate::common::Facing(look.heading),
-                        smooth,
-                        Goal::still(smooth),
-                        Token {
-                            size: picture_size(look.kind),
-                            base: look.size.unwrap_or(look.kind.def().size),
-                            attitude: attitude(look.feeling),
-                            standing: true,
-                            ..default()
-                        },
-                        Icon(picture(look.kind).into()),
-                        morph::SeenLooks(look.appearance.clone()),
-                        hover_name::hover_name(look, group.me, &wording.0),
-                    ))
-                    .id();
-                marked::mark(&mut commands, spawned, look);
-                let picture = drawing.dressed_at(
-                    look.kind,
-                    (look.gender, look.stage, look.size),
-                    &look.appearance,
-                    &look.worn,
-                );
-                // Seen again as another kind: it changes into it.
-                let old = others.0.insert(look.id, spawned);
-                let was = old.and_then(|old| seen.get(old).ok());
-                let was_out = was.map(|(.., c)| c.is_some_and(|c| c.companion.out));
-                let now = time.elapsed_secs();
-                companion::mark(&mut commands, spawned, look, was_out, now);
-                let morph = was.filter(|(other, ..)| other.kind != look.kind).and_then(
-                    |(other, morph::SeenLooks(appearance), _)| {
-                        let from = (other.kind, appearance);
-                        let to = (look.kind, &look.appearance);
-                        drawing.morph(from, to, picture.clone(), time.elapsed_secs_f64())
-                    },
-                );
-                match morph {
-                    Some(morph) => {
-                        commands.entity(spawned).insert(morph);
-                    }
-                    None => dressed::show(&mut commands, spawned, picture),
-                }
-                if let Some(old) = old {
-                    commands.entity(old).despawn();
-                }
+                let now = time.elapsed_secs_f64();
+                seeing.seen(&mut commands, &mut others, *on_level, look, now);
             }
             ServerMessage::Moves(stretches) => {
                 for stretch in stretches {
-                    if let Some(&entity) = others.0.get(&stretch.id)
-                        && let Ok((mut position, mut spot, mut goal)) = positions.get_mut(entity)
-                    {
-                        (*position, *goal) = moving::stretch(*on_level, stretch);
-                        spot.0 = shared::spot::Spot::new(stretch.to.0, stretch.to.1);
-                    }
+                    seeing.moved(&mut commands, &others, *on_level, stretch);
                 }
             }
             ServerMessage::Sneaking(Some(id), on) => {

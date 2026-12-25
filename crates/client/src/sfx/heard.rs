@@ -7,7 +7,7 @@
 use bevy::prelude::*;
 use shared::noise::Loudness;
 use shared::protocol::ServerMessage;
-use shared::sound::{SoundClass, SoundNews};
+use shared::sound::{SoundClass, SoundNews, WORK_KEY};
 use shared::spot::CELL_SPAN;
 
 use crate::common::SoundCue;
@@ -33,7 +33,8 @@ pub(super) fn heard_key(class: &SoundClass) -> String {
     key.to_owned()
 }
 
-/// The cue a sound heard plays as: none for a key that doesn't fit.
+/// The cue a sound heard plays as: none for a key that doesn't fit. Work has
+/// no marker (`docs/context/design/looks-sound.md`).
 pub(super) fn heard_cue(news: &SoundNews) -> Option<SoundCue> {
     if !news.class.is_fit() {
         return None;
@@ -41,7 +42,9 @@ pub(super) fn heard_cue(news: &SoundNews) -> Option<SoundCue> {
     let span = CELL_SPAN as f32;
     let at = Vec3::new(news.at.x as f32 / span, news.at.y as f32 / span, 0.0);
     let share = u32::from(news.loudness);
-    Some(SoundCue::heard(heard_key(&news.class), at, share))
+    let key = heard_key(&news.class);
+    let mark = key != WORK_KEY;
+    Some(SoundCue::heard(key, at, share).marked(mark))
 }
 
 /// Plays every sound the server says was heard.

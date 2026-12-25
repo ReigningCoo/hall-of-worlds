@@ -53,7 +53,7 @@ fn a_companion_given_arrives_beside_its_owner_and_is_told_of() {
     let (at, spot) = test.world.escortee_at(id).expect("on the level");
     assert_eq!(at, place);
     let (dx, dy) = (spot.cell().0 - me.0, spot.cell().1 - me.1);
-    assert!(dx.abs().max(dy.abs()) <= 1);
+    assert_eq!(dx.abs().max(dy.abs()), 1, "beside them, never on them");
     let news = told(&test.send(&[]));
     assert!(
         matches!(&news[..], [CompanionNews::All(all)] if all.len() == 1 && all[0].companion.id == id)

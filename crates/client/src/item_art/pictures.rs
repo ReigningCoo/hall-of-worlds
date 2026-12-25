@@ -1,5 +1,6 @@
 //! `ItemPictures`: the pictures drawn so far, and `ItemPicture`, one on screen.
 
+use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use std::collections::{HashMap, VecDeque};
@@ -36,6 +37,14 @@ impl Default for ItemPictures {
 }
 
 impl ItemPictures {
+    /// Forgets herbs' pictures, drawn or still to be: asked for again, they
+    /// are drawn from the herbs there are now.
+    pub(super) fn forget_herbs(&mut self) {
+        let is_herb = |look: &Look| matches!(look, Look::Herb(_));
+        self.made.retain(|(look, _), _| !is_herb(look));
+        self.waiting.retain(|waiting| !is_herb(&waiting.look));
+    }
+
     /// The picture of this, this many pixels along its longest side (more, on a
     /// large interface).
     pub fn picture(&mut self, look: Look, asked: u32, images: &mut Assets<Image>) -> Handle<Image> {
@@ -44,12 +53,12 @@ impl ItemPictures {
             return picture.clone();
         }
         let size = look.picture_size(pixels);
-        let picture = images.add(Image::new_target_texture(
-            size.x,
-            size.y,
-            TextureFormat::Rgba8UnormSrgb,
-            None,
-        ));
+        let mut empty =
+            Image::new_target_texture(size.x, size.y, TextureFormat::Rgba8UnormSrgb, None);
+        // Drawn on the graphics card and never read back: the clear pixels it starts
+        // with aren't kept in main memory once sent.
+        empty.asset_usage = RenderAssetUsages::RENDER_WORLD;
+        let picture = images.add(empty);
         self.made.insert((look.clone(), pixels), picture.clone());
         self.waiting.push_back(Waiting {
             look,
