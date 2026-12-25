@@ -7,6 +7,7 @@
 //! 0; stepping over the seam puts the player back in `0..width`, as a new map.
 //! What is remembered is kept by where it is round the planet.
 
+mod area;
 mod arrival;
 mod chunks;
 mod exits;
@@ -37,6 +38,7 @@ mod shop_tests;
 #[cfg(test)]
 mod tests;
 
+pub(crate) use area::{AreaGround, Sides, area_level};
 pub(super) use arrival::poi_arrival;
 pub(crate) use chunks::wild_chunk;
 pub(super) use chunks::{ensure_chunk, site_as_saved};
@@ -48,4 +50,3 @@ pub(super) use flats::send_flats;
 pub(super) use found::found_by_sight;
 pub(crate) use found::found_on_map;
 pub(crate) use square::{square_bounds, wild_square};
-pub(crate) use window::area_level;

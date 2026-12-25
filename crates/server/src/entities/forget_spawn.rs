@@ -26,6 +26,9 @@ pub(super) fn forget_spawn(
     if place.0 == SiteId::Wilderness && gone.is_kept() {
         world.wilderness.gone(gone.home);
     }
+    let made_with = (kept_with == SiteId::Wilderness)
+        .then(|| world.wilderness.areas.take_gear(gone.id))
+        .flatten();
     // What it had is saved with the level it belongs on, wherever it has got to.
     // One not kept (developer tools', a quest's extras) is never marked dead.
     let kept = gone.is_kept();
@@ -36,5 +39,7 @@ pub(super) fn forget_spawn(
     }
     saved.mobs.remove(&gone.number);
     saved.unsettled.remove(&gone.number);
-    saved.records.remove(&gone.id).unwrap_or_default()
+    let mut record = saved.records.remove(&gone.id).unwrap_or_default();
+    record.gear = record.gear.or(made_with);
+    record
 }

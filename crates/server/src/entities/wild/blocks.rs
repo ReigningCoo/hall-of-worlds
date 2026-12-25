@@ -8,32 +8,39 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
 use super::super::{Doing, Mob, Population, dressed};
-use super::{AREA_BLOCKS, WILD_BLOCK_KEPT, place, resets, site_mobs, trails};
+use super::core::Core;
+use super::{AREA_BLOCKS, Area, WILD_BLOCK_KEPT, place, resets, site_mobs, trails};
 use crate::ServerWorld;
+use crate::sites::{AreaGround, Sides};
 use crate::storage::SiteId;
 
-/// Centres `area` on `centre` (the block a player at `at` is in): its level
-/// is made round them, it takes in the blocks round it nobody else holds, and
-/// lets go of the rest, with the mobs standing in them.
-pub(super) fn centre(world: &mut ServerWorld, area: u32, centre: BlockPos, at: (i64, i64)) {
-    world.wilderness.areas.areas.insert(area, centre);
-    let (level, relief) = crate::sites::area_level(world, at, AREA_BLOCKS);
+/// Centres `area` on `core` (a player in it at `at`): its level is made round
+/// them, and it lets go of the blocks it no longer needs, with the mobs
+/// standing in them. `take_in` gives it the rest.
+pub(super) fn centre(world: &mut ServerWorld, area: u32, core: Core, at: (i64, i64)) {
+    let block = world.wilderness.wild.block_of(at.0, at.1);
+    let sides = Sides {
+        west: block.x - core.min.x + AREA_BLOCKS,
+        north: block.y - core.min.y + AREA_BLOCKS,
+        east: core.max.x - block.x + AREA_BLOCKS,
+        south: core.max.y - block.y + AREA_BLOCKS,
+    };
+    let AreaGround {
+        level,
+        relief,
+        mirrors,
+    } = crate::sites::area_level(world, at, sides);
     let columns = world.wilderness.wild.block_columns();
+    let areas = &mut world.wilderness.areas;
+    areas.areas.insert(area, Area { core, at, mirrors });
+    let mut wanted = core.blocks(columns);
+    let held = held_by(world, area);
+    for &block in held.difference(&wanted) {
+        world.wilderness.areas.owner.remove(&block);
+        resets::been_near(world, block);
+    }
     let areas = &world.wilderness.areas;
-    let wanted: BTreeSet<BlockPos> = (-AREA_BLOCKS..=AREA_BLOCKS)
-        .flat_map(|dy| (-AREA_BLOCKS..=AREA_BLOCKS).map(move |dx| (dx, dy)))
-        .map(|(dx, dy)| BlockPos {
-            x: (centre.x + dx).rem_euclid(columns),
-            y: centre.y + dy,
-        })
-        .filter(|block| areas.owner.get(block).is_none_or(|&owner| owner == area))
-        .collect();
-    let held: BTreeSet<BlockPos> = areas
-        .owner
-        .iter()
-        .filter(|&(_, &owner)| owner == area)
-        .map(|(&block, _)| block)
-        .collect();
+    wanted.retain(|block| areas.owner.get(block).is_none_or(|&owner| owner == area));
     let population = world
         .populations
         .0
@@ -51,26 +58,41 @@ pub(super) fn centre(world: &mut ServerWorld, area: u32, centre: BlockPos, at: (
         .due
         .retain(|(_, id)| population.mobs.iter().any(|mob| mob.id == *id));
     keep(world, leaving);
-    for &block in held.difference(&wanted) {
-        world.wilderness.areas.owner.remove(&block);
-        resets::been_near(world, block);
-    }
+}
+
+/// The blocks `area` holds.
+fn held_by(world: &ServerWorld, area: u32) -> BTreeSet<BlockPos> {
+    let owner = &world.wilderness.areas.owner;
+    let held = owner.iter().filter(|&(_, &owner)| owner == area);
+    held.map(|(&block, _)| block).collect()
+}
+
+/// `area` takes in every block it needs that nobody holds, with the mobs
+/// kept there or made new, and the mobs kept in blocks it holds already.
+pub(super) fn take_in(world: &mut ServerWorld, area: u32) {
+    let Some(&Area { core, at, .. }) = world.wilderness.areas.areas.get(&area) else {
+        return;
+    };
     let seed = world.seed.pois().derive("wild mobs");
-    for &block in wanted.difference(&held) {
-        world.wilderness.areas.owner.insert(block, area);
-        let (mobs, new) = match world.wilderness.areas.kept.remove(&block) {
-            Some((mobs, _)) => (mobs, false),
-            None => (spawned(world, seed, block, at), true),
+    for block in core.blocks(world.wilderness.wild.block_columns()) {
+        let areas = &mut world.wilderness.areas;
+        let taken = match areas.owner.get(&block) {
+            Some(&owner) if owner != area => continue,
+            Some(_) => false,
+            None => areas.owner.insert(block, area).is_none(),
+        };
+        let back = areas.kept.remove(&block).map(|(mobs, _)| mobs);
+        let new = match taken {
+            true => spawned(world, seed, block, at),
+            false => Vec::new(),
         };
         let tick = world.action_clock.ticks();
         let Some(population) = world.populations.0.get_mut(&place(area)) else {
             return;
         };
         // Made new: they have been about lately, and left their scent.
-        if new {
-            trails::lay_trails(population, seed, &mobs, tick);
-        }
-        for mob in mobs {
+        trails::lay_trails(population, seed, &new, tick);
+        for mob in back.into_iter().flatten().chain(new) {
             // A mob kept while chasing carries on as it was.
             if mob.doing != Doing::Idle {
                 population.due.insert((tick, mob.id));
@@ -80,18 +102,34 @@ pub(super) fn centre(world: &mut ServerWorld, area: u32, centre: BlockPos, at: (
     }
 }
 
+/// Joins area `from` to `to`, whose players they now share: its blocks and
+/// everyone in it, as they are.
+pub(super) fn join(world: &mut ServerWorld, from: u32, to: u32) {
+    let areas = &mut world.wilderness.areas;
+    areas.areas.remove(&from);
+    for owner in areas.owner.values_mut().filter(|owner| **owner == from) {
+        *owner = to;
+    }
+    world.traps.moved(place(from), place(to));
+    let Some(gone) = world.populations.0.remove(&place(from)) else {
+        return;
+    };
+    let Some(population) = world.populations.0.get_mut(&place(to)) else {
+        return keep(world, gone.mobs);
+    };
+    population.mobs.extend(gone.mobs);
+    population.due.extend(gone.due);
+    population.noises.extend(gone.noises);
+    population.sounds.extend(gone.sounds);
+    population.last_at.extend(gone.last_at);
+    population.scents.join(gone.scents);
+    population.hives.0.extend(gone.hives.0);
+}
+
 /// Lets an area go: everyone in it is kept with the block they stand in.
 pub(super) fn close(world: &mut ServerWorld, area: u32) {
     world.wilderness.areas.areas.remove(&area);
-    let held: Vec<BlockPos> = world
-        .wilderness
-        .areas
-        .owner
-        .iter()
-        .filter(|&(_, &owner)| owner == area)
-        .map(|(&block, _)| block)
-        .collect();
-    for block in held {
+    for block in held_by(world, area) {
         world.wilderness.areas.owner.remove(&block);
         resets::been_near(world, block);
     }
@@ -137,6 +175,7 @@ pub(super) fn forget_old(world: &mut ServerWorld, now: Instant) {
         };
         for mob in mobs.iter().filter(|mob| mob.is_kept()) {
             maps.gone(mob.home);
+            maps.areas.take_gear(mob.id);
         }
     }
 }
@@ -190,6 +229,10 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
                         &land,
                     )
                 });
+            if record.is_none_or(|record| record.gear.is_none()) {
+                let areas = &mut world.wilderness.areas;
+                areas.keep_gear(id, spawn.kind, &carrying);
+            }
             let position = (spawn.position.0 + turns * width, spawn.position.1);
             let spawn = shared::mob::Spawn { position, ..spawn };
             Mob {

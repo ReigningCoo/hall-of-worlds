@@ -27,7 +27,9 @@ impl ServerWorld {
                     spawn: spawn_of(mob),
                     spot: Some(mob.spot),
                     carried: record.map(|r| r.carried.clone()).unwrap_or_default(),
-                    gear: record.and_then(|r| r.gear.clone()),
+                    gear: (record.and_then(|r| r.gear.as_ref()))
+                        .or_else(|| self.wilderness.areas.gear_of(mob.id))
+                        .cloned(),
                 }
             })
             .collect()

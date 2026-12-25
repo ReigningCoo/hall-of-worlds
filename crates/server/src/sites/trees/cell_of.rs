@@ -9,7 +9,7 @@ use crate::storage::SiteId;
 
 /// The cell on a level of `own` (site and level), covering `bounds`, that
 /// `key` is kept at, if any: `wraps` is the planet's width in the wilderness.
-pub(in crate::sites) fn cell_of(
+pub(crate) fn cell_of(
     (site, index, (x, y)): PlantKey,
     own: (SiteId, u32),
     wraps: Option<i64>,

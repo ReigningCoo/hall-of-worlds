@@ -24,15 +24,15 @@ pub(crate) type Standing = BTreeSet<((SiteId, u32, (i64, i64)), Id)>;
 
 /// Every tick, after players and mobs have acted: tells everyone whose level
 /// has a door that changed, by setting it on their level (sent again if they
-/// can see it), and the mobs there. Then notes where everyone stands, for
+/// can see it), and the mobs there (`ServerWorld::on_levels`). Then notes where everyone stands, for
 /// closing doors (`someone_in_doorway`).
 pub(crate) fn share_doors(clients: &mut [Client], world: &mut ServerWorld) {
     let changes = std::mem::take(&mut world.door_changes);
     for change in &changes {
-        if change.key.site != SiteId::Wilderness {
-            let place = (change.key.site, change.key.index);
+        let key = (change.key.site, change.key.index, change.key.at);
+        for (place, at) in world.on_levels(key) {
             if let Some(population) = world.populations.0.get_mut(&place) {
-                population.set_door(change.key.at, change.door);
+                population.set_door(at, change.door);
             }
         }
     }
