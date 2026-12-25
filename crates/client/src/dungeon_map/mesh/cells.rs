@@ -9,7 +9,7 @@ use super::super::CELL_SIZE;
 use super::super::field;
 use super::super::furniture::build_furniture;
 use super::super::holes::build_hole;
-use super::super::liquid::build_cell;
+use super::super::liquid::{FULL_DEPTH, build_cell};
 use super::super::rampart;
 use super::super::stairs::{build_stairs, hides_viewer};
 use super::super::town;
@@ -18,6 +18,9 @@ use super::{MEMORY_SHADE, Surface, corner_light, with_ambient};
 
 /// How water frozen by a spell (`Cell::Ice`) tints the floor's tile.
 const ICE_TINT: Vec3 = Vec3::new(0.72, 0.9, 1.2);
+
+/// How much darker the ice's sides are, where it meets water.
+const ICE_SIDE: f32 = 0.75;
 
 /// Whatever stands at a remembered cell.
 pub(super) fn build_cell_at(
@@ -158,6 +161,29 @@ pub(super) fn build_open_cell(
             let lit = |p| with_ambient(floor_light(p)) * tint;
             let half = CELL_SIZE / 2.0;
             layers.solid[surface.index()].quad(centre, Vec3::Y, Vec3::NEG_Z, (half, half), lit);
+            if level.cell(x, y) == Cell::Ice {
+                build_ice_sides(layers, scene, ((x, y), centre), &lit);
+            }
         }
+    }
+}
+
+/// The sides of the ice at `(x, y)` where it meets water, down to its bed.
+fn build_ice_sides(
+    layers: &mut Layers,
+    scene: &Scene,
+    ((x, y), centre): ((i64, i64), Vec3),
+    lit: &dyn Fn(Vec3) -> Vec3,
+) {
+    let (half, down) = (CELL_SIZE / 2.0, FULL_DEPTH / 2.0);
+    for (dx, dy) in [(0_i64, -1_i64), (1, 0), (0, 1), (-1, 0)] {
+        if !scene.level.cell(x + dx, y + dy).looks_liquid() {
+            continue;
+        }
+        let out = Vec3::new(dx as f32, 0.0, dy as f32);
+        let middle = centre + out * half - Vec3::Y * down;
+        let shaded = |p| lit(p) * ICE_SIDE;
+        let floor = &mut layers.solid[Surface::of_flat(Cell::Ice).index()];
+        floor.quad(middle, out, Vec3::Y, (half, down), shaded);
     }
 }

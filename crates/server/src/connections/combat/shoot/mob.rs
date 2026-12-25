@@ -1,7 +1,7 @@
 //! Mobs' shots in flight (ranged weapons plan PR 9), kept with their world's
 //! mobs (`MobShots`, `Populations`): each one loosed (`entities::archer`) takes its arrow out of
 //! what the mob carries, is heard, and flies as players' shots do
-//! (`fly.rs`), told to the level, meeting the first creature in its way (its
+//! (`fly.rs`), told to those who see them, meeting the first creature in its way (its
 //! shooter never). A player it meets is harmed through their armour
 //! (`on_player.rs`), a mob as by a player's shot; what is left of it stays
 //! in a mob or falls, as `stop.rs` says. No coming back, lines or catching:
@@ -10,12 +10,13 @@
 use shared::behaviour::Member;
 use shared::creature::CreatureKind;
 use shared::noise::Source;
-use shared::protocol::{ServerMessage, ShotId, ShotNews};
+use shared::protocol::ShotId;
 use shared::ranged::{Ending, Stop, pierces_shields};
 use shared::sheet::Attributes;
 
-use super::fly::{Present, present, tell};
+use super::fly::{Present, present};
 use super::on_player::shot_player;
+use super::seen::tell_flying;
 use super::stop::land;
 use super::{InFlight, Way};
 use crate::connections::Client;
@@ -82,6 +83,7 @@ pub(crate) fn loose_mob_shots(world: &mut ServerWorld, shots: Vec<((SiteId, u32)
                 launched: tick,
                 along: 0,
                 told: false,
+                watching: Vec::new(),
                 way: Way::Out,
             },
             kind: shot.kind,
@@ -101,13 +103,7 @@ pub(crate) fn fly_mob_shots(clients: &mut [Client], world: &mut ServerWorld) {
         let present = present(clients, world, on, shot.flight.place);
         let flight = &mut shot.flight;
         if !flight.told {
-            let news = ShotNews::Flying {
-                id: flight.id,
-                flight: flight.flight,
-                item: Box::new(flight.item.clone()),
-            };
-            tell(clients, &present, &ServerMessage::Shot(news));
-            flight.told = true;
+            tell_flying(clients, &present, flight);
             return true;
         }
         let millis = tick.saturating_sub(flight.launched) * 1000 / TICKS_PER_SECOND as u64;

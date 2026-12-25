@@ -92,6 +92,7 @@ pub(crate) fn give(
         skills: None,
         spellbook: None,
         recipes: Default::default(),
+        stage: None,
     };
     client.companions.kept.push(Kept::new(save));
     client.unsaved = true;

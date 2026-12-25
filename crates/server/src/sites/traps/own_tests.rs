@@ -237,3 +237,19 @@ fn detect_traps_toggles_and_turns_search_off() {
         .send(&[use_ability(shared::ability::Ability::DetectTraps)]);
     assert!(answers.contains(&ServerMessage::DetectingTraps(false)));
 }
+
+#[test]
+fn a_trap_taken_off_is_led_on_to_by_none() {
+    let mut cave = cave();
+    let place = place(&cave.test);
+    let (mut first, second) = (snare(cave.to, Setter::Site), snare(cave.from, Setter::Site));
+    first.links.next.push(second.id);
+    let (kept, gone) = (first.id, second.id);
+    set(&mut cave.test, first);
+    set(&mut cave.test, second);
+    assert!(super::own::remove_trap(&mut cave.test.world, place, gone));
+    let traps = traps_on(&mut cave.test.world, place);
+    assert_eq!(traps.len(), 1);
+    assert_eq!(traps[0].id, kept);
+    assert!(traps[0].links.next.is_empty());
+}

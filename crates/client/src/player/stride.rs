@@ -50,7 +50,10 @@ impl Walker<'_> {
             return false;
         };
         let squeeze = |spot| self.passage(spot, spot).map(|p| p.squeeze_per_mille);
+        // Out of their depth nowhere has room to stand, so there is no such
+        // squeeze to compare with.
         let squeezed = !self.squeezes
+            && !passage.flounders
             && passage.squeeze_per_mille > 1000
             && squeeze(a).is_none_or(|at_a| passage.squeeze_per_mille > at_a);
         let free = crowd_per_mille(self.size, a, b, self.others).is_some();

@@ -173,6 +173,9 @@ fn knocked_out_its_gear_is_taken_back_at_a_cost_to_morale() {
         tick,
     );
     kept(&mut test);
+    // It lies in the next cell, out of reach: its owner goes to it.
+    let lies = mob(&test, id).expect("on the level").position;
+    test.client.visit.as_mut().unwrap().move_for_test(lies);
     let loot = loot_here(&test.client, &test.world);
     assert_eq!(loot.len(), 1);
     assert!(loot[0].items.iter().any(|item| item.id == sword));

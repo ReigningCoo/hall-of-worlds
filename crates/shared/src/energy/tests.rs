@@ -118,22 +118,8 @@ fn getting_at_a_ring_takes_longer_under_heavier_things() {
 }
 
 #[test]
-fn cancelling_gives_back_all_but_the_penalty() {
-    let mut energy = Energy::default();
-    energy.spend(0, 210, 4200);
-    energy.cancel(2, 210, 420);
-    assert_eq!(energy.at(2, 210), -420);
-    assert_eq!(energy.ready_at(2, 210), 4);
-    // Owing less than the penalty already, nothing changes.
-    let mut nearly = Energy::default();
-    nearly.spend(0, 210, 500);
-    nearly.cancel(2, 210, 420);
-    assert_eq!(nearly.at(2, 210), -80);
-}
-
-#[test]
 fn sneaking_holds_moves_to_a_cell_every_two_seconds() {
-    let span = crate::spot::CELL_SPAN as u64;
+    let span = FINE_SPAN;
     let step = site_step_cost((0, 0), (1, 0));
     let sneaking = sneak_move_energy(step, span, NORMAL_SPEED);
     let seconds = f64::from(sneaking) / f64::from(NORMAL_SPEED) / ACTION_TICKS_PER_SECOND;
@@ -168,4 +154,24 @@ fn moves_between_middles_cost_what_steps_do() {
         site_move_cost(from, from.offset(120, 0)),
         35 * SITE_STEP_SCALE
     );
+}
+
+#[test]
+fn a_way_walked_in_short_moves_is_never_cheaper() {
+    use crate::spot::Spot;
+    let from = Spot::new(7, -3);
+    for (dx, dy) in [(1, 0), (1, 1), (2, 1), (4, 4), (5, 3), (8, 0), (0, -7)] {
+        for count in [2, 10, 60] {
+            let short = site_move_cost(from, from.offset(dx, dy)) * count;
+            let far = from.offset(dx * i64::from(count), dy * i64::from(count));
+            let whole = site_move_cost(from, far);
+            assert!(short >= whole, "{count} of ({dx}, {dy}): {short}, {whole}");
+        }
+    }
+    // Slowed, too, and nothing is free.
+    assert_eq!(paced_move(5, 1100), 6);
+    assert_eq!(paced_move(0, 1000), 1);
+    // The furthest there is only takes as long as fits.
+    let (west, east) = (Spot::new(i64::MIN, 0), Spot::new(i64::MAX, 0));
+    assert_eq!(site_move_cost(west, east), u32::MAX);
 }

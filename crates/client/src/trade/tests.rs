@@ -180,3 +180,9 @@ fn no_system_asks_for_what_another_of_its_parameters_has() {
     starts(super::asked::answer_asked);
     starts(super::asked::show_asked);
 }
+
+#[test]
+fn a_hirelings_things_are_not_headed_as_stock() {
+    assert_eq!(super::sides::stock_title(false), "Stock");
+    assert_eq!(super::sides::stock_title(true), "Their things");
+}

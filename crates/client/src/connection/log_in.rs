@@ -7,7 +7,7 @@
 //! which ways are offered is `login_ways`'. Characters are `characters`' to answer.
 
 use bevy::prelude::*;
-use shared::protocol::{ClientMessage, Credentials, DiscordLink, ServerMessage};
+use shared::protocol::{ClientMessage, Credentials, DiscordLink, LoginMethod, ServerMessage};
 
 use super::come_back::{ComingBack, barred};
 use super::login_ways::{choosing, guest, offers_providers, providers};
@@ -58,6 +58,7 @@ pub(super) fn answer_login(
                 };
                 saved_login::keep(&connecting.target, &login);
                 email.0 = Some(login.email);
+                connecting.as_guest = false;
                 *logging_in = LoggingIn::Not;
                 Ok(())
             }
@@ -67,6 +68,7 @@ pub(super) fn answer_login(
                     saved_login::forget(&connecting.target);
                     email.0 = None;
                 }
+                connecting.as_guest = false;
                 coming.stop();
                 *logging_in = choosing(&connecting, Some(reason.clone()));
                 Ok(())
@@ -85,7 +87,8 @@ pub(super) fn answer_login(
 }
 
 /// Logs in once `LoginOptions` has come: with the account kept for this
-/// server, else by asking the player if it has providers, else as a guest.
+/// server, else by asking the player if it has providers (unless they went in
+/// as a guest and only lost the connection), else as a guest.
 fn log_in(
     connection: &ServerConnection,
     connecting: &mut Connecting,
@@ -100,6 +103,9 @@ fn log_in(
         let credentials = Credentials::Session(saved.session);
         connection.link.send(&ClientMessage::Login(credentials));
         return Ok(());
+    }
+    if connecting.as_guest && connecting.methods.contains(&LoginMethod::Guest) {
+        return guest(connection, connecting);
     }
     *logging_in = choosing(connecting, None);
     Ok(())
@@ -140,6 +146,10 @@ pub(super) fn choose_login(
                 email.0 = None;
                 info!("Changing user: logging in again");
                 super::hang_up(&mut commands);
+                // Nothing is sent until the next welcome, though the last
+                // map may still be up behind the login choice.
+                *status = ServerStatus::Connecting;
+                connecting.leave();
                 connecting.retry = None;
                 // The new account's characters to choose from.
                 play_for.set_if_neq(crate::common::PlayFor::Choose);
@@ -181,6 +191,7 @@ pub(super) fn choose_login(
             (LoginChoice::Guest, Some(connection)) => {
                 coming.stop();
                 *logging_in = LoggingIn::Not;
+                connecting.as_guest = true;
                 if let Err(reason) = guest(connection, &mut connecting) {
                     give_up(&mut commands, &mut status, reason);
                 }

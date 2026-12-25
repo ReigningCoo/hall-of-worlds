@@ -36,6 +36,7 @@ mod words;
 use bevy::prelude::*;
 
 use crate::common::PointerSystems;
+use crate::connection::{ForgetOn, OtherCharacter};
 use crate::dom::{DomInput, HoldObjects};
 
 /// Opens the Glassblowing panel, or closes it if it is open (the
@@ -48,12 +49,14 @@ pub struct GlassblowingPlugin;
 impl Plugin for GlassblowingPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<bench::Bench>()
+            .forget_panel::<bench::Bench>()
             .init_resource::<drag::BenchDrag>()
             .init_resource::<drag::BenchAim>()
             .init_resource::<spaces::SpaceIcons>()
             .init_resource::<tools::StepIcons>()
             .init_resource::<here::Works>()
             .init_resource::<forms::Forms>()
+            .forget_on::<OtherCharacter, forms::Forms>()
             .add_message::<OpenGlassblowing>()
             .add_systems(
                 PreUpdate,

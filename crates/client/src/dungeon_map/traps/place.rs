@@ -21,8 +21,9 @@ use super::look::{SafetyLook, TrapLook};
 pub(super) enum Key {
     Mark(Id),
     Safety(Id),
-    /// A puzzle's part, by its wall (or floor stone's) cell.
-    Part((i32, i32)),
+    /// A puzzle's part, by the cell it is worked from and its wall: two may
+    /// be in one wall, a side each.
+    Part((i32, i32), Option<(i32, i32)>),
 }
 
 /// One model to draw: its key, look, the cells it shows on and its place.
@@ -42,7 +43,7 @@ pub(super) fn wanted(
     let mut all: Vec<Wanted> = (parts.iter())
         .filter_map(|part| {
             let (look, cells, place) = part_place(part, level, ground)?;
-            let key = Key::Part(part.wall.unwrap_or(part.cell));
+            let key = Key::Part(part.cell, part.wall);
             Some(Wanted {
                 key,
                 look,

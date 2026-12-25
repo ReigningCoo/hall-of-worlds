@@ -33,6 +33,18 @@ pub fn arrow_from(at: TrapAt) -> Spot {
     }
 }
 
+/// A spot straight ahead of a wall trap, out over the cell in front and on
+/// past it: where it shoots with nobody to aim at. None for the others,
+/// which face no way.
+pub fn arrow_ahead(at: TrapAt) -> Option<Spot> {
+    let TrapAt::Wall { x, y, wall } = at else {
+        return None;
+    };
+    let middle = Spot::middle_of((i64::from(x), i64::from(y)));
+    let (dx, dy) = (i64::from(x - wall.0), i64::from(y - wall.1));
+    Some(middle.offset(dx * CELL_SPAN, dy * CELL_SPAN))
+}
+
 /// How many arrows go now: a volley, or what is left.
 pub fn volley(trap: &SetTrap) -> u8 {
     trap.arrows.min(ARROW_VOLLEY)

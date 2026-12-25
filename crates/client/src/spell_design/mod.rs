@@ -68,6 +68,7 @@ pub struct SpellDesignPlugin;
 impl Plugin for SpellDesignPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<draft::Draft>()
+            .add_observer(draft::forget_design)
             .init_resource::<drag::DesignDrag>()
             .init_resource::<drag::DesignAim>()
             .init_resource::<PreviewSpell>()

@@ -191,10 +191,16 @@ fn a_pulled_lever_makes_its_trap_safe() {
     let at = (cave.from.0 as i32, cave.from.1 as i32);
     snare.safety = Some(Safety::new(SafetyKind::Lever, at));
     let id = snare.id;
-    set(&mut cave.test, snare);
-    let by = ByHand::Pull;
-    cave.test
-        .send(&[ClientMessage::Trap(TrapAsk::Work { at, by })]);
+    let here = place(&cave.test);
+    set(&mut cave.test, snare.clone());
+    let pull = ClientMessage::Trap(TrapAsk::Work {
+        at,
+        by: ByHand::Pull,
+    });
+    cave.test.send(std::slice::from_ref(&pull));
+    assert_eq!(trap(&mut cave.test, id).safe, Safe::Armed, "not found yet");
+    cave.test.client.detect_trap(here, &snare);
+    cave.test.send(&[pull]);
     assert_ne!(trap(&mut cave.test, id).safe, Safe::Armed);
     cave.test.steps(&[cave.step]);
     assert!(!snared(&cave.test));
@@ -208,6 +214,8 @@ fn a_lock_is_turned_only_with_its_key() {
     let lock = new_id();
     snare.safety = Some(Safety::new(SafetyKind::Lock(lock), at));
     let id = snare.id;
+    let here = place(&cave.test);
+    cave.test.client.detect_trap(here, &snare);
     set(&mut cave.test, snare);
     let turn = ClientMessage::Trap(TrapAsk::Work {
         at,

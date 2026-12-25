@@ -3,7 +3,7 @@
 
 use bevy::prelude::*;
 use shared::clearance::crowd_per_mille;
-use shared::energy::site_move_cost;
+use shared::energy::{paced_move, site_move_cost};
 use shared::movement::{Gait, LevelWay, Step};
 use shared::spot::{CELL_SPAN, Spot};
 
@@ -52,8 +52,7 @@ pub(super) fn move_taken(client: &mut Client, world: &mut ServerWorld, to: Spot)
         if !hall::moved(client, world, to) {
             return (true, 0);
         }
-        let cost = u64::from(site_move_cost(from, to)) * u64::from(squeeze) / 1000;
-        return (true, cost as u32);
+        return (true, paced_move(site_move_cost(from, to), squeeze.into()));
     }
     let Some(visit) = &client.visit else {
         return (true, 0);
@@ -94,7 +93,14 @@ pub(super) fn move_taken(client: &mut Client, world: &mut ServerWorld, to: Spot)
         return (true, 0);
     };
     let squeeze = landing.squeeze_per_mille().max(crowd);
-    let slower = |cost: u64| cost * u64::from(squeeze) / 1000;
+    let slower = |cost: u32| paced_move(cost, squeeze.into());
+    // Through a trapped cell on the way (a jump goes over it).
+    if !landing.jumped()
+        && let Some(stayed) = sites::traps::stopped_on_the_way(client, world, to)
+    {
+        let (moved, cost) = client.level_move(world, walked, wild);
+        return (stayed && moved, slower(cost));
+    }
     let stayed =
         sites::moved(client, to) && sites::follow(client, world) && sites::follow_inn(client);
     let Some(now) = client.visit.as_ref().map(Visit::spot) else {
@@ -109,5 +115,5 @@ pub(super) fn move_taken(client: &mut Client, world: &mut ServerWorld, to: Spot)
     if now.cell() != from.cell() {
         sites::traps::stepped(client, world);
     }
-    (stayed && moved, slower(cost.into()) as u32)
+    (stayed && moved, slower(cost))
 }

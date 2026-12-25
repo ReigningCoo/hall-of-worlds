@@ -137,3 +137,21 @@ fn the_clock_counts_on_from_what_the_server_said() {
     // Never back before what it said.
     assert_eq!(clock.now(1.0), Some(1000.0));
 }
+
+/// An element takes the pointer over all of its box, and a form in the strip
+/// would be as wide as the window.
+#[test]
+fn nothing_as_wide_as_the_window_is_in_front_of_the_map() {
+    let mut app = crate::dom::test_app();
+    app.add_systems(bevy::prelude::Startup, super::bar::spawn_bar);
+    app.update();
+    app.update();
+    crate::dom::test_find(&mut app, "effect_bar/icons");
+    let world = app.world_mut();
+    let mut elements = world.query::<&crate::dom::Element>();
+    assert!(
+        elements
+            .iter(world)
+            .all(|on| on.tag != crate::dom::Tag::Form)
+    );
+}

@@ -68,7 +68,7 @@ static SERVER_OPTIONS: Template = html!(
     "system_menu.server_options",
     r#"
 <form id="server_options">
-  <dialog id="layer" title="Server Options" modal closable depth="1" width="560" hidden>
+  <dialog id="layer" title="Server Options" modal closable depth="11" width="560" hidden>
     <div class="tight">
       <label class="field" for="name">Server name</label>
       <input id="name" type="text"/>

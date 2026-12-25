@@ -52,6 +52,8 @@ mod display;
 mod door_signs;
 mod drawn_ground;
 mod dungeon;
+#[cfg(test)]
+pub mod esc_for_test;
 mod fab;
 mod facing;
 mod footfall;
@@ -116,10 +118,10 @@ pub use clock::{CropGrowthShift, GameClock, HerbGrowthShift, NIGHT_LIGHT, Server
 pub use coins::Metal;
 pub use coins::{CoinPiece, coin_pieces, coins_words, show_coins};
 pub use creatures::{
-    AbilitiesPage, AtStage, Attacked, CancelledEnergy, CarryLimit, CharacterRefused, Companioned,
-    Dressing, EscortGait, Flies, MakesCharacters, MakingCharacter, Occupied, Other, PlayerGait,
+    AbilitiesPage, AtStage, Attacked, CarryLimit, CharacterRefused, Companioned, Dressing,
+    EscortGait, Flies, MakesCharacters, MakingCharacter, Occupied, Other, PlayerGait,
     PlayerMoveCost, PlayerSize, PlayerSpeed, Rummaging, SkillsPage, Sneaks, SpellsPage,
-    SpentEnergy,
+    SpentEnergy, TimeFree, WorkEnergy,
 };
 pub use debug::{
     CreateMobOrder, DebugInfo, DebugTools, DetectMonsters, FreezeMobs, FurnitureClicked, GodMode,

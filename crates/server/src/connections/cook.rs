@@ -32,6 +32,9 @@ use crate::combat::{Act, Pending};
 /// `ClientMessage::Cook`: the order kept for when it begins, and Cook asked
 /// for like any ability, one at a time. Always stays.
 pub(super) fn ask_cook(client: &mut Client, order: CookOrder) -> bool {
+    if client.is_at(&Act::Cook) {
+        return true;
+    }
     client.cooking = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {
         client.queue(Action::UseAbility {

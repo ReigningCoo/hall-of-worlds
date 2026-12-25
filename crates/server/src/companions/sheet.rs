@@ -91,6 +91,15 @@ pub(super) fn unlook(client: &mut Client, who: Id) {
     client.companions.looking.retain(|one| one.who != who);
 }
 
+/// Has `who`'s open panel told again though nothing of it changes: the client
+/// shows a thing moved before it hears, so one refused must be put back.
+pub(super) fn tell_again(client: &mut Client, who: Id) {
+    let looking = client.companions.looking.iter_mut();
+    for one in looking.filter(|one| one.who == who) {
+        one.told = None;
+    }
+}
+
 /// Tells the client each open panel's companion that changed: at once for
 /// anything but Health and Mana, which wait a second. `false` if it has gone.
 pub(crate) fn tell_sheets(client: &mut Client, world: &ServerWorld) -> bool {

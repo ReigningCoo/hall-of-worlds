@@ -6,6 +6,7 @@
 use bevy::prelude::*;
 
 use crate::common::PointerSystems;
+use crate::connection::{ConnectionGone, ForgetOn, OtherCharacter};
 use crate::dom::DomInput;
 use crate::dom::{DrawObjects, HoldObjects};
 use crate::player::PlayerSystems;
@@ -50,6 +51,7 @@ pub struct AbilitiesPlugin;
 
 impl Plugin for AbilitiesPlugin {
     fn build(&self, app: &mut App) {
+        cancel::add(app);
         // Kept here from the server (`sneak.rs`); `common` has no room left.
         app.init_resource::<own_bar::OwnBar>()
             .init_resource::<fab::GoingTo>()
@@ -64,6 +66,14 @@ impl Plugin for AbilitiesPlugin {
             .init_resource::<ferment::Fermenting>()
             .init_resource::<spellbook::SpellbookTab>()
             .init_resource::<cast_bar::CastBar>()
+            .add_observer(cast_bar::stop_with_connection)
+            // Asked of a server that has gone: closed.
+            .forget_on::<ConnectionGone, press_oil::PressChooser>()
+            .forget_on::<ConnectionGone, press_juice::JuiceChooser>()
+            .forget_on::<ConnectionGone, ferment::Fermenting>()
+            // Chosen by the last character.
+            .forget_on::<OtherCharacter, manual::Manual>()
+            .forget_on::<OtherCharacter, fab::GoingTo>()
             .add_message::<use_ability::UseSlot>()
             .add_message::<use_ability::UseListed>()
             .add_systems(
@@ -76,8 +86,6 @@ impl Plugin for AbilitiesPlugin {
                 ),
             )
             // Before widgets take presses on panels, and the map clicks.
-            // Before the system menu sees Esc.
-            .add_systems(PreUpdate, cancel::cancel_by_escape.before(DomInput::Front))
             .add_systems(
                 PreUpdate,
                 // Either side of `dom` moving what is dragged.

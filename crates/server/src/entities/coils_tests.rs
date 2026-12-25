@@ -121,3 +121,26 @@ fn a_pythons_coils_hold_another_mob() {
     }
     assert!(held, "the hare was never held");
 }
+
+#[test]
+fn a_blow_after_the_one_that_killed_a_player_does_nothing() {
+    let mut test = beside(CreatureKind::Viper);
+    let me = test.client.entity_id();
+    let tick = test.world.action_clock.ticks();
+    for _ in 0..20 {
+        test.client.kill_for_test(&mut test.world, tick);
+        let effects = test.client.sheet.effects.clone();
+        let blow = blow(&test, me, Natural::Bite);
+        let clients = std::slice::from_mut(&mut test.client);
+        take_mob_blows(clients, &mut test.world, vec![blow], tick);
+        let limits = test.client.limits(tick);
+        let vitals = &test.client.sheet.vitals;
+        let health = vitals.at(shared::vitals::Vital::Health, limits, tick);
+        assert_eq!(
+            health,
+            shared::vitals::Points::whole(limits.health),
+            "whole again"
+        );
+        assert_eq!(test.client.sheet.effects, effects, "nor poisoned");
+    }
+}

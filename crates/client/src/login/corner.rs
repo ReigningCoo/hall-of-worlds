@@ -14,7 +14,7 @@ use crate::common::{AccountEmail, ChosenServer, MakingCharacter, Session};
 use crate::dom::{Template, bottom_strip, document};
 use crate::html;
 use crate::widgets::private_text::PrivateText;
-use crate::widgets::{TextSize, UiId, layer_z};
+use crate::widgets::{MENU_DEPTH, TextSize, UiId, layer_z};
 
 /// Light, to read on the title's dark background.
 const WORDS: Color = Color::srgb(0.93, 0.9, 0.82);
@@ -33,7 +33,7 @@ pub(super) struct CornerWords;
 
 pub(super) fn spawn_corner(mut commands: Commands) {
     // Over the startup menu's layer, under the requesters above it.
-    let corner = (document(&CORNER), GlobalZIndex(layer_z(1) - 1));
+    let corner = (document(&CORNER), GlobalZIndex(layer_z(MENU_DEPTH + 1) - 1));
     commands.spawn(corner).insert(bottom_strip());
 }
 

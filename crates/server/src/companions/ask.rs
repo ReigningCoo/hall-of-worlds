@@ -6,7 +6,7 @@
 //! its Character panel (`sheet.rs`) and moving its things (`gear_move.rs`). Each is checked to be theirs; scripts
 //! and toggles are a hireling's only.
 
-use shared::companion::{CompanionAsk, CompanionRefusal, Trick};
+use shared::companion::{CompanionAsk, CompanionRefusal, GearPlace, Trick};
 use shared::id::Id;
 
 use super::tell::{tell_changed, tell_refused};
@@ -49,7 +49,13 @@ pub(crate) fn ask(
             to,
         } => {
             let moved = super::gear_move::move_gear(client, world, (who, item), (from, to));
-            // What was carried changed, or was put right; its panel follows.
+            // What was carried changed, or was put right; its panel follows,
+            // and the chest when nothing moved.
+            super::sheet::tell_again(client, who);
+            if moved.is_err() {
+                tell_chest_again(client, world, from);
+                tell_chest_again(client, world, to);
+            }
             if !client.send_inventory() || !super::sheet::tell_sheets(client, world) {
                 return false;
             }
@@ -73,6 +79,17 @@ pub(crate) fn ask(
             tell_changed(client, world, &save)
         }
         Err(why) => tell_refused(client, why),
+    }
+}
+
+/// Has what lies in the chest at `place` told again, if it is one: something
+/// the client moved out of it, or into it, stays where it was.
+fn tell_chest_again(client: &Client, world: &mut ServerWorld, place: GearPlace) {
+    let GearPlace::Chest((x, y)) = place else {
+        return;
+    };
+    if let Some(here) = client.visit.as_ref().and_then(|visit| visit.held_at(x, y)) {
+        world.bench_changes.push(here.key);
     }
 }
 

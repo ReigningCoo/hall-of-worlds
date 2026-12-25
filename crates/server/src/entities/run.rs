@@ -11,7 +11,7 @@ use super::fight::{MobBlow, mob_turn};
 use super::foes::with_mobs;
 use super::heard::{Here, tell_heard};
 use super::mob_blows::{sort_blows, strike_mob};
-use super::noise::{Overheard, made_here};
+use super::noise::{Overheard, begun_by_players, made_here};
 use super::on_ground::on_ground;
 use super::think::{Around, Before, mind_mobs};
 use super::tracking::track;
@@ -32,6 +32,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     // So do bleeding wounds (combat feedback plan PR 5).
     super::bleed_mobs(world, tick);
     let everyone = everyone_playing(clients, tick);
+    let begun = begun_by_players(clients);
     let players_hurt = super::choice::players_hurt(clients, tick);
     super::inn_folk::mind_inn_folk(world, &everyone, tick);
     let fires = super::choice::fires_by_place(clients, world);
@@ -84,10 +85,9 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         let steps = super::steps::players_steps((&spots, &here_now, level), last_at, scents, tick);
 
         // Those at rest turn to noises they hear.
-        let fighting: Vec<_> = here()
-            .filter_map(|someone| Some((someone.spot, someone.fighting?)))
-            .collect();
-        let made = made_here(std::mem::take(noises), &fighting, mobs, steps);
+        let begun_here = begun.iter().filter(|(at, _)| *at == place);
+        let begun_here = begun_here.map(|&(_, noise)| noise);
+        let made = made_here(std::mem::take(noises), begun_here, mobs, steps);
         // Players hear what they can't see (`heard`).
         let heard = Here::new(place, level, mobs, &everyone);
         tell_heard(clients, &heard, &made, &std::mem::take(sounds));

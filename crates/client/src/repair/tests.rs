@@ -1,8 +1,10 @@
-use shared::durability::{Condition, FULL, RepairAt, Repairable};
+use shared::companion::CompanionSheet;
+use shared::durability::{Condition, FULL, RepairAt, RepairRefused, Repairable};
 use shared::id::Id;
-use shared::item::{Item, ItemKind};
+use shared::item::{Inventory, Item, ItemKind, StackLimits};
 
 use super::colours::row_colour;
+use super::details::worker_details;
 use super::panel::Tab;
 use super::rows::{condition_words, on_tab, percent};
 
@@ -40,4 +42,66 @@ fn rows_go_by_effectiveness_not_condition() {
     let half = Condition::new(5_000, FULL);
     assert_eq!(row_colour(half.effectiveness()), row_colour(7_500));
     assert_ne!(row_colour(half.effectiveness()), row_colour(5_000));
+}
+
+#[test]
+fn a_hirelings_own_tools_and_skills_are_shown() {
+    let id = Id::for_test;
+    let mut sword = Item::new(id(1), ItemKind::Sword);
+    sword.condition = Condition::new(4_000, FULL);
+    let with = |item: Item| {
+        let mut inventory = Inventory {
+            size: (12, 12),
+            ..Inventory::default()
+        };
+        (inventory.give(item, StackLimits::NONE, &mut shared::id::stand_ins())).expect("room");
+        inventory
+    };
+    let carried = with(sword);
+    let sheet = |gear| CompanionSheet {
+        who: id(9),
+        creature: shared::creature::CreatureKind::Human,
+        gender: shared::gender::Gender::Neutral,
+        quality: shared::item::Quality::Common,
+        attributes: None,
+        vitals: None,
+        gear: Some(gear),
+        skills: None,
+        spellbook: None,
+        editable: false,
+    };
+    let equipped = sheet(with(Item::new(id(2), ItemKind::Whetstone)));
+    let can = worker_details(("Tom", &equipped), &carried, false, id(1)).expect("the sword");
+    assert_eq!((can.refused, can.worker.as_deref()), (None, Some("Tom")));
+    let bare = sheet(Inventory::default());
+    let cant = worker_details(("Tom", &bare), &carried, false, id(1)).expect("the sword");
+    assert_eq!(cant.refused, Some(RepairRefused::NoTool));
+}
+
+#[test]
+fn a_repair_under_way_is_over_with_a_welcome_or_the_players_life() {
+    use bevy::prelude::*;
+    use shared::protocol::ServerMessage;
+
+    use super::answer::follow_repair;
+    use super::panel::RepairPanel;
+    use crate::connection::{FromServer, welcome_for_test};
+
+    for message in [
+        welcome_for_test(),
+        ServerMessage::Killed { permanent: false },
+    ] {
+        let mut app = App::new();
+        app.insert_resource(RepairPanel {
+            busy: true,
+            asked_until: 5.0,
+            ..default()
+        })
+        .add_message::<FromServer>()
+        .add_systems(Update, follow_repair);
+        app.world_mut().write_message(FromServer(message));
+        app.update();
+        let panel = app.world().resource::<RepairPanel>();
+        assert!(!panel.busy && !panel.waiting(0.0));
+    }
 }

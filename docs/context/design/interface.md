@@ -52,7 +52,7 @@ Touch follows the mouse:
 | Right drag | Two fingers twisting to turn, or both moving up or down to tilt |
 | Resting on something | Held on it |
 
-In a browser, a hidden HTML input raises the on-screen keyboard.
+In a browser, a hidden HTML input raises the on-screen keyboard. It, and a phone's own keyboard, hold a copy of the box's writing: only what is typed after they are told what the box says goes into it.
 
 **Holding things.** The markup draws and turns what is held and says what it is over. The module that owns the grid decides what picking up or dropping means. The rules for items are in [items.md](items.md).
 
@@ -97,7 +97,7 @@ Letters already settled: C, I, B and K open the Character panel's four tabs, L t
 
 The game opens on its title with the system menu over it, and connects to nothing until the player chooses Continue, Characters or Connect. The same menu opens with Esc while playing. Its sections are Continue, Online and Connect, then Settings and Credits, then Logout and Quit. It has no title and no close button (owner). Quit asks first, and is hidden on iOS.
 
-The loading screen covers everything until the game can take input, and comes back if the connection is lost. Its bar moves by fixed steps, not by guessed time. The web page has its own copy of it for the download, so its colours and sizes are kept in two places and must be changed together. The page's bar uses the true download size and hands over half full, so it never jumps back.
+The loading screen covers everything until the game can take input, and comes back if the connection is lost. The system menu can be opened over it then, with Esc or the gear, so the player can leave or connect elsewhere; connecting goes on behind it, and Continue goes back to it (owner). Its bar moves by fixed steps, not by guessed time. The web page has its own copy of it for the download, so its colours and sizes are kept in two places and must be changed together. The page's bar uses the true download size and hands over half full, so it never jumps back.
 
 The title's font holds only the letters of the title and is a stand-in until there is artwork (owner).
 

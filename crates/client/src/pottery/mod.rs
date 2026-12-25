@@ -37,6 +37,7 @@ mod words;
 use bevy::prelude::*;
 
 use crate::common::PointerSystems;
+use crate::connection::{ForgetOn, OtherCharacter};
 use crate::dom::{DomInput, HoldObjects};
 
 /// Opens the Pottery panel, or closes it if it is open (the Pottery ability
@@ -49,12 +50,14 @@ pub struct PotteryPlugin;
 impl Plugin for PotteryPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<bench::Bench>()
+            .forget_panel::<bench::Bench>()
             .init_resource::<drag::BenchDrag>()
             .init_resource::<drag::BenchAim>()
             .init_resource::<spaces::SpaceIcons>()
             .init_resource::<tools::StepIcons>()
             .init_resource::<here::Shop>()
             .init_resource::<forms::Forms>()
+            .forget_on::<OtherCharacter, forms::Forms>()
             .add_message::<OpenPottery>()
             .add_systems(
                 PreUpdate,

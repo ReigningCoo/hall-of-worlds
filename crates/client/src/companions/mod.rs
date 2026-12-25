@@ -44,6 +44,7 @@ impl Plugin for CompanionsPlugin {
         app.init_resource::<OwnCompanions>()
             .init_resource::<state::CompanionsPanel>()
             .init_resource::<naming::Naming>()
+            .add_observer(naming::stop_naming)
             .init_resource::<loot::Heading>()
             .add_systems(Startup, naming::spawn_naming)
             .add_message::<OpenCompanionsPanel>()

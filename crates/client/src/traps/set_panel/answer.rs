@@ -33,17 +33,10 @@ pub(in crate::traps) fn answer_panel(
                         picked.write(TrapPicked { x, y });
                     }
                 }
-                close(&mut panel);
+                panel.close();
             }
-            (UiValue::Pressed, "cancel") | (UiValue::Dismissed, _) => close(&mut panel),
+            (UiValue::Pressed, "cancel") | (UiValue::Dismissed, _) => panel.close(),
             _ => {}
         }
     }
-}
-
-/// Closes it, forgetting what the menu of choices chose.
-fn close(panel: &mut SetPanel) {
-    panel.open = false;
-    panel.here = None;
-    panel.link = None;
 }

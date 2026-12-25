@@ -3,6 +3,9 @@
 
 use bevy::prelude::*;
 
+use super::super::CELL_SIZE;
+use crate::common::{DrawOrigin, DrawnGround};
+
 /// A piece of a spell drawn for a while.
 #[derive(Component)]
 pub(crate) struct Fx {
@@ -12,9 +15,29 @@ pub(crate) struct Fx {
     /// Its full size (the transform's scale).
     pub(super) size: Vec3,
     pub(super) grow: Grow,
-    /// Its own material's colour, fading to nothing; `None` for a shared
-    /// material, which shrinks instead.
-    pub(super) fades: Option<LinearRgba>,
+    /// How its own material fades; `None` for a shared one, which shrinks
+    /// instead.
+    pub(super) fades: Option<Fades>,
+}
+
+/// How a material of a piece's own fades to nothing, from its full colour.
+#[derive(Clone, Copy)]
+pub(super) enum Fades {
+    /// A glow, dimming from the first.
+    Glow(LinearRgba),
+    /// A cloud, thinning only towards the end: what it warns of (fire, gas)
+    /// lasts as long as it does.
+    Mist(LinearRgba),
+}
+
+impl Fades {
+    /// Its colour at `age`, from 0 to 1.
+    fn at(self, age: f32) -> LinearRgba {
+        match self {
+            Self::Glow(colour) => colour * ((1.0 - age) * (1.0 - age)),
+            Self::Mist(colour) => colour.with_alpha(colour.alpha * (1.0 - age.powi(4))),
+        }
+    }
 }
 
 /// How its size changes over its life.
@@ -44,7 +67,7 @@ pub(crate) fn fade_fx(
     for (entity, fx, mut transform, material) in &mut pieces {
         let age = ((now - fx.born) as f32 / fx.life.max(0.01)).max(0.0);
         if age >= 1.0 {
-            commands.entity(entity).despawn();
+            commands.entity(entity).try_despawn();
             continue;
         }
         let scale = match fx.grow {
@@ -53,11 +76,31 @@ pub(crate) fn fade_fx(
             Grow::Shrink => 1.0 - age,
         };
         transform.scale = fx.size * scale;
-        if let Some(colour) = fx.fades
+        if let Some(fades) = fx.fades
             && let Some(mut material) = materials.get_mut(&material.0)
         {
-            let left = (1.0 - age) * (1.0 - age);
-            material.base_color = Color::LinearRgba(colour * left);
+            material.base_color = Color::LinearRgba(fades.at(age));
         }
     }
 }
+
+/// Keeps every piece over its own ground when the place drawing is measured
+/// from moves (in the wilderness, as the player walks on): before any new
+/// ones are drawn from there.
+pub(crate) fn follow_origin(
+    ground: Res<DrawnGround>,
+    mut last: Local<Option<DrawOrigin>>,
+    mut pieces: Query<&mut Transform, With<Fx>>,
+) {
+    let now = ground.origin;
+    let Some(was) = last.replace(now).filter(|&was| was != now) else {
+        return;
+    };
+    let moved = now.cell(was.x, was.y) * CELL_SIZE;
+    for mut transform in &mut pieces {
+        transform.translation += Vec3::new(moved.x, 0.0, moved.y);
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -13,6 +13,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::movement::step_cost;
 
+mod owed;
+
+pub use owed::{TimeOwed, ticks_cost};
+
 /// How many ticks of action time pass in a second. The server's ticks, and what
 /// the client counts for itself.
 pub const ACTION_TICKS_PER_SECOND: f64 = 20.0;
@@ -58,31 +62,38 @@ pub fn site_step_cost(from: (i64, i64), to: (i64, i64)) -> u32 {
 /// length alone: the same as `site_step_cost` for a step between two cells'
 /// middles, and in proportion for any other.
 pub fn site_move_cost(from: crate::spot::Spot, to: crate::spot::Spot) -> u32 {
-    level_move_energy(from.distance(to))
+    level_move_energy(from.fine_distance(to))
 }
 
-/// The energy a move on a level takes that costs `units` of walking on flat
-/// open ground (`movement::LevelWay::cost`): a cell's width is a straight
-/// step's `site_step_cost`.
-pub fn level_move_energy(units: u64) -> u32 {
-    let span = crate::spot::CELL_SPAN as u64;
-    let cost = (units * crate::movement::STRAIGHT_COST as u64 + span / 2) / span;
-    cost as u32 * SITE_STEP_SCALE
+/// The energy a move on a level takes that costs `fine` of walking on flat
+/// open ground, in `spot::FINE` parts of a unit (`movement::LevelWay::fine_cost`):
+/// a cell's width is a straight step's `site_step_cost`. Rounded up, so a way
+/// walked in many short moves is never cheaper than in one.
+pub fn level_move_energy(fine: u64) -> u32 {
+    let step = u64::from(crate::movement::STRAIGHT_COST * SITE_STEP_SCALE);
+    let energy = fine.saturating_mul(step).div_ceil(FINE_SPAN);
+    u32::try_from(energy).unwrap_or(u32::MAX)
 }
 
-/// The energy a move `length` units long takes while sneaking, costing `cost`
-/// otherwise: no quicker than `SNEAK_TICKS_PER_CELL` a cell's width.
-pub fn sneak_move_energy(cost: u32, length: u64, speed: u32) -> u32 {
-    let span = crate::spot::CELL_SPAN as u64;
-    let least = u64::from(speed) * u64::from(SNEAK_TICKS_PER_CELL) * length / span;
-    cost.max(least as u32)
+/// A cell's width in `spot::FINE` parts of a unit.
+const FINE_SPAN: u64 = crate::spot::CELL_SPAN as u64 * crate::spot::FINE;
+
+/// The energy a move `fine` long (in `spot::FINE` parts of a unit) takes while
+/// sneaking, costing `cost` otherwise: no quicker than `SNEAK_TICKS_PER_CELL`
+/// a cell's width, rounded up.
+pub fn sneak_move_energy(cost: u32, fine: u64, speed: u32) -> u32 {
+    let pace = u64::from(speed) * u64::from(SNEAK_TICKS_PER_CELL);
+    let least = fine.saturating_mul(pace).div_ceil(FINE_SPAN);
+    cost.max(u32::try_from(least).unwrap_or(u32::MAX))
 }
 
 /// A move on a level costing `cost`, made `per_mille` as costly: more while
 /// Defend recharges with a shield held (`Stat::MoveCost`,
-/// `Sheet::move_cost_per_mille`; shields plan PR 5).
+/// `Sheet::move_cost_per_mille`; shields plan PR 5), or by squeezing
+/// (`Passage::squeeze_per_mille`). Rounded up, and never free.
 pub fn paced_move(cost: u32, per_mille: u64) -> u32 {
-    (u64::from(cost) * per_mille / 1000).clamp(1, u64::from(u32::MAX)) as u32
+    let paced = (u64::from(cost) * per_mille).div_ceil(1000);
+    paced.clamp(1, u64::from(u32::MAX)) as u32
 }
 
 /// Ticks a cell takes at least while sneaking (`ability::Ability::Sneak`): one
@@ -169,14 +180,6 @@ impl Energy {
     /// before now went at this speed.
     pub fn settle(&mut self, tick: u64, speed: u32) {
         self.spend(tick, speed, 0);
-    }
-
-    /// Gives back what is still owed beyond `penalty`, as when what it was spent
-    /// on is called off before it was done: it can act again after only that
-    /// much more.
-    pub fn cancel(&mut self, tick: u64, speed: u32, penalty: u32) {
-        self.energy = self.at(tick, speed).max(-i64::from(penalty));
-        self.at = tick;
     }
 
     /// The tick it was last worked out at (spent or settled): asking about an

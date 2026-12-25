@@ -1,11 +1,12 @@
 //! A beast's body at each stage of its life (livestock plan PR 6): young
-//! (`young.rs`), juvenile halfway to grown, and grown by its gender, a Neutral
+//! (`young.rs`), juvenile halfway to grown (`lasting.rs`), and grown by its gender, a Neutral
 //! one with a castrate's look where it has one (`castrates.rs`). For looks
 //! only, as `Layout::of_gender` is.
 
 use super::super::Layout;
 use super::Beast;
 use super::castrates::castrate_body;
+use super::lasting::between;
 use super::young::Young;
 use crate::creature::CreatureKind;
 use crate::gender::Gender;
@@ -31,7 +32,7 @@ impl Layout {
             Stage::Adult => grown,
             Stage::Young => young(),
             Stage::Juvenile => {
-                let mut half = Layout::blend(&young(), &grown, JUVENILE_GROWN);
+                let mut half = between(&young(), &grown, JUVENILE_GROWN);
                 if kind == CreatureKind::MuteSwan {
                     // Its bill still grey, with nothing over it.
                     half.parts.knob = 0;

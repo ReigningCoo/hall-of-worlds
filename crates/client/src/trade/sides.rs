@@ -42,6 +42,15 @@ pub(super) fn mode(window: &TradeWindow, trading: &Trading) -> Mode {
 /// with one's own hireling.
 type Shown = (Mode, bool, bool, bool, bool);
 
+/// What heads the other side's things: a shop's stock, or what one's own
+/// hireling has.
+pub(super) fn stock_title(hireling: bool) -> &'static str {
+    match hireling {
+        true => "Their things",
+        false => "Stock",
+    }
+}
+
 /// Shows and hides the window's parts for its mode, and the Trade toggle.
 pub(super) fn show_sides(
     window: Res<TradeWindow>,
@@ -72,6 +81,7 @@ pub(super) fn show_sides(
     // the Buying box (companions' home plan PR 3).
     let their_grid = with_character && !hireling;
     dom.set_flag("trade/stock_frame", "hidden", their_grid);
+    dom.set_text("trade/stock_title", stock_title(hireling));
     dom.set_flag("trade/buying", "hidden", their_grid);
     dom.set_flag("trade/theirs", "hidden", !their_grid);
     dom.set_flag("trade/lock", "hidden", !with_character);

@@ -21,7 +21,7 @@ pub use member::Member;
 pub use news::GroupNews;
 pub use refusal::GroupRefusal;
 
-/// The most players in a group, pending invites counted, unless a server sets
+/// The most in a group, pending invites and hirelings counted, unless a server sets
 /// its own (`HOW_GROUP_SIZE`).
 pub const DEFAULT_GROUP_SIZE: u8 = 6;
 

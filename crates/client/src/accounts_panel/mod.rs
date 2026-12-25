@@ -7,6 +7,8 @@
 
 use bevy::prelude::*;
 
+use crate::connection::ForgetOn;
+
 mod answers;
 mod audit;
 mod find;
@@ -21,18 +23,20 @@ pub struct AccountsPanelPlugin;
 
 impl Plugin for AccountsPanelPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<state::Panel>().add_systems(
-            Update,
-            (
-                answers::read_answers,
-                open::notice_closed,
-                open::open_panel,
-                open::bind_panel,
-                input::read_events,
-                show::show_panel,
-            )
-                .chain(),
-        );
+        app.init_resource::<state::Panel>()
+            .forget_panel::<state::Panel>()
+            .add_systems(
+                Update,
+                (
+                    answers::read_answers,
+                    open::notice_closed,
+                    open::open_panel,
+                    open::bind_panel,
+                    input::read_events,
+                    show::show_panel,
+                )
+                    .chain(),
+            );
     }
 }
 

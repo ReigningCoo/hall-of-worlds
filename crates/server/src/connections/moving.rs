@@ -89,6 +89,10 @@ pub(super) fn change_world(
     client.unsaved = true;
     client.save(world);
     client.changed_map();
+    // As the client has them after a welcome: Sneak, Search and Detect Traps off.
+    if !client.set_toggles([false; 3]) {
+        return false;
+    }
     let (x, y) = client.world_position();
     send_welcome(client, world, options)
         && client.link.send(&ServerMessage::OnWorldMap { x, y })

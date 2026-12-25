@@ -13,17 +13,15 @@ use crate::widgets::UiId;
 /// The form the list's ids are in.
 const FORM: &str = "group_members";
 
-/// The list: only the entries themselves are in front of the map (the form
-/// has no height, and the list is in its flow, as the effect bar's row, so
-/// the pointer finds it).
+/// The list: only the entries themselves are in front of the map. A `<form>`
+/// round them would be too, as wide as the window, so there is none, as in
+/// the effect bar.
 pub(super) static MEMBERS: Template = html!(
     "group_members",
     r#"
-<form id="group_members" align="left">
-  <div id="list" margin-top="64" margin-left="8">
-    <canvas id="entries"/>
-  </div>
-</form>
+<div id="list" form="group_members" margin-top="64" margin-left="8">
+  <canvas id="entries" form="group_members"/>
+</div>
 "#
 );
 
@@ -34,7 +32,11 @@ pub(super) struct MembersCanvas;
 pub(super) fn spawn_members(mut commands: Commands) {
     // Over the maps, as the minimap and the tracked quest are.
     let over = (document(&MEMBERS), GlobalZIndex(10));
-    commands.spawn(over).insert(top_strip());
+    let left = Node {
+        align_items: AlignItems::FlexStart,
+        ..top_strip()
+    };
+    commands.spawn(over).insert(left);
 }
 
 /// Marks the canvas once it is built.

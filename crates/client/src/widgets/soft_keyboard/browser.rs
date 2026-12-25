@@ -7,10 +7,14 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
 use web_sys::{HtmlElement, HtmlTextAreaElement, KeyboardEvent, PointerEvent};
 
+use super::give_back::GiveBack;
 use super::{Key, Rect, chars_before, utf16};
 
 struct Hidden {
     input: HtmlTextAreaElement,
+    /// The game's own canvas, whose keys the game hears.
+    canvas: HtmlElement,
+    give_back: RefCell<GiveBack>,
     places: Rc<RefCell<Vec<Rect>>>,
     keys: Rc<RefCell<Vec<Key>>>,
 }
@@ -78,6 +82,8 @@ fn make_hidden() -> Option<Hidden> {
 
     Some(Hidden {
         input,
+        canvas,
+        give_back: RefCell::default(),
         places,
         keys,
     })
@@ -131,6 +137,24 @@ pub fn typed(current: &str) -> Option<(String, usize)> {
         let caret = chars_before(&value, units);
         Some((value, caret))
     })
+}
+
+/// Gives the keys back to the game's canvas once no box wants them
+/// (`wanted`): the input keeps them otherwise, and the game hears none. This
+/// puts an on-screen keyboard away too. Called each frame.
+pub fn keep_keys(wanted: bool) {
+    HIDDEN.with(|hidden| {
+        let Some(hidden) = hidden else {
+            return;
+        };
+        let document = hidden.input.owner_document();
+        let focused = document.and_then(|document| document.active_element());
+        let focused = focused.is_some_and(|on| on.is_same_node(Some(&hidden.input)));
+        if hidden.give_back.borrow_mut().now(wanted, focused) {
+            let _ = hidden.input.blur();
+            let _ = hidden.canvas.focus();
+        }
+    });
 }
 
 /// Raised by tapping a box (`set_boxes`), never asked for.

@@ -185,16 +185,19 @@ fn caltrops_seen_from_the_first_never_spring() {
 
 #[test]
 fn bursts_and_disarming_sound() {
-    let burst = ServerMessage::Spell(SpellNews::TrapBurst(TrapBurst {
-        cells: vec![(1, 1), (2, 2), (3, 3)],
-        burst: Burst::Spores,
-        seconds: 8,
-    }));
+    let burst = |seconds| {
+        ServerMessage::Spell(SpellNews::TrapBurst(TrapBurst {
+            cells: vec![(1, 1), (2, 2), (3, 3)],
+            burst: Burst::Spores,
+            seconds,
+        }))
+    };
     let at = Spot::middle_of((2, 2));
     assert_eq!(
-        trap_sounds(&burst),
+        trap_sounds(&burst(8)),
         [TrapSound::At(at, "trap.burst.spores".to_owned())]
     );
+    assert!(trap_sounds(&burst(7)).is_empty(), "come upon later");
     let set_off = ServerMessage::AbilityLanded {
         who: None,
         target: None,

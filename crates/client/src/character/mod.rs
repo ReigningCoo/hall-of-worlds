@@ -40,7 +40,7 @@ impl Plugin for CharacterPlugin {
                     read_server,
                     recipe_news::tell_refused,
                     publish_speed,
-                    collapse::spend_collapse,
+                    collapse::spend_holds,
                     publish_field,
                     publish_limit,
                     show_words,

@@ -3,7 +3,7 @@
 //! reached, else away from the trap on its own floor. A lever or wheel goes
 //! in a wall beside its cell, a floor stone in the floor.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::PuzzleFloor;
 use super::walk::FloorCell;
@@ -29,6 +29,9 @@ fn far(a: (i64, i64), b: (i64, i64)) -> i64 {
 /// parts already placed, each floor by its place in the list.
 pub(super) type Kept = BTreeMap<usize, Vec<(i64, i64)>>;
 
+/// Walls with a part set in them already.
+pub(super) type Walls = BTreeSet<FloorCell>;
+
 /// Whether a part could stand at `cell` of `floor`.
 fn fits(level: &Level, kept: &[(i64, i64)], (x, y): (i64, i64)) -> bool {
     level.is_walkable(x, y)
@@ -39,13 +42,20 @@ fn fits(level: &Level, kept: &[(i64, i64)], (x, y): (i64, i64)) -> bool {
 }
 
 /// A wall beside `cell` a lever or wheel can be set in (never a secret
-/// door), the first from a side by `roll`.
-fn wall_by(level: &Level, (x, y): (i64, i64), roll: u64) -> Option<(i64, i64)> {
+/// door, nor one with a part in it, perhaps from its other side), the first
+/// from a side by `roll`.
+fn wall_by(
+    level: &Level,
+    (x, y): (i64, i64),
+    roll: u64,
+    taken: impl Fn((i64, i64)) -> bool,
+) -> Option<(i64, i64)> {
     let first = (roll % 4) as usize;
     (0..4)
         .map(|n| SIDES[(first + n) % 4])
         .map(|(dx, dy)| (x + dx, y + dy))
-        .find(|&(wx, wy)| level.is_wall(wx, wy) && level.cell(wx, wy) != Cell::SecretDoor)
+        .filter(|&(wx, wy)| level.is_wall(wx, wy) && level.cell(wx, wy) != Cell::SecretDoor)
+        .find(|&at| !taken(at))
 }
 
 /// The cells a part of the trap at `trap` may go on, from `reached`, in
@@ -74,14 +84,17 @@ pub(super) fn spots(
 }
 
 /// The part at `(slot, cell)`: a lever, wheel or floor stone by `roll`, a
-/// floor stone where no wall is beside it.
+/// floor stone where no wall is beside it but those in `walls`.
 pub(super) fn part_at(
     floors: &[PuzzleFloor],
     (slot, cell): FloorCell,
     roll: u64,
+    walls: &Walls,
 ) -> (PartKind, PartAt) {
     let floor = &floors[slot];
-    let wall = wall_by(floor.level, cell, roll / 100);
+    let wall = wall_by(floor.level, cell, roll / 100, |at| {
+        walls.contains(&(slot, at))
+    });
     let kind = match (wall, roll % 100) {
         (Some(_), 0..45) => PartKind::Lever,
         (Some(_), 45..70) => PartKind::Wheel,

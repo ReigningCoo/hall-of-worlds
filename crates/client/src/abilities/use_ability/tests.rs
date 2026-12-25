@@ -4,7 +4,7 @@ use shared::protocol::{Landed, ServerMessage};
 
 use super::take_timing;
 use crate::abilities::manual::Manual;
-use crate::common::{CancelledEnergy, OwnAbility, PlayerSpeed, SpentEnergy};
+use crate::common::{OwnAbility, PlayerSpeed, WorkEnergy};
 use crate::connection::FromServer;
 
 fn app() -> App {
@@ -14,8 +14,7 @@ fn app() -> App {
         .init_resource::<OwnAbility>()
         .init_resource::<Manual>()
         .add_message::<FromServer>()
-        .add_message::<SpentEnergy>()
-        .add_message::<CancelledEnergy>()
+        .add_message::<WorkEnergy>()
         .add_systems(Update, take_timing);
     app
 }
@@ -77,6 +76,18 @@ fn nothing_is_owed_after_dying() {
     let now = app.world().resource::<Time>().elapsed_secs_f64();
     let own = app.world().resource::<OwnAbility>();
     assert!(own.lands <= now && own.ready <= now);
-    let given_back = app.world().resource::<Messages<CancelledEnergy>>();
-    assert_eq!(given_back.iter_current_update_messages().count(), 1);
+    let work = app.world().resource::<Messages<WorkEnergy>>();
+    let said: Vec<_> = work.iter_current_update_messages().collect();
+    assert_eq!(said, vec![&WorkEnergy::Forgiven]);
+}
+
+#[test]
+fn work_the_server_calls_off_gives_its_time_back() {
+    let mut app = app();
+    casting_after(&mut app, began(Ability::Cook));
+    casting_after(&mut app, called_off());
+    let work = app.world().resource::<Messages<WorkEnergy>>();
+    let said: Vec<_> = work.iter_current_update_messages().collect();
+    let penalty = shared::combat::CANCEL_PENALTY;
+    assert_eq!(said, vec![&WorkEnergy::CalledOff { penalty }]);
 }

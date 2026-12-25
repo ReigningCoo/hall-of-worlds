@@ -36,9 +36,7 @@ pub(crate) fn spawn_fx(mut paint: Paint, mut queue: ResMut<FxQueue>, ground: Res
             }
             Queued::Landed(on, look) => landed(&mut paint, &ground, &on, &look),
             Queued::Clouds(cells, seconds, colour) => {
-                for cell in cells {
-                    super::clouds::cloud(&mut paint, &ground, cell, (seconds, colour));
-                }
+                super::clouds::cloud(&mut paint, &ground, &cells, (seconds, colour));
             }
         }
     }

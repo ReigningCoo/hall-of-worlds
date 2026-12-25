@@ -5,12 +5,16 @@
 //! Springing it uses it up, arms it again or leaves it (`SetTrap::went_off`),
 //! an alarm is heard, and whoever it catches is hit (`catches.rs`). A player
 //! who sets a trap off knows it from then on, kind and all (`known.rs`).
-//! What it shows round it is told (`burst.rs`), and a flaming trap burns on
+//! Set off as one player's message is answered, it reaches the others later
+//! in the tick (`Reaching`). What it shows round it is kept to be told
+//! (`burst.rs`), and a flaming trap burns on
 //! (`fire.rs`, traps plan PR 8).
 
 use shared::trap::{TrapPiece, alarm_noise, area_cells, firing};
 
-use super::{Due, TrapNow, TrapPlace, Victim, catches, is_ready, trap_mut, traps_on};
+use super::{
+    Due, Reaching, Showing, TrapNow, TrapPlace, Victim, catches, is_ready, trap_mut, traps_on,
+};
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::entities::make_noise;
@@ -69,7 +73,8 @@ pub(crate) fn spring(
     let sprung = device.sprung();
     if let Some(burst) = device.burst() {
         let cells = area_cells(before.at.cell(), sprung.area);
-        super::burst::tell_burst(clients, place, &cells, burst);
+        let showing = Showing::new(place, cells, burst, now);
+        world.traps.showing.push(showing);
     }
     if sprung.burns {
         super::fire::burn(world, (place, &before), sprung.area, now);
@@ -83,4 +88,12 @@ pub(crate) fn spring(
         }
     }
     catches::catch(world, clients, (place, &before), victim, now);
+    if before.catches_players() && !sprung.shoots {
+        world.traps.reaching.push(Reaching {
+            place,
+            trap: before,
+            victim,
+            met: clients.iter().map(|client| client.entity_id()).collect(),
+        });
+    }
 }

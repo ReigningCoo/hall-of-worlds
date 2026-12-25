@@ -1,12 +1,14 @@
 //! The companions down the left: told when they change, their Health and Mana
 //! when new or changed beyond refilling, knocking out told.
 
-use shared::companion::CompanionNews;
+use shared::companion::{CompanionKind, CompanionNews};
+use shared::creature::CreatureKind;
 use shared::id::Id;
 use shared::protocol::ServerMessage;
+use shared::rng::Seed;
 
-use super::tell_shown;
 use super::tests::{kept, told, with_wolf};
+use super::{Rolled, give, tell_shown};
 use crate::connections::tests::TestClient;
 
 /// A tick: kept, then shown; what the client was sent.
@@ -46,6 +48,16 @@ fn the_owner_is_shown_their_companion_with_its_health_once() {
     let again = tick(&mut test);
     assert!(shown(&again).is_empty());
     assert_eq!(vitals_of(&again, id), 0);
+}
+
+#[test]
+fn on_the_world_map_its_health_is_told_too() {
+    let mut test = TestClient::new();
+    let rolled = Rolled::new(CreatureKind::Wolf, Seed::new(7));
+    let given = (rolled, CompanionKind::Pet, "Rex".to_owned());
+    let id = give(&mut test.client, &test.world, given, None).expect("given");
+    assert!(test.client.visit.is_none());
+    assert_eq!(vitals_of(&tick(&mut test), id), 1);
 }
 
 #[test]

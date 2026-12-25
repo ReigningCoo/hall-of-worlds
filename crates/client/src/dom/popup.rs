@@ -19,7 +19,7 @@ use super::DomInput;
 use super::controls::{UiEvent, UiValue};
 use crate::common::{PointerSystems, UiPointer};
 use crate::widgets::{
-    ButtonPressed, HELD_ITEM_Z, HoverTip, Pressable, UiId, logical_rect, tooltip_box,
+    ButtonPressed, HELD_ITEM_Z, HoverTip, Pressable, ShownLayers, UiId, logical_rect, tooltip_box,
 };
 
 /// How big the padlock is, and how far in from the corner.
@@ -131,10 +131,22 @@ pub(super) fn show_locks(
     }
 }
 
-/// Closes every popup on Esc, and each that isn't locked on a press anywhere
+/// What `close_popups` needs of a popup.
+type OpenPopup<'a> = (
+    &'a Popup,
+    &'a UiId,
+    &'a Node,
+    &'a ComputedNode,
+    &'a UiGlobalTransform,
+    &'a GlobalZIndex,
+);
+
+/// Closes every popup on Esc, but those under a full-screen layer (the layer
+/// has Esc then: it is what is on top), and each that isn't locked on a press anywhere
 /// but on it.
 pub(super) fn close_popups(
-    popups: Query<(&Popup, &UiId, &Node, &ComputedNode, &UiGlobalTransform)>,
+    popups: Query<OpenPopup>,
+    layers: ShownLayers,
     mut keys: ResMut<ButtonInput<KeyCode>>,
     mouse: Res<ButtonInput<MouseButton>>,
     pointer: Res<UiPointer>,
@@ -147,16 +159,17 @@ pub(super) fn close_popups(
     if open.is_empty() {
         return;
     }
+    let on_top = |z: &GlobalZIndex| !layers.cover(z.0);
     // (Taken, so the menus don't open on it.)
-    let escaped = keys.clear_just_pressed(KeyCode::Escape);
+    let escaped = open.iter().any(|(.., z)| on_top(z)) && keys.clear_just_pressed(KeyCode::Escape);
     let pressed = mouse.just_pressed(MouseButton::Left);
-    for (popup, id, _, node, transform) in open {
+    for (popup, id, _, node, transform, z) in open {
         let (corner, size) = logical_rect(node, transform);
         let on_it = pointer
             .0
             .is_some_and(|at| Rect::from_corners(corner, corner + size).contains(at));
         // Locked, it stays through presses elsewhere: only Esc closes it.
-        if escaped || (pressed && !on_it && !popup.locked) {
+        if (escaped && on_top(z)) || (pressed && !on_it && !popup.locked) {
             let value = UiValue::Closed;
             events.write(UiEvent { id: *id, value });
         }

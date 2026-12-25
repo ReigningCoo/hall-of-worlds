@@ -11,12 +11,13 @@ use std::collections::BinaryHeap;
 
 use super::DIRECTIONS;
 use super::straighten_spots::straighten_among;
+use super::way_ashore::way_ashore;
 use crate::clearance::{
     Footing, Other, RoomMap, check_segment_by, crowd_per_mille, has_footing_by, passes_through,
 };
 use crate::dungeon::{Cell, Level};
 use crate::movement::{LevelWay, PIECE};
-use crate::spot::{CELL_SPAN, Spot};
+use crate::spot::{CELL_SPAN, FINE, Spot};
 
 /// A route of straight moves.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -37,9 +38,10 @@ pub struct SizedPath {
 pub const PAST_SOMEONE: u64 = 3 * CELL_SPAN as u64;
 
 /// What a straight move from `a` to `b` takes along `way` for `rooms`'s size,
-/// squeezes and all, if it can be taken (a jump only if `jumps`): past
-/// `others` (never enemies: they are left out by `allowed`), slower by the
-/// squeeze and `PAST_SOMEONE` dearer.
+/// squeezes and all, in `spot::FINE` parts of a unit (as `LevelWay::fine_cost`,
+/// so a route of short legs comes out no cheaper than one long one), if it can
+/// be taken (a jump only if `jumps`): past `others` (never enemies: they are
+/// left out by `allowed`), slower by the squeeze and `PAST_SOMEONE` dearer.
 pub(super) fn move_cost(
     way: &LevelWay,
     rooms: &RoomMap,
@@ -55,10 +57,10 @@ pub(super) fn move_cost(
     let crowd = crowd_per_mille(rooms.size(), a, b, others)?;
     let squeeze = u64::from(passage.squeeze_per_mille.max(crowd));
     let past = match passes_through(rooms.size(), a, b, others) {
-        true => PAST_SOMEONE,
+        true => PAST_SOMEONE * FINE,
         false => 0,
     };
-    Some(way.cost(a, b, jumped) * squeeze / 1000 + past)
+    Some(way.fine_cost(a, b, jumped) * squeeze / 1000 + past)
 }
 
 /// The quickest route along `way` (its level, ground and gait) for creatures
@@ -106,12 +108,14 @@ pub fn find_sized_path_among(
     let index = |(x, y): (i64, i64)| ((y - min_y) * width + (x - min_x)) as usize;
     let distance = |at: (i64, i64)| Spot::middle_of(at).distance(Spot::middle_of(goal));
     // Never more than the real cost: a good swimmer or jumper goes quicker
-    // than walking, slopes only add, and each piece may round down once.
+    // than walking, slopes only add, and a unit a piece covers any rounding.
+    // In `FINE` parts, as `move_cost`.
     let cheapest = u64::from(way.gait.cheapest_per_mille());
     let least = |at| {
         let d = distance(at);
-        (d * cheapest / 1000).saturating_sub(d / PIECE + 1)
+        (d * cheapest / 1000).saturating_sub(d / PIECE + 1) * FINE
     };
+    let max_cost = max_cost.map(|max| max.saturating_mul(FINE));
 
     let mut best = vec![u64::MAX; (width * height) as usize];
     // A cell the route starts from comes from itself.
@@ -180,21 +184,22 @@ pub fn find_sized_path_among(
     }
     spots.dedup();
     let spots = straighten_among(&way, rooms, others, &spots);
-    let cost = spots
+    let cost: u64 = spots
         .windows(2)
         .map(|pair| move_cost(&way, rooms, others, (pair[0], pair[1]), true).unwrap_or(0))
         .sum();
     SizedPath {
         spots,
-        cost,
+        cost: cost / FINE,
         reached,
     }
 }
 
 /// The cells a route from `from` starts at, with what getting to each takes:
-/// its own cell, if its middle has room; else (beside a tree's trunk inside
-/// its cell, say) each neighbour with room that a straight walk from `from`
-/// reaches, so a journey asked again there carries on. None: boxed in.
+/// its own cell, if its middle has room; else, out of their depth, the side
+/// all round (`way_ashore`); else (beside a tree's trunk inside its cell,
+/// say) each neighbour with room that a straight walk from `from` reaches, so
+/// a journey asked again there carries on. None: boxed in.
 fn starts(
     way: &LevelWay,
     rooms: &RoomMap,
@@ -206,14 +211,21 @@ fn starts(
     if rooms.has_room(start.0, start.1) {
         return vec![(start, 0)];
     }
+    let straight_to = |cell: (i64, i64)| {
+        if !rooms.has_room(cell.0, cell.1) || !allowed(cell.0, cell.1) {
+            return None;
+        }
+        let cost = move_cost(way, rooms, others, (from, Spot::middle_of(cell)), false)?;
+        Some((cell, cost))
+    };
+    let ashore = way_ashore(way.level, start, straight_to);
+    if !ashore.is_empty() {
+        return ashore;
+    }
     DIRECTIONS
         .into_iter()
         .map(|(dx, dy)| (start.0 + dx, start.1 + dy))
-        .filter(|&(x, y)| rooms.has_room(x, y) && allowed(x, y))
-        .filter_map(|cell| {
-            let cost = move_cost(way, rooms, others, (from, Spot::middle_of(cell)), false)?;
-            Some((cell, cost))
-        })
+        .filter_map(straight_to)
         .collect()
 }
 

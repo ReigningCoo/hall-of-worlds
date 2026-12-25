@@ -5,6 +5,7 @@
 
 use shared::companion::{CompanionAsk, CompanionKind, CompanionNews, GearPlace, Pay};
 use shared::creature::CreatureKind;
+use shared::furniture::Furniture;
 use shared::id::Id;
 use shared::inn::{self, spots};
 use shared::item::{ItemKind, Quality, StackLimits};
@@ -164,4 +165,33 @@ fn closed_it_is_told_no_more() {
     ));
     kept(&mut test);
     assert!(sheets(&mut test).is_empty());
+}
+
+#[test]
+fn a_move_refused_has_its_panel_and_the_chest_told_again() {
+    let (mut test, who, sword) = with_hireling();
+    to_own_room(&mut test);
+    let look = CompanionAsk::Look(who);
+    assert!(ask(&mut test.client, &mut test.world, look, 5));
+    assert!(!sheets(&mut test).is_empty());
+    assert!(sheets(&mut test).is_empty(), "nothing has changed since");
+    // It hasn't got the sword: whatever its owner's grid shows is put right.
+    let from = (GearPlace::Pack, GearPlace::Carried(None));
+    move_sword(&mut test, who, sword, from);
+    assert_eq!(sheets(&mut test).len(), 1);
+    // Nor has the chest.
+    let level = inn::level(inn::UPSTAIRS).unwrap().level;
+    let chest = (level.furniture())
+        .find(|piece| matches!(piece.furniture, Furniture::Chest { .. }))
+        .expect("a chest upstairs")
+        .at;
+    test.world.bench_changes.clear();
+    move_sword(
+        &mut test,
+        who,
+        sword,
+        (GearPlace::Chest(chest), GearPlace::Pack),
+    );
+    let again = test.world.bench_changes.iter();
+    assert_eq!(again.filter(|(.., at)| *at == chest).count(), 1);
 }

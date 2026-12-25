@@ -134,7 +134,7 @@ pub(super) fn land_fell(
     // The next blow, at once.
     let tick = world.action_clock.ticks();
     let (stayed, cost) = start_fell(client, world);
-    client.energy.spend(tick, client.speed, cost);
+    client.energy.work(tick, client.speed, cost);
     stayed
 }
 

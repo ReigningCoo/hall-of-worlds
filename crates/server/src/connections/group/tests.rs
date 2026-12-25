@@ -12,6 +12,7 @@ use crate::connections::tests::answers;
 use crate::connections::{Client, Phase};
 
 mod found;
+mod slots;
 mod whereabouts;
 
 const NAMES: [&str; 4] = ["Brin", "Mara Tull", "Odo", "Pell"];

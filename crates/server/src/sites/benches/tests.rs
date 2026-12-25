@@ -1,7 +1,7 @@
 use shared::crafting_bench::Craft;
 use shared::door::Side;
 use shared::facing::Heading;
-use shared::furniture::{Furniture, Material, Piece, Wood};
+use shared::furniture::{Furniture, Material, Piece, Stone, Wood};
 use shared::id::Id;
 use shared::item::{Item, ItemKind, Quality, StackLimits};
 use shared::poi::PoiKind;
@@ -12,20 +12,31 @@ use crate::connections::tests::TestClient;
 
 /// An Alchemy bench along `(6, 10)` and `(7, 10)`, its front to the south.
 fn bench() -> Piece {
+    bench_of(Craft::Alchemy)
+}
+
+/// A bench as `bench()`, for this craft: a Forge of stone, the rest of wood.
+fn bench_of(craft: Craft) -> Piece {
     Piece {
         at: (6, 10),
         size: (2, 1),
         facing: Side::South,
-        material: Material::Wood(Wood::Oak),
-        furniture: Furniture::CraftingBench {
-            craft: Craft::Alchemy,
+        material: match craft {
+            Craft::Forge => Material::Stone(Stone::Granite),
+            _ => Material::Wood(Wood::Oak),
         },
+        furniture: Furniture::CraftingBench { craft },
     }
 }
 
 /// A client in an empty Dev Area with `bench()` made in it holding a Common
 /// Mortar and Pestle, standing in front of it facing it.
 fn at_a_bench() -> TestClient {
+    at_a(bench(), ItemKind::MortarAndPestle)
+}
+
+/// As `at_a_bench`, with this bench holding this Common tool.
+fn at_a(piece: Piece, tool: ItemKind) -> TestClient {
     let mut test = TestClient::new();
     test.send(&[ClientMessage::DevGenerateArea(DevArea {
         size: 32,
@@ -34,8 +45,8 @@ fn at_a_bench() -> TestClient {
         seed: 3,
     })]);
     test.send(&[ClientMessage::Bench(BenchAsk::Dev(DevBench {
-        piece: bench(),
-        tools: vec![(ItemKind::MortarAndPestle, Quality::Common)],
+        piece,
+        tools: vec![(tool, Quality::Common)],
     }))]);
     share(&mut test);
     test.send(&[
@@ -227,4 +238,35 @@ fn a_herbalists_bench_starts_with_a_mortar_and_pestle_once() {
     test.send(&[enter(seed)]);
     let saved = &test.world.site(id).levels[&index];
     assert!(!saved.benches[&at].has(ItemKind::MortarAndPestle));
+}
+
+#[test]
+fn putting_something_on_a_bench_takes_as_long_as_putting_it_down() {
+    let mut test = at_a(bench_of(Craft::Forge), ItemKind::Grindstone);
+    test.world.action_clock.advance(100);
+    test.time_passes = false;
+    give(&mut test, 1, ItemKind::Anvil);
+    let item = Id::for_test(1);
+    let cost = test.client.inventory.put_down_cost(item);
+    let now = test.world.action_clock.ticks();
+    test.send(&[ClientMessage::Bench(BenchAsk::Put {
+        bench: (7, 10),
+        on_top: false,
+        item,
+    })]);
+    assert_eq!(test.client.inventory.count_of(ItemKind::Anvil), 0);
+    // All but a tick's worth, which it may have had to spare.
+    let took = u64::from(cost / test.client.speed);
+    assert!(took > 2, "an anvil is heavy: {cost}");
+    assert!(!test.client.ready_for_test(now + took - 2));
+    // What it won't take costs nothing.
+    test.world.action_clock.advance(100);
+    give(&mut test, 2, ItemKind::Shirt);
+    test.send(&[ClientMessage::Bench(BenchAsk::Put {
+        bench: (7, 10),
+        on_top: false,
+        item: Id::for_test(2),
+    })]);
+    assert_eq!(test.client.inventory.count_of(ItemKind::Shirt), 1);
+    assert!(test.client.ready_for_test(test.world.action_clock.ticks()));
 }

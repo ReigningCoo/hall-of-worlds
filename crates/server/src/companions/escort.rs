@@ -65,6 +65,7 @@ pub(crate) fn join_escort(
         skills: None,
         spellbook: None,
         recipes: Default::default(),
+        stage: None,
     };
     client.companions.kept.push(Kept::new(save));
     bevy::log::info!("{} is escorting {:?}", client.in_log(), joining.id);

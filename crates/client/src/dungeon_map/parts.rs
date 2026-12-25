@@ -12,6 +12,13 @@ use super::sight_lines::SurfaceMaterial;
 #[derive(Component)]
 pub(super) struct DungeonScene;
 
+/// A piece drawn on its own for a moment (a spell's, a trap's cloud, a bolt
+/// of lightning), not under the scene's root but shown and hidden with it.
+/// Never given `DungeonScene` itself: what is drawn under the root asks for
+/// the only one there is, and stops while there are two.
+#[derive(Component)]
+pub(super) struct ScenePiece;
+
 /// What was last drawn, for click picking: the combined sight and the solid
 /// wall sides.
 #[derive(Resource, Default)]

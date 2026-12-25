@@ -26,8 +26,9 @@ use shared::spot::Spot;
 
 use super::InFlight;
 use super::back::{pull_in, turn_back};
-use super::fly::{Present, tell};
+use super::fly::Present;
 use super::hold::entangle;
+use super::seen::tell_watching;
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::entities::{
@@ -228,7 +229,7 @@ pub(super) fn land(
         on,
         left: kept,
     };
-    tell(clients, present, &ServerMessage::Shot(news));
+    tell_watching(clients, present, shot, news);
 }
 
 /// A burning shot stopping at `at` sets alight a flaming trap there (traps

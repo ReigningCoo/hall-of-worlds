@@ -64,6 +64,12 @@ pub(super) struct Bench {
     pub(super) made: Option<Item>,
 }
 
+impl crate::connection::KeepsPanel for Bench {
+    fn document(&self) -> Option<Entity> {
+        self.document
+    }
+}
+
 impl Default for Bench {
     fn default() -> Self {
         Self {

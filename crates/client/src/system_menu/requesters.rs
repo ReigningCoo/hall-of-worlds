@@ -17,7 +17,7 @@ static REQUESTERS: Template = html!(
     "system_menu.requesters",
     r#"
 <form id="quit">
-  <dialog id="requester" title="Quit" depth="1" hidden>
+  <dialog id="requester" title="Quit" depth="11" hidden>
     <p>Are you sure?</p>
     <footer>
       <button id="quit" class="main">Yes, quit</button>
@@ -26,7 +26,7 @@ static REQUESTERS: Template = html!(
   </dialog>
 </form>
 <form id="ironman">
-  <dialog id="requester" title="Ironman" depth="2" hidden>
+  <dialog id="requester" title="Ironman" depth="12" hidden>
     <p id="question" width="420"/>
     <footer>
       <button id="ironman" class="main">Yes, Ironman</button>
@@ -35,7 +35,7 @@ static REQUESTERS: Template = html!(
   </dialog>
 </form>
 <form id="settings.keep_graphics">
-  <dialog id="requester" title="Graphics" depth="2" hidden>
+  <dialog id="requester" title="Graphics" depth="12" hidden>
     <p>Keep these settings?</p>
     <p id="countdown"/>
     <footer>
@@ -45,7 +45,7 @@ static REQUESTERS: Template = html!(
   </dialog>
 </form>
 <form id="refused">
-  <dialog id="requester" title="Can't connect" depth="1" hidden>
+  <dialog id="requester" title="Can't connect" depth="11" hidden>
     <p id="words" class="warning" width="460"/>
     <footer>
       <button id="back" class="main">OK</button>
@@ -53,7 +53,7 @@ static REQUESTERS: Template = html!(
   </dialog>
 </form>
 <form id="slow_drawing">
-  <dialog id="requester" title="Slow drawing" depth="1" hidden>
+  <dialog id="requester" title="Slow drawing" depth="11" hidden>
     <p id="words" width="460"/>
     <footer>
       <button id="back" class="main">Play Anyway</button>
@@ -62,7 +62,7 @@ static REQUESTERS: Template = html!(
   </dialog>
 </form>
 <form id="going_online">
-  <dialog id="requester" title="Go online" depth="1" hidden>
+  <dialog id="requester" title="Go online" depth="11" hidden>
     <p width="420">
       This will let other players connect to this game. Are you sure?
     </p>
@@ -73,7 +73,7 @@ static REQUESTERS: Template = html!(
   </dialog>
 </form>
 <form id="going_offline">
-  <dialog id="requester" title="Go offline" depth="1" hidden>
+  <dialog id="requester" title="Go offline" depth="11" hidden>
     <p width="420">
       Anyone else playing will be told the server is going offline, and disconnected.
       Are you sure?
@@ -85,7 +85,7 @@ static REQUESTERS: Template = html!(
   </dialog>
 </form>
 <form id="locking_down">
-  <dialog id="requester" title="Lock down" depth="1" hidden>
+  <dialog id="requester" title="Lock down" depth="11" hidden>
     <p width="420">
       Only staff who may change Server Options will be able to play here. Everyone
       else playing will be sent away. Are you sure?
@@ -97,7 +97,7 @@ static REQUESTERS: Template = html!(
   </dialog>
 </form>
 <form id="reopening">
-  <dialog id="requester" title="Open to everyone" depth="1" hidden>
+  <dialog id="requester" title="Open to everyone" depth="11" hidden>
     <p width="420">
       This will let everyone play on this server again. Are you sure?
     </p>
@@ -108,7 +108,7 @@ static REQUESTERS: Template = html!(
   </dialog>
 </form>
 <form id="online_failed">
-  <dialog id="requester" title="Can't go online" depth="1" hidden>
+  <dialog id="requester" title="Can't go online" depth="11" hidden>
     <p id="words" width="420"/>
     <footer>
       <button id="back" class="main">OK</button>

@@ -3,6 +3,7 @@
 
 use bevy::prelude::*;
 use shared::bonus::Effect;
+use shared::companion::GroupSlots;
 use shared::group::GroupId;
 use shared::id::Id;
 use shared::mob::EntityLook;
@@ -35,6 +36,8 @@ pub(super) struct Seat {
     pub(super) online: bool,
     /// Whether they have finished the main story, as last seen online.
     pub(super) won: bool,
+    /// Their hirelings with them, as last counted online: each takes a place.
+    pub(super) hirelings: u8,
     /// Their effects as the others were last told (`None`: not yet).
     pub(super) effects_told: Option<Vec<Effect>>,
     /// The others are to be told their Health and Mana (and they the
@@ -97,10 +100,21 @@ impl Groups {
     }
 }
 
+/// A number of places, far below what a `u8` holds.
+fn count(places: usize) -> u8 {
+    u8::try_from(places).unwrap_or(u8::MAX)
+}
+
 impl Group {
-    /// Members and pending invites together, as the limit counts them.
-    pub(super) fn taken(&self) -> usize {
-        self.seats.len() + self.invites.len()
+    /// The places taken, as the limit counts them: members, pending invites
+    /// and every member's hirelings.
+    pub(super) fn slots(&self) -> GroupSlots {
+        let hirelings = self.seats.iter().map(|seat| seat.hirelings);
+        GroupSlots {
+            players: count(self.seats.len()),
+            invites: count(self.invites.len()),
+            hirelings: hirelings.fold(0, u8::saturating_add),
+        }
     }
 
     pub(super) fn seat(&self, id: Id) -> Option<&Seat> {

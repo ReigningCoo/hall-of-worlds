@@ -4,6 +4,7 @@
 
 use bevy::prelude::*;
 
+use super::chosen::Chosen;
 use super::requester::Answer;
 use crate::common::CharacterSelect;
 use crate::dom::{Dom, Template, document};
@@ -19,7 +20,7 @@ pub(super) static CHARACTER_SELECT: Template = html!(
     "character_select",
     r#"
 <form id="character_select">
-  <dialog id="layer" modal depth="0" width="90%" height="90%" hidden>
+  <dialog id="layer" modal depth="10" width="90%" height="90%" hidden>
     <span class="apart" nowrap valign="stretch" fills>
       <div class="rows" fills>
         <h1>Characters</h1>
@@ -48,7 +49,7 @@ pub(super) static CHARACTER_SELECT: Template = html!(
       </div>
     </span>
   </dialog>
-  <dialog id="asking" title="Delete character" depth="1" hidden>
+  <dialog id="asking" title="Delete character" depth="11" hidden>
     <p id="question" class="medium" width="360"/>
     <footer>
       <button id="really_delete" class="danger">Delete</button>
@@ -109,10 +110,17 @@ pub(super) fn bind_screen(mut commands: Commands, new: Query<(Entity, &UiId), Ad
     }
 }
 
-/// Shows the screen while choosing.
-pub(super) fn show_screen(select: Res<CharacterSelect>, mut dom: Dom) {
-    if select.is_changed() {
-        dom.set_flag("character_select/layer", "hidden", !select.open);
+/// Shows the screen while choosing. As it closes (the connection lost, say),
+/// so does the question about deleting someone: its answers are only read
+/// while the screen is open.
+pub(super) fn show_screen(select: Res<CharacterSelect>, mut chosen: ResMut<Chosen>, mut dom: Dom) {
+    if !select.is_changed() {
+        return;
+    }
+    dom.set_flag("character_select/layer", "hidden", !select.open);
+    if !select.open && chosen.deleting {
+        chosen.deleting = false;
+        dom.set_flag("character_select/asking", "hidden", true);
     }
 }
 

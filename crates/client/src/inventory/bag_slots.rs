@@ -169,7 +169,9 @@ pub(super) fn show_bag_slots(
     let inventory = &carried.0;
     let count = inventory.bag_slot_count().min(MOST_SLOTS);
     let hung = inventory.slots_for(true).min(HANG_PLACES);
-    if *shown_count != Some((count, hung)) || !new_slots.is_empty() {
+    // (No slots until the panel is built: then `new_slots`.)
+    let changed = *shown_count != Some((count, hung)) || !new_slots.is_empty();
+    if changed && !slots.is_empty() {
         *shown_count = Some((count, hung));
         dom.set_flag("clothes/hung", "hidden", hung == 0);
         dom.set_flag("clothes/bags", "hidden", count == 0);

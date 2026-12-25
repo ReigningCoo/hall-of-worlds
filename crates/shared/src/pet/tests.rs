@@ -52,6 +52,15 @@ fn a_pet_item_names_itself_by_its_animal_and_keeps_its_seed() {
 }
 
 #[test]
+fn a_pet_for_sale_weighs_what_its_animal_does() {
+    for def in Livestock::built_in().iter().filter(|def| sold(def)) {
+        let item = new_pet(def, Id::for_test(1), None).unwrap();
+        let creature = def.kind.expect("a creature").def();
+        assert_eq!(item.total_weight(), creature.weight, "{}", def.key);
+    }
+}
+
+#[test]
 fn every_animal_sold_has_a_worth_of_its_own_and_values_follow_it() {
     for def in Livestock::built_in().iter().filter(|def| sold(def)) {
         assert!(

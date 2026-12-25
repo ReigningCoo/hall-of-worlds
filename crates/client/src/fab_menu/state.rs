@@ -24,6 +24,9 @@ pub struct Using {
     pub mode: Mode,
     /// Held by a finger, rather than the mouse.
     pub finger: bool,
+    /// Where that finger was last, in interface pixels: once lifted it is
+    /// nowhere, unless it was a tap.
+    pub finger_at: Vec2,
     /// Where it was opened, in interface pixels.
     pub point: Vec2,
     /// Where its centre is, pushed in from the edges (`draw` keeps it).
@@ -46,6 +49,7 @@ impl Using {
             point,
             centre: point,
             finger,
+            finger_at: point,
             ..default()
         }
     }

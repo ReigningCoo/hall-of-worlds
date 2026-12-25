@@ -94,7 +94,8 @@ fn see(client: &mut Client, visit: &mut Visit, place: TrapPlace, traps: &[SetTra
 }
 
 /// Every trap they know on `place`, by id, as told: remembered ones (gone or
-/// not, as last known) and those known anyway.
+/// not, as last known) and their own. One not hidden is only told once they
+/// have seen it (`see`).
 fn known_on(
     client: &Client,
     visit: &Visit,
@@ -125,23 +126,21 @@ fn known_on(
             );
         }
     }
-    for trap in traps.iter().filter(|trap| client.knows_trap(place, trap)) {
+    let me = Setter::Character(client.entity_id());
+    for trap in traps.iter().filter(|trap| trap.setter == me) {
         if known.contains_key(&trap.id) {
             continue;
         }
         if let Some(at) = at_in_visit(visit, place, trap.at) {
-            let (id, piece, seen) = (trap.id, Some(trap.piece), !trap.hidden);
-            let own = trap.setter == Setter::Character(client.entity_id());
-            let safety = own.then(|| safety_in(visit, place, trap)).flatten();
             known.insert(
-                id,
+                trap.id,
                 KnownTrap {
-                    id,
+                    id: trap.id,
                     at,
-                    piece,
-                    seen,
-                    safety,
-                    own,
+                    piece: Some(trap.piece),
+                    seen: !trap.hidden,
+                    safety: safety_in(visit, place, trap),
+                    own: true,
                 },
             );
         }

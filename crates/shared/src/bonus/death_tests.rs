@@ -24,6 +24,7 @@ fn bad_effects_end_and_good_ones_go_on() {
         Source::Spell(POISONED),
         Source::Spell(FRIGHTENED),
         Source::DefendRecharge,
+        Source::Alcohol(Stage::Collapsed),
     ] {
         assert!(from(bad).ends_at_death(), "{bad:?}");
     }
@@ -31,6 +32,7 @@ fn bad_effects_end_and_good_ones_go_on() {
         Source::WellFed,
         Source::Dev,
         Source::Potion(herb::Stat::Health),
+        Source::Alcohol(Stage::VeryDrunk),
         Source::Spell(HASTED),
         Source::Spell(BLESSED),
     ] {

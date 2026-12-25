@@ -67,6 +67,7 @@ mod yeast;
 
 use bevy::prelude::*;
 use bevy::render::{ExtractSchedule, Render, RenderApp, RenderSystems};
+use bevy::time::common_conditions::on_real_timer;
 
 pub use blank::BlankLook;
 pub use blunt::BluntLook;
@@ -124,6 +125,7 @@ mod hand;
 mod held;
 mod look;
 mod look_of;
+mod new_herbs;
 mod parts;
 mod pictures;
 mod ranged;
@@ -192,8 +194,13 @@ impl Plugin for ItemArtPlugin {
             .add_systems(Startup, warm_up::plan_warm_up)
             .add_systems(
                 PostUpdate,
+                model::drop_unused_models.run_if(on_real_timer(model::LOOK_EVERY)),
+            )
+            .add_systems(
+                PostUpdate,
                 (
                     follow_interface_scale,
+                    new_herbs::follow_herbs,
                     warm_up::warm_up_next,
                     fill_pictures,
                     draw_pictures,

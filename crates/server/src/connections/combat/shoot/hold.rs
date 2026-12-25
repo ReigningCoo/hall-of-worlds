@@ -1,7 +1,7 @@
 //! Catching mobs (ranged weapons plan PR 7): bolas trip a mob round the legs
 //! and slow it (`ranged::bolas`), then fall at its feet; a net or a lasso
 //! stays on it, holding it still (`entities::entangle_mob`) for as long as
-//! struggling free takes (`ranged::hold_ms`), the level told it holds it
+//! struggling free takes (`ranged::hold_ms`), those watching told it holds it
 //! (`ShotNews::Holds`). A lasso holds a second at a time, only while its
 //! thrower is on the level within its line's reach. Once free (or the mob
 //! gone) it is pulled back on its line if it can be (`back.rs`), else it
@@ -9,7 +9,7 @@
 
 use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::id::Id;
-use shared::protocol::{ServerMessage, ShotNews};
+use shared::protocol::ShotNews;
 use shared::ranged::{
     Entangler, HeldLauncher, LASSO_STEP_MS, Tangle, bolas, hold, hold_ms, line_units, ms_ticks,
 };
@@ -18,7 +18,8 @@ use shared::world::WorldId;
 
 use super::InFlight;
 use super::back::{pull_in, thrower_at};
-use super::fly::{Present, present, tell};
+use super::fly::{Present, present};
+use super::seen::tell_watching;
 use super::stop::drop_left;
 use crate::ServerWorld;
 use crate::connections::Client;
@@ -90,7 +91,7 @@ pub(super) fn entangle(
         id: shot.id,
         on: mob,
     };
-    tell(clients, present, &ServerMessage::Shot(news));
+    tell_watching(clients, present, shot, news);
     true
 }
 
@@ -160,5 +161,5 @@ fn let_go(clients: &mut [Client], i: usize, world: &mut ServerWorld, hold: &mut 
         on: Some(hold.on),
         left: true,
     };
-    tell(clients, &present, &ServerMessage::Shot(news));
+    tell_watching(clients, &present, &shot, news);
 }

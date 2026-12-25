@@ -21,6 +21,11 @@ use crate::common::ATTRIBUTE_BODY_PART;
 /// `model`). Skinning leaves these bounds as built (no `DynamicSkinnedMeshBounds`).
 pub(super) type Bounds = [Vec3; 3];
 
+/// Only the graphics card keeps a model's meshes: nothing reads them once they are
+/// built, and a copy of a room full of people in main memory too is hundreds of
+/// megabytes.
+const USAGE: RenderAssetUsages = RenderAssetUsages::RENDER_WORLD;
+
 /// How far below the ground a model's bounds reach, in millimetres: well past the far
 /// end of the camera's view, looking down at its lowest tilt.
 const SUNK: f32 = 2.0e6;
@@ -102,12 +107,22 @@ pub(super) fn part_mesh(
         colours.resize(triangles.len() * 3, [1.0; 4]);
         mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
     }
-    mesh.with_inserted_attribute(ATTRIBUTE_BODY_PART, parts)
+    let mut mesh = mesh
+        .with_inserted_attribute(ATTRIBUTE_BODY_PART, parts)
         .with_inserted_attribute(
             Mesh::ATTRIBUTE_JOINT_INDEX,
             VertexAttributeValues::Uint16x4(joints),
         )
-        .with_inserted_attribute(Mesh::ATTRIBUTE_JOINT_WEIGHT, weights)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_JOINT_WEIGHT, weights);
+    // Triangles of a smooth piece meet in corners alike in everything: each kept once,
+    // it takes a fraction of the memory. A faceted piece shares next to none.
+    if !shaped.normals.is_empty()
+        && let Err(error) = mesh.merge_duplicate_vertices()
+    {
+        warn!("a model's corners were left unshared: {error}");
+    }
+    mesh.asset_usage = USAGE;
+    mesh
 }
 
 /// How finely corners are matched up, in millimetres: corners closer than this are
@@ -185,16 +200,13 @@ pub(super) fn hull_mesh(pieces: &[Covering], weigher: &Weigher, bounds: Bounds) 
         .map(|normal| normal.normalize_or(Vec3::Y).to_array())
         .collect();
     let (joints, weights): (Vec<[u16; 4]>, Vec<[f32; 4]>) = weights.into_iter().unzip();
-    Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::default(),
-    )
-    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
-    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
-    .with_inserted_attribute(
-        Mesh::ATTRIBUTE_JOINT_INDEX,
-        VertexAttributeValues::Uint16x4(joints),
-    )
-    .with_inserted_attribute(Mesh::ATTRIBUTE_JOINT_WEIGHT, weights)
-    .with_inserted_indices(Indices::U32(indices))
+    Mesh::new(PrimitiveTopology::TriangleList, USAGE)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+        .with_inserted_attribute(
+            Mesh::ATTRIBUTE_JOINT_INDEX,
+            VertexAttributeValues::Uint16x4(joints),
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_JOINT_WEIGHT, weights)
+        .with_inserted_indices(Indices::U32(indices))
 }

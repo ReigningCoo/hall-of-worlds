@@ -29,7 +29,7 @@ pub(crate) use tool_wear::wear_tool;
 
 /// Does what was asked of the bench, `part` being the part of a stack put on
 /// it, if it is one. Whether the client is still there, and what it cost
-/// (nothing).
+/// (putting something on, as putting it down does).
 pub(super) fn bench_act(
     client: &mut Client,
     world: &mut ServerWorld,
@@ -77,41 +77,41 @@ pub(super) fn bench_act(
     if chest && !pour && !crate::sites::traps::opened(client, world, (x, y), Mount::Chest) {
         return (true, 0);
     }
-    let refused = match ask {
+    let put_on = match ask {
         BenchAsk::Pour { from, into, .. } => {
             let cost = super::bar_pour::pour_at_bar(client, world, here, (from, into));
             return (client.send_inventory(), cost);
         }
-        BenchAsk::Put { item, .. } => !put(client, world, here, (item, part)),
-        BenchAsk::Dev(_) | BenchAsk::Own(_) | BenchAsk::Vat(_) => false,
+        BenchAsk::Put { item, .. } => put(client, world, here, (item, part)),
+        BenchAsk::Dev(_) | BenchAsk::Own(_) | BenchAsk::Vat(_) => Some(0),
         BenchAsk::Take { item, .. } => {
             // From the chest in their own room at the inn: Garrick's Room quest.
             if take(client, world, here, item) && own && chest {
                 crate::quests::tutorial::deed(client, Deed::TookFromChest);
             }
-            false
+            Some(0)
         }
     };
-    let stayed = !refused || client.link.send(&ServerMessage::Bench(BenchNews::Refused));
-    (stayed && client.send_inventory(), 0)
+    let stayed = put_on.is_some() || client.link.send(&ServerMessage::Bench(BenchNews::Refused));
+    (stayed && client.send_inventory(), put_on.unwrap_or(0))
 }
 
-/// Puts carried `item` (or this part of its stack) on the piece, giving back what it swaps with. Whether
-/// the piece took it; something that can't be let go of is not refused by
-/// the piece, only left where it is.
+/// Puts carried `item` (or this part of its stack) on the piece, giving back what it swaps with. What it
+/// cost, or `None` if the piece refused it; something that can't be let go of
+/// isn't refused, only left where it is, for nothing.
 fn put(
     client: &mut Client,
     world: &mut ServerWorld,
     here: HeldHere,
     (item, part): (Id, Option<StackPart>),
-) -> bool {
+) -> Option<u32> {
     // No such part: left where it is.
     let Some(item) = super::stack_parts::lift_now(client, item, part) else {
-        return true;
+        return Some(0);
     };
     // It would outlive its quest there.
     if (client.inventory.find(item)).is_some_and(shared::item::Item::holds_quest_item) {
-        return false;
+        return None;
     }
     // Of a stack (bottles), only one goes, one to a place; a log basket's
     // place takes a stack of kindling, up to as many as it holds.
@@ -126,25 +126,26 @@ fn put(
             .lift_count(item, per_place, &mut crate::ids::new_id)
         {
             Some(one) => one,
-            None => return true,
+            None => return Some(0),
         },
         false => item,
     };
     let Some(found) = client.inventory.find(item) else {
-        return true;
+        return Some(0);
     };
     let celsius = world.habitat_at(client.world_position()).celsius;
     let mut tools = settle_held(world, here.key, here.holder, celsius);
     if tools.clone().put(found.clone()).is_err() {
-        return false;
+        return None;
     }
     let tick = world.action_clock.ticks();
     let letting_go = |after: &mut shared::item::Inventory| drop(after.hand_over(item));
     if !client.may_take_off(item) || !client.change_allowed(letting_go, tick) {
-        return true;
+        return Some(0);
     }
+    let cost = client.inventory.put_down_cost(item);
     let Some(mut item) = client.inventory.hand_over(item) else {
-        return true;
+        return Some(0);
     };
     lay_down_held(&mut item);
     let Ok(old) = tools.put(item) else {
@@ -156,7 +157,7 @@ fn put(
     keep_held(world, here.key, tools);
     client.unsaved = true;
     client.update_speed(tick);
-    true
+    Some(cost)
 }
 
 /// Takes `item` off the piece into what is carried (or onto the ground).

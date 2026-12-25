@@ -31,6 +31,8 @@ Each trap has its own way of going off, built in. Most go off when something hea
 
 A light creature doesn't set off a heavy trap: a rat runs over a pit. Levitating carries you over anything you would step in, though not under a cord.
 
+Being knocked onto a trap, or teleporting onto one, sets it off as walking onto it does.
+
 Spike traps, caltrops, jaw traps and needles can be poisoned. Their bleeding is less likely the better you dodge (Athletics › Dodging, Survival › Observation and Agility), and the tougher you are.
 
 ### Triggers
@@ -88,7 +90,7 @@ Those who live in a place know their own traps. They walk over snares and alarms
 
 Disarm Trap makes a trap beside you safe for good. It takes a few seconds, longer for heavy traps. It leaves its parts lying on the ground: the trap or trigger itself if it can be carried, or an arrow trap's arrows. How likely you are to manage it comes from Stealth › Traps › Disarming, your Agility and Intellect, against how well the trap is made; poisoned traps are harder, and a puzzle trap much harder for each of its parts. A bad failure sets it off.
 
-To work a safety you have found, click or tap it while standing beside it.
+To work a safety you have found, click or tap it while standing beside it. One you haven't found can't be worked.
 
 ## Set Trap
 

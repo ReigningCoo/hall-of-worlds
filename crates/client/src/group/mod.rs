@@ -35,6 +35,8 @@ impl Plugin for GroupPlugin {
         app.init_resource::<OwnGroup>()
             .init_resource::<state::GroupPanel>()
             .init_resource::<state::Asked>()
+            .init_resource::<state::MayHaveEnded>()
+            .add_observer(read::doubt_when_gone)
             .add_message::<OpenGroupPanel>()
             .add_systems(
                 Startup,

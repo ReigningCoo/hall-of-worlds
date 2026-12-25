@@ -3,6 +3,7 @@
 //! otherwise. Never kept with a site: `quests::escort` makes it, moves it to
 //! whatever level its quester is on and takes it away, by its id.
 
+use shared::dungeon::line_is_clear;
 use shared::id::Id;
 use shared::mob::{Memory, Spawn};
 use shared::quest::QuestId;
@@ -107,7 +108,8 @@ impl ServerWorld {
     }
 
     /// Takes an escortee off whatever level it is on (it leaves with its
-    /// quester, or goes home). Nothing is left of it there.
+    /// quester, or goes home), or a companion from those an area of the
+    /// wilderness let go of this tick. Nothing is left of it there.
     pub(crate) fn take_escortee(&mut self, id: Id) -> Option<Mob> {
         for population in self.populations.0.values_mut() {
             if let Some(index) = population.mobs.iter().position(|mob| mob.id == id) {
@@ -115,6 +117,37 @@ impl ServerWorld {
                 return Some(population.mobs.remove(index));
             }
         }
+        self.wilderness.areas.take_parted(id)
+    }
+
+    /// Puts a companion on level `place` on the nearest free cell round its
+    /// owner's `spot` that nothing stands between, never one of the cells
+    /// `people` (its owner too) stand on. Given back if there was no room.
+    pub(crate) fn put_beside(
+        &mut self,
+        place: (SiteId, u32),
+        mut mob: Mob,
+        spot: Spot,
+        people: &[(i64, i64)],
+    ) -> Option<Mob> {
+        let tick = self.action_clock.ticks();
+        let Some(population) = self.populations.0.get_mut(&place) else {
+            return Some(mob);
+        };
+        let level = &population.level;
+        let taken = |cell: (i64, i64)| {
+            people.contains(&cell) || population.mobs.iter().any(|mob| mob.position == cell)
+        };
+        let owner = spot.cell();
+        let apart = |cell: (i64, i64)| taken(cell) || !line_is_clear(level, owner, cell);
+        let free = nearest_free(level, owner, apart).or_else(|| nearest_free(level, owner, taken));
+        let Some(cell) = free else {
+            return Some(mob);
+        };
+        mob.put(cell);
+        mob.home = mob.position;
+        population.due.insert((tick, mob.id));
+        population.mobs.push(mob);
         None
     }
 

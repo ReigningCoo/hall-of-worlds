@@ -36,6 +36,9 @@ pub(crate) struct GroupState {
     vitals_sent: bool,
     /// The other members of its group, online or not (`mates.rs`).
     mates: Vec<shared::id::Id>,
+    /// The places they, their hirelings and pending invites take
+    /// (`mates.rs`).
+    others: shared::companion::GroupSlots,
     /// One of them hasn't won (`mates.rs`): gates are dark for all of them.
     held_back: bool,
     /// Where each mate was last told to be (`whereabouts.rs`).
@@ -73,6 +76,7 @@ fn run(
     size: u8,
     now: std::time::Instant,
 ) {
+    keep::count_hirelings(clients, groups);
     for i in 0..clients.len() {
         for ask in std::mem::take(&mut clients[i].group.asked) {
             if !playing(&clients[i]) {

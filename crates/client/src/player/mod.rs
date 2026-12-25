@@ -7,7 +7,7 @@
 
 use bevy::prelude::*;
 
-use crate::common::{CancelledEnergy, GameView, ServerStatus, SpentEnergy};
+use crate::common::{GameView, ServerStatus, SpentEnergy, TimeFree, WorkEnergy};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod approach;
@@ -17,6 +17,7 @@ mod doors;
 mod drawn_ground;
 mod fab;
 mod facing;
+mod keep_energy;
 mod keys;
 mod level_costs;
 mod level_moves;
@@ -72,6 +73,7 @@ pub struct PlayerPlugin;
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<PlayerEnergy>()
+            .init_resource::<TimeFree>()
             .init_resource::<facing::UntoldTurn>()
             .init_resource::<PlayerMoving>()
             .add_message::<TravelTo>()
@@ -86,13 +88,20 @@ impl Plugin for PlayerPlugin {
             .add_message::<Approached>()
             .add_message::<StopApproach>()
             .add_message::<SpentEnergy>()
-            .add_message::<CancelledEnergy>()
+            .add_message::<WorkEnergy>()
             .configure_sets(
                 Update,
                 (PlayerSystems::Input, PlayerSystems::Travel).chain(),
             )
             .add_plugins(fab::FabDoorPlugin)
             .add_systems(Startup, spawn_player)
+            // Always, or what is said while connecting would be missed.
+            .add_systems(
+                Update,
+                keep_energy::keep_energy
+                    .after(PlayerSystems::Input)
+                    .before(PlayerSystems::Travel),
+            )
             .add_systems(Update, (size_token, darkvision::follow_darkvision))
             // Turning: after moving, which turns them too.
             .add_systems(

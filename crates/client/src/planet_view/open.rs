@@ -11,10 +11,10 @@ use super::orbit::Orbit;
 use super::showing::{Choice, PlanetView, SceneAssets, Showing, build_globe};
 use crate::common::{CurrentWorld, ServerClock};
 use crate::dom::OwnPointer;
-use crate::widgets::layer_z;
+use crate::widgets::{MENU_DEPTH, layer_z};
 
-/// Above the menus and their layers.
-const VIEW_LAYER: i32 = 50;
+/// Above every layer of play, under the loading screen and the system menu.
+const VIEW_LAYER: i32 = MENU_DEPTH - 1;
 /// The picture's least and greatest size in pixels.
 const SMALLEST_PICTURE: u32 = 256;
 const LARGEST_PICTURE: u32 = 2048;

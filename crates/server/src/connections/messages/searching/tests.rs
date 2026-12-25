@@ -3,7 +3,7 @@ use shared::dungeon::{Cell, Level};
 use shared::energy::{SNEAK_TICKS_PER_CELL, level_move_energy};
 use shared::movement::{Gait, LevelWay};
 use shared::protocol::{ClientMessage, ServerMessage};
-use shared::spot::Spot;
+use shared::spot::{FINE, Spot};
 
 use super::super::training::Walked;
 use crate::connections::tests::TestClient;
@@ -63,7 +63,7 @@ fn searching_walks_at_sneaks_pace_on_a_level() {
         false,
     );
     let (_, walking) = test.client.level_move(&test.world, walked, true);
-    assert_eq!(walking, level_move_energy(240));
+    assert_eq!(walking, level_move_energy(240 * FINE));
     test.client.toggle_search();
     let (_, searching) = test.client.level_move(&test.world, walked, true);
     assert_eq!(searching, test.client.speed * SNEAK_TICKS_PER_CELL);

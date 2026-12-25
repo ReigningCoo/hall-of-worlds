@@ -1,5 +1,6 @@
 use shared::dark_gate::{GateState, RELIGHT_TICKS};
 use shared::protocol::{ClientMessage, DevGates, DevVitals};
+use shared::spot::Spot;
 
 use super::*;
 use crate::connections::tests::TestClient;
@@ -40,7 +41,8 @@ fn a_gate_is_relit_after_ten_seconds_beside_it() {
     let (mut test, gate) = beside((1, 1));
     let answers = test.send(&[ClientMessage::Relight]);
     assert_eq!(told(&answers), [RelightNews::Started { ticks: TICKS }]);
-    assert_eq!(test.client.winding_up(), None, "no mob hears it");
+    let begun = test.client.fight.begins(Spot::default());
+    assert_eq!(begun, None, "no mob hears it");
     test.land_for(RELIGHT_TICKS - 1);
     assert!(is_dark(&test, gate));
     test.land_for(1);

@@ -1,9 +1,10 @@
 //! A spell's missiles in flight (magic plan PR 6): launched by a missile
 //! step from each place it starts (`spell::launch`), then flown a stretch
 //! every tick (`Path::meets`), landing on the first creature they may hit
-//! that is in their way at that moment, or at the end of their way. Every
-//! player on the level is told of each as it is launched and as it lands
-//! (`MissileNews`), so their clients can follow it. The step is done once
+//! that is in their way at that moment, or at the end of their way. The
+//! caster and every player who can see some of its way are told of each as it
+//! is launched, and as it lands (`MissileNews`), so their clients can follow
+//! it. The step is done once
 //! the last has landed: what they landed on are the next step's targets.
 
 use shared::dungeon::Level;
@@ -15,6 +16,7 @@ use shared::spell::{Path, WhereStep, launch, launch_part};
 
 use super::super::Client;
 use super::creatures::Present;
+use super::seen::watchers;
 use super::step::{aimed_of, origins};
 use super::{Aimed, Cast};
 use crate::TICKS_PER_SECOND;
@@ -30,6 +32,8 @@ pub(crate) struct Flying {
     launched: u64,
     /// Units flown so far.
     along: u64,
+    /// The players told of it, by id, to be told as it lands.
+    told: Vec<Id>,
 }
 
 /// The ways the missiles of `step`'s where now due (`Cast::part`) will fly,
@@ -52,7 +56,7 @@ pub(super) fn missile_paths(
 }
 
 /// Launches these missiles for the spell of `caster` (whose next missile is
-/// numbered `missiles`), telling everyone on the level.
+/// numbered `missiles`), telling those who see it.
 pub(super) fn launch_missiles(
     clients: &mut [Client],
     (caster, missiles): (Id, &mut u32),
@@ -67,13 +71,21 @@ pub(super) fn launch_missiles(
             number: *missiles,
         };
         *missiles = missiles.wrapping_add(1);
-        tell(clients, present, MissileNews::Flying { id, path, look });
+        let watchers = watchers(clients, present, (path.from, path.to));
+        let news = ServerMessage::Missile(MissileNews::Flying { id, path, look });
+        for &player in &watchers {
+            clients[player].link.send(&news);
+        }
+        let told = (watchers.iter())
+            .map(|&player| clients[player].entity_id())
+            .collect();
         cast.flying.push(Flying {
             id,
             path,
             from,
             launched: tick,
             along: 0,
+            told,
         });
     }
     cast.landed.clear();
@@ -106,7 +118,12 @@ pub(super) fn fly(
             }
         };
         let id = missile.id;
-        tell(clients, present, MissileNews::Landed { id, at: hit.at });
+        let news = ServerMessage::Missile(MissileNews::Landed { id, at: hit.at });
+        for &player in present.players.iter().flatten() {
+            if missile.told.contains(&clients[player].entity_id()) {
+                clients[player].link.send(&news);
+            }
+        }
         cast.landed.push(aimed_of(&hit, present));
         false
     });
@@ -114,11 +131,6 @@ pub(super) fn fly(
     cast.flying
         .is_empty()
         .then(|| std::mem::take(&mut cast.landed))
-}
-
-/// Tells every player on the level.
-fn tell(clients: &mut [Client], present: &Present, news: MissileNews) {
-    tell_level(clients, present, &ServerMessage::Missile(news));
 }
 
 /// Tells every player on the level `message`.

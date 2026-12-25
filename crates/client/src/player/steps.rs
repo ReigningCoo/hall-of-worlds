@@ -1,7 +1,6 @@
 //! Taking the steps asked for, as energy allows.
 
 use bevy::prelude::*;
-use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::movement::{searching_step_time, step_on_world_map_by, world_step_time};
 use shared::protocol::DoorAsk;
 
@@ -15,9 +14,9 @@ use super::{
     enemy_cells,
 };
 use crate::common::{
-    CancelledEnergy, CurrentDungeon, CurrentWorld, DetectingTraps, DrawnGround, EscortGait,
-    GameClock, GameView, GodMode, MapPosition, NearRivers, PlayerGait, PlayerMoveCost, PlayerSize,
-    PlayerSpeed, Searching, Sneaking, SpentEnergy, SpotPosition, WildCellHeights,
+    CurrentDungeon, CurrentWorld, DetectingTraps, DrawnGround, EscortGait, GameClock, GameView,
+    GodMode, MapPosition, NearRivers, PlayerGait, PlayerMoveCost, PlayerSize, PlayerSpeed,
+    Searching, Sneaking, SpotPosition, WildCellHeights,
 };
 use shared::clearance::crowd_per_mille;
 use shared::spot::Spot;
@@ -31,8 +30,6 @@ use shared::spot::Spot;
 #[allow(clippy::too_many_arguments)]
 pub(super) fn take_steps(
     mut requests: MessageReader<TakeStep>,
-    mut spent: MessageReader<SpentEnergy>,
-    mut cancelled: MessageReader<CancelledEnergy>,
     view: Res<State<GameView>>,
     dungeon: Res<CurrentDungeon>,
     world: Option<Res<CurrentWorld>>,
@@ -58,20 +55,6 @@ pub(super) fn take_steps(
 ) {
     let (mut position, mut spot, mut travel) = player.into_inner();
     let tick = action_tick(&time);
-    // The time up to now went at the old speed.
-    let old_speed = energy.speed.max(1);
-    if old_speed != speed.0 {
-        energy.energy.settle(tick, old_speed);
-        energy.speed = speed.0;
-    }
-    for &SpentEnergy(cost) in spent.read() {
-        energy.energy.spend(tick, speed.0, cost);
-        energy.stopped_for += cost as f64 / (speed.0.max(1) as f64 * ACTION_TICKS_PER_SECOND);
-    }
-    for &CancelledEnergy(penalty) in cancelled.read() {
-        energy.energy.cancel(tick, speed.0, penalty);
-        energy.stopped_for = 0.0;
-    }
     for &TakeStep(step) in requests.read() {
         if energy.waiting.len() < MOST_STEPS_WAITING {
             energy.waiting.push_back(step);

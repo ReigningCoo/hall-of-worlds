@@ -54,6 +54,9 @@ pub struct ModelMeshes {
     /// The body's own skin alone, the same way, for the x-ray: its outline round the
     /// body, not round every piece worn.
     pub skin: Handle<Mesh>,
+    /// The lowest and highest corner of all of it at rest, worn things too, in
+    /// millimetres (its meshes can't be asked: only the graphics card keeps them).
+    pub span: [Vec3; 2],
     /// How tall it stands and how far it reaches from its middle, in millimetres.
     pub height: f32,
     pub reach: f32,

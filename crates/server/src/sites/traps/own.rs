@@ -37,7 +37,16 @@ fn remove_traps(
 ) {
     let saved = world.site_mut(place.site).levels.get_mut(&place.index);
     if let Some(traps) = saved.and_then(|level| level.traps.as_mut()) {
-        traps.retain(|trap| !gone(trap));
+        let taken: Vec<Id> = (traps.iter())
+            .filter(|trap| gone(trap))
+            .map(|trap| trap.id)
+            .collect();
+        traps.retain(|trap| !taken.contains(&trap.id));
+        // Nothing still leads on to them: a link kept would use up one of
+        // the few a sequence may have.
+        for trap in traps {
+            trap.links.next.retain(|next| !taken.contains(next));
+        }
     }
 }
 

@@ -32,3 +32,17 @@ fn choices_and_a_link_stay_chosen() {
     assert_eq!((panel.chosen, panel.after), (4, 2));
     assert_eq!(panel.here, Some((5, 4)));
 }
+
+#[test]
+fn used_from_the_bar_it_forgets_the_place_chosen_before() {
+    let mut panel = SetPanel {
+        open: true,
+        here: Some((5, 4)),
+        link: Some(Id::for_test(1)),
+        ..default()
+    };
+    panel.toggle();
+    assert!(!panel.open && panel.here.is_none() && panel.link.is_none());
+    panel.toggle();
+    assert!(panel.open && panel.here.is_none() && panel.link.is_none());
+}

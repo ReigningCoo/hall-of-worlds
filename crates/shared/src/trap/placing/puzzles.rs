@@ -21,7 +21,7 @@ pub use odds::{
     TRAPPED_PERCENT, has_puzzles, puzzle_percent,
 };
 use odds::{levitated_over, may_be_puzzle};
-use parts::Kept;
+use parts::{Kept, Walls};
 use walk::{FloorCell, SiteWalk};
 
 use super::TrapSite;
@@ -92,6 +92,7 @@ pub fn place_puzzles(
     }
     chosen.sort_by_key(|c| (c.steps, floors[c.slot].index, c.cell));
     let mut kept = kept_cells(floors, traps);
+    let mut walls = Walls::new();
     let (mut parts_placed, mut levitating) = (0, 0);
     let mut k = 0;
     while k < chosen.len() {
@@ -114,7 +115,7 @@ pub fn place_puzzles(
         } else {
             2
         };
-        let mut here = kept.clone();
+        let (mut here, mut walls_here) = (kept.clone(), walls.clone());
         let (mut parts, mut by_levitating) = (Vec::new(), 0);
         for n in 0..count {
             let r = roll(10 + n);
@@ -128,7 +129,7 @@ pub fn place_puzzles(
                 continue;
             }
             let spot = spots[((r / 10_000) % spots.len() as u64) as usize];
-            let (kind, at) = parts::part_at(floors, spot, roll(20 + n));
+            let (kind, at) = parts::part_at(floors, spot, roll(20 + n), &walls_here);
             let wanted = if roll(30 + n) % 2 == 0 {
                 PartState::Off
             } else {
@@ -144,6 +145,8 @@ pub fn place_puzzles(
                 clue_seed,
             });
             here.entry(spot.0).or_default().push(spot.1);
+            let wall = at.wall.map(|(x, y)| (i64::from(x), i64::from(y)));
+            walls_here.extend(wall.map(|wall| (spot.0, wall)));
             by_levitating += usize::from(levitate);
         }
         if parts.len() < LEAST_PARTS {
@@ -166,6 +169,7 @@ pub fn place_puzzles(
         parts_placed += parts_len;
         levitating += by_levitating;
         kept = here;
+        walls = walls_here;
         k += 1;
     }
 }

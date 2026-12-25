@@ -20,7 +20,7 @@ use crate::character::CharacterSheet;
 use crate::common::companions::OwnCompanions;
 use crate::common::{BenchHere, HerbTable};
 use crate::connection::ToServer;
-use crate::craft_panel::{Workers, press_count, show_buttons, space_shown, work_ask};
+use crate::craft_panel::{Workers, press_count, show_buttons, space_shown, stop_run, work_ask};
 use crate::dom::{Dom, SlotShown, UiEvent, UiValue};
 use crate::inventory::Carried;
 
@@ -53,7 +53,7 @@ pub(super) fn answer_panel(
         }
         match name {
             "start" if bench.is_running() => {
-                to_server.write(ToServer(ClientMessage::CancelAbility));
+                stop_run(&mut bench.running, &mut to_server);
             }
             "start" if let Some(who) = workers.of(FORM) => {
                 if bench.steps.is_empty() {

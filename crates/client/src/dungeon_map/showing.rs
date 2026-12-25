@@ -3,17 +3,21 @@
 use bevy::prelude::*;
 use shared::sheet::Feeling;
 
+use super::parts::ScenePiece;
 use super::{CELL_SIZE, DungeonScene, Shown, TOKEN_AMBIENT_BRIGHTNESS};
 use crate::common::MapPosition;
 use crate::common::{DetectMonsters, Other};
 use crate::view3d::{TokenView, ViewGrid};
 
+/// The scene's root and the pieces drawn on their own.
+type InScene = Or<(With<DungeonScene>, With<ScenePiece>)>;
+
+/// The tokens, which are neither.
+type IsToken = (With<TokenView>, Without<DungeonScene>, Without<ScenePiece>);
+
 /// Becoming the current view: shows the scene, sets the dim fill light for
 /// tokens, and tells `view3d` the grid's size, with the floor at 0.
-pub(super) fn show_scene(
-    mut commands: Commands,
-    mut scene: Query<&mut Visibility, With<DungeonScene>>,
-) {
+pub(super) fn show_scene(mut commands: Commands, mut scene: Query<&mut Visibility, InScene>) {
     for mut visibility in &mut scene {
         *visibility = Visibility::Inherited;
     }
@@ -29,8 +33,8 @@ pub(super) fn show_scene(
 }
 
 pub(super) fn hide_scene(
-    mut scene: Query<&mut Visibility, With<DungeonScene>>,
-    mut tokens: Query<&mut Visibility, (With<TokenView>, Without<DungeonScene>)>,
+    mut scene: Query<&mut Visibility, InScene>,
+    mut tokens: Query<&mut Visibility, IsToken>,
 ) {
     for mut visibility in &mut scene {
         *visibility = Visibility::Hidden;

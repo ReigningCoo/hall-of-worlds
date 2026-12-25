@@ -193,10 +193,9 @@ fn wading_is_slower_and_practises_swimming() {
     let (stayed, cost) = walk(&mut test, (&level, None, None), (from, to), false);
     assert!(stayed);
     // Between an untrained swimmer's 1.7 times as long and a record's 0.71.
-    let span = shared::spot::CELL_SPAN as u64;
-    let waded = (0..4).map(|_| u64::from(gait.swim(60))).sum::<u64>();
+    let piece = 60 * shared::spot::FINE as u32;
+    let waded = 4 * u64::from(gait.swim(piece));
     assert_eq!(cost, shared::energy::level_move_energy(waded));
-    assert_eq!(span, 240);
     assert!(
         cost > site_step_cost(from, to),
         "this one is no great swimmer"
@@ -214,7 +213,7 @@ fn jumps_are_quicker_with_practice_and_practise_jumping() {
     let (from, to) = ((0, 0), (2, 0));
     let (stayed, cost) = walk(&mut test, (&level, None, None), (from, to), true);
     assert!(stayed);
-    let jumped = u64::from(gait.jump(480));
+    let jumped = u64::from(gait.jump(480 * shared::spot::FINE as u32));
     assert_eq!(cost, shared::energy::level_move_energy(jumped));
     assert!(cost <= site_step_cost(from, to));
     assert!(test.client.sheet.skills.practice(jumping) > before);

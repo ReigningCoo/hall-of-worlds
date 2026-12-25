@@ -7,7 +7,7 @@
 use bevy::prelude::*;
 
 use crate::common::FabSystems;
-use crate::dom::DomInput;
+use crate::connection::{ForgetOn, OtherCharacter};
 
 mod asks;
 mod choosing;
@@ -28,17 +28,19 @@ pub struct TrapsPlugin;
 
 impl Plugin for TrapsPlugin {
     fn build(&self, app: &mut App) {
+        choosing::add(app);
         app.init_resource::<KnownTraps>()
             .init_resource::<TrapAim>()
             .init_resource::<choosing::Choosing>()
             .init_resource::<set_panel::SetPanel>()
             .init_resource::<pending::Pending>()
+            .forget_on::<OtherCharacter, choosing::Choosing>()
+            .forget_on::<OtherCharacter, set_panel::SetPanel>()
+            .forget_on::<OtherCharacter, pending::Pending>()
             .add_message::<UseTrapAbility>()
             .add_message::<TrapPicked>()
             .add_message::<SafetyClicked>()
             .add_systems(Startup, set_panel::spawn_panel)
-            // Before the system menu sees Esc.
-            .add_systems(PreUpdate, choosing::stop_choosing.before(DomInput::Front))
             .add_systems(
                 Update,
                 (

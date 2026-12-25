@@ -22,6 +22,7 @@ mod hearing;
 mod hooks;
 #[cfg(test)]
 mod hooks_tests;
+mod in_sight;
 mod items;
 mod library;
 mod loader;

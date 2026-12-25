@@ -5,13 +5,14 @@
 use shared::behaviour::Behaviours;
 use shared::dungeon::Level;
 use shared::id::Id;
-use shared::noise::{Hearer, Loudness, Noise, Source, chance, heard};
+use shared::noise::{Hearer, Noise, Source, chance, heard};
 use shared::spot::Spot as Units;
 
 use super::choice::Other;
 use super::curious::kin_call;
 use super::{Doing, Mob};
 use crate::ServerWorld;
+use crate::connections::{Client, Phase};
 use crate::storage::SiteId;
 
 /// A noise this tick, the player whose footsteps it is (`by`), and whether
@@ -55,19 +56,31 @@ pub(crate) fn make_noise(world: &mut ServerWorld, place: (SiteId, u32), source: 
     }
 }
 
-/// Every noise this tick: those kept since last tick (doors, spells), blows
-/// being wound up (players `fighting`, and mobs), each as loud as its weapon
-/// (`Act::loudness`), and `steps` taken.
+/// The blows and noisy work players have begun winding up since this was last
+/// asked, and the level each is on.
+pub(super) fn begun_by_players(clients: &mut [Client]) -> Vec<((SiteId, u32), Noise)> {
+    (clients.iter_mut())
+        .filter(|client| client.phase == Phase::Playing && !client.is_gone())
+        .filter_map(|client| {
+            let visit = client.visit.as_ref()?;
+            let (place, at) = (visit.population(), visit.spot());
+            Some((place, client.fight.begins(at)?))
+        })
+        .collect()
+}
+
+/// Every noise this tick: those kept since last tick (doors, spells), what
+/// players (`begun`) and mobs have begun winding up, once each
+/// (`Fight::begins`), and `steps` taken.
 pub(super) fn made_here(
     kept: Vec<Made>,
-    fighting: &[(Units, Loudness)],
-    mobs: &[Mob],
+    begun: impl Iterator<Item = Noise>,
+    mobs: &mut [Mob],
     steps: Vec<Made>,
 ) -> Vec<Made> {
-    let striking =
-        (mobs.iter()).filter_map(|mob| Some((mob.spot, mob.fight.pending?.act.loudness()?)));
-    let blows = (fighting.iter().copied().chain(striking)).map(|(at, loudness)| Made {
-        noise: Noise::blow(at, loudness),
+    let striking = (mobs.iter_mut()).filter_map(|mob| mob.fight.begins(mob.spot));
+    let blows = begun.chain(striking).map(|noise| Made {
+        noise,
         by: None,
         sneaker: None,
     });

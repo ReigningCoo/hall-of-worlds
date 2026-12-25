@@ -87,7 +87,7 @@ pub(crate) fn draw_shots(
     let mut keep = HashMap::with_capacity(drawn.0.len());
     let flying = (shots.iter()).map(|(id, shot)| (id, &shot.item, placed(shot, &ground, now)));
     let held = (shots.held()).filter_map(|(id, held)| {
-        let at = creatures.at(held.on)?;
+        let at = creatures.at(held.on, shots.own())?;
         Some((id, &held.item, placed_on(at, &ground)))
     });
     for (id, item, place) in flying.chain(held) {
