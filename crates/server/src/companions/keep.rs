@@ -186,6 +186,9 @@ fn side_of(client: &Client, owned: &BTreeMap<Id, Vec<Id>>) -> Vec<Id> {
     side
 }
 
+/// An owner's level and where on it they are.
+type Place = ((SiteId, u32), Spot);
+
 /// Puts a companion where its owner is: held while they are on no level
 /// (`here`), else on their level beside them (`Spot`), on no cell one of
 /// `people` stands on, taken from wherever it was, from being held, or made
@@ -193,7 +196,7 @@ fn side_of(client: &Client, owned: &BTreeMap<Id, Vec<Id>>) -> Vec<Id> {
 fn bring(
     world: &mut ServerWorld,
     kept: &mut Kept,
-    (here, people): (Option<((SiteId, u32), Spot)>, &[Standing]),
+    (here, people): (Option<Place>, &[Standing]),
     at: (i64, i64),
 ) {
     let id = kept.save.companion.id;

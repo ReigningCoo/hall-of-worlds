@@ -236,7 +236,7 @@ pub struct Client {
     waiting: VecDeque<Action>,
     /// The tick its queue was served up to while actions waited; `None` once empty (`messages/act.rs`).
     served_at: Option<u64>,
-    fight: crate::combat::Fight,
+    pub(crate) fight: crate::combat::Fight,
     /// What Press Oil or Press Juice (a fruit) presses while it goes on.
     pressing: Option<shared::potion::Pressing>,
     /// The crafts' processes and orders run, with runs left; what Ferment sets going (`ferment.rs`).

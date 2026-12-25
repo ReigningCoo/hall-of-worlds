@@ -143,7 +143,7 @@ fn the_clock_counts_on_from_what_the_server_said() {
 #[test]
 fn nothing_as_wide_as_the_window_is_in_front_of_the_map() {
     let mut app = crate::dom::test_app();
-    app.add_systems(Startup, super::bar::spawn_bar);
+    app.add_systems(bevy::prelude::Startup, super::bar::spawn_bar);
     app.update();
     app.update();
     crate::dom::test_find(&mut app, "effect_bar/icons");

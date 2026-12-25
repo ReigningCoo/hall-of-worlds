@@ -237,7 +237,7 @@ fn the_companions_section_asks_for_a_new_stance_or_the_panel() {
 #[test]
 fn nothing_as_wide_as_the_window_is_in_front_of_the_map() {
     let mut app = crate::dom::test_app();
-    app.add_systems(Startup, super::members::spawn_members);
+    app.add_systems(bevy::prelude::Startup, super::members::spawn_members);
     app.update();
     app.update();
     crate::dom::test_find(&mut app, "group_members/entries");
@@ -270,7 +270,7 @@ fn a_group_is_forgotten_at_the_first_welcome_after_losing_the_connection() {
         .add_message::<FromServer>()
         .add_observer(super::read::doubt_when_gone)
         .add_systems(Update, super::read::read_server);
-    let mut welcomed = |app: &mut App| {
+    let welcomed = |app: &mut App| {
         app.world_mut()
             .write_message(FromServer(welcome_for_test()));
         app.update();

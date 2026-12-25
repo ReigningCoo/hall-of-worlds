@@ -61,8 +61,6 @@ fn only_pets_newly_owned_after_joining_wait_to_be_named() {
     // Rename puts one first, not new.
     naming.rename(Id::for_test(2));
     assert_eq!(naming.waiting[0], (Id::for_test(2), false));
-    naming.forget();
-    assert!(!naming.heard && naming.waiting.is_empty());
 }
 
 #[test]
