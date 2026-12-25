@@ -95,7 +95,7 @@ pub(super) fn draw_rows(
         commands.entity(row).with_children(|row| {
             row.spawn(row_node()).with_children(|row| {
                 for tool in Tool::ALL {
-                    let locked = locked_why(tool, &sheet.0.skills);
+                    let locked = locked_why(tool, &sheet.0.skills, &shop.0);
                     let marks = (ToolNode(tool, locked.is_some()), id("kit", tool.index()));
                     if let Some(why) = locked {
                         let look = locked_look(tool, &why, &wording.0);

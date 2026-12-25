@@ -75,9 +75,13 @@ impl VesselForm {
                 glass: GlassTime::opened(self.glass.opened_for),
                 ..self
             },
+            // Of the same make: only what was in it goes.
             _ => Self {
-                material: self.material,
-                ..Self::new(self.vessel)
+                liquid: None,
+                ml: 0,
+                sealed: false,
+                glass: GlassTime::default(),
+                ..self
             },
         }
     }

@@ -63,12 +63,13 @@ pub(super) const WORDS: &str = "Drag a tool down to add it, or click it; drag st
     water or a potion go in for the Vat.";
 
 /// Under the tools at a Spinning Wheel.
-pub(super) const AT_WHEEL: &str = "At a Spinning Wheel: its tools are used first, a \
-    Spindle spins three times as fast and a grade finer, and work here is 10% better.";
+pub(super) const AT_WHEEL: &str = "At a Spinning Wheel: its tools are used first, its \
+    own wheel spins with no Spindle (three times as fast and a grade finer), and work here \
+    is 10% better.";
 
 /// Under the tools at a Loom.
-pub(super) const AT_LOOM: &str = "At a Loom: the Band Loom weaves wide cloth here, and \
-    velvet, brocade and damask; work here is 10% better.";
+pub(super) const AT_LOOM: &str = "At a Loom: it weaves with no Band Loom of your own, \
+    wide cloth, and velvet, brocade and damask; work here is 10% better.";
 
 /// Under the tools at a Tailor's Table.
 pub(super) const AT_TABLE: &str = "At a Tailor's Table: its tools are used first, and \

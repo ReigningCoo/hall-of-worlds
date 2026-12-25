@@ -568,3 +568,25 @@ fn make_item_rolls_as_usual_when_a_request_cant_be_met() {
     );
     assert_eq!(made, usual);
 }
+
+#[test]
+fn laces_and_tack_offer_leathers_that_can_all_be_made() {
+    for kind in [
+        ItemKind::Strap,
+        ItemKind::LeatherCord,
+        ItemKind::PetCollar,
+        ItemKind::PackBelt,
+        ItemKind::Saddle,
+    ] {
+        let listed = choices(kind, Quality::Common, &RollRequest::NONE).materials;
+        assert!(listed.len() > 1 && listed.is_sorted(), "{kind:?}");
+        for material in listed {
+            let request = RollRequest {
+                material: Some(material),
+                ..RollRequest::NONE
+            };
+            let item = made(kind, Quality::Common, &request);
+            assert!(item.is_some(), "{kind:?} of {material:?}");
+        }
+    }
+}

@@ -51,22 +51,20 @@ fn making<'a>(
 
 /// Makes a checked `making` at Common, with what it used.
 fn made(making: &Making) -> (Item, TailorUses) {
+    made_at(making, Quality::Common, Id::for_test(50))
+}
+
+/// Makes a checked `making` at this quality from work piece `id`, with what it
+/// used.
+fn made_at(making: &Making, quality: Quality, id: Id) -> (Item, TailorUses) {
     let product = making.check().unwrap();
     let skills = master();
-    let uses = uses(making, &product, Id::for_test(50), &skills).unwrap();
+    let uses = uses(making, &product, id, &skills).unwrap();
     let history = plan_making(making, &skills).history;
-    let (id, mut ids) = (Id::for_test(50), stand_ins());
+    let mut ids = stand_ins();
     let human = CreatureKind::Human;
     let item = make(
-        making,
-        &product,
-        &uses,
-        history,
-        Quality::Common,
-        human,
-        id,
-        None,
-        &mut ids,
+        making, &product, &uses, history, quality, human, id, None, &mut ids,
     )
     .unwrap();
     (item, uses)
@@ -461,4 +459,26 @@ fn gold_thread_takes_gold() {
     assert_eq!(used.gold, GOLD_THREAD_GRAMS);
     let (item, _) = made(&golden);
     assert_eq!(gold_grams(&item), GOLD_THREAD_GRAMS);
+}
+
+/// However fine it comes out, a garment is the one its cloth was weighed for:
+/// never of more cloth than was cut, or with gold nobody gave.
+#[test]
+fn a_finer_garment_is_cut_as_its_cloth_was_weighed() {
+    let row = steps(&[Tool::Shears, Tool::Needle]);
+    let thread = thread();
+    let linen = cloth(Material::Linen, 10_000, Textile::default());
+    let pieces = [&linen];
+    for kind in [ItemKind::Tunic, ItemKind::Shirt] {
+        let design = draft(kind);
+        let making = making(&design, &row, &pieces, Some(&thread));
+        for id in 50..80 {
+            let id = Id::for_test(id);
+            let (common, uses) = made_at(&making, Quality::Common, id);
+            let (fine, _) = made_at(&making, Quality::Legendary, id);
+            assert_eq!(fine.quality, Some(Quality::Legendary));
+            assert_eq!(fine.form, common.form, "{kind:?}");
+            assert_eq!((uses.gold, gold_grams(&fine)), (0, 0));
+        }
+    }
 }

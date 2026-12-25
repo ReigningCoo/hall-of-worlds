@@ -69,3 +69,26 @@ fn a_batch_starts_with_its_own_seed() {
     assert_eq!(batch_seed(9, 0), Seed::new(9));
     assert_ne!(batch_seed(9, 1), batch_seed(9, 0));
 }
+
+/// A weapon its limits made another kind is a piece of a set with that kind.
+#[test]
+fn a_set_piece_is_of_the_kind_made() {
+    let limits = Limits {
+        at_least_long: Some(8),
+        ..Limits::NONE
+    };
+    let order = ItemOrder {
+        set: true,
+        request: RollRequest {
+            limits: Some(limits),
+            ..RollRequest::NONE
+        },
+        ..ItemOrder::plain(ItemKind::Dagger, Quality::Rare)
+    };
+    for seed in 0..20 {
+        let item = made(&order, 1, seed);
+        if let Some(set) = item.set {
+            assert_eq!(set.kind(), Some(item.kind));
+        }
+    }
+}

@@ -13,7 +13,7 @@ use shared::craft::{MaterialUse, Taken, take_material};
 use shared::id::Id;
 use shared::item::{Item, Quality};
 use shared::protocol::Tailored;
-use shared::stock::new_item;
+use shared::stock::new_pieces;
 use shared::tailoring::{MakeChecked, ProcessChecked, make, offcuts, rolled};
 
 use crate::ServerWorld;
@@ -66,16 +66,17 @@ pub(super) fn land_process(
     };
     let made_at = Some(world.made_now());
     let processed = &checked.processed;
-    let made = new_item(processed.form.clone(), quality, new_id(), made_at);
+    // No piece heavier than its stock may be (`Stock::most_grams`).
+    let made = new_pieces(&processed.form, quality, made_at, &mut new_id);
     let told = Tailored::Made {
-        kind: made.kind,
-        count: 1,
+        kind: processed.form.stock.kind(),
+        count: made.len() as u32,
         grams: Some(processed.form.grams),
         quality,
     };
-    hands.give(world, made);
-    if let Some(tow) = &processed.tow {
-        hands.give(world, new_item(tow.clone(), quality, new_id(), made_at));
+    let tow = (processed.tow.iter()).flat_map(|tow| new_pieces(tow, quality, made_at, &mut new_id));
+    for piece in made.into_iter().chain(tow) {
+        hands.give(world, piece);
     }
     told
 }

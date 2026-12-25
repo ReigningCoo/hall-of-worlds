@@ -14,7 +14,7 @@ Jewellery's data (jewellery plan PR 1) and rules (PR 2), on `shared::craft`: the
 - `jewellery/work.rs`: `Heat`, `JewelWork`, `Lane`, `JewelJob`, `JewelRefused`. `check.rs`: `JewelWork::check`, `JewelWork::used`, `FINISHING_TOOLS`, `JOINING_TOOLS`. `lanes.rs`: what each row does with what is in it.
 - `jewellery/uses.rs`: `JewelUses`, `uses`, `usual`, `blank_grams`, `is_cord`.
 - `jewellery/plan.rs`: `plan_jewellery`, `history_before`, `row_histories`, `rolled`. `run.rs`: waste, `run_seconds`, `run_ticks`, `JEWEL_PRACTICE`. `make.rs`: `blank_piece`, `made_blanks`, `made_item`, `cut_stone`, `reset`.
-- `jewellery/order.rs`: `JewelleryOrder`. `shop.rs`: `Jewelshop`, `Inventory::jewel_tool`. `order_check.rs`: `JewelChecked`, `JewelOrderRefused`, `Inventory::check_jewellery`.
+- `jewellery/order.rs`: `JewelleryOrder`. `shop.rs`: `Jewelshop`, `Inventory::jewel_tool`. `order_check.rs`: `JewelChecked`, `JewelOrderRefused`, `Inventory::check_jewellery` (a finishing order is also made once at its planned quality, so a design too much for it, as five settings in Poor silver, is refused before anything is taken).
 
 ## Public API
 

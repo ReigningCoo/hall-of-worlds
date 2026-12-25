@@ -81,8 +81,8 @@ fn work_words(why: JewelRefused) -> String {
     words.to_owned()
 }
 
-/// "The design's band width can't be kept to with these tools."
+/// "The design's band width can't be kept to with these tools and metal."
 fn request_words(Refused(field): Refused) -> String {
     let name = crate::craft_panel::ui_name(field).replace('_', " ");
-    format!("The design's {name} can't be kept to with these tools.")
+    format!("The design's {name} can't be kept to with these tools and metal.")
 }

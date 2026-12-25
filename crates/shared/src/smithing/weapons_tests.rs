@@ -5,7 +5,7 @@
 
 use super::*;
 use crate::combat::Weapon;
-use crate::craft::Draft;
+use crate::craft::{Draft, finish_seed};
 use crate::crafting_bench::new_tool;
 use crate::creature::{CreatureKind, Size};
 use crate::id::{Id, stand_ins};
@@ -258,4 +258,26 @@ fn a_pattern_welded_ingots_strength_is_carried_into_the_weapon() {
         &[],
     );
     assert_eq!(Weapon::of(&plain).unwrap().pattern, None);
+}
+
+/// A dagger asked to be longer than any dagger, at no size, is refused before
+/// its metal is used, never made a sword.
+#[test]
+fn limits_never_make_a_design_another_kind() {
+    let limits = Limits {
+        at_least_long: Some(8),
+        ..Limits::NONE
+    };
+    let request = RollRequest {
+        limits: Some(limits),
+        ..RollRequest::NONE
+    };
+    let asked = Draft::new(ItemKind::Dagger, None, request);
+    let smithed = super::trap::smith_draft(&asked).unwrap();
+    assert_eq!(smithed.size, Some(Size::Medium));
+    for id in 0..20 {
+        let seed = finish_seed(Id::for_test(id));
+        let grams = product_grams(&smithed, Material::Steel, seed, CreatureKind::Human);
+        assert_eq!(grams, None);
+    }
 }

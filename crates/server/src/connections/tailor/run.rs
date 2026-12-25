@@ -2,7 +2,7 @@
 //! companions' home plan PR 12a): a player's, or a hireling's working for
 //! its owner. Checked at the workshop from where they stand (`shop.rs`),
 //! then done (`land.rs`); each step's sub-skill practised and its tool
-//! worn.
+//! worn (none where a Loom or Spinning Wheel itself served).
 
 use bevy::prelude::*;
 use shared::alchemy::CERTAIN;
@@ -64,6 +64,9 @@ pub(crate) fn tailor_run(
     for step in checked.steps() {
         hands.practise(step.tool.sub_skill(), TAILOR_PRACTICE, tick);
         let tool = step.tool;
+        if !here.shop().wears_tool(step) {
+            continue;
+        }
         wear_tool(hands, world, here.faced, |item| {
             Tool::of_item(item) == Some(tool)
         });

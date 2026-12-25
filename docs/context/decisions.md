@@ -78,3 +78,13 @@ A blank worked further without finishing it takes only tools it hasn't had, each
 - **A smith's weapon keeps the size asked for:** limits that size can't meet are refused before any metal is spent.
 - **A deadly poison isn't replaced by a milder dose of the same**, such as a second death cap's false recovery.
 - **An emptied cask keeps its toast.**
+
+## 2026-12-25: What things are made of (Claude's choices, for the owner to check)
+
+- **A garment is the usual make its cloth was weighed for**, however fine it comes out. Plated belts, gold thread and trailing tunics come only when the design asks for them: before, a fine roll could add them with nothing given for them.
+- **A design a poor piece can't hold is refused before anything is taken**, such as five settings on a Poor silver ring. It is judged at the least quality it could come out at, though luck might have made it better.
+- **A smith's weapon asked for within limits but at no size is Medium**, so limits never make it another kind.
+- **A coat's skirt matters more than its construction, and both more than its material,** where a style can't give all three.
+- **Mail under plate weighs as the plate's metal**, or as steel under what isn't metal.
+- **"Dragon Scale Coat", "Dragon Scale Half Armour", "Dragon Scale Full Armour":** a dragon scale set of scales says "Scale" once.
+- **Work with no tool of your own at a Loom or Spinning Wheel** wears nothing, and neither does a tool no better than the bench.

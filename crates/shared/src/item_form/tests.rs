@@ -202,6 +202,14 @@ fn a_ring_is_named_by_its_metal_and_what_is_in_it() {
         "Gold Ring with an Emerald"
     );
     assert_eq!(
+        ring_with(vec![stone(Material::Onyx)]).name(),
+        "Gold Ring with an Onyx"
+    );
+    assert_eq!(
+        ring_with(vec![stone(Material::Onyx), stone(Material::Onyx)]).name(),
+        "Gold Ring with Two Onyxes"
+    );
+    assert_eq!(
         ring_with(vec![stone(Material::Ruby), stone(Material::Ruby)]).name(),
         "Gold Ring with Two Rubies"
     );

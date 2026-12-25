@@ -25,6 +25,7 @@ impl WoodShown {
             Self::Tool(kind) => Look::Tool(kind),
             Self::Plank(cut, material, cells) => Look::Stock(StockLook {
                 dyed: None,
+                contrast: None,
                 stock: Stock::Plank,
                 material,
                 cells,

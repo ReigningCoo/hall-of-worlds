@@ -285,3 +285,15 @@ fn plate_takes_strap_parts_not_leather() {
         Err(OrderRefused::Hilt(HiltRefused::NotStraps))
     );
 }
+
+/// A blank finished by a design that leaves its construction open still needs
+/// what its own takes.
+#[test]
+fn a_sheet_needs_straps_whatever_the_design_leaves_open() {
+    let open = Draft::new(ItemKind::TorsoArmour, None, RollRequest::NONE);
+    let carried = carrying(vec![sheet(&cuirass(), 7)]);
+    assert_eq!(
+        checked(&carried, &finish(&open, Hilt::default())).map(|_| ()),
+        Err(OrderRefused::Hilt(HiltRefused::NeedsStraps))
+    );
+}

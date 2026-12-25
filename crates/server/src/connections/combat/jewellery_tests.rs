@@ -14,7 +14,7 @@ use shared::facing::Heading;
 use shared::furniture::{Furniture, Material, Piece, Wood};
 use shared::id::{Id, stand_ins};
 use shared::item::{Item, ItemKind, Quality, StackLimits};
-use shared::item_form::{Cut, ItemOrder, RollRequest, try_make_item};
+use shared::item_form::{Cut, ItemOrder, OrnamentKind, RollRequest, StrandKind, try_make_item};
 use shared::jewellery::{CASTING, FORMING, GEM_CUTTING, JewelleryOrder, Row, Tool};
 use shared::material::Material as Metal;
 use shared::protocol::{BenchAsk, ClientMessage, DevBench, Jewelled, Landed, ServerMessage};
@@ -180,16 +180,7 @@ fn a_cold_furnace_never_begins_a_cast() {
 #[test]
 fn a_ring_blank_is_cast_at_a_jewellers_bench_lit_with_kindling() {
     let mut test = at_a_jewellers_bench();
-    give(
-        &mut test,
-        new_kindling(Metal::Pine, 1, Id::for_test(5), None),
-    );
-    assert!((test.client.sheet.abilities).learn_from(&test.client.inventory));
-    test.send(&[ClientMessage::UseAbility {
-        ability: Ability::MakeCampfire,
-        target: None,
-    }]);
-    run(&mut test, feed_ticks() + 1, false);
+    light(&mut test);
     assert_eq!(
         test.client.inventory.count_of(ItemKind::Kindling),
         0,
@@ -243,4 +234,44 @@ fn a_gem_is_cut_at_a_lapidary_wheel_with_its_stored_emery() {
         left.unwrap().stock().unwrap().grams < 1000,
         "its emery used"
     );
+}
+
+/// Lights the bench's furnace with kindling.
+fn light(test: &mut TestClient) {
+    give(test, new_kindling(Metal::Pine, 1, Id::for_test(5), None));
+    assert!((test.client.sheet.abilities).learn_from(&test.client.inventory));
+    test.send(&[ClientMessage::UseAbility {
+        ability: Ability::MakeCampfire,
+        target: None,
+    }]);
+    run(test, feed_ticks() + 1, false);
+}
+
+/// A charm cast with its cord put in but not joined yet leaves the cord.
+#[test]
+fn a_cord_is_kept_until_its_necklace_is_finished() {
+    let mut test = at_a_jewellers_bench();
+    light(&mut test);
+    give(
+        &mut test,
+        Item::new(Id::for_test(51), ItemKind::LeatherCord),
+    );
+    let request = RollRequest {
+        strand: Some(StrandKind::Cord),
+        ornament: Some(OrnamentKind::Charm),
+        ..RollRequest::NONE
+    };
+    let order = JewelleryOrder {
+        steps: vec![(Tool::Crucible, Row::Bottom)],
+        draft: Some(Draft::new(ItemKind::Necklace, None, request)),
+        top: Some(Id::for_test(51)),
+        bottom: Some(Id::for_test(50)),
+        ..ring_blank()
+    };
+    test.send(&[ClientMessage::Jewellery(order)]);
+    run(&mut test, RING_TICKS, false);
+    let made = landed(&mut test);
+    assert!(made_one(&made, ItemKind::WorkPiece), "one run: {made:?}");
+    let cord = test.client.inventory.find(Id::for_test(51));
+    assert!(cord.is_some(), "the cord kept");
 }

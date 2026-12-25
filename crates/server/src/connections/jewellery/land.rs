@@ -5,7 +5,7 @@
 //! - a reset takes the piece and the gems to set, giving the piece reset and
 //!   its old gems; a failure changes nothing;
 //! - a making takes each cast row's ingot grams (the rest kept as a smaller
-//!   piece), each blank or cord worked whole, and a potion's bottle (given
+//!   piece), each blank worked whole, a cord only when finished, and a potion's bottle (given
 //!   back empty), giving each row's blank, or the ring or necklace finished
 //!   with the gems set (taken only then).
 //!
@@ -169,6 +169,8 @@ fn land_make(
             (Lane::Cast(_), Some(share)) => {
                 take_from(hands, piece, share);
             }
+            // A mount or charm cast alone leaves the cord as it was.
+            (Lane::Cord, _) if !*finishing => {}
             (Lane::Blank(_) | Lane::Cord, _) => {
                 drop(hands.inventory_mut().take_named(piece.id, &mut new_id));
             }

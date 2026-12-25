@@ -3,7 +3,8 @@
 //! the thread's (about 2% of the garment), the dye's, padding's layers,
 //! and the finished item (through a work piece and `craft::finish`, so its
 //! options are the draft's its tools decided), dressed in its cloth and
-//! bathed in a potion if the last step was one.
+//! bathed in a potion if the last step was one. A garment is always cut as
+//! the usual make its cloth was weighed for, however fine it comes out.
 
 use super::dress::dress;
 use super::dye_bath::{bath, ml_for};
@@ -16,7 +17,7 @@ use crate::craft::{
 use crate::creature::CreatureKind;
 use crate::id::{Id, stand_ins};
 use crate::item::{Item, MadeAt, Quality};
-use crate::item_form::{Field, ItemOrder, fields, try_make_item};
+use crate::item_form::{Field, ItemForm, ItemOrder, Refused, fields, try_make_item};
 use crate::rng::Seed;
 use crate::skill::Skills;
 use crate::stock::{StockForm, new_item};
@@ -201,8 +202,18 @@ pub fn make(
     };
     let piece = new_work_piece(form, quality, work_piece, made_at);
     let mut item = finish(&piece, &draft, quality, wearer, new_id(), made_at, new_id)?;
+    // A finer garment would roll from longer lists than its cloth was weighed
+    // for: another form, or gold thread nobody gave.
+    let not_so = FinishRefused::Request(Refused(Field::Material));
+    if matches!(item.form, Some(ItemForm::Clothing(_) | ItemForm::Under(_))) {
+        item.form = usual(making, product, finish_seed(work_piece))
+            .ok_or(not_so)?
+            .form;
+    }
     let dyed = bath(making.dyes).map(|(tint, _)| tint.colour);
-    dress(&mut item, cloth, dyed);
+    if !dress(&mut item, cloth, dyed) {
+        return Err(not_so);
+    }
     if making.tools().last() == Some(&Tool::Vat)
         && let Some(potion) = &making.potion
     {

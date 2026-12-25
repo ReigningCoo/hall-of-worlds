@@ -172,7 +172,7 @@ Six tools: Cards (Carding), Spindle (Spinning), Band Loom (Weaving), Vat (Dyeing
 
 **From fibre to cloth.** Fourteen fibres are each easy or hard at each stage. A stage a fibre makes hard halves the chance until that sub-skill reaches 8%. Combing gives finer thread than carding but leaves a quarter as tow, which only spins coarse.
 
-**Benches add what tools can't** (owner). A carried Band Loom weaves only narrow cloth, good for belts and neckwear. Wide cloth, velvet, brocade and damask need a Loom. A Spinning Wheel is three times as fast as a Spindle and finer.
+**Benches add what tools can't** (owner). A carried Band Loom weaves only narrow cloth, good for belts and neckwear. Wide cloth, velvet, brocade and damask need a Loom. A Spinning Wheel is three times as fast as a Spindle and finer. Either is enough by itself, as a Common Band Loom or Spindle that never wears; a better one of the player's own still helps (owner).
 
 **Colour.** Stripes, checks and tartan come from thread of two colours. Fibre, thread, cloth or the finished garment can be dyed in a heated Vat, a ml of dye for 2 g. An unfixed dye costs a quality step.
 
