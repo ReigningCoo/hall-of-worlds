@@ -20,7 +20,7 @@ static POPUPS: Template = html!(
         /certificate page, or its key's fingerprint from its log. Only a server
         with this certificate will be accepted. Without one, any certificate is.
       </p>
-      <input id="certificate" type="text"/>
+      <input id="certificate" type="text" maxlength="20000"/>
       <small id="status"/>
     </div>
     <footer>

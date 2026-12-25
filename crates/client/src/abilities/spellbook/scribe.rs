@@ -21,10 +21,12 @@ const SCRIBE_TIP: &str = "Write it on a scroll: Parchment, Ink and its Mana";
 pub(in crate::abilities) fn grey_scribe(
     tab: Res<SpellbookTab>,
     (sheet, carried, vitals, time): (Res<CharacterSheet>, Res<Carried>, Res<OwnVitals>, Res<Time>),
+    entities: Query<()>,
     mut dom: Dom,
     mut shown: Local<(u32, Vec<Option<ScribeRefused>>)>,
 ) {
-    if tab.drawn_in.is_none() {
+    // Nothing to grey once the page is closed.
+    if !tab.drawn_in.is_some_and(|page| entities.contains(page)) {
         return;
     }
     let now = time.elapsed_secs_f64();

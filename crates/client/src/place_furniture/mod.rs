@@ -12,7 +12,7 @@ use bevy::prelude::*;
 use shared::door::Side;
 use shared::id::Id;
 
-use crate::common::{FabSystems, GameView, PointerSystems};
+use crate::common::{FabSystems, GameView};
 use crate::dom::DomInput;
 
 mod choose;
@@ -59,7 +59,7 @@ impl Plugin for PlaceFurniturePlugin {
             .add_systems(
                 PreUpdate,
                 panel::close_on_escape
-                    .after(PointerSystems)
+                    .after(FabSystems::Use)
                     .before(DomInput::Front),
             )
             .add_systems(

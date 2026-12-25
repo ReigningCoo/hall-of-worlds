@@ -26,6 +26,18 @@ fn a_box_keeps_no_more_than_its_most() {
 }
 
 #[test]
+fn a_box_with_no_most_of_its_own_still_stops_somewhere() {
+    let line = TextBox::default();
+    let endless = "a".repeat(MOST_IN_LINES * 2);
+    assert_eq!(line.keeps(&endless).len(), MOST_IN_LINE);
+    let lines = TextBox {
+        multiline: true,
+        ..default()
+    };
+    assert_eq!(lines.keeps(&endless).len(), MOST_IN_LINES);
+}
+
+#[test]
 fn an_empty_box_keeps_a_lines_height() {
     // Bevy's own spacing, 1.2 of the font size, so a box stands as tall empty
     // as with writing in it.

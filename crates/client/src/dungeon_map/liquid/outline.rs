@@ -80,6 +80,17 @@ impl Outline {
         }
     }
 
+    /// Which way a piece of this shape's shore, from `a` to `b`, faces the
+    /// liquid: at right angles to it, on the side the order of the shore's
+    /// points (`rings`) puts the liquid, however far they were moved.
+    pub(super) fn inwards(self, (a, b): (Point, Point)) -> Point {
+        let (east, south) = (b.0 - a.0, b.1 - a.1);
+        match self {
+            Self::Round | Self::AlongSouth => (-south, east),
+            Self::AlongEast | Self::Notch | Self::Full => (south, -east),
+        }
+    }
+
     /// The pieces this shape is drawn from: along the shore, with the matching
     /// points the liquid and the floor stretch to from it.
     pub(super) fn rings(self) -> Rings {

@@ -15,7 +15,8 @@ use crate::craft_panel::{Input, Refusal, swap};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) enum Place {
     /// The design, before the first step's boxes: loaded by Use on the
-    /// Designs tab, never dropped on.
+    /// Designs tab. Something dropped on it goes in the first step's next
+    /// free box (`box_at`).
     Draft,
     /// The step's `n`th input box.
     Input(usize, usize),
@@ -42,6 +43,16 @@ pub(super) fn in_place(bench: &Bench, place: Place) -> Option<Input<Kind>> {
     }
 }
 
+/// The box something dropped on this space goes in, as step and place: the
+/// design's space looks like the first step's first box, and nothing carried
+/// goes in it, so what is let go there goes in the box after.
+fn box_at(bench: &Bench, place: Place) -> (usize, usize) {
+    match place {
+        Place::Draft => (0, bench.steps.first().map_or(0, |step| step.inputs.0.len())),
+        Place::Input(step, n) => (step, n),
+    }
+}
+
 /// What `id` would be in this space, or why it can't go: in a box, within
 /// the limits as if it replaced what is there.
 pub(super) fn fits(
@@ -50,9 +61,7 @@ pub(super) fn fits(
     place: Place,
     id: Id,
 ) -> Result<Input<Kind>, Refusal> {
-    let Place::Input(step, n) = place else {
-        return Err("Choose a design on the Designs tab, and press Use");
-    };
+    let (step, n) = box_at(bench, place);
     let kind = kind_of(carried, storage, id)?;
     let input = Input {
         id,
@@ -73,7 +82,8 @@ pub(super) fn fits(
 pub(super) fn drop_in(bench: &mut Bench, sources: Sources, place: Place, id: Id) -> bool {
     match fits(bench, sources, place, id) {
         Ok(input) => {
-            put(bench, place, Some(input));
+            let (step, n) = box_at(bench, place);
+            put(bench, Place::Input(step, n), Some(input));
             true
         }
         Err(_) => false,

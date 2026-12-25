@@ -47,7 +47,8 @@ struct Mask {
     // yet): WebGL 2 has no `textureNumLevels`.
     levels: vec2<f32>,
     // World units each layer of `ground_layers` repeats over, four to a
-    // vector (0: not loaded yet).
+    // vector (0: not loaded yet; less than 0: that far, but in rows that have
+    // to line up, so its repeats aren't shifted).
     ground_repeat: array<vec4<f32>, 4>,
     // A liquid's look (`liquid.wesl`'s `Look`), drawn instead of a picture;
     // all 0 for other surfaces.

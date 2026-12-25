@@ -4,7 +4,7 @@
 //! arrow keys, a window of rows at a time, as nodes outside a clip still take
 //! presses here.
 
-use super::{Stroke, TextSize};
+use super::{PANEL_EDGE, Stroke, TextSize};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod list;
@@ -17,21 +17,24 @@ use list::spawn_list;
 pub use parts::{Dropdown, DropdownChosen, spawn_dropdown, spawn_icon_dropdown};
 pub(super) use parts::{List, ListBacking, ListOption, ListRows, OpenList};
 use parts::{drawn_words, label_of};
-use rows::{list_corner, on_show, window_start};
+use rows::{drawn_now, list_corner, on_show, rows_that_fit, window_start};
 pub(super) use run::run_dropdowns;
 pub(super) use show::show_dropdowns;
 
 /// Above anything a dropdown can be on.
 const LIST_LAYER: i32 = 100;
-/// How many options show at once.
+/// How many options show at once, at most: fewer in a window too low for them.
 const ROWS: usize = 10;
 const ROW: f32 = 32.0;
 /// A picture beside an option in the list, across.
 const ROW_ICON: f32 = 20.0;
+/// The line saying which options are on show, down.
+const FOOTER: f32 = 20.0;
 const GAP: f32 = 4.0;
 const FONT: TextSize = TextSize::Medium;
 const SEARCH_HEIGHT: f32 = 32.0;
-/// How far a finger drags to move by a row.
+/// How far a finger or a trackpad moves to scroll by a row. (A notch of a
+/// mouse's wheel is a row.)
 const DRAG_PER_ROW: f32 = 32.0;
 const LEAST_WIDTH: f32 = 160.0;
 /// The arrow on the button: how far across, from the button's right, and its strokes.

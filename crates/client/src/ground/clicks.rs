@@ -5,7 +5,6 @@ use bevy::prelude::*;
 use shared::ground::in_reach;
 use shared::spot::Spot;
 
-use super::bag::size_of;
 use super::{Bags, Heading, STAR_LONG, in_cells, sparkle_scale, sparkle_up};
 use crate::common::{
     ClickMode, DrawnGround, HallBend, HoveredBag, HoveredLoad, PlayerSize, PointerPosition,
@@ -32,7 +31,7 @@ pub(super) fn find_hovered(
     let found = cursor.and_then(|cursor| {
         let mut best: Option<(f32, Spot)> = None;
         for (&at, bag) in &bags.0 {
-            let size = size_of(bag.load);
+            let size = bag.size;
             let (x, y) = in_cells(at, heights.origin);
             let ground = heights.height_at(x, y) * CELL_SIZE;
             let foot = bend.shift(Vec3::new(x * CELL_SIZE, ground, y * CELL_SIZE), CELL_SIZE);
@@ -43,7 +42,7 @@ pub(super) fn find_hovered(
                 .is_some_and(|sight| sight.is_seen(cell.0, cell.1));
             let tallest = if in_sight {
                 size.height
-                    .max(sparkle_up(bag.load) + STAR_LONG * sparkle_scale(bag.load))
+                    .max(sparkle_up(size) + STAR_LONG * sparkle_scale(size))
             } else {
                 size.height
             };

@@ -6,7 +6,7 @@
 //! `common::Sneaking`, others' `common::Sneaks`), idle motion on top of it (an ooze's or a slime's wobble, `wobble`), sitting when still on a seat (`Sitting`), then an
 //! action (`action`, from the owner's `common::Acting`) taking the arms and
 //! trunk while the legs keep walking, what the server says they are busy at
-//! (`Doing`), a swan's own poses (`swan`), a flyer's
+//! (`Doing`), swimming in deep water (`afloat`), a swan's own poses (`swan`), a flyer's
 //! height and wing beats (`flight`), a flinch when harmed, and lying in bed or
 //! getting up from it instead of all of them (`abed`). What nothing draws isn't
 //! written into its joints (`off_screen`).
@@ -21,6 +21,7 @@ use super::action::{
     Doing, Flinching, Shaking, Sitting, SpellCast, act, casting, doing, flinch_pose, on_seat,
     seated, shake_pose,
 };
+use super::afloat::{InWater, float, out_of_depth};
 use super::busking::Busking;
 use super::flight::{Beat, fly};
 use super::footfall::came_down;
@@ -70,7 +71,7 @@ type Owners<'w, 's> = Query<
     ),
 >;
 
-/// Each model's anchor, with its walker and sitting once given them.
+/// Each model's anchor, its walker and sitting once given them.
 type Anchors<'w, 's> = Query<
     'w,
     's,
@@ -94,7 +95,7 @@ type Sneakers<'w, 's> = (
     Query<'w, 's, (), With<Sneaks>>,
 );
 
-/// Leg lengths a second a frozen walker paces at when none is asked for.
+/// Leg lengths a second a frozen walker paces at unless asked.
 pub(super) const FROZEN_PACE: f32 = 1.5;
 
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's queries")]
@@ -244,6 +245,12 @@ pub(super) fn animate(
                     now,
                 };
                 swan(&mut pose, rig, &mut walker, on);
+            } else if !body.swims && !body.floating {
+                let deep = inside
+                    && flies.is_none()
+                    && at.is_some_and(|at| out_of_depth(&dungeon.level, at.x, at.y));
+                let water = InWater { deep, seconds, now };
+                free *= 1.0 - float(&mut pose, (rig, &body), &mut walker, water, free.max(0.0));
             }
             fly(&mut pose, rig, flies.map(|f| f.0), &mut walker.aloft, beat);
             flying = flies.is_some();

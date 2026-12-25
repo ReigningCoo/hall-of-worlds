@@ -16,8 +16,9 @@ struct Fog {
     // The player's place (world x, z); `z` 1 when the fog drifts, `w` 1 when
     // lit by radiance.
     viewer: vec4<f32>,
-    // `x` how many slices there are. 64 bytes in all: WebGL 2 needs a
-    // multiple of 16.
+    // `x` how many slices there are, `yz` where the drawing origin is on the
+    // level (wrapped, `WISP_SPAN` in fog/draw.rs), for the wisps. 64 bytes in
+    // all: WebGL 2 needs a multiple of 16.
     slices: vec4<f32>,
 }
 
@@ -64,6 +65,8 @@ const AMBIENT_LIGHT: f32 = 0.1;
 // cells a second.
 const WISP: f32 = 2.5;
 const DRIFT: vec2<f32> = vec2<f32>(0.12, 0.05);
+// Noise cells before the wisps repeat, so they join where the span wraps.
+const PERIOD: f32 = 160.0;
 
 @vertex
 fn vertex(in: Vertex) -> Output {
@@ -116,7 +119,8 @@ fn fog_crossed(at: vec2<f32>) -> f32 {
 }
 
 fn hash(p: vec2<f32>) -> f32 {
-    let q = fract(p * vec2<f32>(0.1031, 0.1030));
+    let wrapped = p - floor(p / PERIOD) * PERIOD;
+    let q = fract(wrapped * vec2<f32>(0.1031, 0.1030));
     let r = q + dot(q, q.yx + 33.33);
     return fract((r.x + r.y) * r.x);
 }
@@ -132,10 +136,11 @@ fn value_noise(p: vec2<f32>) -> f32 {
     return mix(mix(a, b, s.x), mix(c, d, s.x), s.y);
 }
 
-// Wisps between 0 and 1 at `at` on slice `slice`, drifting with the clock.
+// Wisps between 0 and 1 at `at` on slice `slice`, drifting with the clock and
+// staying where they are on the level when the drawing origin moves.
 fn wisps(at: vec2<f32>, slice: f32) -> f32 {
     let drift = DRIFT * (1.0 + slice * 0.6) * globals.time * fog.viewer.z;
-    let p = at / (CELL * WISP) + drift + vec2<f32>(slice * 7.3, slice * 3.1);
+    let p = (at + fog.slices.yz) / (CELL * WISP) + drift + vec2<f32>(slice * 7.3, slice * 3.1);
     return 0.65 * value_noise(p) + 0.35 * value_noise(p * 2.3 - drift * 1.7);
 }
 

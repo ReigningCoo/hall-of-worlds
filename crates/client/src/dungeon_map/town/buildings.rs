@@ -62,11 +62,10 @@ pub(super) fn in_the_way(scene: &Scene, top: f32) -> BTreeSet<u16> {
         let target = scene.centre(view.cell.0, view.cell.1);
         // Measured from the viewer's ground, on raised land.
         let camera = scene.camera - Vec3::Y * scene.ground(view.cell.0, view.cell.1);
-        if camera.y <= top {
-            continue;
-        }
-        // From where the line comes down through the roofs to the ground.
-        let from = target + (camera - target) * (top / camera.y);
+        // From where the line comes down through the roofs to the ground: from
+        // the camera itself, if it is lower than they are.
+        let share = if camera.y > top { top / camera.y } else { 1.0 };
+        let from = target + (camera - target) * share;
         let steps = ((from - target).length() / (CELL_SIZE / 4.0))
             .ceil()
             .max(1.0) as i32;

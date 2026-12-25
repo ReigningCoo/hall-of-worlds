@@ -10,6 +10,7 @@ mod belt;
 mod belt_ends;
 mod bodice;
 mod cap;
+mod cloak;
 mod colour;
 mod doublet;
 mod drape;
@@ -39,6 +40,8 @@ mod vest;
 mod wearer;
 mod worn_head;
 
+#[cfg(test)]
+mod cloak_tests;
 #[cfg(test)]
 mod head_tests;
 #[cfg(test)]

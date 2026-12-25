@@ -4,12 +4,11 @@
 //! loaded once sound is on. A bank that can't be read is left out with a
 //! warning.
 
-use std::collections::HashMap;
-
 use bevy::asset::LoadState;
 use bevy::prelude::*;
 
 use super::bank::{BankFile, merge};
+use super::files::Files;
 use super::loader::BankAsset;
 use crate::common::SoundSwitches;
 
@@ -24,11 +23,11 @@ const BANKS: &str = "sounds/banks";
 #[derive(Resource, Default, Debug, Clone, PartialEq)]
 pub struct SoundKeys(pub Vec<String>);
 
-/// The banks merged, and the files they name as loaded audio.
+/// The banks merged, and the files they name as loaded audio (`files.rs`).
 #[derive(Resource, Default)]
 pub(super) struct Sounds {
     pub bank: BankFile,
-    pub files: HashMap<String, Handle<AudioSource>>,
+    pub files: Files,
 }
 
 #[derive(Resource, Default)]
@@ -76,16 +75,7 @@ pub(super) fn load_banks(
     }
     // The files are loaded only once there is sound to play them.
     if matches!(*loading, Loading::Done) && switches.sound && sounds.files.is_empty() {
-        let paths: Vec<String> = sounds
-            .bank
-            .sounds
-            .values()
-            .flat_map(|e| e.files.clone())
-            .collect();
-        for path in paths {
-            let handle = asset_server.load(path.clone());
-            sounds.files.insert(path, handle);
-        }
+        sounds.load_files(&asset_server);
     }
 }
 

@@ -18,7 +18,6 @@ use super::super::fruit_picking::fruit_clicked;
 use super::super::gate_picking::gate_clicked;
 use super::super::ground_hit::Ground;
 use super::super::inn_way_click::inn_way_front;
-use super::super::picking::door_clicked;
 use super::super::tree_picking::tree_clicked;
 use crate::common::{CurrentDungeon, FabCategories, FabCategory as C, FabPart};
 use crate::traps::KnownTraps;
@@ -46,12 +45,13 @@ impl Found {
 }
 
 /// Everything the ray falls on that a menu can be about, topmost first as a
-/// click takes it; `cell` is the ground cell under the point, if there is one.
+/// click takes it; `door` is the building whose door (or its sign) is there,
+/// and `cell` the ground cell under the point, if there is one.
 pub(super) fn place_at(
     ray: Ray3d,
     (dungeon, shown, known): (&CurrentDungeon, &Shown, &KnownTraps),
     ground: Ground,
-    cell: Option<(i64, i64)>,
+    (door, cell): (Option<u16>, Option<(i64, i64)>),
 ) -> Found {
     let (level, seen, walls) = (&dungeon.level, &dungeon.remembered, &shown.solid_faces);
     let mut found = Found::default();
@@ -59,7 +59,7 @@ pub(super) fn place_at(
     if let Some((at, _)) = super::super::traps::picking::safety_clicked(ray, traps, walls, ground) {
         found.at(at, FabPart::None, &[C::Safety]);
     }
-    if let Some(id) = door_clicked(ray, &dungeon.buildings, walls, ground)
+    if let Some(id) = door
         && let Some(building) = dungeon.buildings.iter().find(|b| b.id == id)
     {
         found.at(building.door, FabPart::Building(id), &[C::Talks]);

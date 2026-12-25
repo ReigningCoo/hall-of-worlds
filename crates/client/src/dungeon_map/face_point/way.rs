@@ -3,14 +3,15 @@
 //! Pick on a plant, patch or fruit tree. Picked, each goes the way a click
 //! does: travelling to the stairs or gate uses them on arriving (`site`), a
 //! way into the inn is stepped through from the tile in front
-//! (`InnWayClicked`), and a journey to a plant ready to pick picks it
-//! (`herbs/pick.rs`), beside a trunk if it has one.
+//! (`InnWayClicked`), and Pick asks for the plant to be picked on getting there
+//! (`PickPlant`, `herbs/pick.rs`), beside a trunk if it has one.
 
 use bevy::prelude::*;
 use shared::fruit::Fruits;
 use shared::fungus::Fungi;
 use shared::vegetable::Vegetables;
 
+use super::super::herbs::PickPlant;
 use super::super::inn_way_click::InnWayClicked;
 use crate::common::{
     CurrentDungeon, FabCategory, FabChosen, FabIcon, FabItem, FabMenu, FabPart, FabState,
@@ -86,7 +87,7 @@ pub(super) fn offer_pick(
 pub(super) fn go_there(
     mut chosen: MessageReader<FabChosen>,
     mut travel: MessageWriter<TravelTo>,
-    mut inn_way: MessageWriter<InnWayClicked>,
+    (mut inn_way, mut pick): (MessageWriter<InnWayClicked>, MessageWriter<PickPlant>),
 ) {
     for chosen in chosen.read() {
         if chosen.key != GO && chosen.key != PICK {
@@ -104,6 +105,9 @@ pub(super) fn go_there(
             });
         }
         travel.write(TravelTo { x, y });
+        if chosen.key == PICK {
+            pick.write(PickPlant { x, y });
+        }
     }
 }
 

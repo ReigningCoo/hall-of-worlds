@@ -135,7 +135,18 @@ fn checked(asked: &ServerAddress, ports: &[u16], result: ProbeResult) -> Checked
 }
 
 fn other_version(version: &ServerVersion) -> String {
-    if version.protocol > PROTOCOL_VERSION {
+    let newer = version.protocol > PROTOCOL_VERSION;
+    // Builds between releases have the same version but can't play together.
+    if version.version == ServerVersion::this().version {
+        let (age, update) = match newer {
+            true => ("a newer", ": update the game to play there"),
+            false => ("an older", ""),
+        };
+        format!(
+            "This server runs {age} build of Hall of Worlds {} than this game{update}",
+            version.version
+        )
+    } else if newer {
         format!(
             "This server runs Hall of Worlds {}, newer than this game: update it to play there",
             version.version

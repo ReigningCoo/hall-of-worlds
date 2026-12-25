@@ -1,6 +1,7 @@
 //! The spots' one mesh under the scene, built again whenever they change, the
 //! ground changes, or a little time has gone (they fade by the server's
-//! action clock), with the plants' sight-cut material made see-through.
+//! action clock), with the plants' sight-cut material made see-through and
+//! lit as the ground is (`lit_as_ground`).
 
 use bevy::camera::visibility::NoFrustumCulling;
 use bevy::light::NotShadowCaster;
@@ -8,6 +9,7 @@ use bevy::prelude::*;
 
 use super::super::DungeonScene;
 use super::super::herbs::HerbMaterials;
+use super::super::lit_as_ground::LitAsGround;
 use super::super::sight_lines::SurfaceMaterial;
 use super::news::BloodSpots;
 use super::shape::spots_mesh;
@@ -28,16 +30,19 @@ pub(super) fn spawn(
     herbs: Res<HerbMaterials>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<SurfaceMaterial>>,
+    mut lit: ResMut<LitAsGround>,
 ) {
     let mut material = materials
         .get(&herbs.fill)
         .cloned()
         .expect("the plants' fill is made with the scene");
     material.base.alpha_mode = AlphaMode::Blend;
+    let material = materials.add(material);
+    lit.0.push(material.clone());
     commands.entity(*scene).with_child((
         BloodPart,
         Mesh3d(meshes.add(Mesh::from(Cuboid::from_length(0.0)))),
-        MeshMaterial3d(materials.add(material)),
+        MeshMaterial3d(material),
         NoFrustumCulling,
         NotShadowCaster,
         Visibility::Hidden,

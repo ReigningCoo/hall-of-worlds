@@ -13,7 +13,7 @@ use bevy::render::render_resource::{
 use super::GroundKind;
 use crate::dungeon_map::sight_lines::SurfaceMaterial;
 use crate::dungeon_map::textures::{Loaded, MipQueue, repeating};
-use crate::dungeon_map::{CELL_SIZE, SurfaceMaterials, mesh::Surface};
+use crate::dungeon_map::{SurfaceMaterials, mesh::Surface};
 
 /// The kinds' textures while they load, then the array made from them.
 #[derive(Resource, Default)]
@@ -67,7 +67,7 @@ pub(in crate::dungeon_map) fn make_ground_layers(
     let Some(made) = layers.made.clone() else {
         return;
     };
-    let repeats = GroundKind::ALL.map(|kind| kind.texture().cells * CELL_SIZE);
+    let repeats = GroundKind::ALL.map(GroundKind::repeat);
     let Some(levels) = images
         .get(&made)
         .map(|array| array.texture_descriptor.mip_level_count)

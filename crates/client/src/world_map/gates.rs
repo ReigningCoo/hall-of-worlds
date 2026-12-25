@@ -146,8 +146,9 @@ pub(super) fn despawn_gates(mut commands: Commands, mut spawned: ResMut<SpawnedG
 /// A gate's model, outline and water.
 type GateMeshSet = (Handle<Mesh>, Handle<Mesh>, Handle<Mesh>);
 
-/// The gates' meshes (model, outline, water), each made once.
-#[derive(Default)]
+/// The gates' meshes (model, outline, water), each made once and forgotten on
+/// moving to another world, whose gates lead elsewhere.
+#[derive(Resource, Default)]
 pub(super) struct GateMeshes {
     models: HashMap<u32, GateMeshSet>,
 }
@@ -158,7 +159,7 @@ pub(super) struct GateMeshes {
 pub(super) fn add_gate_models(
     mut commands: Commands,
     mut store: ResMut<PoiMeshes>,
-    mut made: Local<GateMeshes>,
+    mut made: ResMut<GateMeshes>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     views: Query<(Entity, &TokenView), Added<TokenView>>,

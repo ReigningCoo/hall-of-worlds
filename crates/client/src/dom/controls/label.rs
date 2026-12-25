@@ -60,9 +60,22 @@ pub(super) fn press_what_it_labels(
 /// How much of a disabled control's label's writing shows.
 const FAINT: f32 = 0.45;
 
+/// What of a label or its control being new or changed may change how the
+/// label's writing shows.
+type MayFade = Or<(
+    Changed<ButtonState>,
+    Changed<TextStyle>,
+    Changed<LabelFor>,
+    Added<Words>,
+    Added<Control>,
+    Added<ControlOf>,
+)>;
+
 /// Fades the writing of each label whose control is disabled, and brings it
-/// back once it isn't.
+/// back once it isn't. Only when a control's state or what is written has
+/// changed.
 pub(super) fn fade_labels(
+    changed: Query<(), MayFade>,
     labels: Query<(Entity, &Element, &TextStyle, Option<&LabelFor>, &Children)>,
     children: Query<&Children>,
     controls: Query<&Control>,
@@ -70,6 +83,9 @@ pub(super) fn fade_labels(
     states: Query<&ButtonState>,
     mut words: Query<&mut TextColor, With<Words>>,
 ) {
+    if changed.is_empty() {
+        return;
+    }
     for (label, element, style, wanted, held) in &labels {
         if element.tag != Tag::Label {
             continue;

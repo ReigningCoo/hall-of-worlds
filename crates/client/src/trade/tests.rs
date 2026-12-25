@@ -23,7 +23,7 @@ fn the_icon_has_ink_on_both_arrows() {
 
 use super::markup::{OWN_COLUMNS, STOCK_COLUMNS};
 use super::show::{difference_pieces, sums};
-use super::words::{coins_words, ended_words};
+use super::words::{coins_words, ended_words, went_through};
 use crate::common::Trading;
 use crate::common::{CoinPiece, Metal};
 use crate::inventory::Carried;
@@ -101,6 +101,9 @@ fn a_completed_trade_says_what_moved_and_closing_says_nothing() {
     assert_eq!(ended_words(paid).as_deref(), Some("Paid 3 copper."));
     assert_eq!(ended_words(TradeEnd::Closed), None);
     assert!(ended_words(TradeEnd::OutOfReach).is_some());
+    // Only what went through isn't written as a warning.
+    assert!(went_through(paid) && went_through(TradeEnd::Exchanged));
+    assert!(!went_through(TradeEnd::OutOfReach) && !went_through(TradeEnd::Denied));
 }
 
 #[test]

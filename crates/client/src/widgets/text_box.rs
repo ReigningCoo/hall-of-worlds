@@ -10,7 +10,7 @@ use bevy::text::LineBreak;
 
 use super::item_text::InlineHeight;
 use super::theme::SUNKEN_BACKGROUND;
-use super::{INK, Pressable, TextSize, sunken_border};
+use super::{ButtonState, INK, Pressable, TextSize, sunken_border};
 use crate::common::TakesItemText;
 
 mod allowed;
@@ -44,8 +44,10 @@ pub(super) use show::{place_soft_keyboard, show_text_boxes};
 const SIDE_PADDING: f32 = 8.0;
 const BORDER: f32 = 2.0;
 
-/// A box to type into. Change `text` to change what it says.
+/// A box to type into. Change `text` to change what it says. While its
+/// `ButtonState` is disabled, it can't have the keyboard.
 #[derive(Component, Clone, Debug, Default)]
+#[require(ButtonState)]
 pub struct TextBox {
     pub text: String,
     /// Written before the text, and not part of it.
@@ -68,10 +70,26 @@ pub struct TextBox {
     pub multiline: bool,
     /// Its writing can be selected and copied, but not changed by the player.
     pub read_only: bool,
-    /// The most it may hold, in places (characters; an item written in is one).
+    /// The most it may hold, in places (characters; an item written in is one):
+    /// `None` is as much as any box may (`most`).
     pub max_length: Option<usize>,
     /// Grey writing shown while it is empty (and it has no `suffix`).
     pub placeholder: String,
+}
+
+/// The most a box may hold with no `max_length` of its own, as each character
+/// is an entity: one line, and several (a debug string fits).
+const MOST_IN_LINE: usize = 1_000;
+const MOST_IN_LINES: usize = 20_000;
+
+impl TextBox {
+    /// The most this box may hold, in places.
+    pub(in crate::widgets) fn most(&self) -> usize {
+        self.max_length.unwrap_or(match self.multiline {
+            true => MOST_IN_LINES,
+            false => MOST_IN_LINE,
+        })
+    }
 }
 
 /// Where a box's caret is and what is selected, kept apart from `TextBox` so

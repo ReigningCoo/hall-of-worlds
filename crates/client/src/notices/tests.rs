@@ -10,8 +10,8 @@ fn a_found_poi_is_named_in_words() {
 #[test]
 fn a_harvest_names_the_herb() {
     let table = HerbTable::default();
-    assert_eq!(picked(3, "roseroot", &table), "Picked 3 Roseroot");
-    assert_eq!(picked(1, "modded", &table), "Picked 1 modded");
+    assert_eq!(picked(3, "roseroot", &table), "Picked 3 × Roseroot");
+    assert_eq!(picked(1, "modded", &table), "Picked modded");
 }
 
 #[test]
@@ -19,10 +19,10 @@ fn a_fungus_is_named_only_once_known() {
     let lang = Lang::new(shared::lang::Language::English);
     let mut sheet = Sheet::new(shared::creature::CreatureKind::Human);
     let said = |sheet: &Sheet, named| picked_fungus("morel", 2, named, (sheet, &lang));
-    assert_eq!(said(&sheet, false), "Picked 2 Unknown mushroom");
-    assert_eq!(said(&sheet, true), "Picked 2 Morel, and learned its name");
+    assert_eq!(said(&sheet, false), "Picked 2 × Unknown mushroom");
+    assert_eq!(said(&sheet, true), "Picked 2 × Morel, and learned its name");
     sheet.fungi.learn_name("morel");
-    assert_eq!(said(&sheet, false), "Picked 2 Morel");
+    assert_eq!(said(&sheet, false), "Picked 2 × Morel");
 }
 
 #[test]

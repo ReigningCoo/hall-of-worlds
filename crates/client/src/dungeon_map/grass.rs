@@ -55,12 +55,9 @@ impl Plugin for GrassPlugin {
             .add_systems(Startup, material::make_grass_material.after(spawn_scene))
             .add_systems(
                 Update,
-                (
-                    material::follow_light,
-                    chunks::update_chunks
-                        .after(MaskPlaced)
-                        .run_if(resource_exists::<material::GrassMaterial>),
-                )
+                chunks::update_chunks
+                    .after(MaskPlaced)
+                    .run_if(resource_exists::<material::GrassMaterial>)
                     .run_if(in_state(GameView::Dungeon)),
             );
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]

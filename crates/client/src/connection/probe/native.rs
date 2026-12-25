@@ -3,7 +3,6 @@
 //! key is kept for the server).
 
 use std::io::{Read, Write};
-use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
@@ -12,6 +11,7 @@ use rustls::pki_types::ServerName;
 use shared::protocol::{ServerAddress, VERSION_PATH};
 use tungstenite::Connector;
 
+use super::super::reach::reach;
 use super::super::socket::Refusal;
 use super::super::trust::{KeyFrom, connector};
 use super::{PortAnswer, read_answer};
@@ -57,11 +57,7 @@ fn ask_over_tls(
     address: &ServerAddress,
     config: Arc<rustls::ClientConfig>,
 ) -> Option<(u16, String)> {
-    let at = (address.host.as_str(), address.port)
-        .to_socket_addrs()
-        .ok()?
-        .next()?;
-    let stream = TcpStream::connect_timeout(&at, WAIT).ok()?;
+    let stream = reach(&address.host, address.port, WAIT).ok()?;
     stream.set_read_timeout(Some(WAIT)).ok()?;
     stream.set_write_timeout(Some(WAIT)).ok()?;
     let name = ServerName::try_from(address.host.clone()).ok()?;

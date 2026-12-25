@@ -77,9 +77,11 @@ impl Builder<'_, '_, '_> {
         size: TextSize,
         node: Node,
     ) -> Entity {
-        let text_box = text_box_of(tag, attrs);
+        let (text_box, state) = (text_box_of(tag, attrs), state_of(attrs));
         self.spawn_in(holder, |inside| {
-            spawn_text_box(inside, text_box, size, node).id()
+            spawn_text_box(inside, text_box, size, node)
+                .insert(state)
+                .id()
         })
     }
 
@@ -92,9 +94,9 @@ impl Builder<'_, '_, '_> {
             Some(Length::Pixels(pixels)) => pixels,
             _ => SLIDER,
         };
-        let share = share_of(attrs);
+        let (share, state) = (share_of(attrs), state_of(attrs));
         self.spawn_in(holder, |inside| {
-            spawn_slider(inside, share, track, width).id()
+            spawn_slider(inside, share, track, width).insert(state).id()
         })
     }
 

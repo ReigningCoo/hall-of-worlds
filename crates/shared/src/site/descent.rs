@@ -6,18 +6,15 @@ use crate::dungeon::Level;
 impl MadeLevels<'_> {
     /// The way `stairs` on level `index` (`level`) go down, as a grid step
     /// from their top end to their bottom end, agreeing with the matching
-    /// stairs on the level they lead to (as generated). Only for looks: both ends
-    /// of a staircase are drawn running the same way.
+    /// stairs on the level they lead to (as generated): those on the same cell,
+    /// or the first leading back where none are (a cave's ends are apart).
+    /// Only for looks: both ends of a staircase are drawn running the same way.
     pub fn stairs_descend(&self, index: u32, level: &Level, stairs: Stairs) -> (i64, i64) {
         let other = match stairs.to {
             Exit::Level(to) => {
                 let other = self.level(to);
-                let back = other
-                    .stairs
-                    .iter()
-                    .find(|s| s.to == Exit::Level(index))
-                    .map(|s| (s.x, s.y));
-                back.map(|cell| (&other.level, cell))
+                let cell = other_end(&other.stairs, index, (stairs.x, stairs.y));
+                cell.map(|cell| (&other.level, cell))
             }
             Exit::WorldMap => None,
         };
@@ -27,6 +24,17 @@ impl MadeLevels<'_> {
             StairsDirection::Up => descent_way(other, here),
         }
     }
+}
+
+/// Where on another level the staircase at `cell` of level `index` comes out,
+/// among that level's `stairs`.
+pub(super) fn other_end(stairs: &[Stairs], index: u32, cell: (i64, i64)) -> Option<(i64, i64)> {
+    let mut back = stairs
+        .iter()
+        .filter(|s| s.to == Exit::Level(index))
+        .map(|s| (s.x, s.y));
+    let first = back.clone().next();
+    back.find(|&at| at == cell).or(first)
 }
 
 /// The four sides of a cell, as grid steps (`y` south), in the order ties

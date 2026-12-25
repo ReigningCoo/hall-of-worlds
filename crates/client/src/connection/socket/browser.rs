@@ -5,6 +5,7 @@ use shared::protocol::ClientLink;
 use super::super::ping::LatestPong;
 use super::super::ping::PING_EVERY;
 use super::super::ping::Pinger;
+use super::super::silence::{SILENT_AFTER, Silence};
 
 /// Web: a browser WebSocket and the link whose bytes it carries. Incoming
 /// messages go straight to the link; outgoing ones wait in the link until
@@ -17,6 +18,7 @@ pub(in crate::connection) struct BrowserSocket {
     socket: web_sys::WebSocket,
     from_link: std::sync::mpsc::Receiver<Vec<u8>>,
     closed: std::rc::Rc<std::cell::Cell<bool>>,
+    silence: std::rc::Rc<std::cell::RefCell<Silence>>,
     pinger: Pinger,
     next_ping: std::cell::Cell<bevy::platform::time::Instant>,
     // Kept alive as long as the socket uses them; dropping them drops the
@@ -28,7 +30,7 @@ pub(in crate::connection) struct BrowserSocket {
 #[cfg(target_arch = "wasm32")]
 impl BrowserSocket {
     pub fn open(url: &str) -> Option<(ClientLink, LatestPong, Self)> {
-        use std::cell::Cell;
+        use std::cell::{Cell, RefCell};
         use std::rc::Rc;
 
         use wasm_bindgen::JsCast;
@@ -42,9 +44,12 @@ impl BrowserSocket {
         let (to_link, from_link) = wire.into_parts();
         let latest = LatestPong::default();
         let pinger = Pinger::new(latest.clone());
+        let silence = Rc::new(RefCell::new(Silence::new(SILENT_AFTER)));
         let on_message = {
             let pinger = pinger.clone();
+            let silence = silence.clone();
             Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |event: web_sys::MessageEvent| {
+                silence.borrow_mut().heard();
                 if let Ok(buffer) = event.data().dyn_into::<js_sys::ArrayBuffer>() {
                     let bytes = js_sys::Uint8Array::new(&buffer).to_vec();
                     if !pinger.took_pong(&bytes) {
@@ -68,6 +73,7 @@ impl BrowserSocket {
                 socket,
                 from_link,
                 closed,
+                silence,
                 pinger,
                 next_ping: Cell::new(bevy::platform::time::Instant::now()),
                 _on_message: on_message,
@@ -77,9 +83,10 @@ impl BrowserSocket {
     }
 
     /// Sends what the link has sent, and a ping when one is due, once the
-    /// socket is open. `false` once the socket has closed.
+    /// socket is open. `false` once the socket has closed, or the server has
+    /// been silent too long (while connecting too).
     pub fn pump(&self) -> bool {
-        if self.closed.get() {
+        if self.closed.get() || self.silence.borrow_mut().is_too_long() {
             return false;
         }
         if self.socket.ready_state() == web_sys::WebSocket::OPEN {

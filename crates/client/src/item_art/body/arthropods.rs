@@ -204,6 +204,15 @@ pub(in crate::item_art) fn back_height(layout: &Layout) -> Option<f32> {
     Some(sizes.base.y + bodies::back(layout, &sizes))
 }
 
+/// How high its belly is, if it drops onto it when it dies: a taur's lower body.
+pub(in crate::item_art) fn belly_height(layout: &Layout) -> Option<f32> {
+    if !is_arthropod(layout) || layout.upper.is_none() {
+        return None;
+    }
+    let sizes = Sizes::of(layout);
+    Some(sizes.base.y - sizes.deep)
+}
+
 /// Where its head begins (`z`) and its middle, for a hit's flash: a spider's and a
 /// scorpion's too, whose heads are the front of their front bodies.
 pub(in crate::item_art) fn head_at(layout: &Layout) -> Option<(f32, f32)> {

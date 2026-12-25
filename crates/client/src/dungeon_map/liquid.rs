@@ -7,6 +7,8 @@
 //! wide, running that way; with liquid on both it fills the quarter, except a
 //! round bite of floor at the corner if the cell diagonally across is floor.
 //!
+//! Outside, the shore is then smoothed (`bank`), so banks don't go in steps.
+//!
 //! Walls count as liquid here. Liquid runs up to the foot of a wall (over the
 //! floor of the wall's cell, like liquid in its own quarters), and the wall
 //! carries on down to the bed (`walls`).
@@ -19,6 +21,7 @@
 use super::CELL_SIZE;
 
 // Split into files (`cargo xtask lint` keeps files small).
+mod bank;
 mod bed;
 mod crust;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
@@ -32,9 +35,8 @@ mod quarter;
 mod shade;
 mod weathered;
 
-#[cfg(test)]
-use bed::is_narrow;
-use bed::{Bed, bed_at};
+pub use bank::Bank;
+use bed::{Bed, bed_at, is_narrow};
 pub(super) use crust::CrustPlugin;
 pub(super) use haze::{spawn_haze, update_haze};
 pub use look::{LiquidLook, look_of};

@@ -178,3 +178,25 @@ fn difficulties_are_a_list_of_names() {
         Some(Difficulties::ALL)
     );
 }
+
+/// Something no text is.
+#[cfg(unix)]
+fn not_text() -> OsString {
+    use std::os::unix::ffi::OsStringExt;
+    OsString::from_vec(vec![0xe9])
+}
+
+#[cfg(windows)]
+fn not_text() -> OsString {
+    use std::os::windows::ffi::OsStringExt;
+    OsString::from_wide(&[0xd800])
+}
+
+#[test]
+fn variables_that_are_not_text_are_left_out() {
+    let text = |words: &str| OsString::from(words);
+    let kept = text_only((text("A"), text("1")));
+    assert_eq!(kept, Some(("A".into(), "1".into())));
+    assert_eq!(text_only((text("FOO"), not_text())), None);
+    assert_eq!(text_only((not_text(), text("1"))), None);
+}

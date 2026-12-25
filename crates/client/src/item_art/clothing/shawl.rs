@@ -106,6 +106,7 @@ impl Wear<'_> {
                     self.tippet_ends(model, end, off);
                 }
             }
+            ShawlForm::Cloak => self.cloak(model),
         }
         match shawl.collar {
             ShawlCollar::None => {}

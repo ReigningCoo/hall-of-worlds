@@ -7,7 +7,7 @@
 //! server tells of one while a panel wants it is `CompanionSheets`.
 
 use bevy::prelude::*;
-use shared::companion::{Owned, Stance};
+use shared::companion::{Owned, Stance, Toggles};
 use shared::id::Id;
 
 mod sheet;
@@ -26,6 +26,14 @@ impl OwnCompanions {
     /// One of them by its id.
     pub fn get(&self, id: Id) -> Option<&Owned> {
         self.owned.iter().find(|one| one.companion.id == id)
+    }
+
+    /// Holds a hireling to these toggles, as asked of the server.
+    pub fn set_toggles(&mut self, id: Id, toggles: Toggles) {
+        let one = self.owned.iter_mut().find(|one| one.companion.id == id);
+        if let Some(one) = one {
+            one.companion.toggles = toggles;
+        }
     }
 
     /// Takes in one changed: replaced where it was, else added.

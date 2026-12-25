@@ -27,11 +27,8 @@ impl TextBox {
     /// API's setting it).
     pub(in crate::widgets) fn keeps(&self, typed: &str) -> String {
         let kept = allowed(typed, self.digits_only, self.multiline);
-        match self.max_length {
-            Some(most) => units::units(&kept, self.accepts_items)
-                .get(most)
-                .map_or(kept.clone(), |unit| kept[..unit.start].to_owned()),
-            None => kept,
-        }
+        units::units(&kept, self.accepts_items)
+            .get(self.most())
+            .map_or(kept.clone(), |unit| kept[..unit.start].to_owned())
     }
 }

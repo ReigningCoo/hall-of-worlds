@@ -57,8 +57,8 @@ pub(super) struct Walker {
     still_for: f32,
     /// How high it flies now, eased, in the model's millimetres (`flight`).
     pub aloft: f32,
-    /// How much a swan sits in the water rather than stands, and how far its wings are
-    /// raised: 0 to 1, eased (`swan`).
+    /// How much it is in deep water rather than on its feet (`afloat`, `swan`), and
+    /// how far a swan's wings are raised: 0 to 1, eased.
     pub afloat: f32,
     pub raised: f32,
 }

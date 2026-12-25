@@ -179,6 +179,8 @@ pub enum Look {
     Part(super::PartLook),
     /// A strap, leather cord or thong, by its leather (`lace.rs`).
     Lace(super::LaceLook),
+    /// A trap or trigger as it is carried, by which it is (`trap.rs`).
+    Trap(super::trap::TrapLook),
     /// A sheath, scabbard or frog (`sheath.rs`), and hung at a hip.
     Sheath(super::SheathLook),
     /// A smith's blank, by which it is, its metal and cells (`blank.rs`).

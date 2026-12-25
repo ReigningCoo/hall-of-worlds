@@ -63,7 +63,18 @@ pub(super) fn show_screen(
         dom.set("character_create/gender", "value", draft.gender.name());
         dom.set_text("character_create/ironman_question", IRONMAN_QUESTION);
     }
+    if !making.0 {
+        let_go(name.0, &mut focus);
+    }
     dom.set_flag("character_create/layer", "hidden", !making.0);
+}
+
+/// The screen has closed: its name box, if it still has the keyboard, would take
+/// the first keys pressed in play, unseen.
+fn let_go(name: Entity, focus: &mut TextFocus) {
+    if focus.0 == Some(name) {
+        focus.0 = None;
+    }
 }
 
 /// Why the server turned the name down, in red under it, the box edged in red;
@@ -175,3 +186,6 @@ pub(super) fn press_begin(
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

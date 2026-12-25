@@ -5,7 +5,6 @@
 //! row can't be run.
 
 use bevy::prelude::*;
-use shared::craft::CERTAIN;
 use shared::id::stand_ins;
 use shared::item::{Inventory, Item, ItemKind};
 use shared::woodwork::{
@@ -13,6 +12,7 @@ use shared::woodwork::{
 };
 
 use super::order::Unready;
+pub(super) use crate::craft_panel::chance_words;
 
 /// What one run makes, to show: an item and how many.
 pub(super) fn product_item(
@@ -65,16 +65,6 @@ pub(super) fn product_name((item, count): (&Item, u32)) -> String {
     match count {
         1 => format!("{quality}{}", item.name()),
         count => format!("{count} × {quality}{}", item.name()),
-    }
-}
-
-/// "Chance 87.5%".
-pub(super) fn chance_words(chance: u32) -> String {
-    let whole = chance / (CERTAIN / 100);
-    let tenths = chance % (CERTAIN / 100) / (CERTAIN / 1000);
-    match tenths {
-        0 => format!("Chance {whole}%"),
-        tenths => format!("Chance {whole}.{tenths}%"),
     }
 }
 

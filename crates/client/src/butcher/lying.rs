@@ -54,7 +54,7 @@ pub(super) fn lay_down(corpses: Standing, mut commands: Commands) {
                 true => Lying {
                     lift: 0.0,
                     shift: 0.0,
-                    thick: lying.shift * 2.0,
+                    thick: model.0.rig.flat_height(lying.shift * 2.0),
                     flat: true,
                     ..lying
                 },

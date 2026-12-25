@@ -21,8 +21,8 @@ pub enum Layer {
 pub struct Layers {
     pub solid: Vec<Builder>,
     pub memory: Vec<Builder>,
-    pub see_through: Builder,
-    /// Stairs in the way of a viewer, by surface.
+    /// What stands in the way of a viewer (stairs, town buildings, and walls
+    /// until `mesh::cutaway` makes them solid), by surface.
     pub stairs_through: Vec<Builder>,
     /// The solid wall faces, which block clicks.
     pub solid_faces: Vec<WallFace>,
@@ -39,7 +39,6 @@ impl Default for Layers {
         Self {
             solid: empty(),
             memory: empty(),
-            see_through: Builder::default(),
             stairs_through: empty(),
             solid_faces: Vec::new(),
             outlined: Outlined::default(),
@@ -57,7 +56,7 @@ impl Layers {
         match layer {
             Layer::Solid => &mut self.solid[surface.index()],
             Layer::Memory => &mut self.memory[surface.index()],
-            Layer::SeeThrough => &mut self.see_through,
+            Layer::SeeThrough => &mut self.stairs_through[surface.index()],
         }
     }
 }

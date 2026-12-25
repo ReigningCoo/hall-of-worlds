@@ -10,7 +10,7 @@ use shared::protocol::{CharacterId, ClientMessage, DiscordLink, ServerMessage};
 use super::socket::Target;
 use super::{Connecting, FromServer, OtherCharacter, ServerConnection, Welcomed};
 use crate::common::{
-    AccountEmail, CharacterChoice, CharacterRefused, CharacterSelect, ChosenServer,
+    AccountDiscord, AccountEmail, CharacterChoice, CharacterRefused, CharacterSelect, ChosenServer,
     CurrentCharacter, MakingCharacter, PlayDifficulty, PlayFor, PlayableHere, Preferences, Session,
     WorldChanged,
 };
@@ -62,7 +62,8 @@ fn is_another(last: &CurrentCharacter, now: &CurrentCharacter) -> bool {
 /// again, or for Continue the one played last. Anything else (Characters or
 /// Connect, guests too, none to play, or an offer after one was deleted) shows
 /// the screen (owner, 2026-11-13), as does an account that must link Discord
-/// first (`DiscordLink::MustLink`, told before the offer).
+/// first (`DiscordLink::MustLink`, told before the offer, and kept by
+/// `keep_discord_link`, which runs before this).
 #[allow(clippy::too_many_arguments)]
 pub(super) fn answer_characters(
     mut commands: Commands,
@@ -75,12 +76,12 @@ pub(super) fn answer_characters(
     mut making: ResMut<MakingCharacter>,
     mut refused: ResMut<CharacterRefused>,
     mut current: ResMut<CurrentCharacter>,
+    discord: Res<AccountDiscord>,
     mut world_changed: MessageWriter<WorldChanged>,
 ) {
-    let mut link_first = false;
+    let link_first = discord.0 == Some(DiscordLink::MustLink);
     for FromServer(message) in from_server.read() {
         match message {
-            ServerMessage::DiscordLink(told) => link_first = *told == DiscordLink::MustLink,
             ServerMessage::Characters {
                 list,
                 can_create,

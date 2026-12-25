@@ -146,3 +146,26 @@ fn only_todays_daily_is_taken_and_yesterdays_still_handed_in() {
     super::turn_in::turn_in(client, world, id, later, false);
     assert!(!client.character.quests.taken.contains_key(&id));
 }
+
+#[test]
+fn the_markers_go_on_leaving_their_town() {
+    let mut test = TestClient::new();
+    let (town, quest) = a_town(&mut test);
+    let told = |test: &mut TestClient| -> Option<(ChunkPos, usize)> {
+        super::follow::follow(std::slice::from_mut(&mut test.client), &mut test.world, 6);
+        let answers = test.send(&[]);
+        (answers.into_iter().rev()).find_map(|answer| match answer {
+            ServerMessage::Quest(QuestNews::Markers { town, markers }) => {
+                Some((town, markers.len()))
+            }
+            _ => None,
+        })
+    };
+    to_its_door(&mut test, town, &quest);
+    let (of, markers) = told(&mut test).expect("the town's markers");
+    assert!(of == town && markers > 0);
+    assert_eq!(told(&mut test), None, "told once");
+    assert!(crate::sites::put_out(&mut test.client, &mut test.world));
+    assert_eq!(told(&mut test), Some((town, 0)));
+    assert_eq!(told(&mut test), None, "told once");
+}

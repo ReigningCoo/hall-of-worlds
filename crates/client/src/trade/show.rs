@@ -115,8 +115,15 @@ pub(super) fn show_middle(
     let can = with && trading.is_busy() && affordable;
     dom.set_flag("trade/complete", "disabled", !can);
     let said = window.said.clone().unwrap_or_default();
-    dom.set_flag("trade/said", "hidden", said.is_empty());
-    dom.set_text("trade/said", said);
+    // Good news and warnings are in different colours, so different places.
+    let (settled, warning) = match window.said_well {
+        true => (said, String::new()),
+        false => (String::new(), said),
+    };
+    for (id, words) in [("trade/settled", settled), ("trade/said", warning)] {
+        dom.set_flag(id, "hidden", words.is_empty());
+        dom.set_text(id, words);
+    }
 }
 
 /// Trade: the server completes it all or refuses.

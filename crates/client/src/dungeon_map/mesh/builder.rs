@@ -5,7 +5,7 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
 use super::super::CELL_SIZE;
-use super::{MEMORY_SHADE, RAISED, RAISED_NORMAL};
+use super::{MEMORY_SHADE, RAISED, RAISED_NORMAL, corners};
 
 /// Collects quads into one mesh.
 #[derive(Default)]
@@ -71,24 +71,14 @@ impl Builder {
     /// on a blended material).
     pub fn faded(
         &mut self,
-        mut positions: [Vec3; 4],
+        positions: [Vec3; 4],
         normal: Vec3,
-        mut uvs: [[f32; 2]; 4],
-        mut colours: [Vec3; 4],
-        mut opacity: [f32; 4],
+        uvs: [[f32; 2]; 4],
+        colours: [Vec3; 4],
+        opacity: [f32; 4],
     ) {
-        if (positions[1] - positions[0])
-            .cross(positions[2] - positions[0])
-            .dot(normal)
-            < 0.0
-        {
-            positions.reverse();
-            uvs.reverse();
-            colours.reverse();
-            opacity.reverse();
-        }
         let first = self.positions.len() as u32;
-        for i in 0..4 {
+        for i in corners::order(positions, normal) {
             let lit = colours[i];
             self.positions.push(positions[i].to_array());
             self.normals.push(normal.to_array());

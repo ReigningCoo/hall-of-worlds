@@ -13,10 +13,10 @@ mod town_lights;
 pub(super) use open::{open_air, open_to_sky, under_sky};
 #[cfg(test)]
 use outside::direct_share;
-pub(super) use outside::{OutsideLight, tint_outside, token_ambient, update_outside};
-#[cfg(test)]
-use town_lights::lights_delay;
+pub(super) use outside::{OutsideLight, memory_dim, tint_outside, token_ambient, update_outside};
 pub(super) use town_lights::{TownLights, update_town_lights};
+#[cfg(test)]
+use town_lights::{lights_delay, lights_place};
 
 /// How much of the light clouds take away, as `SHADOW` in `terrain.wesl`.
 const CLOUD_SHADOW: f64 = 0.2;

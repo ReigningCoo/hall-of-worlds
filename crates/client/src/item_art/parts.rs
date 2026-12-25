@@ -120,6 +120,7 @@ pub(super) fn parts_of(
         Look::Furniture(form) => super::furniture::furniture_parts(&form, meshes, materials),
         Look::Part(part) => super::part::part_parts(&part, meshes, materials),
         Look::Lace(lace) => super::lace::lace_parts(&lace, meshes, materials),
+        Look::Trap(trap) => super::trap::trap_parts(&trap, meshes, materials),
         Look::Sheath(sheath) => super::sheath::sheath_parts(&sheath, meshes, materials),
         Look::Blank(blank) => super::blank::blank_parts(&blank, meshes, materials),
         Look::JewelBlank(blank) => super::jewel_blank::jewel_blank_parts(&blank, meshes, materials),

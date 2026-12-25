@@ -19,6 +19,7 @@ mod poi_marks;
 mod read;
 mod sign_mesh;
 mod signs;
+mod step_places;
 mod way_to_inn;
 mod words;
 

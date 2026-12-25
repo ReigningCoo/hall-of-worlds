@@ -31,6 +31,8 @@ pub(super) fn open_window(window: &mut TradeWindow, commands: &mut Commands) {
     window.just_opened = true;
     window.front_in = FRONT_AFTER;
     window.dirty = true;
+    // Nothing said of a trade before it.
+    window.said = None;
 }
 
 /// Brings the window in front of the inventory opened with it, so that its
@@ -45,7 +47,7 @@ pub(super) fn come_in_front(mut window: ResMut<TradeWindow>, mut dom: Dom) {
     }
 }
 
-/// Despawns it, closing any trade open.
+/// Despawns it, closing any trade open, and any asked for once it opens.
 fn close_window(
     window: &mut TradeWindow,
     trading: &mut Trading,
@@ -62,6 +64,7 @@ fn close_window(
     if trading.with.is_some() {
         to_server.write(ToServer(ClientMessage::Trade(TradeAsk::Close)));
     }
+    window.awaited.close();
     *trading = Trading::default();
     window.forget_trade();
     window.said = None;

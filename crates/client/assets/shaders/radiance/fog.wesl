@@ -14,7 +14,7 @@ struct Fog {
     // Light through a world unit of the thickest fog is `e^-depth`; 0 when
     // there is no fog: every ray then skips it.
     depth: f32,
-    // The share of the light in fog scattered back.
+    // The share of the light in fog scattered back; 0: only dimmed.
     scatter: f32,
     // The gather's gain and least light, taken off last frame's light.
     gain: f32,
@@ -85,6 +85,10 @@ fn through_fog(
 ) -> vec4<f32> {
     if !foggy(fog) || b <= a {
         return vec4<f32>(0.0, 0.0, 0.0, 1.0);
+    }
+    if fog.scatter <= 0.0 {
+        // Only dimmed (Low): no light to read on the way.
+        return vec4<f32>(0.0, 0.0, 0.0, fog_share(fog, field, field_sampler, start + way * a, start + way * b));
     }
     let steps = fog_steps(fog, a, b);
     var through = 1.0;

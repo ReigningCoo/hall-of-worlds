@@ -1,4 +1,20 @@
 use super::*;
+use crate::common::Rig;
+
+/// Where each joint of a rig is and its bone ends, in this pose.
+pub(super) fn posed(rig: &Rig, pose: &Pose) -> Vec<[Vec3; 2]> {
+    let mut places: Vec<(Vec3, Quat)> = Vec::new();
+    for (at, joint) in rig.joints.iter().enumerate() {
+        let (from, turn) = joint
+            .parent
+            .map_or((pose.lift, Quat::IDENTITY), |parent| places[parent]);
+        let place = from + turn * rig.rest_local(at);
+        places.push((place, turn * pose.turns[at]));
+    }
+    (places.iter().zip(&rig.joints))
+        .map(|((at, turn), joint)| [*at, *at + *turn * (joint.to - joint.from)])
+        .collect()
+}
 
 #[test]
 fn an_ooze_sinks_and_spreads_as_it_dies() {

@@ -1,6 +1,6 @@
 //! Talking to one of the inn's folk (`InnAsk::Talk`): from within
-//! `TALK_CELLS` of them in the player's own instance. Garrick tells what he
-//! has to offer; any of the staff counts for a step that waits to talk to
+//! `TALK_CELLS_ALLOWED` of them in the player's own instance. Garrick tells
+//! what he has to offer; any of the staff counts for a step that waits to talk to
 //! their job (`Deed::TalkedTo`), and hands over what the quest gives then
 //! (the cook's eggs and scroll). The story's quest is only to ask Garrick, so
 //! talking to him hands it in: he walks off, and shouldn't have to be caught
@@ -18,7 +18,7 @@ use super::turn_in::turn_in;
 use crate::ServerWorld;
 use crate::connections::Client;
 
-use shared::tutorial::TALK_CELLS;
+use shared::tutorial::TALK_CELLS_ALLOWED;
 
 /// The occupation of mob `id` if it is one of the inn's folk in the
 /// player's instance (theirs alone, or everyone's) within reach.
@@ -31,7 +31,7 @@ pub(super) fn folk_in_reach(client: &Client, world: &ServerWorld, id: Id) -> Opt
         return None;
     }
     let (x, y) = visit.position();
-    let near = (mob.position.0 - x).abs().max((mob.position.1 - y).abs()) <= TALK_CELLS;
+    let near = (mob.position.0 - x).abs().max((mob.position.1 - y).abs()) <= TALK_CELLS_ALLOWED;
     near.then_some(title.occupation)
 }
 

@@ -3,7 +3,8 @@
 //! component (or the entity) goes, following the channel's volume and the
 //! player's place as they change.
 
-use bevy::audio::Volume;
+use bevy::audio::{AudioSinkPlayback, GlobalVolume, Volume};
+use bevy::ecs::component::Mutable;
 use bevy::prelude::*;
 
 use super::bank::resolve;
@@ -32,16 +33,21 @@ pub(super) struct LoopVoice {
     channel: crate::common::SoundChannel,
 }
 
-/// Starts a new loop's audio once its sound is loaded.
+/// Starts a new loop's audio once its sound is loaded, as loud as it is
+/// where the player stands.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn start_loops(
     mut commands: Commands,
     loops: Query<(Entity, &SoundLoop, Option<&Children>), Changed<SoundLoop>>,
     old: Query<(), With<LoopVoice>>,
     sounds: Res<Sounds>,
     channels: Res<ChannelVolumes>,
+    player: Query<&SmoothPosition, With<Player>>,
+    turn: Res<ViewTurn>,
     mut dice: ResMut<Dice>,
     mut log: ResMut<SoundLog>,
 ) {
+    let hearer = hearer(&player, &turn);
     for (owner, held, children) in &loops {
         for child in children.into_iter().flatten() {
             if old.contains(*child) {
@@ -72,8 +78,9 @@ pub(super) fn start_loops(
         record.outcome = CueOutcome::Played;
         log.keep(record);
         let gain = entry.gain * held.gain;
+        let (near, way) = hearer.place(held.at);
         let settings = PlaybackSettings::LOOP
-            .with_volume(Volume::Linear(gain * channels.of(entry.channel)))
+            .with_volume(Volume::Linear(gain * near * channels.of(entry.channel)))
             .with_speed(pitch(entry, &mut dice))
             .with_spatial(held.at.is_some());
         let voice = LoopVoice {
@@ -84,7 +91,7 @@ pub(super) fn start_loops(
             AudioPlayer::new(handle.clone()),
             settings,
             voice,
-            Transform::from_translation(Vec3::NEG_Z),
+            Transform::from_translation(way.unwrap_or(Vec3::NEG_Z)),
             ChildOf(owner),
         ));
     }
@@ -106,17 +113,30 @@ pub(super) fn stop_loops(
     }
 }
 
-/// Loops follow their channel's volume, how far the player is from them,
-/// and the side of the screen they are on.
+/// A loop's audio and what plays it: a spatial sink for one made somewhere,
+/// a plain one for one heard everywhere.
+type LoopSinks<'a> = (
+    &'a LoopVoice,
+    &'a ChildOf,
+    &'a mut Transform,
+    Option<&'a mut AudioSink>,
+    Option<&'a mut SpatialAudioSink>,
+);
+
+/// Loops follow the volumes, how far the player is from them, and the side of
+/// the screen they are on.
 pub(super) fn follow_loops(
-    mut voices: Query<(&LoopVoice, &ChildOf, &mut Transform, Option<&mut AudioSink>)>,
+    mut voices: Query<LoopSinks>,
     loops: Query<&SoundLoop>,
     channels: Res<ChannelVolumes>,
     player: Query<&SmoothPosition, With<Player>>,
     turn: Res<ViewTurn>,
+    global: Option<Res<GlobalVolume>>,
 ) {
     let hearer = hearer(&player, &turn);
-    for (voice, of, mut transform, sink) in &mut voices {
+    // Bevy counts it in only as a sound starts.
+    let general = global.map_or(1.0, |global| global.volume.to_linear());
+    for (voice, of, mut transform, sink, spatial) in &mut voices {
         let Ok(held) = loops.get(of.parent()) else {
             continue;
         };
@@ -126,11 +146,23 @@ pub(super) fn follow_loops(
         {
             transform.translation = way;
         }
-        if let Some(mut sink) = sink {
-            let wanted = Volume::Linear(voice.gain * near * channels.of(voice.channel));
-            if sink.volume() != wanted {
-                sink.set_volume(wanted);
-            }
-        }
+        let wanted = voice.gain * near * channels.of(voice.channel) * general;
+        play_at(sink, wanted);
+        play_at(spatial, wanted);
     }
 }
+
+/// Sets a sink's volume, if it is there and at another.
+fn play_at<S>(sink: Option<Mut<S>>, volume: f32)
+where
+    S: AudioSinkPlayback + Component<Mutability = Mutable>,
+{
+    if let Some(mut sink) = sink
+        && sink.volume() != Volume::Linear(volume)
+    {
+        sink.set_volume(Volume::Linear(volume));
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -32,12 +32,8 @@ pub struct DungeonMeshes {
     /// The same for what is remembered but out of sight.
     pub memory: Vec<Mesh>,
     pub has_memory: Vec<bool>,
-    /// Wall sides facing away from the camera (the wall stands between the
-    /// camera and what is seen), drawn half see-through.
-    pub see_through: Mesh,
-    pub has_see_through: bool,
-    /// Stairs in the way of a viewer, by surface (in `Surface::ALL` order),
-    /// drawn half see-through.
+    /// Stairs and town buildings in the way of a viewer, by surface (in
+    /// `Surface::ALL` order), drawn half see-through.
     pub stairs_through: Vec<Mesh>,
     pub has_stairs_through: Vec<bool>,
     /// The solid wall sides, which block clicks.

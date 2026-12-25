@@ -30,6 +30,9 @@ pub enum KnownItem {
 #[derive(Resource, Default)]
 pub struct KnownItems {
     items: BTreeMap<Id, KnownItem>,
+    /// Those being asked after again, since when: what was known of them
+    /// stays on show until the answer.
+    asked_again: BTreeMap<Id, f64>,
     wanted: BTreeSet<Id>,
 }
 
@@ -42,12 +45,13 @@ impl KnownItems {
     /// It is on show at `now`: it is asked after unless known, or being asked,
     /// recently enough.
     pub fn want(&mut self, id: Id, now: f64) {
+        let being_asked = |at: &f64| now - at < ASKED_FOR;
         let fresh = match self.items.get(&id) {
             Some(KnownItem::Asked(at)) => now - at < ASKED_FOR,
             Some(KnownItem::Found(_, at) | KnownItem::Unknown(at)) => now - at < ITEM_KEPT_FOR,
             None => false,
         };
-        if !fresh {
+        if !fresh && !self.asked_again.get(&id).is_some_and(being_asked) {
             self.wanted.insert(id);
         }
     }
@@ -57,8 +61,19 @@ impl KnownItems {
         std::mem::take(&mut self.wanted)
     }
 
+    /// It is being asked after, since `now`: what is known of it already stays.
+    pub fn ask(&mut self, id: Id, now: f64) {
+        match self.items.get(&id) {
+            Some(KnownItem::Found(..) | KnownItem::Unknown(_)) => {
+                self.asked_again.insert(id, now);
+            }
+            Some(KnownItem::Asked(_)) | None => self.set(id, KnownItem::Asked(now)),
+        }
+    }
+
     /// Sets what is known of it.
     pub fn set(&mut self, id: Id, known: KnownItem) {
+        self.asked_again.remove(&id);
         self.items.insert(id, known);
     }
 
@@ -66,10 +81,8 @@ impl KnownItems {
     /// `object` to show (the Recipes tab's dishes): never asked of the
     /// server, as it is never stale.
     pub fn keep(&mut self, id: Id, item: Item) {
-        self.items.remove(&id);
         self.wanted.remove(&id);
-        self.items
-            .insert(id, KnownItem::Found(Box::new(item), f64::INFINITY));
+        self.set(id, KnownItem::Found(Box::new(item), f64::INFINITY));
     }
 }
 

@@ -4,10 +4,13 @@
 use bevy::prelude::*;
 use shared::combat::HarmKind;
 
+use super::place::{COLUMN_WIDTH, Place};
 use super::told::{Told, What};
 
 /// How long a number shows, in seconds.
 pub(super) const LIFE: f32 = 1.0;
+/// How far a number rises, in the interface's pixels.
+pub(super) const RISE: f32 = 40.0;
 /// How long a critical's pop lasts, in seconds.
 const POP: f32 = 0.18;
 
@@ -50,13 +53,20 @@ pub(super) fn brightest(own: bool) -> f32 {
 }
 
 /// Where it is `age` seconds in, from where it started, in the interface's
-/// pixels (up is negative): rising quickly then slowing, drifting to one
-/// side (`side` -1 to 1) along a curve, starting a little to that side so
-/// several at once stand apart.
-pub(super) fn offset(age: f32, side: f32) -> Vec2 {
+/// pixels (up is negative): rising quickly then slowing, in the
+/// column of its `place`, which drifts outwards along a curve.
+pub(super) fn offset(age: f32, place: Place) -> Vec2 {
     let t = (age / LIFE).clamp(0.0, 1.0);
-    let rise = 1.0 - (1.0 - t) * (1.0 - t);
-    Vec2::new(side * (8.0 + 24.0 * t * t), -40.0 * rise)
+    Vec2::new(
+        place.side() * (COLUMN_WIDTH + 12.0 * t * t),
+        place.down - RISE * rise(age),
+    )
+}
+
+/// How much of `RISE` a number has risen `age` seconds in.
+pub(super) fn rise(age: f32) -> f32 {
+    let t = (age / LIFE).clamp(0.0, 1.0);
+    1.0 - (1.0 - t) * (1.0 - t)
 }
 
 /// How opaque it is `age` seconds in, as a share of its brightest: whole

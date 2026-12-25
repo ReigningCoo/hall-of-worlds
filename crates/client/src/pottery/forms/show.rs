@@ -77,6 +77,12 @@ pub(in crate::pottery) fn show_forms(
         let forms = &mut *forms;
         show_draft_writer(&mut dom, FORM, &mut forms.writer, &kinds());
     }
+    // Drawn already, and nothing the list goes by has changed since.
+    let drawn = (forms.drawn_for).is_some_and(|(form, ..)| form == book_form);
+    let changed = forms.is_changed() || bench.is_changed() || sheet.is_changed();
+    if drawn && !changed {
+        return;
+    }
     let skills = &sheet.0.skills;
     let (name, percent) = skill_of(skills, POTTERY);
     let book = draft_entries(&sheet.0.book, Craft::Pottery);

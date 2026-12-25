@@ -158,8 +158,18 @@ fn drops_mesh(cells: &[(i64, i64)], heights: &DrawnGround) -> Mesh {
     .with_inserted_indices(Indices::U32(indices))
 }
 
+/// What `update` keeps between frames.
+#[derive(Default)]
+pub struct Kept {
+    /// The outside cells in sight the drops were last built for.
+    outside: Vec<(i64, i64)>,
+    /// What was in sight then (`Shown::looks`).
+    looks: Option<u64>,
+}
+
 /// Every frame: the weather at the site's place for the shader, and, when what
-/// is in sight changed, drops over the outside cells in it.
+/// is in sight or the ground (its drawing origin too) changed, drops over the
+/// outside cells in it.
 #[allow(clippy::too_many_arguments)]
 pub fn update(
     clock: Res<ServerClock>,
@@ -172,7 +182,7 @@ pub fn update(
     part: Single<(&Mesh3d, &MeshMaterial3d<RainMaterial>, &mut Visibility), With<RainPart>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<RainMaterial>>,
-    mut outside: Local<Vec<(i64, i64)>>,
+    mut kept: Local<Kept>,
     (preferences, heights): (Res<Preferences>, Res<DrawnGround>),
 ) {
     let Some(world) = world else {
@@ -180,9 +190,11 @@ pub fn update(
     };
     let (mesh, material, mut visibility) = part.into_inner();
 
-    if shown.is_changed()
+    let seen_anew = kept.looks != Some(shown.looks) || dungeon.is_changed();
+    if (seen_anew || heights.is_changed())
         && let Some(sight) = &shown.sight
     {
+        kept.looks = Some(shown.looks);
         let level = &dungeon.level;
         let (min_x, min_y, width, height) = level.bounds();
         let mut cells = Vec::new();
@@ -196,7 +208,7 @@ pub fn update(
                 }
             }
         }
-        if cells != *outside {
+        if cells != kept.outside || heights.is_changed() {
             visibility.set_if_neq(if cells.is_empty() {
                 Visibility::Hidden
             } else {
@@ -207,12 +219,12 @@ pub fn update(
             {
                 *stored = drops_mesh(&cells, &heights);
             }
-            *outside = cells;
+            kept.outside = cells;
         }
     }
 
     // Hidden (no outside in sight): nothing to keep up.
-    if outside.is_empty() {
+    if kept.outside.is_empty() {
         return;
     }
     let (x, y) = (place.0.x, place.0.y);

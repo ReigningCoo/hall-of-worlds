@@ -61,20 +61,27 @@ pub fn spawn_toggle_row(
 }
 
 /// Folder tabs with these words, to switch between views of one thing, with
-/// `selected` chosen. Returns the row, for telling which `TabChosen` is about.
+/// `selected` chosen. With `wraps`, those there is no room for go onto more
+/// rows; without, they stay on one, whatever the interface's size rounds to.
+/// Returns the row, for telling which `TabChosen` is about.
 pub fn spawn_tabs(
     parent: &mut ChildSpawnerCommands,
     labels: &[&str],
     selected: usize,
     size: TextSize,
+    wraps: bool,
 ) -> Entity {
     let style = ButtonStyle::Folder;
     let look = TabsLook { style, size };
-    let node = Node {
+    let mut node = Node {
         column_gap: px(TAB_GAP),
         border: UiRect::bottom(px(TAB_LINE)),
         ..default()
     };
+    if wraps {
+        node.flex_wrap = FlexWrap::Wrap;
+        node.min_width = px(0);
+    }
     let edge = BorderColor::from(SHADED_EDGE);
     let row = parent.spawn((Tabs { selected }, look, node, edge));
     fill_row(row, labels, selected, look)

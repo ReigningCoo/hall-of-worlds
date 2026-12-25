@@ -3,21 +3,22 @@
 //! is; or the red line under the clothes saying why it can't go.
 
 use bevy::prelude::*;
+use shared::id::Id;
 use shared::item::StackLimits;
 
 use super::super::hold::{QuickFrom, quick_target};
-use super::super::panels::OpenGrids;
 use super::super::{Carried, HeldBy, Holding};
 use super::Outbox;
 use super::let_go::let_go_of;
 use crate::common::{GROUND, GameView, HeldOverGifts, HeldStock};
 use crate::dom::Hand;
 
-/// Moves `from` to the other side, if it can go.
+/// Moves `from` to the other side, if it can go. `bags` are those open, as
+/// `quick_target` takes them.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn quick_move(
     from: QuickFrom,
-    open: &OpenGrids,
+    bags: &[Id],
     view: &State<GameView>,
     limits: StackLimits,
     holding: &mut ResMut<Holding>,
@@ -27,9 +28,8 @@ pub(super) fn quick_move(
 ) {
     // Only sites have ground.
     let has_ground = *view.get() == GameView::Dungeon;
-    let bags = open.bags_open();
     let god = out.wear.1.0;
-    let Some(found) = quick_target(&carried.0, &from, &bags, limits, (has_ground, god)) else {
+    let Some(found) = quick_target(&carried.0, &from, bags, limits, (has_ground, god)) else {
         return;
     };
     let (held, aim) = match found {
@@ -44,6 +44,7 @@ pub(super) fn quick_move(
     holding.counted = None;
     holding.stock = match from {
         QuickFrom::Ground(item) => Some((GROUND, *item)),
+        QuickFrom::Bench { with, item } => Some((with, *item)),
         // (Nothing in another grid gets this far.)
         QuickFrom::Carried(_) | QuickFrom::Stock { .. } => None,
     };

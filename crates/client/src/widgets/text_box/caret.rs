@@ -45,13 +45,15 @@ pub(super) fn slide(scroll: f32, at: f32, width: f32, room: f32) -> f32 {
     scroll.min((width - room).max(0.0)).max(0.0)
 }
 
-/// Places each box's caret and slides its writing. After `show_text_boxes`.
+/// Places each box's caret and slides its writing: the box with the keyboard's,
+/// and any other's only when what it says or how it is laid out has changed.
+/// After `show_text_boxes`.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(in crate::widgets) fn show_carets(
     focus: Res<TextFocus>,
     preferences: Res<Preferences>,
     time: Res<Time<Real>>,
-    mut boxes: Query<(&TextBox, &mut Cursor, &ComputedNode)>,
+    mut boxes: Query<(Ref<TextBox>, &mut Cursor, Ref<ComputedNode>)>,
     labels: Labels,
     mut label_nodes: Query<(&TextBoxLabel, &mut Node), Without<TextBoxCaret>>,
     mut carets: Query<(
@@ -75,7 +77,18 @@ pub(in crate::widgets) fn show_carets(
         let Ok((text_box, mut cursor, box_node)) = boxes.get_mut(caret.0) else {
             continue;
         };
-        let edited = current(text_box, &cursor);
+        let shows = focus.0 == Some(caret.0);
+        if !shows {
+            visibility.set_if_neq(Visibility::Hidden);
+            let changed = text_box.is_changed()
+                || cursor.is_changed()
+                || box_node.is_changed()
+                || labels.laid_out_again(caret.0);
+            if !changed {
+                continue;
+            }
+        }
+        let edited = current(&text_box, &cursor);
         let Some(spots) = labels.spots(caret.0, &edited) else {
             continue;
         };
@@ -104,13 +117,9 @@ pub(in crate::widgets) fn show_carets(
         if (node.left, node.top) != place {
             (node.left, node.top) = place;
         }
-        let shows = focus.0 == Some(caret.0);
-        let wanted = if shows {
-            Visibility::Inherited
-        } else {
-            Visibility::Hidden
-        };
-        visibility.set_if_neq(wanted);
+        if shows {
+            visibility.set_if_neq(Visibility::Inherited);
+        }
         let alpha = strength(now - cursor.moved_at, preferences.graphics.reduce_motion);
         colour.set_if_neq(BackgroundColor(INK.with_alpha(alpha)));
     }

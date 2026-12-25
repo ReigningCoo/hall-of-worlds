@@ -1,5 +1,8 @@
+use shared::id::Id;
 use shared::lantern::LanternForm;
+use shared::protocol::{ButcherAsk, ClientMessage};
 
+use super::burn::shows_activity;
 use super::words;
 
 #[test]
@@ -25,4 +28,14 @@ fn the_panel_says_how_much_oil_and_how_long() {
     assert_eq!(words::oil(empty), "Empty: it holds 200 ml of oil.");
     assert_eq!(words::left(empty), "Without oil it gives no light.");
     assert_eq!(words::fill(empty), "Drop a bottle of oil here to fill it.");
+}
+
+/// As the server counts it: only what the player does.
+#[test]
+fn an_open_butcher_panel_is_not_the_player_doing_something() {
+    let corpse = Id::for_test(1);
+    let shows = |ask| shows_activity(&ClientMessage::Butcher(ask));
+    assert!(!shows(ButcherAsk::Look { corpse }));
+    assert!(shows(ButcherAsk::Take { corpse, slot: 0 }));
+    assert!(!shows_activity(&ClientMessage::Ping { sent: 0.0 }));
 }

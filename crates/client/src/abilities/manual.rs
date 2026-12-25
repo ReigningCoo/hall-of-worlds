@@ -2,6 +2,8 @@
 //! queued in the order they were pressed, never lost, and ahead of automatic ones, which wait
 //! until the queue is done and the last has landed (owner, 2026-11-07).
 
+mod aim;
+
 use std::collections::VecDeque;
 
 use bevy::prelude::*;
@@ -14,7 +16,8 @@ use shared::sheet::Sheet;
 use shared::spell::{Spell, SpellKey};
 use shared::spot::Spot;
 
-use super::approach::Reaching;
+use self::aim::aim;
+use super::approach::{Going, Reaching};
 use super::defend;
 use super::peace::Peace;
 use super::rain_here::WaterHere;
@@ -28,7 +31,7 @@ use crate::common::{
 };
 use crate::connection::ToServer;
 use crate::inventory::{Carried, GroundShown};
-use crate::player::{Approach, Player};
+use crate::player::{Approach, Player, StopApproach};
 
 /// The abilities the player chose by hand, from pressing them until the last
 /// lands.
@@ -44,9 +47,9 @@ pub(super) struct Manual {
     pub(super) sent_until: f64,
     /// Begun: when it lands.
     pub(super) lands: f64,
-    /// The target being walked into reach of (`approach.rs`) for the first
-    /// queued: nothing is asked for meanwhile.
-    pub(super) approaching: Option<Id>,
+    /// The walk into a target's reach (`approach.rs`) for the first queued:
+    /// nothing is asked for meanwhile. Called off once another is first.
+    pub(super) approaching: Option<Going>,
     /// Just come into reach: asked for next frame, once the last stretch
     /// walked has gone to the server.
     pub(super) settle: bool,
@@ -57,12 +60,15 @@ pub(super) struct Manual {
     /// The spot chosen to shoot at with no target (`shoot.rs`), for Ranged
     /// Attack queued: the player turns to it as it is asked for.
     pub(super) aimed: Option<Spot>,
+    /// A spell to cast at an item (Identify ▸, `fab::ask_at_item`), waiting
+    /// until the player can act and no spell of theirs is going.
+    pub(super) at_item: Option<(SpellKey, Id)>,
 }
 
 impl Manual {
     /// Whether automatic abilities must wait for these.
     pub(super) fn holds(&self, now: f64) -> bool {
-        !self.queued.is_empty() || self.is_sent(now) || now < self.lands
+        !self.queued.is_empty() || self.at_item.is_some() || self.is_sent(now) || now < self.lands
     }
 
     /// Whether one was asked for and the server's answer is still awaited.
@@ -117,6 +123,7 @@ impl Manual {
         self.approaching = None;
         self.settle = false;
         self.aimed = None;
+        self.at_item = None;
     }
 }
 
@@ -141,10 +148,19 @@ pub(super) fn ask_wanted(
     mut own: ResMut<OwnAbility>,
     (mut to_server, mut face): (MessageWriter<ToServer>, MessageWriter<FaceTowards>),
     (dungeon, player, water): (Res<CurrentDungeon>, PlayerFacing, WaterHere),
-    (peace, reaching, mut approach): (Res<Peace>, Reaching, MessageWriter<Approach>),
+    (peace, reaching): (Res<Peace>, Reaching),
+    (mut approach, mut stop): (MessageWriter<Approach>, MessageWriter<StopApproach>),
 ) {
     let now = time.elapsed_secs_f64();
     let settling = std::mem::take(&mut manual.settle);
+    let first = manual.queued.front().copied();
+    if (manual.approaching).is_some_and(|going| Some(going.thing) != first) {
+        // Taken back, or something else goes first (next frame, once the
+        // walk has stopped).
+        manual.approaching = None;
+        stop.write(StopApproach);
+        return;
+    }
     if manual.queued.is_empty() || manual.approaching.is_some() || settling {
         return;
     }
@@ -175,7 +191,7 @@ pub(super) fn ask_wanted(
                 let going = reaching.approach_for((thing, Some(&spell)), target, carrying);
                 if let Some(going) = going {
                     manual.queued.push_front(thing);
-                    manual.approaching = Some(going.target);
+                    manual.approaching = Some(Going::of(thing, &going));
                     approach.write(going);
                     return;
                 }
@@ -236,7 +252,7 @@ pub(super) fn ask_wanted(
         }
         if let Some(going) = reaching.approach_for((thing, None), at, (&sheet.0, &carried.0)) {
             manual.queued.push_front(thing);
-            manual.approaching = Some(going.target);
+            manual.approaching = Some(Going::of(thing, &going));
             approach.write(going);
             return;
         }
@@ -248,49 +264,6 @@ pub(super) fn ask_wanted(
         manual.sent = Some(thing);
         manual.sent_until = now + ASK_WAIT;
         return;
-    }
-}
-
-/// Who an ability chosen by hand is aimed at: `Some(None)` for the player
-/// themselves, `None` if it can't be aimed. Kick at the target or a door; anything
-/// else needs a target.
-fn aim(ability: Ability, target: Option<Id>) -> Option<Option<Id>> {
-    match ability {
-        // At the target, or with none (or none in reach: the server's to say)
-        // the closed door beside the player.
-        Ability::Kick => Some(target),
-        // Asked for by their panels (`press_oil.rs`, `press_juice.rs`,
-        // `ferment/`, `alchemy`, `cooking`; Woodwork's from woodwork plan
-        // PR 4, Smith's from smithing plan PR 4, Leatherwork's from leatherwork plan
-        // PR 6, Tailor's from tailoring plan PR 6, Jewellery's from jewellery plan PR 4),
-        // never queued.
-        Ability::PressOil
-        | Ability::PressJuice
-        | Ability::Alchemy
-        | Ability::Ferment
-        | Ability::Cook
-        | Ability::Woodwork
-        | Ability::Smith
-        | Ability::Leatherwork
-        | Ability::Tailor
-        | Ability::Jewellery
-        // Glassblowing's and Pottery's from glass and pottery plan PR 5.
-        | Ability::Glassblowing
-        | Ability::Pottery
-        // Repair's from its panel (`repair`, durability plan PR 6).
-        | Ability::Repair
-        // Opens the design panel (magic plan PR 9), never sent.
-        | Ability::Magic => None,
-        // On no one: the water or tree faced, or the log chosen
-        // (`ask_wanted`); Draw Weapon on the player's own belt.
-        Ability::CollectWater
-        | Ability::FellTree
-        | Ability::CutKindling
-        | Ability::MakeCampfire
-        | Ability::DrawWeapon => Some(None),
-        // Turned on and off, on the player (Search, from the menu of choices).
-        ability if ability.is_toggle() => Some(None),
-        _ => target.map(Some),
     }
 }
 

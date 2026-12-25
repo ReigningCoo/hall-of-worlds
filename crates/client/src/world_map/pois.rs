@@ -31,8 +31,12 @@ pub(super) const RANGE: i64 =
 /// How many versions of each town's model there are.
 const VARIETIES: u64 = 8;
 
+/// How many models are kept once made, before those no poi shows go: a long
+/// journey passes many kinds, looks and varieties.
+const MOST_MODELS: usize = 256;
+
 /// Which model an entity shows.
-#[derive(Component, Clone, Copy)]
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
 pub(super) struct PoiShape {
     kind: PoiKind,
     look: PoiLook,
@@ -140,6 +144,9 @@ pub(super) fn add_models(
     views: Query<(Entity, &TokenView), Added<TokenView>>,
     shapes: Query<&PoiShape>,
 ) {
+    if !views.is_empty() {
+        store.tidy(MOST_MODELS, || shapes.iter().copied().collect());
+    }
     for (view, token_view) in &views {
         let Ok(shape) = shapes.get(token_view.owner) else {
             continue;
@@ -166,6 +173,22 @@ pub(super) fn add_models(
 }
 
 impl PoiMeshes {
+    /// With more than `most` models kept, forgets those none of the pois there
+    /// are (`shown`) has.
+    fn tidy(&mut self, most: usize, shown: impl FnOnce() -> Vec<PoiShape>) {
+        if self.meshes.len() <= most {
+            return;
+        }
+        let shown = shown();
+        self.meshes.retain(|&(kind, look, variety), _| {
+            shown.contains(&PoiShape {
+                kind,
+                look,
+                variety,
+            })
+        });
+    }
+
     /// Puts a model (and its outline, shown while the mouse is over it) on a
     /// token's view, on a flat base: octagonal for `town`, else round. Gives
     /// back the model's entity.

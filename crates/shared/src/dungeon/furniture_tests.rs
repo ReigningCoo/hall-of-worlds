@@ -71,3 +71,20 @@ fn a_rack_goes_with_the_table_it_stands_on() {
     level.place_furniture(table((3, 0), (1, 1)).moved((0, 1)));
     assert!(level.furniture_on_top_at(1, 1).is_none(), "its table went");
 }
+
+/// A table over the edge of two chunks is sent with both.
+#[test]
+fn the_same_piece_sent_again_keeps_what_stands_on_it() {
+    let mut level = level();
+    level.place_furniture(table((1, 1), (3, 1)));
+    level.place_furniture(spirit_rack((1, 1), 1));
+    level.place_furniture(table((1, 1), (3, 1)));
+    assert!(level.furniture_on_top_at(1, 1).is_some());
+    // Turned round, it is another piece.
+    let turned = Piece {
+        facing: Side::West,
+        ..table((1, 1), (3, 1))
+    };
+    level.place_furniture(turned);
+    assert!(level.furniture_on_top_at(1, 1).is_none());
+}

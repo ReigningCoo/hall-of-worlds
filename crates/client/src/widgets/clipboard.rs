@@ -5,11 +5,32 @@
 //! `ClipboardManager` (`clipboard/android.rs`), on iOS through `UIPasteboard`
 //! (`clipboard/ios.rs`), as `arboard` has no side for them.
 
+/// Does this with the system's clipboard, kept for as long as the game runs:
+/// on Linux what was copied belongs to the program that copied it, and goes
+/// when its last `Clipboard` does.
+#[cfg(desktop)]
+fn with_clipboard<T>(
+    run: impl FnOnce(&mut arboard::Clipboard) -> Result<T, arboard::Error>,
+) -> Result<T, arboard::Error> {
+    use std::cell::RefCell;
+
+    thread_local! {
+        static KEPT: RefCell<Option<arboard::Clipboard>> = const { RefCell::new(None) };
+    }
+    KEPT.with_borrow_mut(|kept| {
+        let clipboard = match kept {
+            Some(clipboard) => clipboard,
+            None => kept.insert(arboard::Clipboard::new()?),
+        };
+        run(clipboard)
+    })
+}
+
 /// What the clipboard holds as text, if anything, straight away. In a browser
 /// this asks for it, and it comes from `arrived`.
 #[cfg(desktop)]
 pub(super) fn paste() -> Option<String> {
-    match arboard::Clipboard::new().and_then(|mut clipboard| clipboard.get_text()) {
+    match with_clipboard(|clipboard| clipboard.get_text()) {
         Ok(text) => Some(text),
         Err(error) => {
             bevy::log::debug!("Nothing to paste: {error}");
@@ -27,7 +48,7 @@ pub(super) fn arrived() -> Option<String> {
 /// Puts this text on the clipboard; `false` if it couldn't.
 #[cfg(desktop)]
 pub fn copy_to_clipboard(text: &str) -> bool {
-    match arboard::Clipboard::new().and_then(|mut clipboard| clipboard.set_text(text)) {
+    match with_clipboard(|clipboard| clipboard.set_text(text)) {
         Ok(()) => true,
         Err(error) => {
             bevy::log::warn!("Can't copy to the clipboard: {error}");
@@ -59,15 +80,20 @@ pub(super) use browser::{arrived, paste};
 mod browser {
     use std::cell::RefCell;
 
-    use wasm_bindgen::JsValue;
     use wasm_bindgen::closure::Closure;
+    use wasm_bindgen::{JsCast, JsValue};
 
     thread_local! {
         static ARRIVED: RefCell<Option<String>> = const { RefCell::new(None) };
     }
 
+    /// The browser's clipboard, which it only has on `https` pages and on
+    /// `localhost` (so `web_sys`'s own way to it can't be trusted).
     fn clipboard() -> Option<web_sys::Clipboard> {
-        Some(web_sys::window()?.navigator().clipboard())
+        let navigator = web_sys::window()?.navigator();
+        let clipboard = js_sys::Reflect::get(&navigator, &JsValue::from_str("clipboard")).ok()?;
+        let there = !clipboard.is_undefined() && !clipboard.is_null();
+        there.then(|| clipboard.unchecked_into())
     }
 
     pub fn paste() -> Option<String> {

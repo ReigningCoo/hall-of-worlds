@@ -1,7 +1,9 @@
 use bevy::ecs::system::RunSystemOnce;
 use bevy::prelude::*;
+use shared::protocol::ServerMessage;
 
-use super::close_on_button;
+use super::{close_on_button, close_when_killed};
+use crate::connection::FromServer;
 use crate::dom::{DomPlugin, document};
 use crate::minimap::FullMap;
 use crate::minimap::markup::{FULL_MAP, bind_maps};
@@ -85,4 +87,19 @@ fn other_buttons_leave_the_map_open() {
         .run_system_once(close_on_button)
         .expect("the system runs");
     assert!(app.world().resource::<FullMap>().open);
+}
+
+#[test]
+fn being_killed_closes_the_map_so_the_requester_is_in_front() {
+    let mut app = App::new();
+    app.add_message::<FromServer>()
+        .init_resource::<FullMap>()
+        .add_systems(Update, close_when_killed);
+    app.world_mut().resource_mut::<FullMap>().set_open(true);
+    app.update();
+    assert!(app.world().resource::<FullMap>().open);
+    app.world_mut()
+        .write_message(FromServer(ServerMessage::Killed { permanent: false }));
+    app.update();
+    assert!(!app.world().resource::<FullMap>().open);
 }

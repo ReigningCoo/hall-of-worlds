@@ -1,7 +1,8 @@
 //! Glass and clay stock (glass and pottery plan PR 1): glass as a rounded
-//! cake a cell, see-through in its colour, a little shiny; clay as one damp
-//! lump filling the piece's cells, in its body's colour (earthenware red,
-//! stoneware grey, porcelain white).
+//! cake a cell, see-through in its colour, a little shiny, with a denser rim
+//! so that clear glass is seen too; clay as one damp lump filling the piece's
+//! cells, in its body's colour (earthenware red, stoneware grey, porcelain
+//! white).
 
 use bevy::prelude::*;
 use shared::material::Material;
@@ -9,6 +10,12 @@ use shared::stock::Stock;
 
 use super::Part;
 use super::stock::StockLook;
+
+/// The rim of a cake of glass, seen through more of it: its colour, deeper.
+fn rim_colour(glass: Color) -> Color {
+    let glass = glass.to_linear();
+    Color::linear_rgb(glass.red * 0.4, glass.green * 0.45, glass.blue * 0.45)
+}
 
 /// The parts of a piece of glass or clay, `None` for other stock. `cell` is
 /// one cell's span in the picture.
@@ -28,24 +35,35 @@ pub(super) fn glass_or_clay_parts(
                 }
                 None => (Color::srgb(0.4, 0.6, 0.35), 160),
             };
+            // Never clearer than this: the picture is small.
+            let alpha = f32::from(alpha).max(150.0) / 255.0;
+            let rim = materials.add(StandardMaterial {
+                base_color: rim_colour(colour),
+                perceptual_roughness: 0.15,
+                reflectance: 0.6,
+                ..default()
+            });
             let glass = materials.add(StandardMaterial {
-                base_color: colour.with_alpha(f32::from(alpha.max(120)) / 255.0),
+                base_color: colour.with_alpha(alpha),
                 alpha_mode: AlphaMode::Blend,
                 perceptual_roughness: 0.08,
                 reflectance: 0.7,
                 ..default()
             });
             let cake = meshes.add(Cylinder::new(0.4 * cell, 0.22 * cell));
+            let edge = meshes.add(Torus::new(0.37 * cell, 0.43 * cell));
             let parts = (0..look.cells.1)
                 .flat_map(|row| (0..look.cells.0).map(move |column| (column, row)))
-                .map(|(column, row)| {
+                .flat_map(|(column, row)| {
                     let x = (f32::from(column) + 0.5 - wide / 2.0) * cell;
                     let z = (f32::from(row) + 0.5 - long / 2.0) * cell;
-                    Part {
-                        mesh: cake.clone(),
-                        material: glass.clone(),
-                        transform: Transform::from_xyz(x, 0.0, z),
-                    }
+                    [(&cake, &glass, 0.0), (&edge, &rim, 0.11 * cell)].map(|(mesh, material, y)| {
+                        Part {
+                            mesh: mesh.clone(),
+                            material: material.clone(),
+                            transform: Transform::from_xyz(x, y, z),
+                        }
+                    })
                 })
                 .collect();
             Some(parts)

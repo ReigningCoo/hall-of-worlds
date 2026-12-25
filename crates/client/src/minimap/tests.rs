@@ -407,6 +407,70 @@ fn clicking_the_minimap_opens_the_map_and_stays_off_the_land() {
     assert!(app.world().resource::<FullMap>().open);
 }
 
+/// Lays the minimap out, for `dom`'s search where fingers are: its middle.
+fn lay_minimap_out(app: &mut App) -> Vec2 {
+    let across = minimap_picture_size(&Room::of(&Window::default(), &UiScale::default()));
+    let middle = Vec2::new(
+        1280.0 - CORNER_GAP - across / 2.0,
+        CORNER_GAP + across / 2.0,
+    );
+    let node = ComputedNode {
+        size: Vec2::splat(across),
+        inverse_scale_factor: 1.0,
+        ..default()
+    };
+    let place = UiGlobalTransform::from(Affine2::from_translation(middle));
+    let shown = (InheritedVisibility::VISIBLE, ComputedStackIndex(1));
+    let minimap = part(app, MapPart::Minimap);
+    app.world_mut()
+        .entity_mut(minimap)
+        .insert((Solid, node, place, shown));
+    middle
+}
+
+/// A frame of one finger, `seconds` after the last: where it is and, once
+/// resting, where it rests.
+fn finger(app: &mut App, at: Option<Vec2>, resting: bool, seconds: f32) {
+    app.world_mut()
+        .resource_mut::<Time<Real>>()
+        .advance_by(std::time::Duration::from_secs_f32(seconds));
+    app.insert_resource(TouchGesture {
+        first_finger: at,
+        still_at: at.filter(|_| resting),
+        ..default()
+    });
+    step(app);
+}
+
+#[test]
+fn a_finger_that_rests_on_the_minimap_then_slides_opens_nothing() {
+    let mut app = app();
+    let on = lay_minimap_out(&mut app);
+    finger(&mut app, Some(on), true, 0.1);
+    assert!(app.world().resource::<TouchGesture>().still_at.is_none());
+    finger(&mut app, Some(on + 60.0), false, 0.1);
+    finger(&mut app, None, false, 0.1);
+    assert!(!app.world().resource::<FullMap>().open);
+}
+
+#[test]
+fn a_long_hold_that_slides_away_takes_no_later_tap() {
+    let mut app = app();
+    let on = lay_minimap_out(&mut app);
+    finger(&mut app, Some(on), true, 0.1);
+    finger(&mut app, Some(on), true, 1.0);
+    finger(&mut app, Some(on + 60.0), false, 0.1);
+    finger(&mut app, None, false, 0.1);
+    // A tap elsewhere.
+    set_cursor(&mut app, Vec2::new(10.0, 10.0));
+    app.world_mut().resource_mut::<TouchGesture>().tap = true;
+    let mut mouse = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
+    mouse.press(MouseButton::Left);
+    step(&mut app);
+    let mouse = app.world().resource::<ButtonInput<MouseButton>>();
+    assert!(mouse.just_pressed(MouseButton::Left), "it is the game's");
+}
+
 #[test]
 fn holding_the_minimap_puts_the_view_back_and_opens_nothing() {
     let mut app = app();

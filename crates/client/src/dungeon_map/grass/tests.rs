@@ -6,6 +6,7 @@ use shared::dungeon::{Cell, Level};
 
 use super::super::outdoor_ground::GroundKind;
 use super::blades::{Blade, CellGrass, HIGH_PER_CELL, cell_blades};
+use super::chunks::{BUILDS_PER_FRAME, keep_nearest};
 use super::clumps::clumps_of;
 use super::look::Look;
 use super::place::{CLEAR, Fill, fill, plant_cells};
@@ -142,4 +143,13 @@ fn colours_blend_up_from_the_ground() {
         assert_ne!(blade.root, blade.tip);
         assert!(blade.root.max_element() > 0.0 && blade.tip != Vec3::ZERO);
     }
+}
+
+#[test]
+fn chunks_past_a_frames_builds_wait_for_the_next() {
+    let all = BUILDS_PER_FRAME as i64 + 2;
+    let mut waiting: Vec<i64> = (0..all).rev().collect();
+    assert!(keep_nearest(&mut waiting, |far| *far), "two are left");
+    assert_eq!(waiting, (0..all - 2).collect::<Vec<i64>>());
+    assert!(!keep_nearest(&mut waiting, |far| *far), "none are");
 }

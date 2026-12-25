@@ -114,8 +114,10 @@
     (id: "dry_river_pebbles", size: 512),
     // Ice: there is no ice texture, so rock tinted pale blue.
     (id: "rock_face", name: "rock_face_ice", size: 512, tint: (0.86, 0.95, 1.12)),
-    (id: "snow_02", size: 512),
-    (id: "snow_floor", size: 512),
+    // Snow, photographed dim and dimmer with its occlusion: brightened to
+    // about 220 and 190 of 255.
+    (id: "snow_02", size: 512, tint: (2.4, 2.42, 2.5)),
+    (id: "snow_floor", size: 512, tint: (1.85, 1.87, 1.95)),
     // Outdoor ground by biome (snow_02 above), and farms' fields and gardens
     // (`dungeon_map::outdoor_ground`).
     (id: "sparse_grass", size: 512),

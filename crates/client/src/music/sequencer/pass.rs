@@ -20,6 +20,7 @@ pub(super) fn start_pass(sequencer: &mut Sequencer, start: u64, entering: bool) 
         return;
     };
     playing.pass_start = start;
+    playing.link = None;
     let tune = playing.program.tunes[playing.tune].clone();
     let players = playing.program.players.clone();
     let fade = |at: u64| match entering {

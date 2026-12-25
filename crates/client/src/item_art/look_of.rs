@@ -81,6 +81,15 @@ pub fn look_of(item: &Item) -> Option<Look> {
             return Some(Look::Tool(kind));
         }
         kind if super::ranged::is_gear(kind) => return Some(Look::Gear(kind)),
+        // It has no form of its own: every one looks alike.
+        ItemKind::Cloak => {
+            let shape = item.shape();
+            let cloak = shared::clothing::ClothingForm::CLOAK;
+            return Some(Look::Clothing {
+                clothing: super::ClothingLook::new(cloak, (shape.width, shape.height)),
+                quality: item.quality,
+            });
+        }
         ItemKind::Yeast => return Some(Look::Yeast),
         ItemKind::Dyestuff => {
             return item.dyestuff().map(|form| Look::Dyestuff(form.dyestuff));
@@ -154,6 +163,9 @@ pub fn look_of(item: &Item) -> Option<Look> {
     }
     if let Some(lace) = super::LaceLook::of(item) {
         return Some(Look::Lace(lace));
+    }
+    if let Some(trap) = super::trap::TrapLook::of(item) {
+        return Some(Look::Trap(trap));
     }
     if let Some(part) = super::PartLook::of(item) {
         return Some(Look::Part(part));

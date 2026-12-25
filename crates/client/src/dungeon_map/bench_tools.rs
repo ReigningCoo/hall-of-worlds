@@ -11,6 +11,7 @@ use bevy::prelude::*;
 use shared::furniture::Furniture;
 use shared::item::ItemKind;
 
+use super::decor::turn_of;
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
 use super::trees::TreeMaterials;
@@ -29,6 +30,8 @@ struct Drawn {
     lit: bool,
     /// Where it stands, in tenths of a unit.
     at: IVec3,
+    /// How it is turned (`decor::turn_of`).
+    turn: IVec4,
 }
 
 /// The tools drawn now, by bench and kind.
@@ -78,6 +81,8 @@ pub(super) fn update_bench_tools(
         let ground = (cells())
             .map(|(x, y)| heights.height_of(x, y) * CELL_SIZE)
             .fold(f32::MIN, f32::max);
+        let facing = piece.facing.beside((0, 0));
+        let turn = Quat::from_rotation_y((facing.0 as f32).atan2(facing.1 as f32));
         for tool in tools.tools() {
             let Some((spot, _)) = super::furniture::tool_spot(piece, heights.origin, tool.kind)
             else {
@@ -88,6 +93,7 @@ pub(super) fn update_bench_tools(
                 origin: heights.origin,
                 lit: in_sight,
                 at: (place * 10.0).round().as_ivec3(),
+                turn: turn_of(turn),
             };
             let key = (at, tool.kind);
             if let Some((entity, was)) = drawn.tools.remove(&key) {
@@ -100,10 +106,8 @@ pub(super) fn update_bench_tools(
             let Some(model) = models.get(tool.kind, &mut meshes, &mut materials) else {
                 continue;
             };
-            let facing = piece.facing.beside((0, 0));
-            let turn = (facing.0 as f32).atan2(facing.1 as f32);
             let mut spawned = commands.spawn((
-                Transform::from_translation(place).with_rotation(Quat::from_rotation_y(turn)),
+                Transform::from_translation(place).with_rotation(turn),
                 Visibility::default(),
             ));
             spawned.with_children(|tool| {

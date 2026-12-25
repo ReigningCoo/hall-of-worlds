@@ -37,7 +37,7 @@ pub(super) fn answer_login(
                 connecting.address = address.clone();
                 log_in(&connection, &mut connecting, &mut logging_in)
             }
-            // Given up on before the page's address came.
+            // Given up on before the page's address came, or never asked for.
             ServerMessage::OpenLogin { state, .. } if !coming.expect(state) => Ok(()),
             ServerMessage::OpenLogin { url, .. } => {
                 if let Err(reason) = open_login_page(url) {

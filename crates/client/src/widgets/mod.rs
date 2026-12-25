@@ -79,6 +79,9 @@ pub use item::{
 };
 pub use item_text::{ItemText, Run, StyledRun, item_text, styled_text};
 pub use key_box::{KeyBox, KeyChosen, spawn_key_box};
+// For Full Screen's keys, which the web has none of.
+#[cfg(not(target_arch = "wasm32"))]
+pub use key_box::KeyWaiting;
 pub use moveable::{MoveablePanel, PanelMoved, PanelPlace, PanelResized, PanelTitleOf};
 pub use moveable::{make_resizable, roll_ends, spawn_grip_panel, spawn_moveable_panel};
 pub use new_seed_icon::spawn_new_seed_button;
@@ -180,23 +183,18 @@ impl Plugin for WidgetsPlugin {
             .init_resource::<crate::common::BandShift>()
             .init_resource::<aura::Auras>()
             .add_plugins(UiMaterialPlugin::<aura::AuraMaterial>::default())
-            .add_systems(Update, (aura::give_auras, aura::pulse_auras))
+            .add_systems(Update, aura::give_auras)
             .add_plugins(UiMaterialPlugin::<set_edge::SetEdgeMaterial>::default())
             .add_plugins(UiMaterialPlugin::<skill_ring::SkillRingMaterial>::default())
             .add_systems(Startup, set_edge::make_set_edges)
             .add_plugins(UiMaterialPlugin::<queued_stripe::QueuedStripeMaterial>::default())
             .add_systems(Startup, queued_stripe::make_queued_stripes)
+            .add_systems(Startup, new_seed_icon::make_new_seed_icon)
             .add_systems(
                 Update,
                 (
                     queued_stripe::give_queued_stripes,
                     queued_stripe::chase_stripes,
-                ),
-            )
-            .add_systems(Startup, new_seed_icon::make_new_seed_icon)
-            .add_systems(
-                Update,
-                (
                     set_edge::give_set_edges,
                     (set_edge::drift_bands, set_edge::slide_bands).chain(),
                     skill_ring::give_rings,

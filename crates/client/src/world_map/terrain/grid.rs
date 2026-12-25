@@ -9,7 +9,8 @@ use shared::vegetation::Vegetation;
 use super::super::rivers::KnownRivers;
 use super::super::{HEIGHT_SCALE, SLOPE_SHADING};
 use super::{
-    CANOPY_SHADING, CHUNK, GridArea, HeightCache, ICE_BOOST, STORE_SIDE, canopy_lift, linear,
+    CANOPY_SHADING, CHUNK, GridArea, HeightCache, ICE_BOOST, STORE_SIDE, ViewSquare, canopy_lift,
+    chunks_needed, linear,
 };
 use crate::surface_style::{SurfaceKind, SurfaceStyle, hsl_to_rgba};
 
@@ -56,16 +57,30 @@ impl Default for TerrainGrid {
 }
 
 impl TerrainGrid {
-    /// The lowest drawn height of the points worked out (the water where there
-    /// is any), which the window's frame hangs from.
-    pub(super) fn lowest_shown(&self) -> f32 {
-        self.keys
-            .iter()
-            .zip(&self.shown)
-            .filter(|(key, _)| key.is_some())
-            .map(|(_, &shown)| shown)
+    /// The lowest drawn height of the points worked out in the chunks the
+    /// window `square` shows (the water where there is any), which its frame
+    /// hangs from. Not of all that is kept: that depends on the way walked.
+    pub(super) fn lowest_shown(&self, square: ViewSquare) -> f32 {
+        let chunks = chunks_needed(square, self.centre).into_iter();
+        chunks
+            .flat_map(|(cx, cz)| {
+                let along = |chunk: i64| chunk * CHUNK..=(chunk + 1) * CHUNK;
+                along(cz).flat_map(move |z| along(cx).map(move |x| (x, z)))
+            })
+            .filter_map(|(x, z)| {
+                let slot = self.slot(x - self.centre.0, z - self.centre.1);
+                (self.keys[slot] == Some((x, z))).then(|| self.shown[slot])
+            })
             .reduce(f32::min)
             .unwrap_or(0.0)
+    }
+
+    /// Keeps a point as if `fill` had worked it out at that drawn height.
+    #[cfg(test)]
+    pub(super) fn put_for_test(&mut self, (x, z): (i64, i64), shown: f32) {
+        let slot = self.slot(x - self.centre.0, z - self.centre.1);
+        self.keys[slot] = Some((x, z));
+        self.shown[slot] = shown;
     }
 
     /// Where the point at `(dx, dz)` from the centre is kept.

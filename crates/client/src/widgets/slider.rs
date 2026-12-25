@@ -4,8 +4,8 @@
 use bevy::prelude::*;
 use bevy::ui::UiGlobalTransform;
 
-use super::theme::SUNKEN_BACKGROUND;
-use super::{ButtonPressed, INK, Pressable, RAISED_BACKGROUND, raised_border};
+use super::theme::{DISABLED_BACKGROUND, SUNKEN_BACKGROUND};
+use super::{ButtonPressed, ButtonState, INK, Pressable, RAISED_BACKGROUND, raised_border};
 use crate::common::{TouchGesture, UiPointer, in_interface};
 use crate::dom::Finder;
 
@@ -14,8 +14,10 @@ const BORDER: f32 = 1.0;
 const MARK_WIDTH: f32 = 12.0;
 const MARK_EDGE: f32 = 2.0;
 
-/// Where a slider's mark is, `0..=1` along it. Set it to move the mark.
+/// Where a slider's mark is, `0..=1` along it. Set it to move the mark. Its
+/// `ButtonState` says whether the player may.
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
+#[require(ButtonState)]
 pub struct Slider(pub f32);
 
 /// The player moved this slider to `.1`. Setting `Slider` doesn't send this.
@@ -100,19 +102,29 @@ fn along(node: &ComputedNode, transform: &UiGlobalTransform, at: Vec2) -> f32 {
     value_at(at.x, centre.x - size.x / 2.0 + inset, size.x - inset * 2.0)
 }
 
-/// Moves a slider to where the pointer is, if that is a move.
+/// What moving a slider needs of it.
+type Sliders<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static mut Slider,
+        &'static ComputedNode,
+        &'static UiGlobalTransform,
+        &'static ButtonState,
+    ),
+>;
+
+/// Moves a slider to where the pointer is, if that is a move and it isn't
+/// disabled.
 fn move_slider(
     entity: Entity,
     at: Vec2,
-    sliders: &mut Query<(
-        &mut Slider,
-        &ComputedNode,
-        &UiGlobalTransform,
-        &InheritedVisibility,
-    )>,
+    sliders: &mut Sliders,
     moved: &mut MessageWriter<SliderMoved>,
 ) {
-    if let Ok((mut slider, node, transform, _)) = sliders.get_mut(entity) {
+    if let Ok((mut slider, node, transform, state)) = sliders.get_mut(entity)
+        && !state.is_disabled()
+    {
         let value = along(node, transform, at);
         if slider.0 != value {
             slider.0 = value;
@@ -127,12 +139,7 @@ pub(super) fn hold_sliders(
     pointer: Res<UiPointer>,
     mut pressed: MessageReader<ButtonPressed>,
     mut held: ResMut<HeldSlider>,
-    mut sliders: Query<(
-        &mut Slider,
-        &ComputedNode,
-        &UiGlobalTransform,
-        &InheritedVisibility,
-    )>,
+    mut sliders: Sliders,
     mut moved: MessageWriter<SliderMoved>,
 ) {
     for press in pressed.read() {
@@ -152,35 +159,65 @@ pub(super) fn hold_sliders(
     }
 }
 
-/// A finger dragging from a slider moves it. Before `take_presses`, which takes
-/// drags starting on panels.
+/// Where the finger being followed landed (in the window), and the slider
+/// that was in front there, if any.
+#[derive(Default)]
+pub(super) struct Landed(Option<(Vec2, Option<Entity>)>);
+
+/// A finger dragging from a slider moves that one until it lifts, and nothing
+/// else: before `scroll_areas` and `take_presses`, which take drags on what
+/// scrolls and on panels.
 pub(super) fn drag_sliders(
     pointer: Res<UiPointer>,
-    gesture: Res<TouchGesture>,
+    mut gesture: ResMut<TouchGesture>,
     ui_scale: Res<UiScale>,
-    mut sliders: Query<(
-        &mut Slider,
-        &ComputedNode,
-        &UiGlobalTransform,
-        &InheritedVisibility,
-    )>,
+    mut sliders: Sliders,
     finder: Finder,
+    mut landed: Local<Landed>,
     mut moved: MessageWriter<SliderMoved>,
 ) {
-    let Some(at) = pointer.0.filter(|_| gesture.drag != Vec2::ZERO) else {
+    if gesture.drag == Vec2::ZERO {
+        if gesture.first_finger.is_none() {
+            landed.0 = None;
+        }
+        return;
+    }
+    // Looked for once, as what is there may scroll away under the finger.
+    let start = gesture.drag_start;
+    let on = match landed.0 {
+        Some((from, on)) if from == start => on,
+        _ => {
+            let chain = finder.chain_at(in_interface(start, &ui_scale));
+            let mut chain = chain.into_iter();
+            chain.find(|&entity| {
+                sliders
+                    .get(entity)
+                    .is_ok_and(|(.., state)| !state.is_disabled())
+            })
+        }
+    };
+    landed.0 = Some((start, on));
+    let Some(entity) = on.filter(|&entity| sliders.contains(entity)) else {
         return;
     };
-    // The slider the finger landed on, if it is what was in front there.
-    let chain = finder.chain_at(in_interface(gesture.drag_start, &ui_scale));
-    if let Some(entity) = chain.into_iter().find(|&entity| sliders.contains(entity)) {
+    if let Some(at) = pointer.0 {
         move_slider(entity, at, &mut sliders, &mut moved);
     }
+    gesture.drag = Vec2::ZERO;
 }
 
-/// Puts the marks where their sliders say.
-pub(super) fn place_marks(sliders: Query<&Slider>, mut marks: Query<(&SliderMark, &mut Node)>) {
-    for (mark, mut node) in &mut marks {
-        if let Ok(slider) = sliders.get(mark.0) {
+/// Puts the marks where their sliders say, greyed on those that are disabled.
+pub(super) fn place_marks(
+    sliders: Query<(&Slider, &ButtonState)>,
+    mut marks: Query<(&SliderMark, &mut Node, &mut BackgroundColor)>,
+) {
+    for (mark, mut node, mut background) in &mut marks {
+        if let Ok((slider, state)) = sliders.get(mark.0) {
+            let colour = match state.is_disabled() {
+                true => DISABLED_BACKGROUND,
+                false => RAISED_BACKGROUND,
+            };
+            background.set_if_neq(BackgroundColor(colour));
             let left = percent(slider.0 * 100.0);
             if node.left != left {
                 node.left = left;

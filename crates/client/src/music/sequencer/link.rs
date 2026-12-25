@@ -36,12 +36,14 @@ pub(super) fn link_into(
     signature: Signature,
     next: Arc<Tune>,
 ) {
-    let Some(playing) = &sequencer.playing else {
+    let Some(playing) = &mut sequencer.playing else {
         return;
     };
+    playing.link = Some((start, signature));
+    let link_seconds = playing.program.players.link_seconds;
     let (bar, unit) = (signature.bar(), signature.unit());
     let bar_seconds = bar as f64 / PPQ as f64 * 60.0 / sequencer.rate();
-    let wanted = f64::from(playing.program.players.link_seconds) / bar_seconds / 2.0;
+    let wanted = f64::from(link_seconds) / bar_seconds / 2.0;
     let bars = (wanted.round() as u64).clamp(1, MOST_BARS);
     let length = bars * bar;
     // The tempo glides a unit at a time, arriving as the next tune starts.

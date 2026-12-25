@@ -54,3 +54,17 @@ fn kept_land_comes_back_only_for_the_same_drawing() {
     kept.forget();
     assert!(!kept.restore(&from((0.0, 0.0)), &mut pixels));
 }
+
+#[test]
+fn what_is_worked_out_between_paints_is_painted_later() {
+    let mut filling = Filling::default();
+    let step = FILLING_SECONDS * 0.4;
+    assert!(filling.paint_now(Redraw::All, true, step));
+    assert!(filling.pending);
+    // The last of it comes in a frame too soon to paint.
+    assert!(!filling.paint_now(Redraw::Filling, false, step));
+    assert!(filling.pending, "it still has to be shown");
+    assert!(!filling.paint_now(Redraw::Filling, false, step));
+    assert!(filling.paint_now(Redraw::Filling, false, step));
+    assert!(!filling.pending);
+}

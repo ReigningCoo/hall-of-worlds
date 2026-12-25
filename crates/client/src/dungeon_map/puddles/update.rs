@@ -42,6 +42,8 @@ pub(super) fn spawn(
 pub(super) struct Kept {
     /// The outside cells in sight the mesh was last built for.
     cells: Vec<(i64, i64)>,
+    /// What was in sight then (`Shown::looks`).
+    looks: Option<u64>,
     /// The game minute and place the wetness was last worked out for.
     worked_out: Option<(i64, i64, i64)>,
     /// What it came to: puddles and snow.
@@ -69,9 +71,11 @@ pub(super) fn update(
     };
     let (mesh, material, mut visibility) = part.into_inner();
 
-    if (shown.is_changed() || ground.is_changed())
+    let seen_anew = kept.looks != Some(shown.looks) || dungeon.is_changed();
+    if (seen_anew || ground.is_changed())
         && let Some(sight) = &shown.sight
     {
+        kept.looks = Some(shown.looks);
         let level = &dungeon.level;
         let (min_x, min_y, width, height) = level.bounds();
         let mut cells = Vec::new();

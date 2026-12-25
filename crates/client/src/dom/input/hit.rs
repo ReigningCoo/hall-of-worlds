@@ -131,7 +131,7 @@ impl Finder<'_, '_> {
             return None;
         }
         let physical = at / node.inverse_scale_factor;
-        let on = node.contains_point(*transform, physical)
+        let on = is_on(node, transform, physical)
             && clip.is_none_or(|clip| clip.contains_point(physical))
             && (!round || in_circle(node, transform, physical));
         // Nothing in a document reaches outside what holds it, so a point
@@ -153,6 +153,23 @@ impl Finder<'_, '_> {
         let found = inside.iter().find_map(|child| self.find(*child, at));
         found.or(own)
     }
+}
+
+/// Whether a point (physical pixels) is on a node. Bevy's own answer leaves
+/// out all four edges, so a point exactly on the line between two nodes side
+/// by side is on neither: here it is on the one to its right, or below.
+fn is_on(node: &ComputedNode, transform: &UiGlobalTransform, physical: Vec2) -> bool {
+    node.contains_point(*transform, physical)
+        || node
+            .normalize_point(*transform, physical)
+            .is_some_and(on_near_edge)
+}
+
+/// Whether a point is on a box's left or top edge, as a share of the box from
+/// its middle.
+fn on_near_edge(share: Vec2) -> bool {
+    let near = share.x == -0.5 || share.y == -0.5;
+    near && share.cmpge(Vec2::splat(-0.5)).all() && share.cmplt(Vec2::splat(0.5)).all()
 }
 
 /// Whether a point (physical pixels) is inside the circle, or oval, that a

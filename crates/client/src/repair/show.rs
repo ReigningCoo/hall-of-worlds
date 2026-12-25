@@ -84,15 +84,22 @@ pub(super) fn show_details(
         Query<Entity, With<ToolsCanvas>>,
         Query<(), Added<ToolsCanvas>>,
     ),
-    hammer: Res<HammerIcon>,
+    (hammer, mut waited): (Res<HammerIcon>, Local<bool>),
     mut dom: Dom,
     mut commands: Commands,
 ) {
     if panel.document.is_none() {
         return;
     }
-    let near = near.now();
     let waiting = panel.waiting(time.elapsed_secs_f64());
+    let mine = panel.is_changed() || carried.is_changed() || sheet.is_changed();
+    let theirs = workers.is_changed() || owned.is_changed() || sheets.is_changed();
+    // Waiting ends with time alone.
+    if !(mine || theirs || near.is_changed() || waiting != *waited || !added.is_empty()) {
+        return;
+    }
+    *waited = waiting;
+    let near = near.now();
     let details = match workers.of("repair") {
         None => panel
             .chosen

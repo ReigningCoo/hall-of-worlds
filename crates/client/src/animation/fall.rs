@@ -5,13 +5,15 @@
 //! `apply::animate` leaves every lying model alone; one that never fell
 //! (a body first seen lying) keeps its rest pose. A snake turns over onto its back in
 //! the bends it lies in (`gait::lie`), seen to die or not; an insect, a spider
-//! or a scorpion rolls onto its back, its legs drawn in (`belly_up`).
+//! or a scorpion rolls onto its back, its legs drawn in (`belly_up`); a drider or
+//! a scorpion man drops onto its belly (`sunk`).
 
 use std::f32::consts::PI;
 
 use bevy::prelude::*;
 
 use self::belly_up::belly_up;
+use self::sunk::sunk;
 use super::action::collapse_pose;
 use super::gait::{Body, lie};
 use super::pose::Pose;
@@ -20,6 +22,8 @@ use crate::common::Lying;
 use crate::view3d::{ModelAnchor, ModelJoint, TokenView};
 
 mod belly_up;
+mod pointed;
+mod sunk;
 
 /// The models' joints, apart from the anchors and token views.
 type Joints<'w, 's> = Query<
@@ -95,6 +99,8 @@ pub(super) fn collapse(
         }
         if let Some(back) = rig.on_its_back {
             belly_up(&mut pose, rig, back, fallen);
+        } else if let Some(belly) = rig.on_its_belly {
+            sunk(&mut pose, rig, belly, fallen);
         } else if !rig.jelly {
             collapse_pose(&body, count, fallen).over(&mut pose, rig, 1.0);
         }

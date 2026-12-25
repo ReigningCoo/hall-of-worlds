@@ -74,7 +74,8 @@ impl Logins {
     /// An error if the secret can't be had (starting without it would lose
     /// every account), or if only Discord is wanted and it can't be used.
     pub fn from_environment(data: &Path) -> Result<Option<Self>, String> {
-        let variables: Vec<(String, String)> = env::vars().collect();
+        let variables: Vec<(String, String)> =
+            crate::environment::environment_variables().collect();
         let setup = Setup::from(&variables)?;
         if setup.is_empty() {
             return Ok(None);

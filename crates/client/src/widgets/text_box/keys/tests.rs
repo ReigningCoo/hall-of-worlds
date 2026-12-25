@@ -87,10 +87,10 @@ fn an_owner_changing_the_text_puts_the_caret_at_the_end() {
         text: "old".into(),
         ..default()
     };
-    assert_eq!(
-        current(&text_box, &cursor),
-        Edited::at_end("new words", false)
-    );
+    let now = current(&text_box, &cursor);
+    let end = Edited::at_end("new words", false);
+    assert_eq!((now.caret, now.anchor), (end.caret, end.anchor));
+    assert_eq!(now.text, end.text);
 }
 
 #[test]

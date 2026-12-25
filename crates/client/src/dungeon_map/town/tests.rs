@@ -5,7 +5,7 @@ use shared::site::Rect as CellRect;
 use shared::site::{BuildingKind, BuildingLook, RoofKind, WallKind};
 use std::collections::BTreeSet;
 
-use super::super::mesh::{Built, Surface};
+use super::super::mesh::{Built, DungeonMeshes, RAISED_NORMAL, Surface};
 use super::super::mesh::{LightGrid, View, build};
 use super::super::theme::Shape;
 use super::*;
@@ -142,4 +142,71 @@ fn a_face_level_with_the_viewer_is_lit_and_remembered() {
     let walls = Surface::Built(Built::of_walls(WallKind::Stone)).index();
     assert!(facing(&meshes.solid[walls], [0.0, 0.0, 1.0]) > 0);
     assert!(facing(&meshes.memory[walls], [0.0, 0.0, 1.0]) > 0);
+}
+
+/// The town with a mill in place of its bank, seen from `cell` by a camera at
+/// `camera`.
+fn mill_seen(cell: (i64, i64), camera: Vec3) -> DungeonMeshes {
+    let (level, mut buildings) = town();
+    buildings[0].kind = BuildingKind::Miller;
+    let mut sight = Sight::new(&level);
+    sight.add_view(&level, cell.0, cell.1, None);
+    let view = View {
+        cell,
+        sight: sight.clone(),
+    };
+    build(
+        &level,
+        &[view],
+        &sight,
+        &sight,
+        &LightGrid::filled(&level, Vec3::ONE),
+        &[],
+        &buildings,
+        &BTreeSet::new(),
+        &[],
+        camera,
+        Shape::Built,
+        &Sight::new(&level),
+        None,
+    )
+}
+
+/// The heights and upward lean of a mesh's drawn corners above plain roofs.
+fn high_corners(mesh: &Mesh) -> Vec<(f32, f32)> {
+    let values = |attribute| mesh.attribute(attribute).and_then(|v| v.as_float3());
+    let (Some(places), Some(normals), Some(indices)) = (
+        values(Mesh::ATTRIBUTE_POSITION),
+        values(Mesh::ATTRIBUTE_NORMAL),
+        mesh.indices(),
+    ) else {
+        return Vec::new();
+    };
+    indices
+        .iter()
+        .map(|i| (places[i][1], normals[i][1]))
+        .filter(|&(height, _)| height > WALL_HEIGHT + ROOF_RISE)
+        .collect()
+}
+
+/// A mill's cone counts as a top, as other roofs do: the edge of sight doesn't
+/// cut it, so there is no sepia copy to show through it.
+#[test]
+fn a_mills_cone_is_not_cut_by_the_edge_of_sight() {
+    let meshes = mill_seen((9, 9), Vec3::new(1000.0, 800.0, 1000.0));
+    let roof = Surface::Built(Built::of_roof(RoofKind::SlateTiles)).index();
+    let cone = high_corners(&meshes.solid[roof]);
+    assert!(!cone.is_empty());
+    assert!(cone.iter().all(|&(_, up)| up > RAISED_NORMAL));
+    assert!(high_corners(&meshes.memory[roof]).is_empty());
+}
+
+/// A camera lower than the mill's point, with the mill between it and the
+/// viewer, sees through the mill; not one on the viewer's own side.
+#[test]
+fn a_mill_hides_the_viewer_from_a_low_camera() {
+    let roof = Surface::Built(Built::of_roof(RoofKind::SlateTiles)).index();
+    let camera = |row: f32| Vec3::new(5.0, 0.0, row) * CELL_SIZE + Vec3::Y * CELL_SIZE * 2.0;
+    assert!(mill_seen((5, 9), camera(1.0)).has_stairs_through[roof]);
+    assert!(!mill_seen((5, 9), camera(10.0)).has_stairs_through[roof]);
 }

@@ -14,6 +14,7 @@ use std::time::{Duration, Instant};
 use tungstenite::{Error, Message, WebSocket};
 
 use super::super::ping::{PING_EVERY, Pinger};
+use super::super::silence::Silence;
 
 /// Why carrying ended.
 #[derive(Debug)]
@@ -26,6 +27,8 @@ pub(super) enum Ended {
     Sending(Error),
     /// Reading failed.
     Reading(Error),
+    /// Nothing came from the server for too long.
+    Silent,
 }
 
 impl fmt::Display for Ended {
@@ -36,6 +39,7 @@ impl fmt::Display for Ended {
             Self::Closed(Some(why)) => write!(f, "the server closed it: {why}"),
             Self::Sending(error) => write!(f, "sending failed: {error}"),
             Self::Reading(error) => write!(f, "reading failed: {error}"),
+            Self::Silent => f.write_str("the server went silent"),
         }
     }
 }
@@ -55,12 +59,13 @@ fn went(sent: tungstenite::Result<()>) -> tungstenite::Result<bool> {
 }
 
 /// Sends what the game sends and pings, and passes on what arrives, on a
-/// socket that never waits.
+/// socket that never waits, until the server's `silence` is too long.
 pub(super) fn carry<S: Read + Write>(
     socket: &mut WebSocket<S>,
     from_link: &Receiver<Vec<u8>>,
     to_link: &Sender<Vec<u8>>,
     pinger: &Pinger,
+    mut silence: Silence,
 ) -> Ended {
     let mut next_ping = Instant::now();
     // Whether everything sent has gone.
@@ -90,7 +95,11 @@ pub(super) fn carry<S: Read + Write>(
                 Err(error) => return Ended::Sending(error),
             }
         }
-        match socket.read() {
+        let read = socket.read();
+        if read.is_ok() {
+            silence.heard();
+        }
+        match read {
             Ok(Message::Binary(bytes)) => {
                 if !pinger.took_pong(&bytes) && to_link.send(bytes.to_vec()).is_err() {
                     return Ended::HungUp;
@@ -101,6 +110,9 @@ pub(super) fn carry<S: Read + Write>(
             }
             Ok(_) => {}
             Err(Error::Io(error)) if error.kind() == ErrorKind::WouldBlock => {
+                if silence.is_too_long() {
+                    return Ended::Silent;
+                }
                 std::thread::sleep(REST);
             }
             Err(error) => return Ended::Reading(error),

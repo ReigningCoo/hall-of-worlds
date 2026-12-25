@@ -6,7 +6,7 @@ use super::DrawnFrom;
 
 /// How often a map still filling in (its chunks' colours or rivers worked out
 /// a little each frame) is painted again to show what has been added.
-pub(super) const FILLING_SECONDS: f32 = 0.1;
+const FILLING_SECONDS: f32 = 0.1;
 
 /// What a frame's repaint is for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,6 +40,29 @@ impl Redraw {
         } else {
             Self::No
         }
+    }
+}
+
+/// A map still filling in: whether more of it has been worked out, or is
+/// still to be, than was last painted, and how long ago that was.
+#[derive(Default)]
+pub(super) struct Filling {
+    pub(super) pending: bool,
+    since: f32,
+}
+
+impl Filling {
+    /// A frame's work has been done, `busy` if there is more: whether to paint
+    /// it now, or leave it, still pending, for a later frame.
+    pub(super) fn paint_now(&mut self, why: Redraw, busy: bool, seconds: f32) -> bool {
+        self.since += seconds;
+        if why == Redraw::Filling && self.since < FILLING_SECONDS {
+            self.pending = true;
+            return false;
+        }
+        self.since = 0.0;
+        self.pending = busy;
+        true
     }
 }
 

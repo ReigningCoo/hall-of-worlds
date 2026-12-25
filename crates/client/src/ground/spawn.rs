@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use shared::ground::Load;
 use shared::spot::Spot;
 
-use super::bag::size_of;
+use super::bag::{Size, size_of};
 use super::{
     Bag, BagAssets, BagPart, Bags, GLINT_SCALE, OfBag, Sparkle, Star, in_cells, sparkle_scale,
     sparkle_up,
@@ -24,7 +24,7 @@ pub(super) fn spawn_bag(
     commands: &mut Commands,
     assets: &BagAssets,
     (at, origin): (Spot, DrawOrigin),
-    load: Load,
+    (load, size): (Load, Size),
 ) -> Entity {
     let hash = spot_hash(at);
     let cask = matches!(
@@ -41,7 +41,6 @@ pub(super) fn spawn_bag(
         false => (&assets.lit, &assets.remembered),
     };
     let meshes = &assets.bags[&(super::shield::mesh_key(load), variety)];
-    let size = size_of(load);
     // A shield faces its way; the rest are turned by where they are.
     let turned = super::shield::turn_of(load).unwrap_or_else(|| {
         Quat::from_rotation_y((hash >> 8) as f32 % 8.0 * std::f32::consts::FRAC_PI_4)
@@ -117,9 +116,9 @@ pub(super) fn spawn_bag(
         .spawn((
             Sparkle {
                 at,
-                up: sparkle_up(load),
+                up: sparkle_up(size),
                 behind: size.radius,
-                scale: sparkle_scale(load),
+                scale: sparkle_scale(size),
                 phase,
             },
             of_bag,
@@ -183,6 +182,7 @@ pub(super) fn set_bag(
         }
         commands.entity(old.root).despawn();
     }
-    let root = spawn_bag(commands, assets, (at, origin), load);
-    bags.0.insert(at, Bag { load, root });
+    let size = size_of(load);
+    let root = spawn_bag(commands, assets, (at, origin), (load, size));
+    bags.0.insert(at, Bag { load, size, root });
 }

@@ -3,8 +3,9 @@
 //! blown piece in its glass's colour (`glassblowing::blow`); its name, its
 //! chance, and what a form takes.
 
+pub(super) use crate::craft_panel::chance_words;
 use bevy::prelude::*;
-use shared::craft::{CERTAIN, Draft};
+use shared::craft::Draft;
 use shared::creature::CreatureKind;
 use shared::glassblowing::{GlassChecked, Product, blow, melted};
 use shared::id::{Id, stand_ins};
@@ -60,18 +61,6 @@ pub(super) fn product_name(item: &Item, grams: Option<u32>) -> String {
         _ => format!(", {}.{} kg", grams / 1000, grams % 1000 / 100),
     });
     format!("{quality}{}{weight}", item.name())
-}
-
-/// "Chance 87.5%".
-pub(super) fn chance_words(chance: u32) -> String {
-    // Skill past certain shows as certain, never over 100%.
-    let chance = chance.min(CERTAIN);
-    let whole = chance / (CERTAIN / 100);
-    let tenths = chance % (CERTAIN / 100) / (CERTAIN / 1000);
-    match tenths {
-        0 => format!("Chance {whole}%"),
-        tenths => format!("Chance {whole}.{tenths}%"),
-    }
 }
 
 /// What a form takes: "Blown with the Blowing Iron and Jacks (no Jacks in a

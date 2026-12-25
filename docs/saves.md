@@ -40,7 +40,7 @@ The user's data folder is `%APPDATA%` on Windows, `~/Library/Application Support
 
 ### In the native client's folder
 
-- `client.ron`: choices kept between runs, such as the interface size and "Enable Touch" from Settings, the page Item Pictures last showed, the servers joined with Connect (and any certificate pasted in for them), Online with its Server Options, and the window: where it was, its size, and how it was shown (Settings, Graphics). The path can be changed with `HOW_PREFERENCES`.
+- `client.ron`: choices kept between runs, such as the interface size and "Enable Touch" from Settings, the page Item Pictures last showed, the servers joined with Connect (and any certificate pasted in for them), Online with its Server Options, and the window: where it was, its size, and how it was shown (Settings, Graphics). The path can be changed with `HOW_PREFERENCES`. If the game can't read it, it starts with the usual choices and keeps a copy of the file as `client.unreadable.ron`.
 - `guest_tokens.ron`: the secret that makes you the same guest on each server, beside `client.ron`. Anyone with it can play as you.
 - `logins.ron`: for each server you have logged in to with an account, the token that logs you in again and the account's email address, beside `client.ron`. Anyone with it can play as you there until it runs out. Change User on Character Select removes that server's, and so does forgetting the server in Connect... (or, in a browser, Logout on the startup menu for the page's server).
 

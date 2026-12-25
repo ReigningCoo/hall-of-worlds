@@ -5,7 +5,7 @@
 use shared::lang::Lang;
 use shared::protocol::{Ahead, LogEntry, OfferState, QuestState};
 use shared::quest::{DungeonWay, Target};
-use shared::story::{RewardPart, Story};
+use shared::story::{PlaceKind, RewardPart, Story};
 
 use super::OpenTalk;
 use crate::quests::{QuestBook, or_partly, plain, reward_line, step_lines};
@@ -19,6 +19,8 @@ pub(super) struct Detail {
     pub(super) reward: String,
     /// On offer: Accept and Decline (else Back).
     pub(super) accept: bool,
+    /// What Accept says: more for a quest that starts at once.
+    pub(super) accept_words: String,
     /// Every step done: Complete.
     pub(super) turn_in: bool,
     /// Under way with a dungeon of the giver's own: the button's words
@@ -37,6 +39,7 @@ pub(super) fn detail_of(talk: &OpenTalk, book: &QuestBook, lang: &Lang) -> Optio
             steps: Vec::new(),
             reward: reward_line(lang, &entry.reward),
             accept: false,
+            accept_words: String::new(),
             turn_in: false,
             enter: None,
         });
@@ -56,6 +59,7 @@ pub(super) fn detail_of(talk: &OpenTalk, book: &QuestBook, lang: &Lang) -> Optio
                 (0..story.facts.asks.len()).map(|ask| or_partly(story.step_text(lang, ask, 0)));
             let mut detail = Detail {
                 accept: true,
+                accept_words: accept_words(place_kind(story), lang),
                 turn_in: false,
                 ..about(story, steps.collect(), pays, lang)
             };
@@ -99,9 +103,26 @@ fn about(story: &Story, mut steps: Vec<String>, pays: &[RewardPart], lang: &Lang
         steps,
         reward: reward_line(lang, pays),
         accept: false,
+        accept_words: String::new(),
         turn_in: false,
         enter: None,
     }
+}
+
+/// The words of the button taking a quest. One in the giver's own cellar takes
+/// the character straight down into it, so it says so (owner).
+pub(super) fn accept_words(place: Option<PlaceKind>, lang: &Lang) -> String {
+    let key = match place {
+        Some(PlaceKind::Cellar) => "talk-accept-cellar",
+        _ => "talk-accept",
+    };
+    plain(lang, key)
+}
+
+/// The kind of place a quest's story sends the character to.
+fn place_kind(story: &Story) -> Option<PlaceKind> {
+    let place = story.facts.place.as_ref();
+    place.map(|place| place.description.kind)
 }
 
 /// The words of the button going into a quest's own dungeon by its giver's

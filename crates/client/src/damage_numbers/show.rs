@@ -48,7 +48,7 @@ pub(super) fn show_numbers(
             continue;
         };
         *shown = Visibility::Inherited;
-        let at = at / scale_of_ui + offset(age, number.side);
+        let at = at / scale_of_ui + offset(age, number.place);
         node.left = px(at.x);
         node.top = px(at.y);
         transform.scale = Vec2::splat(scale(age, number.critical));

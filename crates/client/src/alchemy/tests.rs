@@ -133,7 +133,8 @@ fn boxes_swap_between_steps() {
 fn chance_in_words() {
     assert_eq!(chance_words(CERTAIN), "Chance 100%");
     assert_eq!(chance_words(CERTAIN / 8), "Chance 12.5%");
-    assert_eq!(chance_words(CERTAIN * 3 / 2), "Chance 150%");
+    // Skill past certain is certain.
+    assert_eq!(chance_words(CERTAIN * 3 / 2), "Chance 100%");
 }
 
 #[test]

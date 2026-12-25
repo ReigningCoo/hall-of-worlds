@@ -3,8 +3,9 @@
 //! row's blank when a making stops short of the Burnisher, or the finished
 //! ring or necklace; their names, the chance, and what a design takes.
 
+pub(super) use crate::craft_panel::chance_words;
 use bevy::prelude::*;
-use shared::craft::{CERTAIN, Draft};
+use shared::craft::Draft;
 use shared::creature::CreatureKind;
 use shared::id::{Id, stand_ins};
 use shared::item::{Item, ItemKind};
@@ -69,17 +70,6 @@ pub(super) fn product_name(items: &[Item]) -> String {
         })
         .collect();
     named.join(" and ")
-}
-
-/// "Chance 87.5%" (over certain shown as 100%).
-pub(super) fn chance_words(chance: u32) -> String {
-    let chance = chance.min(CERTAIN);
-    let whole = chance / (CERTAIN / 100);
-    let tenths = chance % (CERTAIN / 100) / (CERTAIN / 1000);
-    match tenths {
-        0 => format!("Chance {whole}%"),
-        tenths => format!("Chance {whole}.{tenths}%"),
-    }
 }
 
 /// What a design takes.

@@ -32,6 +32,12 @@ pub(super) fn refusal_words(why: Refusal) -> &'static str {
     }
 }
 
+/// Whether it ended with things changing hands, so what is said of it is no
+/// warning.
+pub(super) fn went_through(why: TradeEnd) -> bool {
+    matches!(why, TradeEnd::Completed { .. } | TradeEnd::Exchanged)
+}
+
 /// How a trade ended, if worth saying: what was paid or received, or that
 /// the player walked away.
 pub(super) fn ended_words(why: TradeEnd) -> Option<String> {

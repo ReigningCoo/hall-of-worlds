@@ -1,8 +1,9 @@
 //! Picking herbs, fruit, vegetables and fungi: a click (or tap) on a patch or plant
-//! that can be harvested sends the
-//! player there (`click::pick_on_click`, which sends `TravelTo`) and asks the
+//! that can be harvested, or Pick in the menu of choices, sends the
+//! player there (`TravelTo`) to pick it (`PickPlant`), and asks the
 //! server to harvest it (`ClientMessage::Pick`) at once if it is beside
-//! or under them, or else on arriving. The server says what came of it
+//! or under them, or else on arriving. Any other journey ending on a plant
+//! (Walk here, a bag lying there) picks nothing. The server says what came of it
 //! (`PickNews`) and sends the patch again. A fruit plant with a trunk can't be
 //! walked onto, so the journey there goes on to the free cell beside it
 //! nearest the player instead.
@@ -16,6 +17,14 @@ use shared::vegetable::Vegetables;
 use crate::common::{CurrentDungeon, HerbTable, MapPosition, ServerClock};
 use crate::connection::ToServer;
 use crate::player::{Arrived, Player, TakeStep, TravelTo, Walking};
+
+/// The player chose to pick what grows on a cell, if it is ready: sent with the
+/// `TravelTo` that takes them there.
+#[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::dungeon_map) struct PickPlant {
+    pub(in crate::dungeon_map) x: i64,
+    pub(in crate::dungeon_map) y: i64,
+}
 
 /// The patch or plant the player is going to pick, and the cell beside a
 /// trunk they were sent on to instead, if they were.
@@ -68,12 +77,12 @@ fn in_reach(player: &MapPosition, (x, y): (i64, i64)) -> bool {
     (x - player.x).abs().max((y - player.y).abs()) <= 1
 }
 
-/// A journey to a patch ready to pick picks it, now if it is in reach, or
-/// else on arriving; any other journey, or a step of the player's own, calls
-/// that off.
+/// A patch chosen to pick (`PickPlant`) is picked if it is ready, now if it is
+/// in reach, or else on arriving; any other journey, or a step of the player's
+/// own, calls that off.
 #[allow(clippy::too_many_arguments)]
 pub(in crate::dungeon_map) fn aim_at_herbs(
-    mut journeys: MessageReader<TravelTo>,
+    (mut journeys, mut picks): (MessageReader<TravelTo>, MessageReader<PickPlant>),
     (mut steps, mut walking): (MessageReader<TakeStep>, MessageReader<Walking>),
     player: Single<&MapPosition, With<Player>>,
     (dungeon, table, clock): (Res<CurrentDungeon>, Res<HerbTable>, Res<ServerClock>),
@@ -90,6 +99,10 @@ pub(in crate::dungeon_map) fn aim_at_herbs(
             continue;
         }
         heading.target = None;
+    }
+    // After the journeys, as each pick comes with its own.
+    for &PickPlant { x, y } in picks.read() {
+        *heading = HerbHeading::default();
         if !ready(&dungeon, &table, &clock, (x, y)) {
             continue;
         }
@@ -126,3 +139,6 @@ pub(in crate::dungeon_map) fn pick_on_arrival(
         to_server.write(ToServer(ClientMessage::Pick { x: at.0, y: at.1 }));
     }
 }
+
+#[cfg(test)]
+mod tests;

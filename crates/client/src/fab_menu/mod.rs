@@ -46,6 +46,7 @@ impl Plugin for FabMenuPlugin {
                 PreUpdate,
                 (pick::use_menu, open::open_menu, open::eat_tap)
                     .chain()
+                    .in_set(FabSystems::Use)
                     .after(DomInput::Send)
                     .before(DomInput::Front)
                     .run_if(playing),

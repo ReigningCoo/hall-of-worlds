@@ -1,12 +1,13 @@
 //! Quest markers on the world map's maps: a "!" over each poi with a quest
-//! step to do now, or a "?" over a town with a quest to hand in, in its
-//! colour and ringed in black like the view's (`quests::QuestPois`). Drawn
-//! as strokes, as the maps have no font.
+//! step to do now (or World Gate someone escorted waits by), or a "?" over a
+//! town with a quest to hand in, in its colour and ringed in black like the
+//! view's (`quests::QuestPois`). Drawn as strokes, as the maps have no font.
 
 use crate::common::CurrentWorld;
 use crate::quests::{MarkLook, QuestPois};
 
 use super::canvas::Canvas;
+use super::others::near_way_round;
 use super::projection::Projection;
 
 /// How tall a sign is, against a poi's picture.
@@ -16,8 +17,8 @@ const STROKE: f32 = 0.13;
 /// How far its black ring reaches, against its height.
 const RING: f32 = 0.08;
 
-/// Draws a marker over every marked poi in `area` (world points), whose
-/// pictures are `icon` pixels across.
+/// Draws a marker over every marked poi and gate in `area` (world points),
+/// whose pictures are `icon` pixels across.
 pub(super) fn draw(
     canvas: &mut Canvas,
     projection: &Projection,
@@ -26,18 +27,25 @@ pub(super) fn draw(
     area: ((i64, i64), (i64, i64)),
     icon: f32,
 ) {
-    if marks.0.is_empty() {
-        return;
-    }
-    for poi in world.pois.in_area(area.0, area.1) {
-        let Some(look) = marks.0.get(&poi.chunk) else {
-            continue;
-        };
-        let at = projection.to_picture(poi.x as f64, poi.y as f64);
-        let height = icon * OF_ICON;
-        // Its foot on the top of the poi's picture.
+    let mut over = |(x, y): (i64, i64), look: MarkLook| {
+        let at = projection.to_picture(x as f64, y as f64);
+        // Its foot on the top of the poi's (or gate's) picture.
         let foot = (at.0, at.1 - icon / 2.0);
-        sign(canvas, *look, foot, height);
+        sign(canvas, look, foot, icon * OF_ICON);
+    };
+    if !marks.pois.is_empty() {
+        for poi in world.pois.in_area(area.0, area.1) {
+            if let Some(look) = marks.pois.get(&poi.chunk) {
+                over((poi.x, poi.y), *look);
+            }
+        }
+    }
+    let middle = (area.0.0 + area.1.0) as f64 / 2.0;
+    for gate in &world.gates {
+        if let Some(look) = marks.gates.get(&gate.entrance) {
+            let x = near_way_round(gate.x, middle, Some(world.surface.width()));
+            over((x, gate.y), *look);
+        }
     }
 }
 

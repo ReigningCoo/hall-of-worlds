@@ -8,8 +8,10 @@ fn levels_grow_finer() {
     assert!(!low.field && low.bounce == 0.0 && low.branching == 2);
     assert!(medium.field && medium.per_cell > low.per_cell);
     assert!(high.most > medium.most);
-    // Fog dims and scatters light on Medium and High, not on Low.
-    assert!(low.fog == 0.0 && medium.fog > 0.0 && high.fog == medium.fog);
+    // Fog dims light at every level, or a lamp's runs far through it in blocky
+    // streaks; it scatters it on Medium and High alone.
+    assert!(low.fog > 0.0 && medium.fog == low.fog && high.fog == low.fog);
+    assert!(low.scatter == 0.0 && medium.scatter > 0.0 && high.scatter == medium.scatter);
     // As do creatures throw shadows from lamps.
     assert!(!low.passers && medium.passers && high.passers);
     for level in Lighting::ALL {

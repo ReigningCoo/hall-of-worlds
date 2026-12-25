@@ -10,7 +10,8 @@ fn link_discord_is_offered_until_linked_and_says_why_it_failed() {
         (true, None, None)
     );
     let (offered, said, _) = shown(Some(&DiscordLink::CanLink), true);
-    assert!(!offered && said.unwrap().contains("browser"));
+    assert!(offered, "again, if the page was closed");
+    assert!(said.unwrap().contains("browser"));
     let (offered, said, _) = shown(Some(&DiscordLink::MustLink), false);
     assert!(offered && said.unwrap().contains("link Discord to play"));
     let linked = shown(Some(&DiscordLink::Linked), false);

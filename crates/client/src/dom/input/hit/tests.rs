@@ -126,3 +126,18 @@ fn a_reach_counts_a_little_outside_over_what_is_behind() {
     world.entity_mut(button).insert(Inert);
     assert_eq!(target(&mut world, Vec2::new(35.0, 50.0)), Some(behind));
 }
+
+#[test]
+fn a_point_on_the_line_between_two_things_is_on_one_of_them() {
+    let mut world = World::new();
+    let grid = world.spawn((laid(Vec2::ZERO, BIG, 1), Solid)).id();
+    let cells = [0.0, 20.0].map(|x| {
+        let cell = laid(Vec2::new(x, 0.0), SMALL, 2);
+        world.spawn((cell, Solid, ChildOf(grid))).id()
+    });
+    assert_eq!(target(&mut world, Vec2::new(19.0, 10.0)), Some(cells[0]));
+    assert_eq!(target(&mut world, Vec2::new(20.0, 10.0)), Some(cells[1]));
+    // The far edge is on what is behind, not the last of them.
+    assert_eq!(target(&mut world, Vec2::new(40.0, 10.0)), Some(grid));
+    assert_eq!(target(&mut world, Vec2::new(10.0, 20.0)), Some(grid));
+}

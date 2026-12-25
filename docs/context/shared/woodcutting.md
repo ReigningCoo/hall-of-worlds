@@ -4,7 +4,7 @@ Woodcutting's rules (plan: `docs/context/design/food-gathering.md`): the one-han
 
 ## Files
 
-- `crates/shared/src/woodcutting.rs`: the module list, re-exports, `WOODCUTTING_SKILL`, `FELL_PRACTICE`, `KINDLING_PRACTICE`. Tests in `woodcutting/tests.rs`.
+- `crates/shared/src/woodcutting.rs`: the module list, re-exports, `WOODCUTTING_SKILL`, `FELL_PRACTICE`, `KINDLING_PRACTICE`. Tests in `woodcutting/tests.rs`. `Inventory::holds_only_broken_axes`: an axe is held but none works, for marking Fell Tree and Cut Kindling.
 - `woodcutting/axe.rs`: `HeldAxe`, `Inventory::held_axe`, `held_axe_item` (the item, to wear it).
 - `woodcutting/felling.rs`: `fell_ticks`, `fell_seconds`.
 - `woodcutting/damage.rs`: `Damage`, `DAMAGE_KEPT_MINUTES`.
