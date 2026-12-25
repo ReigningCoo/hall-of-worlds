@@ -28,11 +28,6 @@ impl Client {
         }
     }
 
-    /// Begins a wind-up of theirs that lands at `pending.lands_at`.
-    pub(crate) fn wind_up(&mut self, pending: Pending) {
-        self.fight.pending = Some(pending);
-    }
-
     /// What they hold: no shield guards them while one is set down or taken
     /// up (shields plan PR 8).
     fn wielded(&self) -> Wielded {
@@ -199,7 +194,7 @@ pub(super) fn land_ability(client: &mut Client, world: &mut ServerWorld) -> bool
         Act::Cast => return super::cast::land_cast(client, world),
         Act::Kick(swing) => return super::kick::land_kick(client, world, pending.target, swing),
         Act::Bash(swing) => return super::bash::land_bash(client, world, pending.target, swing),
-        Act::Shoot => return shoot::land_shot(client, world, pending.target),
+        Act::Shoot(with) => return shoot::land_shot(client, world, pending.target, with),
         Act::KickDoor(at) => return super::kick::land_door_kick(client, world, at),
         Act::CollectWater => return super::collect_water::land_collect(client, world),
         Act::PressOil => return super::press_oil::land_press(client, world),
@@ -388,6 +383,8 @@ mod tailor_tests;
 mod tame_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod time_owed_tests;
 #[cfg(test)]
 mod wear_tests;
 #[cfg(test)]

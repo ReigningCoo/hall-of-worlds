@@ -31,6 +31,9 @@ mod shop;
 /// `ClientMessage::Tailor`: the order kept for when it begins, and Tailor
 /// asked for like any ability, one at a time. Always stays.
 pub(super) fn ask_tailor(client: &mut Client, mut order: TailoringOrder) -> bool {
+    if client.is_at(&Act::Tailor) {
+        return true;
+    }
     order.count = order.count.max(1);
     client.tailoring = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {

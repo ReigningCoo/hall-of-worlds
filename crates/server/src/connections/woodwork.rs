@@ -34,6 +34,9 @@ mod shop;
 /// `ClientMessage::Woodwork`: the order kept for when it begins, and
 /// Woodwork asked for like any ability, one at a time. Always stays.
 pub(super) fn ask_woodwork(client: &mut Client, mut order: WoodworkOrder) -> bool {
+    if client.is_at(&Act::Woodwork) {
+        return true;
+    }
     order.count = order.count.max(1);
     client.woodwork = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {

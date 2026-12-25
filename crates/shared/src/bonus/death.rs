@@ -4,6 +4,7 @@
 
 use super::effect::{Effect, Source};
 use super::stat::Stat;
+use crate::alcohol::Stage;
 use crate::spell::{
     ANCHORED, CHILLED, CURSED, DARKENED, FRIGHTENED, PARALYSED, POISONED, Part, SLOWED, WEAKENED,
     WET,
@@ -43,6 +44,8 @@ impl Source {
             | Source::DefendRecharge
             | Source::Bleeding
             | Source::Gazed => true,
+            // On their feet again, though still as drunk (`Alcohol::revived`).
+            Source::Alcohol(stage) => stage == Stage::Collapsed,
             Source::Spell(part) => BAD_PARTS.contains(&part),
             Source::Eaten(_)
             | Source::Dev
@@ -56,7 +59,6 @@ impl Source {
             | Source::Juice(_)
             | Source::Cordial(_)
             | Source::Drink
-            | Source::Alcohol(_)
             | Source::EatenFungus(_)
             | Source::FungusEffects(_)
             | Source::FungusWindow(_)

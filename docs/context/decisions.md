@@ -42,3 +42,11 @@ Going into a site makes each level it needs once, shared by everything that look
 - A guest is saved only once they make a character, so looking at a server leaves nothing on it.
 - A character whose save is lost or broken comes off its account (the broken file is put aside, not deleted). It used to hold its place unseen, which left a guest with nothing to play.
 - Let's Encrypt's certificates keep one key as they are renewed, as players may only accept a server with the key they know.
+
+## 2026-12-25: What dying, stopping and coming back do to time owed (Claude, to check)
+
+- Dying ends a drunken collapse, though not the drink: a character comes back able to move.
+- An order for a craft sent while a run of the same craft is under way isn't taken. The run under way finishes as it was ordered.
+- A shot winding up comes to nothing if a different weapon is held when it would be loosed.
+- Putting something on a bench, rack or chest takes the time that putting it down does.
+- A crafting panel's Stop works before the run has begun, and the panel waits for as long as the player still owes time.

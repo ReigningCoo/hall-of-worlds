@@ -31,6 +31,10 @@ pub(crate) fn take_mob_blows(
         let Some(client) = clients.iter_mut().find(|c| c.entity_id() == target) else {
             continue;
         };
+        let landed = matches!(blow, MobBlow::Landed { .. });
+        if landed && (client.visit.is_none() || client.died_on(tick)) {
+            continue;
+        }
         let message = match blow {
             MobBlow::Started {
                 mob,

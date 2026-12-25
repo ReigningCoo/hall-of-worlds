@@ -49,7 +49,7 @@ fn still_held(world: &mut ServerWorld, clients: &mut [Client], hold: Hold, now: 
             if breaks_free(hold, &body, now) {
                 return false;
             }
-            trapped::lay_trap_effect(client, effect, now.tick);
+            client.lay_effect(effect, now.tick);
             client.send_sheet(now.tick);
             true
         }

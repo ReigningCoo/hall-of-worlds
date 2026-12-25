@@ -62,6 +62,8 @@ Climbing and descending both cost time, measured every quarter cell along the mo
 
 Everything a creature does costs energy, and it gains its speed in energy each tick, 20 ticks a second. It can act with 0 or more, and an action's cost may take it below 0. Creatures of different speeds therefore really do act at different speeds, and one clock covers walking, fighting, dressing and searching a bag. Energy is worked out by a formula from the last tick stored, not by a loop over creatures (owner), so an idle creature costs nothing. It stops just under one tick's worth, so waiting saves nothing up.
 
+Time owed is of two sorts. Work, such as a craft or an attack winding up, gives its time back when it is called off, but for a small penalty. Everything else, such as being held still, dressing or searching a bag, is owed until it has passed, whatever is called off meanwhile. Dying clears both. Coming back while something still holds a character owes what is left of it. The server and the client keep this with the same code.
+
 An intent that arrives before there is energy for it waits on the server and is not refused. A bad connection then only delays things, while sending faster gains a cheater nothing. At most 64 intents wait, and more are dropped.
 
 - Normal speed walks 4 cells a second in places and in the wilderness, and 15 points a second on the world map (owner). Much faster in places, and a mob coming round a corner is on you within a second.

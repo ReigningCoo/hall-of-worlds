@@ -49,6 +49,8 @@ mod remember;
 mod saved_login;
 mod send;
 mod stumble;
+#[cfg(test)]
+mod welcome_for_test;
 
 use characters::{answer_characters, choose_character, show_playable};
 use clock::{apply_pong, run_clock, send_local_pings, stop_game_time};
@@ -67,6 +69,8 @@ use send::{count_map_changes, hang_up_on_exit, send, send_steps};
 use stumble::{OwnCharacter, keep_character};
 #[cfg(not(target_arch = "wasm32"))]
 pub use trust::server_key;
+#[cfg(test)]
+pub use welcome_for_test::welcome_for_test;
 
 pub struct ConnectionPlugin;
 

@@ -35,6 +35,9 @@ mod use_up;
 /// `ClientMessage::Alchemy`: the order kept for when it begins, and Alchemy
 /// asked for like any ability, one at a time. Always stays.
 pub(super) fn ask_alchemy(client: &mut Client, order: AlchemyOrder) -> bool {
+    if client.is_at(&Act::Alchemy) {
+        return true;
+    }
     client.alchemy = Some(order);
     if !(client.waiting.iter()).any(|a| matches!(a, Action::UseAbility { .. })) {
         client.queue(Action::UseAbility {

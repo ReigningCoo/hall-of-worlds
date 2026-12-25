@@ -97,7 +97,7 @@ impl Client {
             Act::Pottery => self.glass_pottery.pottery = None,
             _ => {}
         }
-        self.energy.cancel(now, self.speed, 0);
+        self.energy.call_off(now, self.speed, 0);
         self.link.send(&ServerMessage::AbilityLanded {
             who: None,
             target: None,
@@ -206,6 +206,6 @@ pub(super) fn land_collect(client: &mut Client, world: &mut ServerWorld) -> bool
     }
     // The next bottle, at once.
     let (stayed, cost) = start_collect(client, world);
-    client.energy.spend(tick, client.speed, cost);
+    client.energy.work(tick, client.speed, cost);
     stayed
 }

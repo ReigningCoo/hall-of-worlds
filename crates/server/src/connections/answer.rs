@@ -115,15 +115,11 @@ pub(crate) fn answer(
             sent,
             clock: world.server_clock.seconds(),
         }),
-        // Meant for a map the player has since left.
-        ClientMessage::Step { map, .. } | ClientMessage::Move { map, .. } if map != client.map => {
-            true
+        ClientMessage::Step { map, number, step } => client.queue_step(map, number, step),
+        ClientMessage::Move { map, number, to } => client.queue_level_move(map, number, to),
+        ClientMessage::Teleport { map, number, to } => {
+            client.queue_sent(map, |_| Action::Teleport { number, to })
         }
-        ClientMessage::Step { number, step, .. } => {
-            client.queue_move(Action::Step { number, step })
-        }
-        ClientMessage::Move { number, to, .. } => client.queue_move(Action::Move { number, to }),
-        ClientMessage::Teleport { map, number, to } => client.queue_teleport(map, number, to),
         ClientMessage::Face(heading) => client.face(heading),
         ClientMessage::EnterSite { chunk } => client.queue(Action::EnterSite { chunk }),
         ClientMessage::EnterGate { entrance } => client.queue(Action::EnterGate { entrance }),

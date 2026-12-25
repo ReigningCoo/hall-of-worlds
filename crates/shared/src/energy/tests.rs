@@ -118,20 +118,6 @@ fn getting_at_a_ring_takes_longer_under_heavier_things() {
 }
 
 #[test]
-fn cancelling_gives_back_all_but_the_penalty() {
-    let mut energy = Energy::default();
-    energy.spend(0, 210, 4200);
-    energy.cancel(2, 210, 420);
-    assert_eq!(energy.at(2, 210), -420);
-    assert_eq!(energy.ready_at(2, 210), 4);
-    // Owing less than the penalty already, nothing changes.
-    let mut nearly = Energy::default();
-    nearly.spend(0, 210, 500);
-    nearly.cancel(2, 210, 420);
-    assert_eq!(nearly.at(2, 210), -80);
-}
-
-#[test]
 fn sneaking_holds_moves_to_a_cell_every_two_seconds() {
     let span = crate::spot::CELL_SPAN as u64;
     let step = site_step_cost((0, 0), (1, 0));

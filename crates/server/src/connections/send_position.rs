@@ -8,7 +8,7 @@ impl Client {
     /// If steps arrived this tick, tells the client where the player is
     /// after the last of them. `false` if the client has gone.
     pub(super) fn send_position(&mut self) -> bool {
-        let Some(step) = self.last_step.take() else {
+        let Some(step) = self.steps.last.take() else {
             return true;
         };
         // In the map's measure: units on levels and in the Hall.

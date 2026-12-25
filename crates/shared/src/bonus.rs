@@ -14,6 +14,7 @@ mod effects;
 mod food;
 mod gear;
 mod gear_skills;
+mod holds;
 mod item;
 mod later;
 mod material;

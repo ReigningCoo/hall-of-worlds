@@ -50,7 +50,7 @@ fn placed(off: i64) -> (TestClient, Option<Id>) {
 }
 
 /// Gives the player `design` held, a sheaf of arrows, and full skill with it.
-pub(super) fn arm(test: &mut TestClient, design: Design) {
+pub(in crate::connections::combat) fn arm(test: &mut TestClient, design: Design) {
     let mut rng = Seed::new(3).rng();
     let form = roll_design(&mut rng, design, Size::Medium, None).expect("made");
     let skill = form.skill().expect("a skill");

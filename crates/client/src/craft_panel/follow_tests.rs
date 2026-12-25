@@ -1,10 +1,15 @@
 //! A run followed to its end, whichever way it ends.
 
+use bevy::ecs::system::RunSystemOnce;
+use bevy::prelude::*;
 use shared::ability::Ability;
-use shared::protocol::{Landed, ServerMessage};
+use shared::protocol::{ClientMessage, Landed, ServerMessage};
 
-use super::Running;
 use super::follow::{Step, step};
+use super::{RunNews, Running, stop_run};
+use crate::common::TimeFree;
+use crate::connection::{FromServer, ToServer};
+use crate::notices::Notify;
 
 const NOW: (Ability, f64) = (Ability::Pottery, 10.0);
 
@@ -71,4 +76,67 @@ fn a_run_ends_with_the_players_life() {
     after(&mut run, &started(Ability::Pottery), None);
     let killed = ServerMessage::Killed { permanent: false };
     assert_eq!(after(&mut run, &killed, None), Step::Over);
+}
+
+/// The panels' own system, as each has one.
+fn follow(mut news: RunNews, mut run: ResMut<Run>) {
+    if let Some(now) = news.follow(run.0.as_ref(), Ability::Pottery, |_, _| None) {
+        run.0 = now;
+    }
+}
+
+#[derive(Resource)]
+struct Run(Option<Running<()>>);
+
+/// A run asked for at 0 s, followed; the player has time from `free`.
+fn app(free: f64) -> App {
+    let mut app = App::new();
+    app.init_resource::<Time>()
+        .insert_resource(TimeFree(free))
+        .insert_resource(Run(Some(Running::asked(0.0, ()))))
+        .add_message::<FromServer>()
+        .add_message::<ToServer>()
+        .add_message::<Notify>()
+        .add_systems(Update, follow);
+    app
+}
+
+fn wait(app: &mut App, seconds: f32) {
+    let mut time = app.world_mut().resource_mut::<Time>();
+    time.advance_by(std::time::Duration::from_secs_f32(seconds));
+    app.update();
+}
+
+fn sent(app: &mut App) -> Vec<ClientMessage> {
+    let mut messages = app.world_mut().resource_mut::<Messages<ToServer>>();
+    messages.drain().map(|ToServer(message)| message).collect()
+}
+
+#[test]
+fn a_run_waits_while_time_is_owed_then_is_given_up_and_taken_back() {
+    let mut app = app(10.0);
+    wait(&mut app, 12.0);
+    assert!(app.world().resource::<Run>().0.is_some(), "2 s it could");
+    assert!(sent(&mut app).is_empty());
+    wait(&mut app, 2.0);
+    assert!(app.world().resource::<Run>().0.is_none());
+    assert_eq!(sent(&mut app), vec![ClientMessage::WithdrawAbility]);
+}
+
+#[test]
+fn stop_before_a_run_begins_takes_it_back() {
+    let mut app = app(10.0);
+    let stop = |mut run: ResMut<Run>, mut to_server: MessageWriter<ToServer>| {
+        stop_run(&mut run.0, &mut to_server);
+    };
+    app.world_mut().run_system_once(stop).unwrap();
+    assert!(app.world().resource::<Run>().0.is_none(), "free again");
+    assert_eq!(sent(&mut app).len(), 2);
+    // One under way ends when the server says so.
+    let mut run = Running::asked(0.0, ());
+    run.started = true;
+    app.insert_resource(Run(Some(run)));
+    app.world_mut().run_system_once(stop).unwrap();
+    assert!(app.world().resource::<Run>().0.is_some());
+    assert_eq!(sent(&mut app), vec![ClientMessage::CancelAbility]);
 }
