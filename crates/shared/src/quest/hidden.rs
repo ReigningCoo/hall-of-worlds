@@ -103,36 +103,65 @@ fn own_entrance(
     used: &BTreeSet<ChunkPos>,
     rng: &mut Rng,
 ) -> Option<(i64, i64)> {
-    let first = entrance(world, town, &BTreeSet::new(), rng)?;
+    let first = entrance(world, town, rng)?;
     let chunk = world.pois.chunk_at(first.0, first.1);
     if !used.contains(&chunk) {
         return Some(first);
     }
     let seed = quest_seed(town).derive("another entrance");
     let mut another = Seed::new(seed.at(&[first.0, first.1])).rng();
-    entrance(world, town, used, &mut another).or(Some(first))
+    unused_entrance(world, town, used, &mut another).or(Some(first))
 }
 
-/// A world point within `REACH` chunks of the town, in a chunk with no poi
-/// and not `used`, on open land and clear of its chunk's edges.
-fn entrance(
+/// A world point within `REACH` chunks of the town, in a chunk with no poi,
+/// on open land and clear of its chunk's edges.
+fn entrance(world: &QuestWorld, town: &Poi, rng: &mut Rng) -> Option<(i64, i64)> {
+    (0..TRIES).find_map(|_| {
+        let dx = rng.range_u64(0, 2 * REACH as u64 + 1) as i64 - REACH;
+        let dy = rng.range_u64(0, 2 * REACH as u64 + 1) as i64 - REACH;
+        point_in(world, town, (dx, dy), rng)
+    })
+}
+
+/// As `entrance`, in a chunk not `used`: every chunk in reach is looked in,
+/// in a random order, as few may be left.
+fn unused_entrance(
     world: &QuestWorld,
     town: &Poi,
     used: &BTreeSet<ChunkPos>,
     rng: &mut Rng,
 ) -> Option<(i64, i64)> {
+    let mut left: Vec<(i64, i64)> = (-REACH..=REACH)
+        .flat_map(|dy| (-REACH..=REACH).map(move |dx| (dx, dy)))
+        .collect();
+    while !left.is_empty() {
+        let offset = left.swap_remove(rng.range_u64(0, left.len() as u64) as usize);
+        let found = (0..TRIES)
+            .find_map(|_| point_in(world, town, offset, rng))
+            .filter(|&(x, y)| !used.contains(&world.pois.chunk_at(x, y)));
+        if found.is_some() {
+            return found;
+        }
+    }
+    None
+}
+
+/// A random point clear of the edges of the chunk `offset` from the town's,
+/// if that chunk has no poi and the point is open land.
+fn point_in(
+    world: &QuestWorld,
+    town: &Poi,
+    offset: (i64, i64),
+    rng: &mut Rng,
+) -> Option<(i64, i64)> {
     let pois = world.pois;
     let span = (CHUNK_SIZE - 2 * EDGE_MARGIN) as u64;
-    (0..TRIES).find_map(|_| {
-        let dx = rng.range_u64(0, 2 * REACH as u64 + 1) as i64 - REACH;
-        let dy = rng.range_u64(0, 2 * REACH as u64 + 1) as i64 - REACH;
-        let (ox, oy) = (rng.range_u64(0, span) as i64, rng.range_u64(0, span) as i64);
-        let west = (town.chunk.x + dx) * CHUNK_SIZE;
-        let north = (town.chunk.y + dy) * CHUNK_SIZE;
-        let x = (west + EDGE_MARGIN + ox).rem_euclid(pois.width());
-        let y = north + EDGE_MARGIN + oy;
-        let chunk = pois.chunk_at(x, y);
-        let empty = chunk != town.chunk && pois.in_chunk(chunk).is_none();
-        (empty && !used.contains(&chunk) && pois.is_open_land(x, y)).then_some((x, y))
-    })
+    let (ox, oy) = (rng.range_u64(0, span) as i64, rng.range_u64(0, span) as i64);
+    let west = (town.chunk.x + offset.0) * CHUNK_SIZE;
+    let north = (town.chunk.y + offset.1) * CHUNK_SIZE;
+    let x = (west + EDGE_MARGIN + ox).rem_euclid(pois.width());
+    let y = north + EDGE_MARGIN + oy;
+    let chunk = pois.chunk_at(x, y);
+    let empty = chunk != town.chunk && pois.in_chunk(chunk).is_none();
+    (empty && pois.is_open_land(x, y)).then_some((x, y))
 }

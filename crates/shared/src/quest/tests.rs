@@ -298,7 +298,13 @@ fn the_wilds_round_a_town_are_outside_it() {
     use crate::story::{Direction, PlaceKind};
     let world = TestWorld::new();
     let mut outside = 0;
-    for (town, quests) in every_town(&world) {
+    for (town, mut quests) in every_town(&world) {
+        // Mostly dailies gather there.
+        let buildings = buildings(&town);
+        for building in daily_givers(&town, &buildings) {
+            let daily = |day| daily_quest(&world.view(), &town, &buildings, building, day);
+            quests.extend((0..30).filter_map(daily));
+        }
         for quest in &quests {
             let Some(place) = &quest.story.facts.place else {
                 continue;

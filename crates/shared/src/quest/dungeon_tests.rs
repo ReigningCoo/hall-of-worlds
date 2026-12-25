@@ -1,6 +1,7 @@
 use super::test_world::{TestWorld, buildings};
 use super::*;
 use crate::lang::{Lang, Language};
+use crate::poi::{CHUNK_SIZE, ChunkPos, Poi};
 use crate::site::{CAVE_VERSION, Site};
 use crate::story::PlaceKind;
 
@@ -131,8 +132,28 @@ fn towns_and_cities_have_hidden_ways_down_nearby() {
     }
 }
 
+/// The chunks within 3 of the town with no poi, and open land all over.
+fn free_chunks(world: &TestWorld, town: &Poi) -> Vec<ChunkPos> {
+    let pois = &world.pois;
+    let reach = (-3..=3).flat_map(|dy| (-3..=3).map(move |dx| (dx, dy)));
+    let corners = reach.map(|(dx, dy)| {
+        let (x, y) = (town.chunk.x + dx, town.chunk.y + dy);
+        (x * CHUNK_SIZE, y * CHUNK_SIZE)
+    });
+    let open = |&(x, y): &(i64, i64)| {
+        let mut points = (4..CHUNK_SIZE)
+            .step_by(8)
+            .flat_map(|oy| (4..CHUNK_SIZE).step_by(8).map(move |ox| (ox, oy)));
+        points.all(|(ox, oy)| pois.is_open_land(x + ox, y + oy))
+    };
+    (corners.filter(open))
+        .map(|(x, y)| pois.chunk_at(x, y))
+        .filter(|&chunk| pois.in_chunk(chunk).is_none())
+        .collect()
+}
+
 #[test]
-fn a_towns_hidden_ways_down_are_each_in_a_chunk_of_their_own() {
+fn a_towns_hidden_ways_down_share_a_chunk_only_when_no_other_is_free() {
     let world = TestWorld::new();
     let (mut ways, mut most) = (0, 0);
     for town in world.towns(48) {
@@ -143,7 +164,11 @@ fn a_towns_hidden_ways_down_are_each_in_a_chunk_of_their_own() {
             .map(|dungeon| dungeon.poi.chunk)
             .collect();
         let own: std::collections::BTreeSet<_> = chunks.iter().collect();
-        assert_eq!(own.len(), chunks.len(), "{town:?}: {chunks:?}");
+        if own.len() < chunks.len() {
+            let left = free_chunks(&world, &town);
+            let unused: Vec<_> = left.iter().filter(|chunk| !own.contains(chunk)).collect();
+            assert!(unused.is_empty(), "{town:?}: {chunks:?}, not {unused:?}");
+        }
         ways += chunks.len();
         most = most.max(chunks.len());
     }
