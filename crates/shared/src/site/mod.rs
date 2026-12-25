@@ -46,6 +46,9 @@ mod descent;
 mod for_poi;
 mod generator;
 mod level;
+#[cfg(debug_assertions)]
+mod levels_made;
+mod made_levels;
 mod poi_look;
 mod saved;
 #[allow(clippy::module_inception)]
@@ -55,6 +58,7 @@ mod versions;
 
 pub use generator::Generator;
 pub use level::{Exit, SiteLevel, can_leave, leads_out};
+pub use made_levels::MadeLevels;
 pub use poi_look::PoiLook;
 pub use site::Site;
 pub use stairs::{Stairs, StairsDirection, StairsStyle};

@@ -1,4 +1,5 @@
 use shared::protocol::ServerMessage;
+use shared::site::Site;
 
 use super::tests::{castle_id, enter};
 use crate::connections::tests::TestClient;
@@ -41,4 +42,19 @@ fn the_keeps_upper_floors_are_seen_from_the_courtyard_and_remembered() {
     )));
     let seen = seen_of_others(&answers);
     assert!(seen.iter().all(|&(_, cells)| cells == 0), "{seen:?}");
+}
+
+/// Both ends of every staircase are looked at on every floor, so a level made
+/// each time it is wanted was made dozens of times.
+#[test]
+fn going_into_a_castle_makes_each_level_once() {
+    let mut test = TestClient::new();
+    for time in ["first", "second"] {
+        let made = Site::levels_made();
+        enter(&mut test, 0);
+        let made = Site::levels_made() - made;
+        let levels = test.client.visit.as_ref().unwrap().site().unwrap().levels();
+        assert!(levels > 1);
+        assert_eq!(made, levels, "the {time} time");
+    }
 }
