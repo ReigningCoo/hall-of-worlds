@@ -40,7 +40,10 @@ pub(crate) fn explore(client: &mut Client, world: &mut ServerWorld) -> bool {
     if let Some(quest) = crate::quests::entrance_near(client, world.width) {
         return crate::quests::enter_dungeon(client, world, quest, true);
     }
-    let at = arrival(client, world);
+    let mut at = arrival(client, world);
+    if !client.past_dark_gates() {
+        at = super::off_gate::off_guarded_gate(world, at);
+    }
     enter_wilderness(client, world, Spot::middle_of(at))
 }
 

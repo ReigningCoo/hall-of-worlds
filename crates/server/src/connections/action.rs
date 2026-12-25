@@ -96,6 +96,8 @@ pub(super) enum Action {
     },
     /// Putting out the fire faced (`campfire/extinguish.rs`).
     Extinguish,
+    /// Relighting the dark gate beside them (`connections/combat/relight.rs`).
+    Relight,
 }
 
 impl Action {

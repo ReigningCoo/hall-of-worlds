@@ -74,9 +74,9 @@ impl Client {
     }
 
     /// Whether they are winding up an ability, and how loud it is: a noise
-    /// mobs may hear.
+    /// mobs may hear. `None` for a silent one too.
     pub(crate) fn winding_up(&self) -> Option<shared::noise::Loudness> {
-        self.fight.pending.map(|pending| pending.act.loudness())
+        self.fight.pending?.act.loudness()
     }
 
     /// Practises Observation for `seen` creatures that have just come into

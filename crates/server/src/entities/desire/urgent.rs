@@ -28,7 +28,12 @@ pub(in crate::entities) fn urgent_option(
 ) -> Option<Scored> {
     let taking = matches!(mob.doing, Doing::Taking { .. }) && enemy;
     let fighting = enemy_of(&mob.doing).is_some() || taking;
-    if !fighting || mob.penned || mob.peaceful() || !def.desires.contains(&Desire::Potions) {
+    if !fighting
+        || mob.penned
+        || mob.peaceful()
+        || mob.is_guard()
+        || !def.desires.contains(&Desire::Potions)
+    {
         return None;
     }
     let need = needs_potion(mob, grimoire, pressed, tick)?;

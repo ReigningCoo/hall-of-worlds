@@ -51,6 +51,7 @@ pub(crate) fn start_tame(
     };
     let refused = match tameable(wild.kind) {
         Err(why) => Some(Taming::Untameable(why)),
+        Ok(()) if wild.void => Some(Taming::Untameable(Untameable::TooWild)),
         Ok(()) if wild.owned => Some(Taming::Untameable(Untameable::Owned)),
         Ok(()) if food_for(&client.inventory, wild.kind).is_none() => Some(Taming::NoFood),
         Ok(()) => None,

@@ -202,7 +202,7 @@ pub enum ServerMessage {
     CastEnded,
     /// A cast's gestures: whose (`None` the player's, else anyone's in sight) and the news.
     Cast(Option<Id>, super::CastNews),
-    /// Busy at something for this many action ticks: whose (as `Cast`) and what.
+    /// Busy at something for this many action ticks (0: stopped): whose (as `Cast`) and what.
     Busy(Option<Id>, super::Busy, u32),
     /// The player was killed: on the world map at full Health now. `permanent`
     /// on Ironman: the character is deleted, `Characters` following.

@@ -29,6 +29,9 @@ pub(crate) const INN_NUMBERS: u32 = 1 << 29;
 /// Numbers from here up to the inn's folk are halves split off oozes and
 /// slimes (`split.rs`): never kept.
 pub(super) const SPLIT_NUMBERS: u32 = 1 << 28;
+/// Numbers from here up to the halves' are dark gates' guards (`guards`):
+/// never kept here, as their gate keeps who has fallen.
+pub(super) const GUARD_NUMBERS: u32 = 1 << 27;
 
 impl Mob {
     /// A mob as rolled (`spawn`), carrying `carrying`, belonging on level
@@ -78,6 +81,7 @@ impl Mob {
             wild: false,
             escort: None,
             companion: None,
+            guard: None,
             inn: None,
             title: None,
             void: spawn.void,
@@ -183,9 +187,9 @@ impl Mob {
     }
 
     /// Whether its site's save keeps it: a level's own or the boss, not one
-    /// developer tools made, a quest's extra, a split-off half or the inn's
-    /// folk.
+    /// developer tools made, a quest's extra, a split-off half, a dark
+    /// gate's guard or the inn's folk.
     pub(crate) fn is_kept(&self) -> bool {
-        self.wild || self.number < SPLIT_NUMBERS || self.is_quest_boss()
+        self.wild || self.number < GUARD_NUMBERS || self.is_quest_boss()
     }
 }

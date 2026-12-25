@@ -3,14 +3,16 @@
 //! keyboards). The buttons are enabled whenever pressing them would work: on
 //! stairs, or exploring from the world map and leaving to it. While the player
 //! is fighting they are disabled and the keys do nothing: no changing floors
-//! in a fight.
+//! in a fight. Beside a dark World Gate in the wilderness Down relights it,
+//! fighting or not (being hurt stops it: `abilities/relight.rs`).
 
 use bevy::prelude::*;
 use shared::protocol::{ClientMessage, LevelKind};
 use shared::site::{StairsDirection, can_leave};
 
 use crate::common::{
-    Action, CurrentDungeon, GameView, MapPosition, OwnVitals, PadButton, Preferences,
+    Action, CurrentDungeon, DarkGateHere, GameView, MapPosition, OwnAbility, OwnVitals, PadButton,
+    Preferences,
 };
 use crate::connection::ToServer;
 use crate::player::Player;
@@ -19,7 +21,8 @@ use crate::widgets::{ButtonPressed, ButtonState, HoverTip};
 /// The buttons' tip while fighting.
 const FIGHTING: &str = "Not while fighting";
 /// Their tips when they would do nothing here.
-const NO_DOWN: &str = "Down: on stairs going down, or Explore from the world map";
+const NO_DOWN: &str =
+    "Down: on stairs going down, Explore from the world map, or relight a dark gate beside you";
 const NO_UP: &str = "Up: on stairs going up, or Leave where a way out is";
 
 /// Whether the server would let the player leave from where they stand, as
@@ -62,6 +65,7 @@ pub(super) fn down_or_up(
     preferences: Res<Preferences>,
     view: Res<State<GameView>>,
     dungeon: Res<CurrentDungeon>,
+    (dark_gate, own): (DarkGateHere, Res<OwnAbility>),
     (vitals, time): (Res<OwnVitals>, Res<Time>),
     player: Option<Single<&MapPosition, With<Player>>>,
     mut pressed: MessageReader<ButtonPressed>,
@@ -80,8 +84,11 @@ pub(super) fn down_or_up(
     let can_leave = at.is_some_and(|at| can_leave_here(&dungeon, &at));
     let fighting = vitals.fighting(time.elapsed_secs_f64());
 
+    let relights = at.is_some_and(|at| dark_gate.in_reach((at.x, at.y)));
+
     let (down_shown, up_shown) = (on_world_map || on_down, on_up || can_leave);
     let down_words = match (fighting, down_shown, on_down) {
+        _ if relights => "Relight the gate",
         (true, ..) => FIGHTING,
         (_, false, _) => NO_DOWN,
         (_, true, true) => "Down",
@@ -98,7 +105,11 @@ pub(super) fn down_or_up(
         match button {
             PadButton::Down => {
                 down_entity = Some(entity);
-                show(state, tip, (down_shown && !fighting, down_words));
+                show(
+                    state,
+                    tip,
+                    (relights || down_shown && !fighting, down_words),
+                );
             }
             PadButton::Up => {
                 up_entity = Some(entity);
@@ -109,15 +120,21 @@ pub(super) fn down_or_up(
     }
 
     let presses: Vec<Entity> = pressed.read().map(|press| press.0).collect();
+    let controls = &preferences.controls;
+    let down_button = down_entity.is_some_and(|e| presses.contains(&e));
+    if relights {
+        let asked = controls.just_pressed(&keys, Action::Down) || down_button;
+        if asked && !own.is_winding_up(time.elapsed_secs_f64()) {
+            to_server.write(ToServer(ClientMessage::Relight));
+        }
+    }
     if fighting {
         return;
     }
-    let controls = &preferences.controls;
     // The keys whatever the buttons show: the server decides (a Dev Area is
     // left from anywhere).
-    if ((on_world_map || in_site) && controls.just_pressed(&keys, Action::Down))
-        || (down_shown && down_entity.is_some_and(|e| presses.contains(&e)))
-    {
+    let down_key = (on_world_map || in_site) && controls.just_pressed(&keys, Action::Down);
+    if !relights && (down_key || (down_shown && down_button)) {
         to_server.write(ToServer(ClientMessage::Down));
     }
     if (in_site && controls.just_pressed(&keys, Action::Up))

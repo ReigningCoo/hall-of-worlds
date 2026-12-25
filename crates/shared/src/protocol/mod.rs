@@ -99,7 +99,7 @@ pub use dev_skills::{DEV_SKILLS_LEARNT, DevSkills};
 pub use dev_traps::{DevSafety, DevTraps};
 pub use dev_vitals::{DEV_BONUS, DEV_BONUS_TICKS, DevVitals};
 pub use door_ask::DoorAsk;
-pub use gate_news::{BrokenGate, GateNews};
+pub use gate_news::{BrokenGate, GateNews, RelightNews};
 pub use inn_quest::{AnyQuest, InnAsk, InnEntry, InnNews, InnOffer, InnOfferState};
 pub use kind_change::KindChange;
 pub use level_weather::LevelWeather;
@@ -129,7 +129,7 @@ pub use yeast_ask::YeastAsk;
 
 /// Bump whenever a message changes, so mismatched clients and servers refuse
 /// each other instead of misreading messages.
-pub const PROTOCOL_VERSION: u32 = 288;
+pub const PROTOCOL_VERSION: u32 = 289;
 
 /// The most items one `ClientMessage::LookUpItems` is answered for.
 pub const MOST_LOOKED_UP: usize = 64;

@@ -17,6 +17,10 @@ impl Mob {
     /// its band where that sets a temper (bandits), feels about the kind.
     /// A companion starts out feeling nothing about players (`companion`).
     pub(super) fn feeling(&self, kind: CreatureKind, character: Option<&CharacterId>) -> Feeling {
+        // A dark gate's guard is against every player, whatever its kind.
+        if self.is_guard() {
+            return self.feeling_from(character, Feeling::Unfriendly);
+        }
         let start = (self.companion_start())
             .unwrap_or_else(|| self.kind.band_feeling_about(self.band, kind));
         self.feeling_from(character, start)
@@ -25,7 +29,10 @@ impl Mob {
     /// How it takes to strangers: its band's own temper (bandits: Hostile),
     /// else its kind's.
     pub(crate) fn temper(&self) -> shared::creature::Temper {
-        self.member().temper()
+        match self.is_guard() {
+            true => shared::creature::Temper::Hostile,
+            false => self.member().temper(),
+        }
     }
 
     /// How it feels about someone it starts out feeling `start` about, with
@@ -34,9 +41,9 @@ impl Mob {
     pub(super) fn feeling_from(&self, who: Option<&CharacterId>, start: Feeling) -> Feeling {
         if self.peaceful() {
             // The inn's patrons are strangers minding their own drink, shown
-            // blue; its staff, Garrick and anyone escorted are friends, green.
+            // blue, as is a gate's guard leaving; its staff, Garrick and anyone escorted are friends, green.
             let patron = self.inn.is_some_and(|role| role.is_patron());
-            return if patron {
+            return if patron || self.is_leaving() {
                 Feeling::Neutral
             } else {
                 Feeling::Friendly

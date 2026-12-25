@@ -67,6 +67,8 @@ pub(crate) struct Kill {
     /// bounty counts its own band's dead (`quests/camps.rs`).
     pub home: SiteId,
     pub band: shared::behaviour::Band,
+    /// A dark gate's guard, which counts for no quest nor any town.
+    pub guard: bool,
 }
 
 impl Kill {
@@ -99,7 +101,7 @@ pub(super) fn credit_kills(clients: &mut [Client], world: &mut ServerWorld) {
                 client.sheet.foes.defeated(kill.kind);
                 credited.push(who);
                 // Killing someone escorted counts for no quest.
-                if kill.escort.is_none() {
+                if kill.escort.is_none() && !kill.guard {
                     crate::quests::killed(client, world, &kill);
                 }
                 if let (Some(deed), Some(alignment)) =
@@ -111,7 +113,7 @@ pub(super) fn credit_kills(clients: &mut [Client], world: &mut ServerWorld) {
             }
         }
         // In a quest's dungeon it counts for their group mates there too.
-        if kill.escort.is_none() {
+        if kill.escort.is_none() && !kill.guard {
             crate::quests::credit_mates(clients, world, kill.place, kill.kind, &credited);
         }
     }

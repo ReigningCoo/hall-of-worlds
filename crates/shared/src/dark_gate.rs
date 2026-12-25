@@ -8,10 +8,15 @@
 //! is worked out from it, the server's secret seed and the time
 //! (`DarkGates`). See `docs/context/shared/dark_gate.md`.
 
+mod guards;
 mod planet;
 mod recovery;
 mod state;
 
+pub use guards::{
+    ARRIVE_FROM_GATE, FURTHEST_POST, GUARD_LEASH, GUARD_RETURNS_TICKS, Guards, PLAYER_QUARTERS,
+    RELIGHT_REACH, RELIGHT_TICKS, ROUSED_LEASH, companion_quarters,
+};
 pub use planet::{DarkGates, Relit};
 pub use recovery::{FULL_RECOVERY, LAST_RECOVERY};
 pub use state::{GateState, PlanetGates};
