@@ -60,7 +60,7 @@ Ingots, cloth, leather, planks and the rest of stock are valued with the few min
 
 A blank worked further without finishing it takes only tools it hasn't had, each once, so a piece made in several goes is no better than one made in one. Finishing it may use any of them again. Blanks cast together each keep only their own row's work.
 
-## 2026-12-25: Nothing made from nothing (Claude's choices, for the owner to check)
+## 2026-12-25: Amounts, stacks and trades (Claude's choices, for the owner to check)
 
 - **A step takes at most 5 litres of the water faced**, well over what any dish needs, and a dish's servings count its water only up to four times its food's weight: more makes larger servings, not more of them.
 - **Each of a stack goes into a dish at its own weight and quality**, where all used to count as the top one.
