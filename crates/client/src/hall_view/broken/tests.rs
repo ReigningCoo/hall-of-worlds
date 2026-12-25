@@ -11,6 +11,7 @@ fn each_telling_takes_the_last_ones_place() {
     world.init_resource::<Messages<FromServer>>();
     world.init_resource::<BrokenGates>();
     world.init_resource::<OwnEndgame>();
+    world.init_resource::<BrokenLooks>();
     let gate = |place| BrokenGate {
         place,
         state: GateState::Dark,

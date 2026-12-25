@@ -87,6 +87,15 @@ Lava is 40% covered by islands of crust. Outside, the weather changes that: up t
 
 The world map's ripples and the water in the Hall's gates are separate, on purpose (owner).
 
+### Broken gates
+
+- **A dark gate burns out from its mithril outwards** (owner): the veins become black cracks and the marble chars from them. Its runes stay as readable as ever.
+- **In the Hall a dark gate has no water.** On a planet what is left sputters, swelling and dying away in patches over about 4 seconds, with burn marks on the ground and less light. Nothing about it flashes or flickers quickly.
+- **As it recovers** the burn draws back into the veins and the water returns, in trickles in the Hall and in larger patches on a planet.
+- **Being restored is a moment to see,** once, for whoever is watching: over 6 seconds light climbs the gate and leaves its veins metal again. Under Reduce Motion the whole gate brightens gently instead, and the sputtering is still.
+- **For a winner** a dark gate's stone is as burnt, but its water is all there.
+- On the maps, as far as the player can see, a dark gate's picture is charred, and a recovering one's down one side.
+
 ### Plants and trees
 
 Plants are models made in code from the looks in their data tables: herbs in 12 shapes, fruit plants in 13 families, vegetables in 18 shapes, trees in 27 kinds, fungi by their form. So a herb added by a server's mod has a model without anyone drawing one. Each has four stages, and a few variants chosen by its place. Sizes are exaggerated so that plants can be told apart: fruit is larger than life, and fruit trees are at most 4.4 m so that they don't hide the player.

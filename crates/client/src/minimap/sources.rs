@@ -12,6 +12,7 @@ use crate::common::{
 use crate::player::Player;
 use crate::surface_style::SurfaceStyle;
 use crate::view3d::OrbitCamera;
+use crate::world_map::GatePicture;
 
 /// What a picture was last drawn from: if nothing here changes, it needn't be.
 #[derive(Clone, PartialEq)]
@@ -23,6 +24,8 @@ pub(super) struct DrawnFrom {
     pub(super) turn: (f32, f32),
     pub(super) scale: f64,
     pub(super) size: (u32, u32),
+    /// The broken gates near, as they are drawn.
+    pub(super) gates: Vec<GatePicture>,
 }
 
 /// What maps are drawn from.
@@ -46,4 +49,5 @@ pub(super) struct Sources<'w, 's> {
     pub(super) marks: Res<'w, crate::common::MapMarks>,
     /// The player's level's ground, for the grid maps' hill shading.
     pub(super) ground: Res<'w, crate::common::DrawnGround>,
+    pub(super) broken: Res<'w, crate::common::BrokenGates>,
 }

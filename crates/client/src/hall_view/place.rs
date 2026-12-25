@@ -7,7 +7,8 @@ use shared::protocol::LevelKind;
 use std::collections::BTreeMap;
 
 use super::GateModel;
-use super::stone::{GateStone, stone_coords};
+use super::light::GATE_LIGHT_RADIUS;
+use super::stone::{GateStone, GateStoneOf, stone_coords};
 use super::visited::{GateWater, WaterMaterials};
 use super::water::GateWaterMaterial;
 use crate::common::{
@@ -15,9 +16,6 @@ use crate::common::{
 };
 use crate::dungeon_map::{CELL_SIZE, cell_centre};
 use shared::wilderness::SCALE;
-
-/// How far a World Gate's light reaches in the wilderness, in cells (owner).
-const GATE_LIGHT_RADIUS: u32 = 8;
 
 /// The gates standing (each frame, with its runes and water as children), by
 /// their cell as the client counts it, and the plain stone their runes share
@@ -99,7 +97,10 @@ pub(super) fn place_gates(
         let sheet = commands
             .spawn((
                 Mesh3d(meshes.add(GateModel::water(design, CELL_SIZE))),
-                GateWater(gate.number()),
+                GateWater {
+                    place: gate.number(),
+                    on_planet: in_wilderness,
+                },
             ))
             .id();
         // Raised onto its ground by `raise_gates`.
@@ -111,6 +112,10 @@ pub(super) fn place_gates(
                     CELL_SIZE,
                 ))),
                 MeshMaterial3d(stone_veined.unlit()),
+                GateStoneOf {
+                    place: gate.number(),
+                    lit: false,
+                },
                 Transform::from_translation(at),
                 Visibility::Visible,
             ))

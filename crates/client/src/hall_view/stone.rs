@@ -3,8 +3,10 @@
 //! coordinates (`stone_coords`), so each gate's veins stay put as it moves.
 //! The veins mirror made-up surroundings, so they glint as the camera moves,
 //! and slowly by themselves by the shader's own clock: the material changes
-//! only when Reduce Motion is turned on or off (stilling that drift). The Hall's gates use the unlit stone (light baked into
-//! their colours), the world map's World Gates the lit one.
+//! only when Reduce Motion is turned on or off (stilling that drift). The Hall's
+//! gates use the unlit stone (light baked into their colours), the world map's
+//! World Gates the lit one. A broken gate's stone is its own (`burn_stone`),
+//! burnt out from its veins, eased by the shader too.
 
 use bevy::mesh::VertexAttributeValues;
 use bevy::pbr::{ExtendedMaterial, MaterialExtension};
@@ -12,6 +14,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{AsBindGroup, ShaderType};
 use bevy::shader::ShaderRef;
 
+use super::looks::{BrokenLook, BrokenLooks, RESTORING_SECONDS};
 use crate::common::Preferences;
 
 /// How fast the two sets of bands the veins mirror drift, in cycles a second:
@@ -22,16 +25,21 @@ const DRIFT: Vec4 = Vec4::new(0.05, 0.03, 0.0, 0.0);
 /// A gate's stone.
 pub type GateStoneMaterial = ExtendedMaterial<StandardMaterial, Veined>;
 
-/// Order matches `struct Veined` in the shader; a whole `vec4`, as WebGL 2
+/// Order matches `struct Veined` in the shader; whole `vec4`s, as WebGL 2
 /// wants uniforms in multiples of 16 bytes.
 #[derive(ShaderType, Clone, Copy, Debug, PartialEq)]
 struct VeinParams {
     /// `x`, `y`: cycles a second (0 still); the rest unused.
     params: Vec4,
+    /// How burnt out it is, 0 to 1 (`Ease::uniform`).
+    burn: Vec4,
+    /// `x`: when it began to be restored, `y`: how long that takes (0: it
+    /// isn't being), `z`: 1 to do it gently, for Reduce Motion.
+    restored: Vec4,
 }
 
 /// Mithril veins through the stone, their glints drifting or still.
-#[derive(Asset, AsBindGroup, TypePath, Debug, Clone)]
+#[derive(Asset, AsBindGroup, TypePath, Debug, Clone, PartialEq)]
 pub struct Veined {
     #[uniform(100)]
     params: VeinParams,
@@ -40,12 +48,28 @@ pub struct Veined {
 impl Default for Veined {
     fn default() -> Self {
         Self {
-            params: VeinParams { params: DRIFT },
+            params: VeinParams {
+                params: DRIFT,
+                burn: Vec4::ZERO,
+                restored: Vec4::ZERO,
+            },
         }
     }
 }
 
 impl Veined {
+    /// A broken gate's, `still` under Reduce Motion.
+    fn broken(look: &BrokenLook, still: bool) -> Self {
+        let mut veined = Self::default();
+        veined.set_still(still);
+        veined.params.burn = look.burn.uniform();
+        if let Some(start) = look.restored {
+            let gently = if still { 1.0 } else { 0.0 };
+            veined.params.restored = Vec4::new(start, RESTORING_SECONDS, gently, 0.0);
+        }
+        veined
+    }
+
     fn still(&self) -> bool {
         self.params.params == Vec4::ZERO
     }
@@ -61,7 +85,7 @@ impl MaterialExtension for Veined {
     }
 }
 
-/// The two stones every gate shares: unlit for the Hall, lit for the world
+/// The two stones every whole gate shares: unlit for the Hall, lit for the world
 /// map.
 #[derive(Resource)]
 pub struct GateStone {
@@ -78,6 +102,54 @@ impl GateStone {
     /// The world map's, lit by its suns as pois are.
     pub fn lit(&self) -> Handle<GateStoneMaterial> {
         self.lit.clone()
+    }
+}
+
+/// On a gate's stone, given the shared stone (`GateStone`): which Hall gate it
+/// is or leads to (`GatePlace::number`), so it is burnt when that is broken.
+#[derive(Component, Clone, Copy)]
+pub struct GateStoneOf {
+    pub place: u32,
+    /// Whether it is `GateStone::lit`.
+    pub lit: bool,
+}
+
+/// Every frame: gives each broken gate a stone of its own, and changes it
+/// only when its look sets off somewhere or arrives; whole ones share theirs.
+pub(super) fn burn_stone(
+    (preferences, looks): (Res<Preferences>, Res<BrokenLooks>),
+    shared: Res<GateStone>,
+    mut stones: Query<(&GateStoneOf, &mut MeshMaterial3d<GateStoneMaterial>)>,
+    mut materials: ResMut<Assets<GateStoneMaterial>>,
+) {
+    let still = preferences.graphics.reduce_motion;
+    for (stone, mut material) in &mut stones {
+        let whole = if stone.lit {
+            &shared.lit
+        } else {
+            &shared.unlit
+        };
+        let Some(look) = looks.get(stone.place) else {
+            if material.0 != *whole {
+                material.0 = whole.clone();
+            }
+            continue;
+        };
+        let wanted = Veined::broken(look, still);
+        if material.0 == *whole {
+            if let Some(base) = materials.get(whole).map(|whole| whole.base.clone()) {
+                material.0 = materials.add(GateStoneMaterial {
+                    base,
+                    extension: wanted,
+                });
+            }
+        } else if materials
+            .get(&material.0)
+            .is_some_and(|own| own.extension != wanted)
+            && let Some(mut own) = materials.get_mut(&material.0)
+        {
+            own.extension = wanted;
+        }
     }
 }
 

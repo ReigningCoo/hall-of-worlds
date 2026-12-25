@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 use shared::protocol::{GateNews, ServerMessage};
 
+use super::looks::BrokenLooks;
 use crate::common::{BrokenGates, OwnEndgame};
 use crate::connection::FromServer;
 
@@ -11,12 +12,15 @@ pub(super) fn read_server(
     mut from_server: MessageReader<FromServer>,
     mut broken: ResMut<BrokenGates>,
     mut own: ResMut<OwnEndgame>,
+    mut looks: ResMut<BrokenLooks>,
 ) {
     for FromServer(message) in from_server.read() {
         match message {
             // Told anew after it, by what may be another server.
             ServerMessage::Welcome { .. } => {
                 broken.set_if_neq(BrokenGates::default());
+                // Forgotten, not restored before the player's eyes.
+                looks.0.clear();
             }
             ServerMessage::Gates(GateNews::Near(near)) => {
                 broken.0 = near.iter().map(|gate| (gate.place, *gate)).collect();

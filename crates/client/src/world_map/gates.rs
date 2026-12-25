@@ -18,7 +18,7 @@ use super::pois::{MODEL_LIFT, PoiMeshes};
 use crate::common::{
     Clickable, CurrentWorld, MapPosition, Portal, SmoothPosition, Token, near_way_round,
 };
-use crate::hall_view::{GateModel, GateStone, GateWater, stone_coords};
+use crate::hall_view::{GateModel, GateStone, GateStoneOf, GateWater, stone_coords};
 use crate::player::Player;
 use crate::view3d::TokenView;
 
@@ -57,34 +57,26 @@ fn scale_of(place: GatePlace) -> f32 {
     GATE_HEIGHT / GateModel::size(place.design()).1
 }
 
+/// Burnt stone, in the maps' pictures (`hall_view` burns the models).
+const CHARRED: [u8; 3] = [62, 56, 54];
+
 /// A gate as a poi's model: the Hall gate `place`'s frame and runes, in grid
-/// points.
-fn gate_model(place: GatePlace) -> PoiModel {
+/// points, the stone burnt where `burnt` says (of a triangle's corners).
+pub(super) fn gate_model(place: GatePlace, burnt: impl Fn(&[Vec3; 3]) -> bool) -> PoiModel {
     let (design, scale) = (place.design(), scale_of(place));
-    let parts = [
+    let (frame, runes) = (
         GateModel::frame(design),
         GateModel::runes(design, place.code()),
-    ];
-    let triangles: Vec<_> = parts
-        .iter()
-        .flat_map(|part| {
-            part.triangles()
-                .map(|(corners, colour)| (corners.map(|corner| corner * scale), colour))
-                .collect::<Vec<_>>()
-        })
+    );
+    let stone = frame.triangles().map(|(corners, colour)| {
+        let colour = if burnt(&corners) { CHARRED } else { colour };
+        (corners, colour)
+    });
+    let triangles: Vec<_> = stone
+        .chain(runes.triangles())
+        .map(|(corners, colour)| (corners.map(|corner| corner * scale), colour))
         .collect();
     PoiModel::from_triangles(triangles)
-}
-
-/// The name of the picture on the maps of a gate leading to Hall gate
-/// `place` (a `GatePlace::number`), for `minimap`'s store of them.
-pub fn gate_picture_name(place: u32) -> String {
-    format!("gate:{place}")
-}
-
-/// That gate's picture on the maps: its model drawn as pois' are.
-pub fn gate_picture(place: u32, size: u32) -> Vec<u8> {
-    gate_model(GatePlace::from_number(place)).picture(size)
 }
 
 /// Spawns every World Gate of the world (there are only a few, far apart: the
@@ -180,7 +172,7 @@ pub(super) fn add_gate_models(
             .models
             .entry(place.number())
             .or_insert_with(|| {
-                let model = gate_model(place);
+                let model = gate_model(place, |_| false);
                 let water = GateModel::water(place.design(), scale_of(place));
                 (
                     meshes.add(stone_coords(model.mesh(), scale_of(place))),
@@ -191,7 +183,7 @@ pub(super) fn add_gate_models(
             .clone();
         // Everything turns to face the camera, the light at the top too.
         let apex = MODEL_LIFT + GATE_HEIGHT;
-        let turn = spawn_turn(&mut commands, view, apex);
+        let turn = spawn_turn(&mut commands, view, apex, place.number());
         let pair = (&mut *meshes, &mut *materials);
         let model = store.attach(
             &mut commands,
@@ -205,12 +197,21 @@ pub(super) fn add_gate_models(
         commands
             .entity(model)
             .remove::<MeshMaterial3d<StandardMaterial>>()
-            .insert(MeshMaterial3d(stone.lit()));
+            .insert((
+                MeshMaterial3d(stone.lit()),
+                GateStoneOf {
+                    place: place.number(),
+                    lit: true,
+                },
+            ));
         let sheet = commands
             .spawn((
                 Mesh3d(water),
                 // Blue, or orange once gone through (`hall_view`).
-                GateWater(place.number()),
+                GateWater {
+                    place: place.number(),
+                    on_planet: true,
+                },
                 Transform::from_xyz(0.0, MODEL_LIFT, 0.0),
             ))
             .id();

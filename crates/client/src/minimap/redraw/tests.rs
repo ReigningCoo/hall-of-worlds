@@ -10,6 +10,7 @@ fn from(centre: (f64, f64)) -> DrawnFrom {
         turn: (1.0, 0.0),
         scale: 1.0,
         size: (4, 4),
+        gates: Vec::new(),
     }
 }
 

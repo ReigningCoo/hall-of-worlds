@@ -14,6 +14,12 @@ const CROWN: f32 = 0.5;
 const LEAVES: f32 = 0.5;
 const BLOCK: f32 = 0.7;
 
+/// How dark burn marks are at their most, round their middle and along the
+/// streaks out of it, and how many streaks there are.
+const BURN: f32 = 0.85;
+const STREAK: f32 = 0.55;
+const STREAKS: u32 = 9;
+
 /// How far a foot's patch fades out past it.
 const FOOT_SOFT: f32 = 0.25;
 /// How far a block's does.
@@ -95,7 +101,27 @@ pub(super) fn patches_of(
             let inner = (half - BLOCK_SOFT * 0.3).max(Vec2::ZERO);
             vec![Patch::block(middle, inner, BLOCK_SOFT, BLOCK)]
         }
+        GroundShade::Burn { reach, dark } => burn_marks(foot, reach / CELL_SIZE, *dark),
     }
+}
+
+/// A burnt patch round `middle`, with streaks of different lengths out of it.
+fn burn_marks(middle: Vec2, reach: f32, dark: f32) -> Vec<Patch> {
+    let mut patches = vec![Patch::wide(middle, reach * 0.65, BURN * dark)];
+    for i in 0..STREAKS {
+        // Uneven, but the same every time.
+        let uneven = (i * 5 % STREAKS) as f32 / STREAKS as f32;
+        let turn = (i as f32 + uneven * 0.6) / STREAKS as f32 * std::f32::consts::TAU;
+        let along = Vec2::from_angle(turn);
+        let soft = 0.2 + 0.1 * uneven;
+        let end = reach * (0.7 + 0.3 * uneven) - soft;
+        patches.push(Patch {
+            half: Vec2::new(end / 2.0, 0.0),
+            along,
+            ..Patch::block(middle + along * end / 2.0, Vec2::ZERO, soft, STREAK * dark)
+        });
+    }
+    patches
 }
 
 /// The middle and half the size, in cells, of the ground a box from `low` to
