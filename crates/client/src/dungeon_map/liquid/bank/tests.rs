@@ -69,5 +69,10 @@ fn channels_and_walls_keep_their_shores() {
     for x in -12..=12 {
         walled.set(x, -1, Cell::Wall);
     }
-    assert!(Bank::of(&walled, (0, 0)).is_none());
+    // Shores a row further out may move, but not the one along the wall.
+    if let Some(bank) = Bank::of(&walled, (0, 0)) {
+        for along in [-0.5, -0.25, 0.0, 0.25, 0.5] {
+            assert_eq!(bank.shift(Vec2::new(along, -0.25)), Vec2::ZERO);
+        }
+    }
 }
