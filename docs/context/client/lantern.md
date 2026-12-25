@@ -18,7 +18,7 @@ The lantern on screen (lantern task PR 6; rules in `shared::lantern`, the server
 
 ## Depends on
 
-- `common` (`OpenLantern`, `LightSource`, `LANTERN_COLOUR`, `PointerSystems`), `inventory` (`Carried`), `player` (`Player`, `PlayerSystems`), `connection` (`ToServer`), `dom` (`Dom`, `SlotShown`, `SlotThing`, `Dropped`, `HeldObject`, `HoldObjects`, `DomInput`, `UiEvent`, `document`, `top_strip`), `widgets` (`UiId`), `shared::lantern`, `shared::potion`.
+- `common` (`OpenLantern`, `LightSource`, `LANTERN_COLOUR`, `FabSystems`), `inventory` (`Carried`), `player` (`Player`, `PlayerSystems`), `connection` (`ToServer`), `dom` (`Dom`, `SlotShown`, `SlotThing`, `Dropped`, `HeldObject`, `HoldObjects`, `DomInput`, `UiEvent`, `document`, `top_strip`), `widgets` (`UiId`), `shared::lantern`, `shared::potion`.
 
 ## Used by
 

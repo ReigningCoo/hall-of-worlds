@@ -86,6 +86,11 @@ talk-dealt-with = "I've already dealt with it," you tell them. "Then the worst o
 talk-found = "I've already found it," you tell them. "Then you've saved me a long walk."
 talk-step-done = { $step } (done)
 
+## The button taking a quest; a cellar's takes the character straight down.
+
+talk-accept = Accept
+talk-accept-cellar = Accept and go down
+
 ## The button going into a quest's own dungeon by the giver's door.
 
 talk-enter-cellar = Enter Cellar

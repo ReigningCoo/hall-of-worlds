@@ -24,7 +24,7 @@ The trade window (trading plan, `docs/context/design/items.md`): one window for 
 - `trade/show.rs`: `Sums`, `sums` (with a shop what it pays, rounded down, and asks, rounded up, and the difference (−`due`) while anything is in the trade; with a character each side's worth by `shared::value::total`, no difference), `difference_pieces` (signed, in coin pieces), `show_middle` (the totals and difference by `common::show_coins`, copies numbered 0, 100, 200 so their ids never clash; `said`; Trade enabled only with something in the trade that can be paid for), `press_complete` (`TradeAsk::Complete`).
 - `trade/truesight.rs`: `ask_again_with_truesight` (asks for the stock again, only while nothing is in the trade: asking starts it afresh).
 - `trade/debug_api.rs` (debug API builds): `client.trade` (see `debug-api.md`).
-- `trade/words.rs`: `coins_words` (`common`'s, for how a trade ended), `refusal_words` (`NoRoomForPet` pointing to a Pet Basket, `Locked` saying to unlock it), `ended_words`.
+- `trade/words.rs`: `coins_words` (`common`'s, for how a trade ended), `refusal_words` (`NoRoomForPet` pointing to a Pet Basket, `Locked` saying to unlock it), `ended_words`, `went_through` (a trade that did is said in ink, `trade/settled`; the rest in the warning colour, `trade/said`).
 
 ## Public API
 

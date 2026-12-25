@@ -74,23 +74,29 @@ fn found(kind: shared::poi::PoiKind) -> String {
     format!("Found: {}", words(&format!("{kind:?}")))
 }
 
-/// What a harvest says: "Picked 3 Roseroot" (picking teaches the name).
-fn picked(count: u32, herb: &str, table: &HerbTable) -> String {
-    let name = table.0.get(herb).map_or(herb, |def| &def.name);
-    format!("Picked {count} {name}")
+/// So many of a plant picked: "Picked 3 × Mesquite pod", its name as it is
+/// everywhere else, never made a plural.
+fn picked_so_many(count: u32, name: &str) -> String {
+    match count {
+        1 => format!("Picked {name}"),
+        count => format!("Picked {count} × {name}"),
+    }
 }
 
-/// What picking a fungus says: "Picked 2 Unknown mushroom", or with its name
-/// when known ("Picked 2 Chanterelle"), saying so when picking taught it (the
+/// What a harvest says: "Picked 3 × Roseroot" (picking teaches the name).
+fn picked(count: u32, herb: &str, table: &HerbTable) -> String {
+    let name = table.0.get(herb).map_or(herb, |def| &def.name);
+    picked_so_many(count, name)
+}
+
+/// What picking a fungus says: "Picked 2 × Unknown mushroom", or with its name
+/// when known ("Picked 2 × Chanterelle"), saying so when picking taught it (the
 /// sheet that knows it may come after this).
 fn picked_fungus(key: &str, count: u32, named: bool, (sheet, lang): (&Sheet, &Lang)) -> String {
     let def = shared::fungus::Fungi::built_in().get(key);
     match def.filter(|_| named) {
-        Some(def) => format!("Picked {count} {}, and learned its name", def.name),
-        None => format!(
-            "Picked {count} {}",
-            fungus_key_name(key, &sheet.fungi, lang)
-        ),
+        Some(def) => format!("{}, and learned its name", picked_so_many(count, &def.name)),
+        None => picked_so_many(count, &fungus_key_name(key, &sheet.fungi, lang)),
     }
 }
 
@@ -119,14 +125,14 @@ fn show_notices(
             ServerMessage::Pick(PickNews::PickedFruit { fruit, count, .. }) => {
                 let fruits = shared::fruit::Fruits::built_in();
                 let name = fruits.get(fruit).map_or(fruit.as_str(), |def| &def.name);
-                format!("Picked {count} {name}")
+                picked_so_many(*count, name)
             }
             ServerMessage::Pick(PickNews::PickedVegetable {
                 vegetable, count, ..
             }) => {
                 let vegetables = shared::vegetable::Vegetables::built_in();
                 let name = (vegetables.get(vegetable)).map_or(vegetable.as_str(), |def| &def.name);
-                format!("Picked {count} {name}")
+                picked_so_many(*count, name)
             }
             ServerMessage::Pick(PickNews::PickedFungus {
                 fungus,

@@ -51,6 +51,8 @@ pub(super) struct TradeWindow {
     pub(super) asked: Option<(Id, String)>,
     /// What the window says under the sides: a refusal, or how a trade ended.
     pub(super) said: Option<String>,
+    /// What it says is good news, not a warning.
+    pub(super) said_well: bool,
     /// A refusal was just said: the state after it doesn't clear it.
     pub(super) just_refused: bool,
     /// The middle and bottom want writing again.
@@ -78,6 +80,7 @@ impl Default for TradeWindow {
             receive_holder: None,
             asked: None,
             said: None,
+            said_well: false,
             just_refused: false,
             dirty: true,
         }

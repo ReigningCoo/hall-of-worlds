@@ -8,7 +8,7 @@
 
 use bevy::prelude::*;
 
-use crate::common::{FabSystems, PointerSystems};
+use crate::common::FabSystems;
 use crate::dom::DomInput;
 use crate::player::PlayerSystems;
 
@@ -43,7 +43,7 @@ impl Plugin for CraftingBenchPlugin {
             .add_systems(
                 PreUpdate,
                 close::close_on_escape
-                    .after(PointerSystems)
+                    .after(FabSystems::Use)
                     .before(DomInput::Front),
             )
             // After the steps there have gone, so the server has the player at it.

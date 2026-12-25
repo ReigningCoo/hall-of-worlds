@@ -250,3 +250,21 @@ The world map's water ripples at the same speed in any weather (a storm makes it
 - Quick move, or a double click, on something on the ground puts it on when there is no room in the pack and it can be worn.
 - Reduce Motion stills the water in every gate, whole or broken.
 - A mill's whole cone is drawn up to its point, not cut by the edge of sight, as other roofs are.
+
+## 2026-12-25: Small things from the playtest (Claude's choices, to check, except where marked)
+
+- A cellar quest's button reads "Accept and go down" (owner).
+- Animals with nothing to butcher, such as eagles and giant ants, leave a body for a minute, whether or not they had anything on them.
+- Swimming creatures lie in the water rather than walking on its bed.
+- Damage numbers for one creature rise in columns side by side instead of on top of each other.
+- Quick move, or a double click, with a chest or other furniture open goes between it and the pack, before any open bag.
+- What is picked is told as "Picked 3 × Mesquite pod", with no plural worked out.
+- Chances of success are shown as at most 100%.
+- What is dropped on the Jewellery design's space goes into the first step's next free box.
+- A craft's panel comes in front of the Character panel that opens with it.
+- The inn's folk may be a cell further off for the server than for the client, as they may have walked on.
+- A popup shown by pointing closes when the mouse leaves the window.
+- Chat tabs that don't fit on one row go onto more.
+- The full map closes when the player is killed.
+- The cook's quest says a Range or a Hearth, as the inn's kitchen has both.
+- A server of the same version but another build is refused as an older or newer build of it.

@@ -3,8 +3,9 @@
 //! the finished item (`smithing::completed`), a pattern-welded ingot or an
 //! alloy's; its name, its chance, and what a pattern takes.
 
+pub(super) use crate::craft_panel::chance_words;
 use bevy::prelude::*;
-use shared::craft::{CERTAIN, Draft, rolled_from};
+use shared::craft::{Draft, rolled_from};
 use shared::creature::CreatureKind;
 use shared::id::{Id, stand_ins};
 use shared::item::{Item, Quality};
@@ -83,16 +84,6 @@ pub(super) fn product_item(checked: &SmithChecked, wearer: CreatureKind) -> Opti
 pub(super) fn product_name(item: &Item) -> String {
     let quality = item.quality.map_or(String::new(), |q| format!("{q:?} "));
     format!("{quality}{}", item.name())
-}
-
-/// "Chance 87.5%".
-pub(super) fn chance_words(chance: u32) -> String {
-    let whole = chance / (CERTAIN / 100);
-    let tenths = chance % (CERTAIN / 100) / (CERTAIN / 1000);
-    match tenths {
-        0 => format!("Chance {whole}%"),
-        tenths => format!("Chance {whole}.{tenths}%"),
-    }
 }
 
 /// What a pattern takes: "An ingot is shaped by Forge and Swage into a

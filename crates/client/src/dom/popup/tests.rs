@@ -1,6 +1,7 @@
 use bevy::ecs::system::RunSystemOnce;
 
 use super::*;
+use crate::common::TouchGesture;
 use crate::dom::build::tests::{built, find};
 use crate::dom::input::laid;
 use crate::dom::{Template, UiEvent, UiValue};
@@ -119,6 +120,7 @@ fn a_hover_popup_closes_once_the_pointer_leaves_it_and_its_subject() {
     let mut app = built(&HOVER);
     app.init_resource::<KeptOpen>();
     app.init_resource::<Time<Real>>();
+    app.insert_resource(hover::ByFinger(true, None));
     let popup = find(&mut app, "h/box");
     assert!(app.world().get::<Popup>(popup).unwrap().hover);
     let away = Some(Vec2::splat(900.0));
@@ -127,9 +129,13 @@ fn a_hover_popup_closes_once_the_pointer_leaves_it_and_its_subject() {
     // On its subject: it stays.
     long_ago(&mut app, popup);
     assert!(hover_frame(&mut app, away, true).is_empty());
-    // No pointer (a finger lifted): it stays.
+    // A finger lifted: it stays.
     long_ago(&mut app, popup);
     assert!(hover_frame(&mut app, None, false).is_empty());
+    // The mouse gone out of the window: it has left.
+    app.insert_resource(hover::ByFinger(false, None));
+    long_ago(&mut app, popup);
+    assert_eq!(hover_frame(&mut app, None, false).len(), 1);
     // Locked: it stays.
     long_ago(&mut app, popup);
     app.world_mut().get_mut::<Popup>(popup).unwrap().locked = true;
@@ -185,4 +191,25 @@ fn a_popup_isnt_taken_hold_of_through_what_covers_it() {
     let over = laid(Vec2::ZERO, Vec2::splat(500.0), 2);
     app.world_mut().spawn((over, crate::dom::parts::Solid));
     assert!(!takes_hold(&mut app));
+}
+
+#[test]
+fn whether_a_finger_pointed_last_is_kept_once_it_is_lifted() {
+    let mut world = World::new();
+    world.init_resource::<hover::ByFinger>();
+    let mut frame = |at: Option<Vec2>, first_finger: Option<Vec2>| {
+        world.insert_resource(UiPointer(at));
+        world.insert_resource(TouchGesture {
+            first_finger,
+            ..default()
+        });
+        world.run_system_once(hover::note_finger).unwrap();
+        world.resource::<hover::ByFinger>().0
+    };
+    let at = Some(Vec2::splat(10.0));
+    assert!(frame(at, at));
+    assert!(frame(at, None), "a tap's place, still pointed at");
+    assert!(frame(None, None), "lifted");
+    assert!(!frame(Some(Vec2::splat(20.0)), None), "the mouse");
+    assert!(!frame(None, None), "gone out of the window");
 }

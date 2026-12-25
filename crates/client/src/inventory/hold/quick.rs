@@ -7,6 +7,7 @@ use shared::item::{Holder, Inventory, Item, MoveRefused, Rotation, StackLimits};
 use shared::wear::WearAt;
 
 use super::{Held, Target};
+use crate::common::{Benches, GROUND};
 
 /// What was right-clicked.
 #[derive(Clone, Debug, PartialEq)]
@@ -15,10 +16,32 @@ pub(in crate::inventory) enum QuickFrom {
     Carried(Id),
     /// Something on the ground (`common::GROUND`'s stock).
     Ground(Box<Item>),
+    /// Something in the open panel of a chest, or any furniture holding
+    /// things, by the panel's id (`common::Benches::id_of`).
+    Bench { with: Id, item: Box<Item> },
     /// Something in another grid that isn't carried (a trade window's: its
     /// sides or a shop's stock), by whose grid it is in: `hold_items::trade`
     /// moves it in or out of the trade, or nothing happens.
     Stock { with: Id, item: Id },
+}
+
+impl QuickFrom {
+    /// Something in a grid that isn't carried: the ground's, furniture's or
+    /// another.
+    pub(in crate::inventory) fn stock(with: Id, item: &Item) -> Self {
+        let whole = || Box::new(item.clone());
+        match with {
+            _ if with == GROUND => Self::Ground(whole()),
+            _ if Benches::at_of(with).is_some() => Self::Bench {
+                with,
+                item: whole(),
+            },
+            _ => Self::Stock {
+                with,
+                item: item.id,
+            },
+        }
+    }
 }
 
 /// Why it can't go.
@@ -50,7 +73,10 @@ impl QuickRefused {
 /// - From the own grid (or a bag tied to the belt, part of it): into the bag
 ///   panel opened or raised last (`open_bags`, the last is the latest) that it
 ///   may go in, the same way; with no bag panel open, onto the ground, as on the
-///   Drop icon.
+///   Drop icon. A chest's panel, or any furniture's holding things
+///   (`common::Benches::id_of`), counts as a bag's, and is the last of
+///   `open_bags` while open.
+/// - From a chest: into the own grid, as from the ground.
 /// - From any other bag (a tied holder, a keyring, too): into the own grid (or
 ///   another holder), the same way.
 ///
@@ -72,6 +98,7 @@ pub(in crate::inventory) fn quick_target(
             let kept = into_new(inventory, item, limits);
             return Some(kept.or_else(|why| onto_body(inventory, item, god, limits).ok_or(why)));
         }
+        QuickFrom::Bench { item, .. } => return Some(into_new(inventory, item, limits)),
         QuickFrom::Carried(id) => *id,
         QuickFrom::Stock { .. } => return None,
     };
@@ -100,6 +127,10 @@ pub(in crate::inventory) fn quick_target(
             routed => routed,
         };
         return Some(into_carried(inventory, item, holder, limits));
+    }
+    if let Some(&chest) = open_bags.last().filter(|&&id| Benches::at_of(id).is_some()) {
+        // The server finds it a place, or refuses it.
+        return Some(Ok((held(id), Target::Someone(chest))));
     }
     // Not into itself, or anything in it.
     let bag = open_bags.iter().rev().copied().find(|&bag| {

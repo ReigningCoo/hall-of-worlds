@@ -136,6 +136,9 @@ fn show_detail(ids: &Ids, detail: &Detail, dom: &mut Dom) {
     ] {
         dom.set_flag(&ids.of(name), "hidden", !shown);
     }
+    if detail.accept {
+        dom.set_text(&ids.of("accept"), detail.accept_words.clone());
+    }
     dom.set_flag(&ids.of("enter"), "hidden", detail.enter.is_none());
     if let Some(words) = &detail.enter {
         dom.set_text(&ids.of("enter"), words.clone());

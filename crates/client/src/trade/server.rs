@@ -13,7 +13,7 @@ use shared::trade::ShopTrade;
 use super::between::{follow_between, follow_hireling, hear_between};
 use super::open::open_window;
 use super::state::TradeWindow;
-use super::words::{ended_words, refusal_words};
+use super::words::{ended_words, refusal_words, went_through};
 use crate::common::{TradeSetting, Trading};
 use crate::connection::{FromServer, ToServer};
 use crate::inventory::{Carried, OpenCharacter};
@@ -123,6 +123,7 @@ pub(super) fn hear(
         TradeNews::State(_) => {}
         TradeNews::Refused(why) => {
             window.said = Some(refusal_words(*why).to_owned());
+            window.said_well = false;
             window.just_refused = true;
             window.dirty = true;
         }
@@ -144,6 +145,7 @@ pub(super) fn hear(
                 window.forget_trade();
                 window.theirs = kept;
                 window.said = ended_words(*why);
+                window.said_well = went_through(*why);
             }
         }
         // Trades with characters: `between`'s.

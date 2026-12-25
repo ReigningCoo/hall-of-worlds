@@ -4,7 +4,7 @@ Butchering corpses (action feedback plan PR 4, owner 2026-11-28): what a killed 
 
 ## Files
 
-- `crates/shared/src/butchery.rs`: the module list and re-exports; `BUTCHERY` (`survival/hunting/butchery`), `CORPSE_LASTS_SECONDS` (an hour), `BODY_LASTS_SECONDS` (a minute: a body with nothing to butcher holding loot, combat feedback plan PR 6), `TAKE_PRACTICE`.
+- `crates/shared/src/butchery.rs`: the module list and re-exports; `BUTCHERY` (`survival/hunting/butchery`), `CORPSE_LASTS_SECONDS` (an hour), `BODY_LASTS_SECONDS` (a minute: a body with nothing to butcher holding loot, combat feedback plan PR 6; and an animal's that never had parts), `lies_bare(kind)` (an animal, not a person, with nothing to butcher: an eagle, a giant ant), `TAKE_PRACTICE`.
 - `butchery/condition.rs`: `Condition { young, old, intact_male }`, `of(animal, id, gender, world_minutes)`, `allows(only)`.
 - `butchery/piece.rs`: `Piece` (`Meat`, `Hide`, `Organ(key)`, `Fat(key)`, `Other(key)`), `requirement(young)`, `range(animal, young)`, `is_meat`; the requirement numbers.
 - `butchery/naming.rs`: `Piece::name` (cuts by quality, organs after the animal's name, title case); `meat_quality`.

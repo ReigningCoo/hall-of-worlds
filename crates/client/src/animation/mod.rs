@@ -7,6 +7,7 @@ mod abed;
 #[cfg(feature = "debug-api")]
 mod act_api;
 mod action;
+mod afloat;
 mod apply;
 mod busking;
 #[cfg(feature = "debug-api")]

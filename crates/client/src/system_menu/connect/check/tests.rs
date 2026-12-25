@@ -28,7 +28,18 @@ fn another_protocol_is_no_use() {
     let Checked::Failed(reason) = checked(&asked(), &[24691], result) else {
         panic!("not failed");
     };
-    assert!(reason.contains("newer"), "{reason}");
+    assert!(reason.contains("newer build"), "{reason}");
+}
+
+#[test]
+fn an_older_server_is_said_to_be_so_by_version_or_by_build() {
+    let mut version = ServerVersion::this();
+    version.protocol -= 1;
+    let same = other_version(&version);
+    assert!(same.contains("an older build of"), "{same}");
+    version.version = "0.0.9".to_owned();
+    let other = other_version(&version);
+    assert!(other.contains("0.0.9, older than this game"), "{other}");
 }
 
 #[test]

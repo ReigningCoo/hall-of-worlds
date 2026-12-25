@@ -10,7 +10,7 @@
 
 use bevy::prelude::*;
 
-use crate::common::PointerSystems;
+use crate::common::FabSystems;
 use crate::dom::DomInput;
 use crate::player::PlayerSystems;
 use crate::view3d::View3dSystems;
@@ -48,14 +48,14 @@ impl Plugin for ButcherPlugin {
             .add_systems(
                 PreUpdate,
                 close::close_on_escape
-                    .after(PointerSystems)
+                    .after(FabSystems::Use)
                     .before(DomInput::Front),
             )
             .add_systems(
                 Update,
                 (
-                    fab::find_corpses.in_set(crate::common::FabSystems::Find),
-                    fab::offer_corpse.in_set(crate::common::FabSystems::Answer),
+                    fab::find_corpses.in_set(FabSystems::Find),
+                    fab::offer_corpse.in_set(FabSystems::Answer),
                 ),
             )
             // After the steps there have gone, so the server has the player there.

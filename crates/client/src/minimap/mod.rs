@@ -206,6 +206,7 @@ impl Plugin for MinimapPlugin {
                 Update,
                 (
                     close::close_on_button,
+                    close::close_when_killed,
                     floors::go_to_pressed,
                     name_what_is_hovered,
                     find_hovered_body,

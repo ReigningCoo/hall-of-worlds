@@ -23,7 +23,7 @@ Bodies and butchering them on the client (action feedback plan PR 5, `shared::bu
 
 ## Depends on
 
-- `common` (`Lying`, `Fallen`, `Vanishing`, `Clickable`, `HoverName`, `Facing`, `FaceTowards`, `MapPosition`, `SmoothPosition`, `SpotPosition`, `Token`, `TokenModel`, `ModelMaterial`, `ClickMode`, `PlayerSize`, `GameView`, `ProgressAsk`, `ProgressFill`, `quality_colour`, `PointerSystems`), `connection` (`FromServer`, `ToServer`), `inventory` (`OpenCharacter`), `item_art` (`CreatureModels`, `character_look_at`), `view3d` (`ClickedToken`, `View3dSystems`, `MODEL_SCALE`, `TOKEN_HALF_THICKNESS`), `player` (`Player`, `Arrived`, `TakeStep`, `Walking`, `TravelTo`, `PlayerSystems`), `dom`, `widgets` (`UiId`), `shared::butchery`, `shared::ground::in_reach`, `shared::protocol` (`ButcherAsk`, `ButcherNews`, `CorpseLook`).
+- `common` (`Lying`, `Fallen`, `Vanishing`, `Clickable`, `HoverName`, `Facing`, `FaceTowards`, `MapPosition`, `SmoothPosition`, `SpotPosition`, `Token`, `TokenModel`, `ModelMaterial`, `ClickMode`, `PlayerSize`, `GameView`, `ProgressAsk`, `ProgressFill`, `quality_colour`, `FabSystems`), `connection` (`FromServer`, `ToServer`), `inventory` (`OpenCharacter`), `item_art` (`CreatureModels`, `character_look_at`), `view3d` (`ClickedToken`, `View3dSystems`, `MODEL_SCALE`, `TOKEN_HALF_THICKNESS`), `player` (`Player`, `Arrived`, `TakeStep`, `Walking`, `TravelTo`, `PlayerSystems`), `dom`, `widgets` (`UiId`), `shared::butchery`, `shared::ground::in_reach`, `shared::protocol` (`ButcherAsk`, `ButcherNews`, `CorpseLook`).
 
 ## Used by
 

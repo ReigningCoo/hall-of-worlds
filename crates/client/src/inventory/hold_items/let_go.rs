@@ -14,6 +14,7 @@ use super::super::quest_drop::holds_quest_item;
 use super::super::wear_note::{refusal, try_wearing};
 use super::super::{Carried, HeldBy, Holding};
 use super::Outbox;
+use super::bench::put_in_carried;
 use crate::common::{
     Benches, Dressing, GROUND, GaveItem, HeldOverGifts, HeldStock, Rummaging, SpentEnergy, TookItem,
 };
@@ -87,13 +88,10 @@ pub(super) fn let_go_of(
             // Moved about in their grid: nothing to ask anyone.
             gave.write(GaveItem(gift));
         } else if let Some((bench, on_top)) = Benches::at_of(with) {
-            // Off a crafting bench: only into what is carried, where the
-            // server puts it (`crafting_bench`).
+            // Off furniture (`crafting_bench`).
             let id = held.item.id;
-            if let Some((to, x, y, rotation)) =
-                super::super::hold::drop_move(&carried.0, held.item, aim)
-                && carried.0.add(item, to, x, y, rotation).is_ok()
-            {
+            let new_id = &mut || holding.stand_in();
+            if put_in_carried(item, held.item, aim, &mut carried.0, (stacks.0, new_id)) {
                 let take = BenchAsk::Take {
                     bench,
                     on_top,

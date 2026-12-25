@@ -211,7 +211,7 @@ fn space(row: &mut ChildSpawnerCommands, place: Place, drawing: Drawing) {
                     format!("Design: {name}. {needs} Click to take it off.")
                 }
                 None => "The design: choose one on the Designs tab and press Use. Gems \
-                    are cut, and stones reset, without one."
+                    are cut, and stones reset, without one: drop them on the boxes."
                     .to_owned(),
             };
             (shown, words)

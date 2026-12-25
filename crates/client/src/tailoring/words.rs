@@ -3,8 +3,9 @@
 //! what a design makes (`tailoring::make`); its name, its chance, and what
 //! a design takes.
 
+pub(super) use crate::craft_panel::chance_words;
 use bevy::prelude::*;
-use shared::craft::{CERTAIN, Draft, Planned};
+use shared::craft::{Draft, Planned};
 use shared::creature::CreatureKind;
 use shared::id::{Id, stand_ins};
 use shared::item::Item;
@@ -48,16 +49,6 @@ pub(super) fn planned(checked: &TailorChecked) -> &Planned {
 pub(super) fn product_name(item: &Item) -> String {
     let quality = item.quality.map_or(String::new(), |q| format!("{q:?} "));
     format!("{quality}{}", item.name())
-}
-
-/// "Chance 87.5%".
-pub(super) fn chance_words(chance: u32) -> String {
-    let whole = chance / (CERTAIN / 100);
-    let tenths = chance % (CERTAIN / 100) / (CERTAIN / 1000);
-    match tenths {
-        0 => format!("Chance {whole}%"),
-        tenths => format!("Chance {whole}.{tenths}%"),
-    }
 }
 
 /// What a design takes: "Cut out with the Shears and sewn with the Needle

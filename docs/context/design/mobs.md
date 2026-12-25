@@ -147,7 +147,7 @@ A dark World Gate is guarded on its planet by void creatures (owner): a boss, mo
 
 ## Bodies and butchery
 
-A body holds what the creature carried and wore. A killed animal's also holds every part its kind gives (owner), for an hour or until it is emptied. A creature with nothing to butcher leaves a body only if it had something on it, and it lies for a minute. A void creature's body gives nothing at all (owner). Only the rare stones, such as a bezoar, are rolled, once at death.
+A body holds what the creature carried and wore. A killed animal's also holds every part its kind gives (owner), for an hour or until it is emptied. An animal with nothing to butcher leaves its body all the same, and a person leaves one only if they had something on them; either lies for a minute. A void creature's body gives nothing at all (owner). Only the rare stones, such as a bezoar, are rolled, once at death.
 
 Parts are never rolled, but each asks a Butchery skill, from 0 for meat and 5 for a hide to much more for rare organs. The quality is worked out for whoever takes the part: up to 5 short of what it asks gives a Poor one, further short nothing, and well above it better ones, up to Legendary at 70 over. What one player takes is gone for everyone. Meat is about 40% of a mammal and 60% of a bird, and a young animal gives a quarter as much (owner).
 

@@ -7,7 +7,7 @@
 
 use bevy::prelude::*;
 
-use crate::common::PointerSystems;
+use crate::common::FabSystems;
 use crate::dom::DomInput;
 use crate::player::PlayerSystems;
 use crate::view3d::View3dSystems;
@@ -31,7 +31,7 @@ pub(super) fn add(app: &mut App) {
         .add_systems(
             PreUpdate,
             close::close_inn_on_escape
-                .after(PointerSystems)
+                .after(FabSystems::Use)
                 .before(DomInput::Front)
                 .before(super::close_on_escape),
         )
@@ -43,7 +43,7 @@ pub(super) fn add(app: &mut App) {
                     .in_set(PlayerSystems::Input)
                     .after(View3dSystems::Click),
                 open::on_approached.after(PlayerSystems::Travel),
-                fab::offer_talk.in_set(crate::common::FabSystems::Answer),
+                fab::offer_talk.in_set(FabSystems::Answer),
                 (
                     news::read_inn_news,
                     input::read_inn_events,

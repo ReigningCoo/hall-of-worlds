@@ -8,9 +8,12 @@ use super::{FabItem, FabTarget};
 /// items (`Clear`), finders fill in what a new menu is about (`Find`: the
 /// cell there, categories), `fab_menu` drops things nothing was found for
 /// (`Settle`), owners offer items (`Answer`, every frame while open, so
-/// greying follows reach), and `fab_menu` shows them (`Show`).
+/// greying follows reach), and `fab_menu` shows them (`Show`). `Use` is before
+/// them, in `PreUpdate`: the open menu takes its presses and keys. A panel
+/// closed by Esc reads it after that, as the menu is in front of every panel.
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FabSystems {
+    Use,
     Clear,
     Find,
     Settle,

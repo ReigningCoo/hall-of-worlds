@@ -73,6 +73,9 @@ pub fn spawn_tabs(
     let node = Node {
         column_gap: px(TAB_GAP),
         border: UiRect::bottom(px(TAB_LINE)),
+        // More than there is room for go onto another row.
+        flex_wrap: FlexWrap::Wrap,
+        min_width: px(0),
         ..default()
     };
     let edge = BorderColor::from(SHADED_EDGE);

@@ -90,7 +90,7 @@ pub(in crate::talk) struct Pending {
 }
 
 /// Whether the player at `from` is near enough to talk to someone at `to`:
-/// within `TALK_CELLS` cells any way, as the server checks.
+/// within `TALK_CELLS` cells any way (the server allows a step more).
 pub(in crate::talk) fn near_folk(from: Spot, to: Spot) -> bool {
     let ((x, y), (tx, ty)) = (from.cell(), to.cell());
     (x - tx).abs().max((y - ty).abs()) <= TALK_CELLS

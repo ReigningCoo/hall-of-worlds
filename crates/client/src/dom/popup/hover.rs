@@ -2,14 +2,15 @@
 //! while the pointer is on that or on the popup, and closes a moment after it
 //! has left both, with no click. Its owner says each frame that the pointer is
 //! on what it is about (`KeptOpen`). Locked by its padlock, it stays as any
-//! locked popup does. With no pointer at all (a finger lifted), it stays
-//! until a press elsewhere, so a finger held on an item opens one to read.
+//! locked popup does. Once a finger is lifted there is no pointer at all, and
+//! it stays until a press elsewhere, so a finger held on an item opens one to
+//! read. A mouse gone out of the window has left it, as anywhere else.
 
 use bevy::prelude::*;
 use bevy::ui::UiGlobalTransform;
 
 use super::Popup;
-use crate::common::UiPointer;
+use crate::common::{TouchGesture, UiPointer};
 use crate::dom::controls::{UiEvent, UiValue};
 use crate::widgets::{UiId, logical_rect};
 
@@ -28,6 +29,28 @@ pub struct KeptOpen(pub Vec<UiId>);
 #[derive(Component, Clone, Copy, Debug)]
 pub(super) struct LastKept(pub(super) f32);
 
+/// Whether the pointer was a finger when last there was one, and where it was.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub(super) struct ByFinger(pub(super) bool, pub(super) Option<Vec2>);
+
+/// Notes whether a finger or the mouse is pointing (`PreUpdate`, once the
+/// pointer is read).
+pub(super) fn note_finger(
+    pointer: Res<UiPointer>,
+    gesture: Res<TouchGesture>,
+    mut by_finger: ResMut<ByFinger>,
+) {
+    if pointer.0.is_none() {
+        return;
+    }
+    let finger = gesture.first_finger.is_some() || gesture.tap;
+    // A tap's place is pointed at a while after it: only the mouse moves with
+    // no finger down.
+    let still = by_finger.1 == pointer.0;
+    let finger = finger || (still && by_finger.0);
+    by_finger.set_if_neq(ByFinger(finger, pointer.0));
+}
+
 type HoverBox<'a> = (
     Entity,
     &'a Popup,
@@ -43,7 +66,7 @@ type HoverBox<'a> = (
 pub(super) fn close_hovers(
     popups: Query<HoverBox>,
     mut kept: ResMut<KeptOpen>,
-    pointer: Res<UiPointer>,
+    (pointer, by_finger): (Res<UiPointer>, Res<ByFinger>),
     time: Res<Time<Real>>,
     mut events: MessageWriter<UiEvent>,
     mut commands: Commands,
@@ -58,8 +81,9 @@ pub(super) fn close_hovers(
         let on_it = pointer
             .0
             .is_some_and(|at| Rect::from_corners(corner, corner + size).contains(at));
-        // No pointer (a finger lifted): it waits for a press elsewhere.
-        let stays = pointer.0.is_none() || on_it || kept.contains(id);
+        // A finger lifted: it waits for a press elsewhere.
+        let lifted = pointer.0.is_none() && by_finger.0;
+        let stays = lifted || on_it || kept.contains(id);
         match last {
             Some(LastKept(since)) if !stays && now - since > GRACE => {
                 events.write(UiEvent {

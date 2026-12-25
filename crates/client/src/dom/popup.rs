@@ -184,11 +184,17 @@ pub(super) fn add(app: &mut App) {
     // A press that takes hold of a popup isn't one elsewhere.
     .add_systems(
         PreUpdate,
-        (drag::drag_popups, close_popups, hover::close_hovers)
+        (
+            hover::note_finger,
+            drag::drag_popups,
+            close_popups,
+            hover::close_hovers,
+        )
             .chain()
             .in_set(ClosePopups),
     )
     .init_resource::<KeptOpen>()
+    .init_resource::<hover::ByFinger>()
     .add_systems(Update, (press_locks, show_locks).chain());
 }
 

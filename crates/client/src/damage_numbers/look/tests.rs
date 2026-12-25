@@ -2,6 +2,7 @@ use shared::combat::HarmKind;
 use shared::id::Id;
 use shared::vitals::Points;
 
+use super::super::place::Place;
 use super::super::told::{Told, What, Whose};
 use super::{LIFE, colour, fade, offset, scale, size, words};
 
@@ -50,12 +51,13 @@ fn criticals_are_larger_and_others_fights_smaller() {
 
 #[test]
 fn a_number_rises_slowing_then_fades_out() {
-    assert_eq!(offset(0.0, 0.0), bevy::math::Vec2::ZERO);
-    assert!(offset(0.0, 1.0).x > 0.0 && offset(0.0, -1.0).x < 0.0);
-    let (early, late) = (offset(LIFE * 0.25, 1.0), offset(LIFE, 1.0));
+    let (right, left) = (Place::free(&[], 0), Place::free(&[], 1));
+    assert_eq!(offset(0.0, right).y, 0.0);
+    assert!(offset(0.0, right).x > 0.0 && offset(0.0, left).x < 0.0);
+    let (early, late) = (offset(LIFE * 0.25, right), offset(LIFE, right));
     assert!(early.y < 0.0 && late.y < early.y);
     // It slows: the first quarter rises further than the last.
-    assert!(-early.y > late.y - offset(LIFE * 0.75, 1.0).y);
+    assert!(-early.y > late.y - offset(LIFE * 0.75, right).y);
     assert_eq!(fade(0.0), 1.0);
     assert!(fade(LIFE * 0.75) < 1.0);
     assert_eq!(fade(LIFE), 0.0);

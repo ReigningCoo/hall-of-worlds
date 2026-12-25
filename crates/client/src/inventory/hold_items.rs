@@ -6,6 +6,7 @@
 //! runs between `hold_items` and `aim_items`.
 
 mod aim;
+mod bench;
 mod coat;
 mod eat;
 mod feed;
@@ -22,6 +23,7 @@ mod tie;
 mod trade;
 
 use aim::aim_at;
+pub(super) use bench::chest_open;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 pub(super) use eat::{drink_potion, eat_kind};
@@ -40,8 +42,7 @@ use crate::common::{
     SpentEnergy, StockCell, TakesGifts, TakesItemText, TookItem, TouchGesture, UiPointer,
 };
 use crate::connection::ToServer;
-use crate::dom::Dom;
-use crate::dom::{Dropped, HeldObject};
+use crate::dom::{Dom, Dropped, HeldObject};
 use crate::widgets::ButtonPressed;
 
 /// Whether it is worth asking to wear something: the server may know of magic this
@@ -232,9 +233,11 @@ pub(super) fn aim_items(
         // While trading, into or out of the trade instead (`trade`).
         && !trade::quick_in_trade(&from, &carried.0, &mut out)
     {
+        let mut bags = open.bags_open();
+        bags.extend(chest_open(under.marks.iter().filter_map(|marks| marks.3)));
         quick::quick_move(
             from,
-            &open,
+            &bags,
             &view,
             under.stacks.0,
             &mut holding,

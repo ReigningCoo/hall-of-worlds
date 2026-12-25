@@ -114,3 +114,12 @@ fn pictures_are_a_line_tall_unless_sized() {
     assert_eq!(node(Tag::Img, &[], None).height, px(20));
     assert_eq!(node(Tag::Img, &[("height", "64")], None).height, px(64));
 }
+
+#[test]
+fn a_tab_bar_that_fills_gives_way_to_what_is_beside_it() {
+    let tabs = node(Tag::TabBar, &[("fills", "")], None);
+    assert_eq!((tabs.min_width, tabs.flex_grow), (px(0), 1.0));
+    assert!(tabs.flex_shrink > 0.0);
+    // Any other is its own size.
+    assert_eq!(node(Tag::TabBar, &[], None).flex_shrink, 0.0);
+}

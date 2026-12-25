@@ -28,7 +28,7 @@ pub(in crate::inventory::hold_items) fn quick_in_trade(
         return false;
     };
     let ask = match *from {
-        QuickFrom::Ground(_) => return false,
+        QuickFrom::Ground(_) | QuickFrom::Bench { .. } => return false,
         // Only what lies in a grid, not in the bin, not worn.
         QuickFrom::Carried(id) if carried.in_bin(id) || carried.placed(id).is_none() => {
             return false;
