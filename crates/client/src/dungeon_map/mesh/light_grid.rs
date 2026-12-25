@@ -1,7 +1,7 @@
 //! How much light reaches each cell of a level.
 
 use bevy::prelude::*;
-use shared::dungeon::{Level, Sight};
+use shared::dungeon::Level;
 
 /// How much light reaches each cell of a level, as linear RGB from 0 (only
 /// the dull ambient light) to 1 (fully lit).
@@ -15,6 +15,8 @@ pub struct LightGrid {
 }
 
 impl LightGrid {
+    /// No light anywhere.
+    #[cfg(test)]
     pub fn new(level: &Level) -> Self {
         Self::filled(level, Vec3::ZERO)
     }
@@ -37,27 +39,9 @@ impl LightGrid {
             .then_some((row * self.width + col) as usize)
     }
 
-    /// Sets the light on a cell.
-    pub fn set(&mut self, x: i64, y: i64, light: Vec3) {
-        if let Some(i) = self.index(x, y) {
-            self.light[i] = light;
-        }
-    }
-
     /// The light at a cell (none outside the level).
     pub fn at(&self, x: i64, y: i64) -> Vec3 {
         self.index(x, y).map_or(Vec3::ZERO, |i| self.light[i])
-    }
-
-    /// Adds `other`'s light, cell by cell (none where it has no cell).
-    pub fn add_grid(&mut self, other: &LightGrid) {
-        for row in 0..self.height {
-            for col in 0..self.width {
-                let i = (row * self.width + col) as usize;
-                let more = other.at(col + self.min_x, row + self.min_y);
-                self.light[i] = brighter(self.light[i], more);
-            }
-        }
     }
 
     /// The light at a grid corner (between four cells; corner `(x, y)` is the
@@ -75,30 +59,4 @@ impl LightGrid {
         }
         (count > 0.0).then(|| total / count)
     }
-}
-
-/// The cells a light at `(x, y)` reaching `radius` cells lights, and how
-/// strongly (0 to 1): walls block it (the same rule as sight, from `shared`);
-/// it fades slowly at first, then faster, to nothing just beyond the radius.
-pub fn reach(level: &Level, (x, y): (i64, i64), radius: u32) -> Vec<((i64, i64), f32)> {
-    let mut reached = Sight::new(level);
-    reached.add_light(level, x, y, Some(radius));
-    let reach = radius as f32 + 1.0;
-    let r = i64::from(radius);
-    let mut lit = Vec::new();
-    for cy in y - r..=y + r {
-        for cx in x - r..=x + r {
-            if reached.is_seen(cx, cy) {
-                let distance = Vec2::new((cx - x) as f32, (cy - y) as f32).length();
-                lit.push(((cx, cy), 1.0 - (distance / reach).powi(2)));
-            }
-        }
-    }
-    lit
-}
-
-/// `light` with `more` added, up to full light: lights never take a cell past
-/// it, but never darken one already past it (lightning's flash).
-fn brighter(light: Vec3, more: Vec3) -> Vec3 {
-    (light + more).min(Vec3::ONE.max(light))
 }

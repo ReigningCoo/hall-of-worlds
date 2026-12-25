@@ -66,6 +66,9 @@ pub(super) fn show_rows(
     if panel.document.is_none() {
         return;
     }
+    if !(panel.is_changed() || carried.is_changed() || near.is_changed()) {
+        return;
+    }
     let near = near.now();
     let tab = panel.tab;
     let rows: Vec<Row> = (repairable(&carried.0, &near.place()).iter())

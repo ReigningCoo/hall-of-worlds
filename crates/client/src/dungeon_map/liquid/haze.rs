@@ -64,7 +64,7 @@ pub(in crate::dungeon_map) fn spawn_haze(
     ));
 }
 
-/// Builds the haze again whenever what is seen is worked out again, and
+/// Builds the haze again whenever what is seen, the cells or the ground change, and
 /// shows it only while it has something and motion isn't reduced.
 pub(in crate::dungeon_map) fn update_haze(
     shown: Res<Shown>,
@@ -73,9 +73,11 @@ pub(in crate::dungeon_map) fn update_haze(
     preferences: Res<Preferences>,
     part: Single<(&mut HazePart, &Mesh3d, &mut Visibility)>,
     mut meshes: ResMut<Assets<Mesh>>,
+    mut looks: Local<Option<u64>>,
 ) {
     let (mut part, mesh, mut visibility) = part.into_inner();
-    if shown.is_changed() {
+    if *looks != Some(shown.looks) || dungeon.is_changed() || ground.is_changed() {
+        *looks = Some(shown.looks);
         let built = shown
             .sight
             .as_ref()

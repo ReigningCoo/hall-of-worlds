@@ -41,6 +41,14 @@ pub(super) struct Near<'w> {
 }
 
 impl Near<'_> {
+    /// Whether what is near may have changed.
+    pub(super) fn is_changed(&self) -> bool {
+        self.view.is_changed()
+            || self.dungeon.is_changed()
+            || self.here.is_changed()
+            || self.ground.is_changed()
+    }
+
     /// What is near now.
     pub(super) fn now(&self) -> NearNow {
         if *self.view.get() != GameView::Dungeon {

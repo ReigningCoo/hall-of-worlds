@@ -43,6 +43,9 @@ pub(super) fn wisp_shift(origin: DrawOrigin) -> Vec2 {
 #[derive(Component, Default)]
 pub(super) struct FogPart {
     built: Option<(CellRect, Vec<bool>)>,
+    /// The field it last looked at: its rectangle, and how often its picture
+    /// had been written.
+    looked: Option<(Option<CellRect>, u32)>,
 }
 
 /// Adds the fog's (empty, hidden) mesh under the scene once both are there.
@@ -82,7 +85,8 @@ pub(super) fn update_field(
     time: Res<Time>,
     mut images: ResMut<Assets<Image>>,
 ) {
-    if spell.moved {
+    let forgot = spell.moved;
+    if forgot {
         spell.moved = false;
         field.forget();
     }
@@ -96,26 +100,26 @@ pub(super) fn update_field(
         return;
     };
     let foggy = level.outdoor_fog() > 0 || !spell.is_empty();
-    if !foggy && !field.any() && field.image.is_some() && !refitted {
+    if !foggy && !field.any() && field.image.is_some() && !(refitted || forgot) {
         return;
     }
     let now = time.elapsed_secs_f64();
     let seconds = time.delta_secs().min(LONGEST_STEP);
     let changed = field.ease(|cell| Mist::of(level, &spell, cell, now), seconds);
-    let texels = field.texels();
-    let made = field.image.is_none();
-    let handle = field
-        .image
-        .get_or_insert_with(|| images.add(picture(rect, texels.clone())))
-        .clone();
-    if (changed || refitted)
-        && let Some(mut image) = images.get_mut(&handle)
-    {
-        *image = picture(rect, texels);
-        field.written = field.written.wrapping_add(1);
-    } else if made {
-        field.written = field.written.wrapping_add(1);
+    if !(changed || refitted || forgot || field.image.is_none()) {
+        return;
     }
+    let now = picture(rect, field.texels());
+    match field.image.clone() {
+        Some(handle) => {
+            let Some(mut image) = images.get_mut(&handle) else {
+                return;
+            };
+            *image = now;
+        }
+        None => field.image = Some(images.add(now)),
+    }
+    field.written = field.written.wrapping_add(1);
 }
 
 /// A picture of the field over `rect`.
@@ -157,8 +161,14 @@ pub(super) fn update_fog(
     let Some((mut part, mesh, material, mut visibility)) = part.iter_mut().next() else {
         return;
     };
-    let wanted_cells = field.rect.map(|rect| (rect, covered(&field)));
-    if ground.is_changed() || part.built != wanted_cells {
+    // Which cells have fog can only have changed with the field's picture.
+    let looked = Some((field.rect, field.written));
+    let look = ground.is_changed() || part.looked != looked;
+    let wanted_cells = look.then(|| field.rect.map(|rect| (rect, covered(&field))));
+    part.looked = looked;
+    if let Some(wanted_cells) = wanted_cells
+        && (ground.is_changed() || part.built != wanted_cells)
+    {
         let mesh_now = wanted_cells
             .as_ref()
             .and_then(|(rect, cells)| slices(*rect, cells, &ground));

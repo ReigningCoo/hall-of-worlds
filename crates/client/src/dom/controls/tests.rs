@@ -225,3 +225,29 @@ fn a_textarea_is_a_text_box_of_several_lines() {
     let wanted = UiValue::Text("Two\nlines".into());
     assert_eq!(events, [("b/notes".to_owned(), wanted)]);
 }
+
+#[test]
+fn a_labels_writing_fades_with_its_control_and_comes_back() {
+    let mut app = built();
+    let label = {
+        let world = app.world_mut();
+        let mut labels = world.query_filtered::<&Children, With<LabelFor>>();
+        labels.single(world).unwrap()[0]
+    };
+    let shown = |app: &App| app.world().get::<TextColor>(label).unwrap().0;
+    app.update();
+    let usual = shown(&app);
+    let (tick, _) = control(&mut app, "a/tick");
+    app.world_mut()
+        .entity_mut(tick)
+        .insert(ButtonState::Disabled);
+    app.update();
+    app.update();
+    assert!(shown(&app).alpha() < usual.alpha());
+    app.world_mut()
+        .entity_mut(tick)
+        .insert(ButtonState::default());
+    app.update();
+    app.update();
+    assert_eq!(shown(&app), usual);
+}

@@ -82,6 +82,12 @@ pub(in crate::smithing) fn show_patterns(
         let patterns = &mut *patterns;
         show_draft_writer(&mut dom, FORM, &mut patterns.writer, &kinds());
     }
+    // Drawn already, and nothing the list goes by has changed since.
+    let drawn = (patterns.drawn_for).is_some_and(|(form, ..)| form == book_form);
+    let changed = patterns.is_changed() || bench.is_changed() || sheet.is_changed();
+    if drawn && !changed {
+        return;
+    }
     let skills = &sheet.0.skills;
     let percents = PRODUCTS.map(|path| skill_of(skills, path).1);
     let book = draft_entries(&sheet.0.book, Craft::Smithing);

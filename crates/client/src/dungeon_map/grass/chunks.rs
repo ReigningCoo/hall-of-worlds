@@ -3,6 +3,7 @@
 //! changes (its cells, the plants by them, their ground, the drawing origin
 //! or the setting). A few are built a frame, nearest the player first.
 
+use std::cell::LazyCell;
 use std::collections::{BTreeSet, HashMap};
 
 use bevy::light::NotShadowCaster;
@@ -156,7 +157,8 @@ pub(super) fn update_chunks(
         }
     }
     let looked_again = dungeon.is_changed() || ground_map.is_changed() || chunks.left;
-    let plants = plant_cells(&dungeon.level);
+    // Gathered only once a chunk needs looking at.
+    let plants = LazyCell::new(|| plant_cells(&dungeon.level));
     let mut to_build = Vec::new();
     for chunk in wanted {
         let known = (chunks.drawn.get(&chunk))

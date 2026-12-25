@@ -20,13 +20,15 @@ pub(super) fn row_colour(effectiveness: u16) -> Color {
 }
 
 /// Puts each row's item in its slot, shrunk to one place whatever its
-/// shape, named for its popup.
+/// shape, named for its popup: when the rows change, and once their slots are
+/// there.
 pub(super) fn fill_slots(
     panel: Res<RepairPanel>,
+    new: Query<(), Added<SlotShown>>,
     mut slots: Query<(Entity, &UiId, &mut SlotShown, Option<&ItemName>)>,
     mut commands: Commands,
 ) {
-    if panel.document.is_none() {
+    if panel.document.is_none() || !(panel.is_changed() || !new.is_empty()) {
         return;
     }
     for (entity, id, mut slot, named) in &mut slots {

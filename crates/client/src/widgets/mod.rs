@@ -180,7 +180,7 @@ impl Plugin for WidgetsPlugin {
             .init_resource::<crate::common::BandShift>()
             .init_resource::<aura::Auras>()
             .add_plugins(UiMaterialPlugin::<aura::AuraMaterial>::default())
-            .add_systems(Update, (aura::give_auras, aura::pulse_auras))
+            .add_systems(Update, aura::give_auras)
             .add_plugins(UiMaterialPlugin::<set_edge::SetEdgeMaterial>::default())
             .add_plugins(UiMaterialPlugin::<skill_ring::SkillRingMaterial>::default())
             .add_systems(Startup, set_edge::make_set_edges)

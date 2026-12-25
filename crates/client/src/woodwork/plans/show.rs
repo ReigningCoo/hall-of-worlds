@@ -69,6 +69,12 @@ pub(in crate::woodwork) fn show_plans(
         let plans = &mut *plans;
         show_draft_writer(&mut dom, FORM, &mut plans.writer, &kinds());
     }
+    // Drawn already, and nothing the list goes by has changed since.
+    let drawn = (plans.drawn_for).is_some_and(|(form, ..)| form == book_form);
+    let changed = plans.is_changed() || bench.is_changed() || sheet.is_changed();
+    if drawn && !changed {
+        return;
+    }
     let percent = skill_percent(skill_value(&sheet.0.skills, WOODWORK));
     let book = draft_entries(&sheet.0.book, Craft::Woodwork);
     let now = Some((book_form, percent, bench.is_running()));

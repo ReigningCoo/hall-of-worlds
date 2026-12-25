@@ -166,7 +166,6 @@ impl Plugin for DungeonMapPlugin {
             .init_resource::<tree_flash::TreeFlashes>()
             .init_resource::<vegetable_plants::DrawnVegetables>()
             .init_resource::<fungi::DrawnFungi>()
-            .init_resource::<fixed_lights::FixedLights>()
             .init_resource::<fixed_lights::SpellLights>()
             .init_resource::<campfires::DrawnFires>()
             .init_resource::<hearth_fires::DrawnHearthFires>()

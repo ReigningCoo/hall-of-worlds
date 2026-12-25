@@ -75,6 +75,13 @@ pub(super) fn fill_pages(
     assets: Res<AssetServer>,
     mut commands: Commands,
 ) {
+    let character = carried.is_changed() || sheet.is_changed() || here.is_changed();
+    let switched = toggles.0.is_changed() || toggles.1.is_changed() || toggles.2.is_changed();
+    let using = bar.is_changed() || manual.is_changed() || panels.is_changed() || switched;
+    let new = pages.iter().any(|(_, drawn)| drawn.is_none());
+    if !new && (pages.is_empty() || !(character || using || peace.is_changed())) {
+        return;
+    }
     let now = DrawnFor(
         standing(&carried, &sheet, (&here, *peace))
             .into_iter()
@@ -115,6 +122,10 @@ pub(super) fn name_abilities(
     mut known: ResMut<KnownAbilities>,
     mut named_for: Local<Option<Vec<(Ability, bool, bool)>>>,
 ) {
+    let character = carried.is_changed() || sheet.is_changed() || here.is_changed();
+    if named_for.is_some() && !character && !peace.is_changed() {
+        return;
+    }
     let now = standing(&carried, &sheet, (&here, *peace));
     if named_for.as_ref() == Some(&now) {
         return;

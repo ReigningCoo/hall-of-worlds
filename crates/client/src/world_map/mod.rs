@@ -88,6 +88,7 @@ impl Plugin for WorldMapPlugin {
             .init_resource::<chunks::TerrainChunks>()
             .init_resource::<SpawnedPois>()
             .init_resource::<gates::SpawnedGates>()
+            .init_resource::<gates::GateMeshes>()
             .init_resource::<marks::SpawnedMarks>()
             .init_resource::<mark_disc::MarkDiscs>()
             .init_resource::<PoiMeshes>()

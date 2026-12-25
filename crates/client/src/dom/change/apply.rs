@@ -6,6 +6,7 @@ use std::borrow::Cow;
 
 use bevy::prelude::*;
 
+use super::ids::find;
 use super::options::{set_option_pictures, set_options, set_options_greyed};
 use super::rows::{are_rows, copy_rows};
 use super::{Change, DomChange};
@@ -13,11 +14,11 @@ use crate::dom::build::{Builder, Inside, has_items};
 use crate::dom::details::Indent;
 use crate::dom::later::BuildLater;
 use crate::dom::parts::{
-    Bar, Control, ControlOf, DocumentOf, Element, SurfaceOf, TemplateBody, TextStyle, Words,
+    Bar, Control, DocumentOf, Element, SurfaceOf, TemplateBody, TextStyle, Words,
 };
 use crate::dom::pictures::Pictures;
 use crate::dom::theme::Theme;
-use crate::widgets::{ItemText, RaisePanel, UiId, item_text};
+use crate::widgets::{ItemText, RaisePanel, item_text};
 
 pub(in crate::dom) fn apply_changes(world: &mut World) {
     let asked: Vec<DomChange> = world
@@ -78,17 +79,6 @@ pub(in crate::dom) fn apply_changes(world: &mut World) {
 /// Changes to documents still waiting to be built (`later`), kept in order.
 #[derive(Resource, Default)]
 pub(in crate::dom) struct WaitingChanges(Vec<DomChange>);
-
-/// The element with this id, as written.
-fn find(world: &mut World, id: &str) -> Option<Entity> {
-    type Named = Or<(With<Element>, With<ControlOf>)>;
-    let mut ids = world.query_filtered::<(Entity, &UiId, Option<&ControlOf>), Named>();
-    let found = ids
-        .iter(world)
-        .find(|(_, known, _)| known.to_string() == id);
-    // A control's id is on its widget: the element is what holds that.
-    found.map(|(entity, _, control)| control.map_or(entity, |control| control.0))
-}
 
 /// Changes an element's attributes, if the change is allowed.
 fn edit(

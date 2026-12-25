@@ -68,7 +68,8 @@ fn ask_skills(
         return;
     }
     let who = whose(&form, &target, &others);
-    if form.asked == who && form.asked.is_some() {
+    // (With no one to show, there is nothing to ask either.)
+    if form.asked == who && (who.is_some() || form.skills.is_none()) {
         return;
     }
     form.asked = who;

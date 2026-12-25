@@ -77,6 +77,12 @@ pub(in crate::tailoring) fn show_designs(
         let designs = &mut *designs;
         show_draft_writer(&mut dom, FORM, &mut designs.writer, &kinds());
     }
+    // Drawn already, and nothing the list goes by has changed since.
+    let drawn = (designs.drawn_for).is_some_and(|(form, ..)| form == book_form);
+    let changed = designs.is_changed() || bench.is_changed() || sheet.is_changed();
+    if drawn && !changed {
+        return;
+    }
     let skills = &sheet.0.skills;
     let (name, percent) = skill_of(skills, TAILORING);
     let book = draft_entries(&sheet.0.book, Craft::Tailoring);

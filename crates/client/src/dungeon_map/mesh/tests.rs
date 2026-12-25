@@ -483,18 +483,6 @@ fn sides_face_the_camera_by_its_position() {
 }
 
 #[test]
-fn light_fades_and_stops_at_walls() {
-    let level = Level::test_room();
-    let lit: std::collections::BTreeMap<_, _> = reach(&level, (0, 0), 6).into_iter().collect();
-    assert_eq!(lit[&(0, 0)], 1.0);
-    assert!(lit[&(3, 0)] < lit[&(1, 0)]);
-    assert!(lit[&(6, 0)] > 0.0);
-    assert!(!lit.contains_key(&(7, 0)));
-    // Behind the short wall.
-    assert!(!lit.contains_key(&(-3, 0)));
-}
-
-#[test]
 fn only_what_is_seen_is_built() {
     let level = Level::test_room();
     let views = views_from(&level, &[(0, 0)]);

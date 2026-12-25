@@ -73,6 +73,10 @@ pub(in crate::dungeon_map) fn apply_outlined(
     mut meshes: ResMut<Assets<Mesh>>,
     mut parts: Query<(&OutlinedPart, &Mesh3d, &mut Visibility)>,
 ) {
+    // Looked at first: taking it marks `Shown` changed, for all that follow it.
+    if shown.outlined.is_none() {
+        return;
+    }
     let Some(built) = shown.outlined.take() else {
         return;
     };

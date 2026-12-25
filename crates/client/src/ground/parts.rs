@@ -5,6 +5,7 @@ use shared::ground::Load;
 use shared::spot::Spot;
 use std::collections::BTreeMap;
 
+use super::bag::Size;
 use crate::common::{CasterMaterial, ModelMaterial};
 use crate::view3d::XrayMaterial;
 
@@ -14,6 +15,9 @@ pub(super) struct Bags(pub(super) BTreeMap<Spot, Bag>);
 
 pub(super) struct Bag {
     pub(super) load: Load,
+    /// How big it is drawn, worked out once: ammunition and shields are measured
+    /// from their models.
+    pub(super) size: Size,
     pub(super) root: Entity,
 }
 

@@ -114,6 +114,7 @@ impl Plugin for DomPlugin {
             // documents are built.)
             .init_resource::<crate::common::KnownItems>()
             .init_resource::<KnownAbilities>();
+        change::ids::add(app);
         input::add(app);
         hold::add(app);
         popup::add(app);

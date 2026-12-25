@@ -9,7 +9,7 @@ use shared::cask::{CaskLook, CaskSize, WOODS};
 use shared::ground::Load;
 use std::collections::BTreeMap;
 
-use super::bag::{Model, size_of};
+use super::bag::{Model, Size, size_of};
 use super::{
     BagAssets, BagMeshes, LOWEST_SPARKLE, SPARKLE, SPARKLE_SCALE, STAR_EDGE, STAR_HOVER_OUTLINE,
     STAR_LONG, STAR_OUTLINE, STAR_SHORT, WEAVE_PIXELS,
@@ -17,14 +17,13 @@ use super::{
 use crate::common::{CasterMaterial, ModelMaterial, lit_material};
 use crate::view3d::XrayMaterial;
 
-/// How big a look's sparkle is drawn.
-pub(super) fn sparkle_scale(load: Load) -> f32 {
-    SPARKLE_SCALE * size_of(load).scale
+/// How big the sparkle of a bag of this size is drawn.
+pub(super) fn sparkle_scale(size: Size) -> f32 {
+    SPARKLE_SCALE * size.scale
 }
 
-/// How far up a look's sparkle stands.
-pub(super) fn sparkle_up(load: Load) -> f32 {
-    let size = size_of(load);
+/// How far up the sparkle of a bag of this size stands.
+pub(super) fn sparkle_up(size: Size) -> f32 {
     (size.height * 0.85).max(LOWEST_SPARKLE * size.scale)
 }
 
@@ -82,7 +81,7 @@ fn meshes_of(
     for_outline: &Model,
     meshes: &mut Assets<Mesh>,
 ) -> BagMeshes {
-    let scale = sparkle_scale(load);
+    let scale = sparkle_scale(size_of(load));
     let star_outline = super::bag::star(STAR_LONG, STAR_SHORT, STAR_OUTLINE / scale);
     let star_hover_outline = super::bag::star(STAR_LONG, STAR_SHORT, STAR_HOVER_OUTLINE / scale);
     BagMeshes {

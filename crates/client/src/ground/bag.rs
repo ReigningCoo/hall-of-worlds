@@ -11,7 +11,7 @@ mod size;
 pub(super) use model::Model;
 pub(super) use outlines::{hover_outline, outline, star};
 pub(super) use shape::bag;
-pub(super) use size::size_of;
+pub(super) use size::{Size, size_of};
 use size::{TIED_AT, on_curve, profile};
 
 /// How many ways round the bag goes, and up it.

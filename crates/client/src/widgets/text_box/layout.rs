@@ -60,7 +60,7 @@ pub(in crate::widgets) struct Labels<'w, 's> {
         's,
         (
             &'static TextBoxLabel,
-            &'static TextLayoutInfo,
+            Ref<'static, TextLayoutInfo>,
             &'static ComputedTextBlock,
             &'static ComputedNode,
             &'static UiGlobalTransform,
@@ -71,6 +71,11 @@ pub(in crate::widgets) struct Labels<'w, 's> {
 }
 
 impl Labels<'_, '_> {
+    /// Whether a box's writing was laid out again since last asked.
+    pub fn laid_out_again(&self, text_box: Entity) -> bool {
+        (self.labels.iter()).any(|(label, info, ..)| label.0 == text_box && info.is_changed())
+    }
+
     /// Where a box's places are, for the writing `edited` has.
     pub fn spots(&self, text_box: Entity, edited: &Edited) -> Option<Spots> {
         let (_, info, block, node, transform, height) =
@@ -78,7 +83,7 @@ impl Labels<'_, '_> {
         let units = edited.units();
         let newlines: Vec<bool> = units.iter().map(|unit| unit.c == '\n').collect();
         let scale = node.inverse_scale_factor;
-        let runs = runs(info, block, scale, height.0, &self.chars);
+        let runs = runs(&info, block, scale, height.0, &self.chars);
         Some(Spots {
             corner: corner_of(node, transform),
             width: node.size().x * scale,

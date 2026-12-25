@@ -105,17 +105,19 @@ fn take_mob_info(mut from_server: MessageReader<FromServer>, mut inspected: ResM
 
 /// While the panel is open, asks after the targeted mob now and then; with
 /// none, says so.
+#[allow(clippy::too_many_arguments)]
 fn ask_again(
     open: Res<OpenPanels>,
     target: Res<Target>,
     others: Query<&Other>,
     mut inspected: ResMut<InspectedMob>,
-    time: Res<Time<Real>>,
-    mut since: Local<f32>,
+    (tools, time): (Res<DebugTools>, Res<Time<Real>>),
+    (mut since, mut asked): (Local<f32>, Local<Option<Id>>),
     mut to_server: MessageWriter<ToServer>,
 ) {
     *since += time.delta_secs();
-    if !open.is_open(DebugAction::ExamineMob) {
+    // (The panel may still be open on a server that doesn't allow it.)
+    if !open.is_open(DebugAction::ExamineMob) || !tools.may(DebugTool::ExamineMob) {
         return;
     }
     let Some(mob) = targeted_mob(&target, &others) else {
@@ -123,10 +125,14 @@ fn ask_again(
             inspected.mob = None;
             inspected.lines = vec![NO_MOB.to_owned()];
         }
+        *asked = None;
         return;
     };
-    if *since >= ASK_EVERY || inspected.mob != Some(mob) {
+    // At once for another mob, whether or not the server answered for the last:
+    // it says nothing of one out of sight.
+    if *since >= ASK_EVERY || *asked != Some(mob) {
         *since = 0.0;
+        *asked = Some(mob);
         to_server.write(ToServer(ClientMessage::DevMobs(DevMobTool::Inspect(mob))));
     }
 }

@@ -296,3 +296,9 @@ The world map's water ripples at the same speed in any weather (a storm makes it
 - A Display mode or Resolution waiting for Apply stays when other Graphics settings change, and is dropped when Settings is opened again.
 - Full Screen's keys pressed for a waiting key box in Controls don't switch the window.
 - Environment variables that aren't valid text are left out.
+
+## 2026-12-25: Work done every frame, and memory (Claude's choices, to check)
+
+- The glow of magical, blessed and cursed things stands still while the game is paused, as fog, rain and water do.
+- Pois' pictures on the maps are drawn at a few sizes and shrunk to the size shown, so zooming in and out doesn't draw them over and over. Once kept pictures pass 24 MB, those not on the map are forgotten.
+- The world map keeps up to 256 pois' models before forgetting those not in reach.
