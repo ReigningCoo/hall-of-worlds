@@ -24,6 +24,7 @@ pub(crate) mod place;
 mod places;
 mod seated;
 mod shape;
+mod strip_inns;
 mod style;
 
 pub use bed::Bed;

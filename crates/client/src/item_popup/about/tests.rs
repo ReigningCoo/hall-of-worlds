@@ -83,3 +83,18 @@ fn a_full_bottle_says_how_good_the_bottle_is() {
     }
     assert_eq!(about(&bottle, &lang).as_deref(), Some("In an Epic bottle"));
 }
+
+#[test]
+fn the_inns_own_and_a_deposit_are_told() {
+    let lang = Lang::new(Language::English);
+    let mut bread = Item::new(Id::for_test(1), ItemKind::Bread);
+    bread.inn.own = true;
+    let words = about(&bread, &lang).expect("told");
+    assert!(words.starts_with("The Way Inn's"), "{words}");
+    bread.inn = OfInn {
+        deposit: Some(100),
+        ..OfInn::default()
+    };
+    let words = about(&bread, &lang).expect("told");
+    assert!(words.ends_with("empty for 1 silver"), "{words}");
+}

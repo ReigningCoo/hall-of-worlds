@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::armour::set::SetKind;
 use crate::creature::{Location, Size};
 use crate::id::Id;
-use crate::item::{Favour, ItemKind, Known, Made, Placed, Quality, Saved, Shape};
+use crate::item::{Favour, ItemKind, Known, Made, OfInn, Placed, Quality, Saved, Shape};
 use crate::item_form::ItemForm;
 use crate::item_set::SetPiece;
 use crate::quest::QuestId;
@@ -88,6 +88,10 @@ pub struct Item {
     /// can't be traded, a companion's is never swapped out by itself.
     #[serde(default)]
     pub locked: bool,
+    /// What of it is The Way Inn's, gone when its holder leaves, and its
+    /// deposit if bought at the bar (`of_inn.rs`): nothing in older saves.
+    #[serde(default)]
+    pub inn: OfInn,
 }
 
 /// What `count` is when a save doesn't say.
@@ -118,6 +122,7 @@ impl Item {
             condition: Default::default(),
             decay: Default::default(),
             locked: false,
+            inn: OfInn::default(),
         }
     }
 

@@ -39,12 +39,13 @@ mod own_room;
 mod peace;
 mod room_open;
 mod stock;
+mod take_back;
 mod tiers;
 mod waking;
 
 pub(crate) use folk::{
-    InnFolks, InnRole, Player, Standing, populate_folk, run_folk, run_welcomes, share_inn_mess,
-    tell_welcomes, tutorial_read,
+    InnFolks, InnRole, Player, Standing, TALKED_TO, TRADING, hold_staff, populate_folk, run_folk,
+    run_welcomes, share_inn_mess, tell_welcomes, tutorial_read,
 };
 pub(crate) use gather::moved_in;
 pub(crate) use keep_safe::keep_in_own_room;

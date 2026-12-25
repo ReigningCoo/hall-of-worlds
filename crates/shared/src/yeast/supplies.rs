@@ -49,10 +49,11 @@ pub fn drawn(one: &Item) -> Option<Item> {
         }
         _ => return None,
     };
-    Some(Item {
+    let after = Item {
         form: Some(form),
         ..one.clone()
-    })
+    };
+    Some(after.drink_mark_kept())
 }
 
 /// Whether it is an empty bottle.

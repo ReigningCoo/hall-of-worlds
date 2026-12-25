@@ -18,6 +18,7 @@ mod build;
 mod fits;
 mod foes;
 mod from_build;
+mod from_inn;
 mod hair;
 mod height;
 mod kind_bonus;
@@ -41,6 +42,7 @@ pub use bonuses::Situation;
 pub use build::{Build, Dot, POINTS_TOTAL, TURN_STEPS, WEIGHT_TOTAL};
 pub use foes::{Foe, Foes};
 pub use from_build::{POINT_WEIGHT, SPREAD};
+pub use from_inn::{BeforeTaking, FromInn};
 pub use height::{HEIGHT_SHARES, HEIGHT_WHOLE};
 pub use kind_bonus::{BONUS_POINTS, bonus_from};
 pub use load::Load;
@@ -195,6 +197,10 @@ pub struct Sheet {
     /// saves, as in a new character's.
     #[serde(default)]
     pub spellbook: crate::spell::Spellbook,
+    /// What of the above is The Way Inn's, to end on leaving it: the server's
+    /// alone (`as_sent`), nothing in older saves.
+    #[serde(default)]
+    pub from_inn: FromInn,
 }
 
 impl Default for Sheet {
@@ -232,6 +238,7 @@ impl Sheet {
             later: Default::default(),
             fungi: Default::default(),
             spellbook: Default::default(),
+            from_inn: Default::default(),
         }
     }
 
@@ -258,12 +265,13 @@ impl Sheet {
     }
 
     /// A copy to send its player, without what they may not know: their
-    /// alignment, and effects coming later that they haven't recognised
-    /// (`bonus::Later`). Every `Sheet` the server sends goes through this.
+    /// alignment, effects coming later that they haven't recognised
+    /// (`bonus::Later`), and what is the inn's, which hints at those. Every `Sheet` the server sends goes through this.
     pub fn as_sent(&self) -> Self {
         Self {
             alignment: None,
             later: self.later.known(),
+            from_inn: Default::default(),
             ..self.clone()
         }
     }

@@ -211,6 +211,10 @@ fn close_entrance(world: &mut ServerWorld, id: SiteId) {
 pub(crate) fn out_of_inn(client: &mut Client, worlds: &mut ServerWorlds) -> bool {
     leave(client, worlds.of(client.world));
     super::close_own_room(client, worlds.home_mut());
+    let now = worlds.action_clock().ticks();
+    if !super::take_back::take_back(client, now) {
+        return false;
+    }
     client.visit = None;
     if let Some(from) = client.inn.from.take() {
         client.world = Some(from);

@@ -1,7 +1,9 @@
 //! The Way Inn's bar (tutorial plan PR 4): its barkeeps sell a short menu
 //! of drinks, each a vessel filled from the inn's stock, which never runs
 //! out. They trade as a shop does (`ShopTrade`, the same rates and sums),
-//! as a tavern (`BAR_SHOP`), but only sell: nothing is bought from players.
+//! as a tavern (`BAR_SHOP`), but the only thing they, and the
+//! waiters, buy is an empty vessel sold at the bar, back for its deposit
+//! (owner): what was paid for it apart from its drink.
 
 use crate::fermentation::{Base, Drink, Mash, ferment, tolerance};
 use crate::fruit::Fruits;
@@ -11,8 +13,11 @@ use crate::item_form::ItemForm;
 use crate::material::Material;
 use crate::potion::Liquid;
 use crate::site::BuildingKind;
+use crate::value::{FINE_PER_COPPER, total};
 use crate::vegetable::Vegetables;
 use crate::vessel::{VesselForm, VesselKind};
+
+use super::{Rates, shop_asks};
 
 /// The kind of shop a bar trades as.
 pub const BAR_SHOP: BuildingKind = BuildingKind::Tavern;
@@ -63,6 +68,20 @@ pub fn bar_menu(new_id: &mut impl FnMut() -> Id) -> Vec<Item> {
             Some(item)
         })
         .collect()
+}
+
+/// What `item`, just sold at the bar, was as a vessel alone, in whole copper:
+/// its deposit. Less by the same share when less was `paid` than was `due`
+/// (a haggle), so it is never more than was given for it.
+pub(super) fn deposit_of(item: &Item, rates: Rates, (paid, due): (i64, i64)) -> Option<u32> {
+    let empty = crate::cooking::drawn(item, u32::MAX);
+    empty.vessel()?;
+    let full = shop_asks(total(&empty), rates) / FINE_PER_COPPER;
+    let copper = match paid < due && due > 0 {
+        true => full * paid.max(0).unsigned_abs() / due.unsigned_abs(),
+        false => full,
+    };
+    u32::try_from(copper).ok().filter(|&copper| copper > 0)
 }
 
 /// `base` fermented with a Common yeast: a sheaf of grain to the litre, or

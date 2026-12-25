@@ -86,8 +86,18 @@ Things dropped in public rooms are destroyed after 120 real seconds, so the inn 
 ## What the inn provides
 
 - The kitchen, brewing room and bar are there to be used. Every tool is Common, and hearths and fires are always lit.
-- Racks are full of sealed drinks and are refilled every minute. A player may fill their own vessel at the bar for nothing.
-- The barkeeps sell a tankard of ale, a cup of cider and a cup of wine. They sell and never buy, at a stranger's prices. What is paid for is the vessel as much as the drink.
+- Racks are full of sealed drinks and are refilled every minute. A player may fill their own vessel at the bar for nothing, to drink there.
+- The barkeeps sell a tankard of ale, a cup of cider and a cup of wine, at a stranger's prices. What is paid for the vessel is a deposit (owner): a barkeep or a waiter buys it back empty for exactly that, never haggled over. They buy nothing else, and waiters sell nothing. Only vessels bought there have a deposit; it is less by as much as the price was haggled down. Whoever is talked to or traded with stands still for it.
+
+## The inn's own things
+
+- **Anything not bought is the inn's and goes when its holder leaves** (owner), and so do the effects of its food and drink. If money changed hands, or they cooked it themselves with their own ingredients, it stays.
+- **What is the inn's:** what its racks and benches are stocked with, and whatever has any of that in it: a dish, a potion, a drink mixed. Using its hearths and tools doesn't make a thing the inn's.
+- **What is the player's:** what they bought, Garrick's rewards, what the cook hands over and what the room's chest holds for the tutorial.
+- A container and its drink are told apart: the inn's drink is poured out of a player's own tankard, which stays theirs. A player's own drink in one of the inn's casks goes with the cask.
+- It is taken from all they carry and wear, their own room, their receive box and their companions' packs. The inn's things can't be sold, traded or handed to a companion.
+- Effects of their own food and drink stay, and so does the alcohol from their own drinks, as if they had drunk nothing else.
+- Leaving is stepping out into the Hall by any way. Logging out, and waking in the inn after dying, are not.
 
 ## The inn's folk
 
@@ -126,7 +136,7 @@ A fixed chain teaches the game a step at a time. It is always optional, and it i
 | Welcome to The Way Inn | What the inn is, by reading Garrick's note | None |
 | A Room of Your Own | Taking a belt, keyring, pouch and two candles from the room's chest | What was in the chest |
 | Something to Eat | Talking to the cook, reading a recipe scroll, cooking Egg Drop Soup and eating it | A Kitchen Knife |
-| A Drink at the Bar | Talking to a barkeep, buying, drinking | A Waterskin, and the vessel bought |
+| A Drink at the Bar | Talking to a barkeep, buying, drinking; Garrick tells of the deposit (owner) | A Waterskin, and the vessel bought |
 | A Little Light | Casting a Light spell Garrick writes into the spellbook | A Mana potion |
 | A Spell of Your Own | Designing a spell and casting it | A Mana potion |
 | Out into the Hall | The Hall, going through a gate, and coming back in | A Herb Pouch |

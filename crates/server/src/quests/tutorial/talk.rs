@@ -17,6 +17,7 @@ use super::news::tell;
 use super::turn_in::turn_in;
 use crate::ServerWorld;
 use crate::connections::Client;
+use crate::sites::inn::{TALKED_TO, hold_staff};
 
 use shared::tutorial::TALK_CELLS;
 
@@ -58,6 +59,9 @@ pub(super) fn talk(client: &mut Client, world: &mut ServerWorld, id: Id) -> bool
         bevy::log::debug!("{} talked to someone not in reach", client.in_log());
         return true;
     };
+    if let Some(visit) = &client.visit {
+        hold_staff(world, visit.population(), id, TALKED_TO);
+    }
     let before = client.inn.tutorial.saved.book.clone();
     super::deed(client, Deed::TalkedTo(occupation));
     if client.inn.tutorial.saved.book != before

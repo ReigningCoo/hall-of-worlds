@@ -3,8 +3,8 @@
 //! gone, Complete once ready), just handed in (his words on it, Back),
 //! or all he has to tell for the story's quest, which asking him hands in, or
 //! his greeting once every quest is done. The cook and the barkeep: what
-//! they say for the quest under way, or a greeting; the barkeep with a
-//! Trade button. Anyone else on the staff: a greeting. Garrick and the
+//! they say for the quest under way, or a greeting; the barkeep and the
+//! waiters with a Trade button. Anyone else on the staff: a greeting. Garrick and the
 //! barkeeps also have a Rooms tab (`rooms_page`), the page shown by the
 //! panel's `InnTab`.
 
@@ -38,7 +38,7 @@ struct Page {
 }
 
 /// What a panel shows by tab: the tab bar, the Talk page, the Rooms page
-/// and the Trade row (only on Talk, for a barkeep).
+/// and the Trade row (only on Talk, for a barkeep or waiter).
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Shown {
     pub(super) tabs: bool,
@@ -103,7 +103,11 @@ fn page_of(talk: &InnTalk, book: &InnBook, lang: &Lang) -> Page {
                 _ => "inn-barkeep-hello",
             })
         },
-        _ => said("inn-staff-hello"),
+        Occupation::Waiter => Page {
+            trade: true,
+            ..said("inn-waiter-hello")
+        },
+        Occupation::Cleaner => said("inn-staff-hello"),
     }
 }
 

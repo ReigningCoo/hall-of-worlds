@@ -18,14 +18,23 @@ fn filled_with(mut bottle: Item, liquid: Liquid, quality: Option<Quality>) -> It
     bottle
 }
 
-/// Gives what a run made, at its quality: a mixture, or the first bottles
-/// holding the potion or pure alcohol (one per 100 ml the process ended
-/// with), the rest empty, as they all are for nothing or when it fails.
+/// `item`, made from The Way Inn's own things (`inns`) or not.
+pub(super) fn marked(mut item: Item, inns: bool) -> Item {
+    if inns {
+        item.made_from_inns();
+    }
+    item
+}
+
+/// Gives what a run made, at its quality, marked if from the inn's things: a
+/// mixture, or the first bottles holding the potion or pure alcohol (one per
+/// 100 ml the process ended with), the rest empty, as they all are for nothing
+/// or when it fails.
 pub(super) fn give_product(
     hands: &mut impl Hands,
     world: &mut ServerWorld,
     product: Product,
-    quality: Option<Quality>,
+    (quality, inns): (Option<Quality>, bool),
     bottles: Vec<Item>,
 ) -> Alchemised {
     let quality = quality.unwrap_or_default();
@@ -58,13 +67,13 @@ pub(super) fn give_product(
             _ => brewed_into(bottle, None),
         };
         count += u32::from(at < filled);
-        hands.give(world, item);
+        hands.give(world, marked(item, inns));
     }
     match product {
         Product::Mixture { form, contents } => {
             let item = new_mixture(form, contents, quality, 1, new_id());
             let kind = item.kind;
-            hands.give(world, item);
+            hands.give(world, marked(item, inns));
             Alchemised::Made {
                 kind,
                 count: 1,

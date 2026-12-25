@@ -92,17 +92,21 @@ fn scribe(
     client.sheet.vitals.spend_mana(cost, limits, tick, played);
     let left = ink.ink_left().unwrap_or(1);
     let made = ink.quality;
+    let inns = ink.makes_inns();
     ink.refill_bottle(ink_after(left));
     if ink.bottle().is_some_and(|bottle| !bottle.is_empty()) {
         ink.quality = made;
     }
     give(client, world, ink);
-    let scroll = new_item(
+    let mut scroll = new_item(
         SpellScrollForm { spell },
         1,
         new_id(),
         Some(world.made_now()),
     );
+    if inns {
+        scroll.made_from_inns();
+    }
     give(client, world, scroll);
     Ok(())
 }

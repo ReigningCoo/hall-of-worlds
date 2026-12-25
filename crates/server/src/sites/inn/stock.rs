@@ -5,8 +5,9 @@
 //! burning, the kitchen's hearths and the Alchemy bench with every tool, the
 //! treasury's chests of gold. Then the racks refill themselves
 //! (`restock_inns`, every `RESTOCK_SECONDS`): an empty place gets a new
-//! bottle or cask, and a drained one is swapped for a full one. Drinks are
-//! free until there is trade.
+//! bottle or cask, and a drained one is swapped for a full one. All of it is
+//! the inn's own (`item::OfInn`): free to use there, and staying when its
+//! holder leaves (`take_back.rs`).
 
 use bevy::prelude::*;
 use shared::bottle_rack::RackBottles;
@@ -105,6 +106,7 @@ pub(in crate::sites) fn stock_inn(
                 for kind in craft.tools() {
                     let mut item = Item::new(new_id(), kind);
                     item.quality = Some(Quality::Common);
+                    item.make_inns();
                     let _ = tools.put(item);
                 }
                 saved.benches.insert(piece.at, tools);
@@ -191,6 +193,7 @@ fn refill(
                 };
                 let mut item = Item::new(new_id(), ItemKind::Cask);
                 item.form = Some(ItemForm::Cask(form));
+                item.make_inns();
                 item.lay_casks_down(now);
                 if casks.put(item).is_err() {
                     break;
@@ -220,6 +223,7 @@ fn refill(
             while bottles.items().count() < rack.capacity() {
                 let mut item = Item::new(new_id(), ItemKind::Vessel);
                 item.form = Some(ItemForm::Vessel(full_bottle(rng)));
+                item.make_inns();
                 item.lay_casks_down(now);
                 if bottles.put(item).is_err() {
                     break;

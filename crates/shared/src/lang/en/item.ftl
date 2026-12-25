@@ -154,6 +154,11 @@ item-opened = opened
 item-sealed-bottle = Sealed
 # How good the bottle itself is, apart from what is in it.
 item-in-bottle = In { A($quality) } bottle
+# Something of The Way Inn's (its own stock, or made from it), or an own
+# container with the inn's drink in it. $price: coins in words ("1 silver").
+item-inns = The Way Inn's: it stays there when you leave
+item-inns-drink = The drink in it is The Way Inn's: it stays there when you leave
+item-deposit = The Way Inn buys it back empty for { $price }
 
 ## A drink in a cask (drinks plan PR 6): its strength ("5.8%"), sweetness
 ## ("dry", "off-dry", "medium", "sweet") and quality; game days until it is

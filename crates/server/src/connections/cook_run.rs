@@ -26,7 +26,7 @@ use super::hands::Hands;
 use crate::ServerWorld;
 use crate::ids::new_id;
 use cook_kitchen::KitchenHere;
-use cook_use::use_up;
+use cook_use::{use_up, uses_inns};
 
 pub(crate) mod cook_kitchen;
 mod cook_use;
@@ -76,6 +76,7 @@ pub(crate) fn cook_run(
     // Read before the run takes anything, for the recipe book.
     let ingredients = Ingredients::built_in();
     let own = (hands.inventory()).cooking_recipe(order, &here.storage, ingredients);
+    let inns = uses_inns(hands, order, here);
     use_up(hands, world, order, here);
     let mut rng = Seed::new(new_id().seed().value()).rng();
     let chance_roll = rng.range_u64(0, u64::from(CERTAIN)) as u32;
@@ -95,7 +96,7 @@ pub(crate) fn cook_run(
                 }
             }
             let made_at = Some(world.made_now());
-            let items: Vec<Item> = (planned.outputs.iter().zip(qualities))
+            let mut items: Vec<Item> = (planned.outputs.iter().zip(qualities))
                 .map(|(output, quality)| {
                     food_item(
                         output,
@@ -107,6 +108,9 @@ pub(crate) fn cook_run(
                     )
                 })
                 .collect();
+            if inns {
+                items.iter_mut().for_each(Item::made_from_inns);
+            }
             let cultured = |item: &Item| {
                 let rest = item.food().and_then(|food| food.rest.as_ref());
                 rest.is_some_and(|rest| rest.culture.is_some())
@@ -129,6 +133,9 @@ pub(crate) fn cook_run(
     if ash > 0 {
         let mut item = Item::new(new_id(), ItemKind::Ash);
         item.count = ash;
+        if inns {
+            item.made_from_inns();
+        }
         hands.give(world, item);
     }
     for tool in &planned.practised {
