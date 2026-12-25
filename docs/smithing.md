@@ -176,7 +176,7 @@ Axes, spears, polearms, maces and hammers leave the forge as **heads** only (see
 
 ### Plate
 
-Plate armour of every kind, for every part of the body, is made from a Sheet: raised to shape, then strapped and riveted at Fit. Put a stack of **straps**, made by a leatherworker, and a stack of **rivets** in the spaces; how much of each depends on the piece's weight.
+Plate armour of every kind, for every part of the body, is made from a Sheet: raised to shape, then strapped and riveted at Fit. Put a stack of **straps**, made with [Leatherwork](leatherwork), and a stack of **rivets** in the spaces; how much of each depends on the piece's weight.
 
 ### Mail, scale and lamellar
 
@@ -193,7 +193,7 @@ Some of what a smith makes are **parts**, joined to other things by other crafts
 
 | Part | For | Made from |
 | ---- | --- | --------- |
-| Buckles | Leatherwork's goods | A Bar |
+| Buckles | [Leatherwork](leatherwork)'s goods | A Bar |
 | Rivets | Leatherwork, and plate and scale at Fit; made twenty at a time | A Bar |
 | Weapon heads: axe, spear, polearm, mace and hammer heads | [Woodwork](woodwork#with-metal-parts) hafts them into whole weapons | A Head |
 | Arrowheads and bolt heads | Woodwork's arrows and bolts; made a dozen at a time | A Head |

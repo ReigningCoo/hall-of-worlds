@@ -34,4 +34,4 @@ Each part needs some skill to take whole. Meat and the hide are the easiest, and
 
 What you would get depends on your own skill, so two people looking at the same body can see different qualities. A part one of you takes is gone for everyone.
 
-Meat and organs can be cooked. Hides can be made into leather at a Tannery, with the Leatherwork ability.
+Meat, organs and fats can be [cooked](cooking). Hides and pelts can be tanned into leather and fur (see [Leatherwork](leatherwork#tanning)); a raw hide soon rots, so tan it or salt it.
