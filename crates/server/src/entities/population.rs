@@ -3,6 +3,7 @@
 use shared::clearance::{Crowding, Other};
 use shared::creature::CreatureKind;
 use shared::dungeon::line_is_clear;
+use shared::id::Id;
 use shared::mob::{Floor, Lair, Memory, hive_spawns, site_spawns};
 use shared::poi::Poi;
 use shared::protocol::CharacterId;
@@ -267,6 +268,19 @@ impl ServerWorld {
 }
 
 impl Population {
+    /// Mob `mob`'s energy has changed: its turn comes when it can now act. One
+    /// at rest, with no turn to come, stays at rest.
+    pub(super) fn turn_again(&mut self, mob: Id, tick: u64) {
+        let Some(one) = self.mobs.iter().find(|one| one.id == mob) else {
+            return;
+        };
+        let due = one.next_due(tick);
+        if self.due.iter().any(|&(_, id)| id == mob) {
+            self.due.retain(|&(_, id)| id != mob);
+            self.due.insert((due, mob));
+        }
+    }
+
     /// Whether every mob is at rest, so nothing is going on here.
     pub(super) fn is_settled(&self) -> bool {
         self.away == 0 && self.mobs.iter().all(|mob| mob.doing == Doing::Idle)

@@ -2,7 +2,7 @@
 //! (`bonus::Effect::holds_still`): they owe the time it lasts, so can't act
 //! until it is over, whatever else ends meanwhile.
 
-use shared::bonus::Effect;
+use shared::bonus::{Effect, paralysed_for};
 
 use super::Client;
 
@@ -20,6 +20,14 @@ impl Client {
         let longer = (self.sheet.effects.held_by(source, tick)).saturating_sub(before);
         self.energy.hold(tick, self.speed, longer);
         self.unsaved = true;
+    }
+
+    /// A spell's paralysis that had `before` ticks to go was dispelled, or cut
+    /// short, at `tick`: the time they owe for the rest of it comes back.
+    pub(super) fn let_go(&mut self, before: u64, tick: u64) {
+        let after = paralysed_for(&self.sheet.effects.0, tick);
+        let sooner = before.saturating_sub(after);
+        self.energy.let_go(tick, self.speed, sooner);
     }
 
     /// Joining at `tick`: what still holds them goes on holding them.

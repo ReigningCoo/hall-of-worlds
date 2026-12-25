@@ -102,6 +102,7 @@ pub(crate) fn start_mob_cast(
         gathered: Vec::new(),
         centre: None,
         shown: 0,
+        mana_back: 0,
         item: None,
         due: tick + lands_in,
         place: Some(place),

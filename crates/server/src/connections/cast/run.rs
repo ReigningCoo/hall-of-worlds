@@ -126,8 +126,9 @@ fn aimed_at(cast: &Cast, present: &Present) -> Option<Spot> {
 /// A where has hit `aimed`. A merged where follows from those hits on the
 /// same tick; after a step's last where, everything its wheres hit is the
 /// next step's targets, due at once, as many as `Spread` keeps. A first step
-/// that hit nobody, or without the Mana as it lands, fizzles. What to keep
-/// of the cast.
+/// that hit nobody, or without the Mana as it lands, fizzles; a later one
+/// that hit nothing at all, not even a spot (a Point finding nobody), ends
+/// the spell. What to keep of the cast.
 pub(super) fn finish_where(
     clients: &mut [Client],
     world: &mut ServerWorld,
@@ -163,6 +164,11 @@ pub(super) fn finish_where(
         || (!all.is_empty() && acts_on_place(&cast.spell));
     if first && (!landed || !pay(clients, world, caster, &cast, tick)) {
         fizzle(clients, caster, cast.toward);
+        return None;
+    }
+    // No hits would mean the caster (`Cast::aimed`), whom it wasn't cast on.
+    if all.is_empty() {
+        debug!("A spell ended: its where found nobody");
         return None;
     }
     cast.aimed = all;

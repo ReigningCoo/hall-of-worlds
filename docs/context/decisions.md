@@ -245,3 +245,10 @@ That the first sight of a dark gate adds a quest to talk to Garrick is the owner
 - Fog and steam stop no shot, missile or beam, as they thin only sight and hearing. A target must still be seen to be chosen, and automatic shots wait for one that can be.
 - A campfire can be lit in one's own room at the inn, and is seen only there.
 - Bleeding goes at the same rate at any skill over the gate. Traps' wounds keep their own rate.
+
+## 2026-12-25: Spells (Claude's choices, to check)
+
+- A spell saved with Self on a Touch, Missile or Beam, now refused (owner), is kept in the book and on the bar but can't be cast until it is changed. Deleting it would lose the player's design, and dropping its Self would aim it at someone else. One on a scroll can't be learnt.
+- A Point after the first step that finds nobody ends the spell. Its effects used to land on the caster. What came before it stands, and so does the Mana paid.
+- A paralysis dispelled or cut short gives back the time still owed for it, to players and creatures alike. Being let go of a net or a trap is unchanged.
+- At most 200 missiles of a step are drawn, as wheres are. The rest fly and hit unseen.

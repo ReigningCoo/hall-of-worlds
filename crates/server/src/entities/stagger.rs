@@ -26,11 +26,6 @@ pub(crate) fn stagger_mob(
     };
     one.energy.spend(tick, one.speed, energy);
     one.fight.put_off(ticks_for(energy, one.speed));
-    // One that was due acts when it now can; one at rest stays at rest.
-    let due = one.next_due(tick);
-    if population.due.iter().any(|&(_, id)| id == mob) {
-        population.due.retain(|&(_, id)| id != mob);
-        population.due.insert((due, mob));
-    }
+    population.turn_again(mob, tick);
     true
 }

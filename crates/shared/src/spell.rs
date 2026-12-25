@@ -63,7 +63,7 @@ pub use book::{
 pub use cast::{
     CAST_COST, CAST_WIND_UP, STEP_MILLIS, cast_wind_up, heal_restores, step_millis, steps_millis,
 };
-pub use check::{DesignError, check, is_unlocked, unlocked_wheres};
+pub use check::{DesignError, check, is_unlocked, misses_self, unlocked_wheres};
 pub use cloud::{
     Cloud, FOG_DENSITY, FOG_DENSITY_EACH, FOG_DENSITY_MOST, FOG_SECONDS, STEAM_SECONDS,
 };
@@ -72,7 +72,7 @@ pub use condition::{
     CHILL_SECONDS, CHILL_SPEED_PERCENT, CHILLED, WET, WET_FIRE, WET_SECONDS, chill, condition, wet,
 };
 pub use cost::{
-    EFFECT_BASE, FORM_SAVING, LEAST, effect_cost, effect_step_cost, spell_cost, step_cost,
+    EFFECT_BASE, FORM_SAVING, LEAST, cost_factors, effect_cost, effect_step_cost, spell_cost,
     where_part_cost, where_step_cost,
 };
 pub use design::{

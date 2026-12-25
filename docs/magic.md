@@ -45,11 +45,11 @@ Nothing reaches through walls.
 
 **Self**, **Friend** and **Enemy** go above the first where, and only there. They cost nothing.
 
-- **Self** aims the first where at you, whoever you have targeted: Self and Surround is a ring round you.
+- **Self** aims the first where at you, whoever you have targeted: Self and Surround is a ring round you, and Self and Point is you and those nearest you, friends unless you choose Enemy too. Touch, Missile and Beam never hit whoever casts them, so Self can't go on those: its button is greyed, and resting on it says why. An older spell with Self on one of them stays in your spellbook, but can't be cast until you change it. A spell that starts with an effect needs no Self: it lands on you.
 - **Friend** and **Enemy** aim it at your target if it is one, else at the nearest one in reach; with nobody of that side about, the spell fizzles. They also limit what the first step can hit: an Enemy missile flies past a friend in the way.
 - A friend is another player in your group or a [companion](companions) on your side, and an enemy anything hostile to you. Timid animals and players outside your group are neither.
 
-A spell whose first step hits nothing fizzles: you lose the moment spent casting it, but not the Mana.
+A spell whose first step hits nothing fizzles: you lose the moment spent casting it, but not the Mana. A Point later in a spell that finds nobody ends the spell there, and what came before it stands.
 
 ## Effects
 
@@ -73,23 +73,23 @@ Each effect has its own skill, and does more the better you are at it. **Void** 
 | Calm | A creature stops being unfriendly, stops fleeing and lets you come close, until anything harms it (poison and bleeding too) | Fear: a creature flees from you |
 | Blessing | Every attribute up, at most doubled | Weakness: every attribute down |
 | Levitate | Float over holes and water | Brings floating things down |
-| Mana | Gives Mana, never more than the spell cost | Drains Mana, giving you back what it took, up to what the spell cost |
+| Mana | Gives Mana, never more in all than the spell cost, however many you put in | Drains Mana, giving you back what it took, up to what the spell cost |
 
 **Fire and Water together** in one step make **steam**: it scalds (half again a fire's harm), puts fires out, and leaves a cloud for a few seconds that hides what is behind it.
 
 **Water and Air together** in one step make **fog**: it does no harm, but leaves a cloud over the spot and round it for 20 seconds a pair. Fog is thinner than steam: one cell of it only blurs what is behind, two cells hide it, and more pairs make it thicker. It also muffles sound, so it is good cover for sneaking past creatures (see [Weather and fog](weather)). Where fog and steam meet, the thicker counts.
 
-What an effect leaves on you for a while shows in the bar at the top of the screen, with what it does and how long it has left. Casting the same lasting effect again on someone it still lies on adds the new time to what is left, keeping whichever is stronger. A spell with no where, on yourself, can be cast anywhere, on the world map and in the Hall too; spells with wheres only inside places. Calm and Fear only work on creatures, not on other players. When a Levitate ends over water or a hole, you can still jump out.
+What an effect leaves on you for a while shows in the bar at the top of the screen, with what it does and how long it has left. Casting the same lasting effect again on someone it still lies on adds the new time to what is left, keeping whichever is stronger. A spell with no where, on yourself, can be cast anywhere, on the world map and in the Hall too; spells with a where in any step only inside places. Calm and Fear only work on creatures, not on other players. When a Levitate ends over water or a hole, you can still jump out.
 
 ## Resisting
 
-Harmful magic is resisted, so some of it always gets through and some is lost. Harm, cold, poison and drained Mana are resisted by Aura, with the Warding skill. Being held still, calmed and frightened are resisted by Will, with Warding; curses, slowing and weakening by Aura, with Warding. A Warding spell makes you better at both. Taking an effect away is never resisted.
+Harmful magic is resisted, so some of it always gets through and some is lost. Harm, cold, poison and drained Mana are resisted by Aura, with the Warding skill. Being held still, calmed and frightened are resisted by Will, with Warding; curses, slowing and weakening by Aura, with Warding. A Warding spell makes you better at both. Taking an effect away is never resisted, and whoever was held still can act again at once.
 
 Players' spells never kill you or any other player: harm from your own spells stops at 1 Health. Creatures' spells can kill you (see [Creatures](creatures)).
 
 ## Mana
 
-Every spell has a cost in Mana, shown in the panel as you build it. An effect costs less the better its skill; a where costs more the further it reaches, less with its own skill. The steps' costs are **multiplied together**, so long spells soon cost a great deal: Heal costs 5 at first, a Healing Missile 10, and a missile that heals and then burns everything round its target 150. The whole cost is paid when the first step lands. A spell you can't afford can't be cast.
+Every spell has a cost in Mana, shown in the panel as you build it. An effect costs less the better its skill; a where costs more the further it reaches, less with its own skill. The steps' costs are **multiplied together**, but effect steps with no where between them cost the same as one step. Long spells soon cost a great deal: Heal costs 5 at first, a Healing Missile 10, and a missile that heals and then burns everything round its target 150. The whole cost is paid when the first step lands. A spell you can't afford can't be cast.
 
 Rest the pointer (or a finger) on a spell's picture, on the action bar, in your spellbook or beside a design, to see what it costs and what each step does, with numbers: how far each where reaches, and each effect's harm, healing and how long it lasts. The numbers are yours as your skills are now, before the target resists: you can't know how much of it a target will shrug off.
 

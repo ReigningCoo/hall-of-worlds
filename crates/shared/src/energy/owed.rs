@@ -54,6 +54,16 @@ impl TimeOwed {
         self.spend(tick, speed, ticks_cost(ticks, speed));
     }
 
+    /// Let go of at `tick`, with `ticks` of a hold still to go: what they owe
+    /// for those comes back.
+    pub fn let_go(&mut self, tick: u64, speed: u32, ticks: u64) {
+        let cost = ticks_cost(ticks, speed);
+        self.energy.give_back(tick, speed, cost);
+        if let Some(without) = &mut self.without_work {
+            without.give_back(tick, speed, cost);
+        }
+    }
+
     /// Begins work costing this much at `tick`, which can be called off.
     pub fn work(&mut self, tick: u64, speed: u32, cost: u32) {
         self.energy.settle(tick, speed);

@@ -5,7 +5,7 @@
 //! played.
 
 use bevy::prelude::*;
-use shared::spell::{BookSpell, Filters, MAX_STEPS, Spell, Step};
+use shared::spell::{BookSpell, Filters, MAX_STEPS, Spell, Step, Where, misses_self};
 
 use super::piece::FilterKind;
 use super::units::{Unit, click_joins, filters_of, step_of, units, with};
@@ -135,10 +135,20 @@ impl Draft {
         }
     }
 
-    /// Puts a filter on the first step, which must be a where for it to
-    /// filter anything; or takes it off.
+    /// The where the filters go on: the first of the first step, if that is a
+    /// where step.
+    pub(super) fn filtered_where(&self) -> Option<Where> {
+        match self.steps.first() {
+            Some(Step::Where(step)) => Some(step.place),
+            _ => None,
+        }
+    }
+
+    /// Puts a filter on the first step, which must be a where it can go on
+    /// (`may_go_on`); or takes it off.
     pub(super) fn set_filter(&mut self, filter: FilterKind, on: bool) {
-        if on && !matches!(self.steps.first(), Some(Step::Where(_))) {
+        let place = self.filtered_where();
+        if on && !place.is_some_and(|place| may_go_on(filter, place)) {
             return;
         }
         filter.set(&mut self.filters, on);
@@ -230,6 +240,12 @@ impl Draft {
             Goes::Gap(to) => self.add_step(after(to), unit),
         }
     }
+}
+
+/// Whether this filter can go on this where first: any but Self on one that
+/// never hits its caster (`spell::misses_self`).
+pub(super) fn may_go_on(filter: FilterKind, place: Where) -> bool {
+    filter != FilterKind::Caster || !misses_self(place)
 }
 
 /// Where a moved where or effect goes.

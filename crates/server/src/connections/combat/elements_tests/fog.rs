@@ -80,3 +80,19 @@ fn steam_over_fog_gives_way_to_the_fog_again() {
     sync(&mut test);
     assert_eq!(fog_at(&test, (x, y)), (0, 0), "all clear");
 }
+
+#[test]
+fn fog_comes_and_goes_for_mobs_with_nobody_there() {
+    let mut test = magician();
+    let visit = test.client.visit.as_ref().unwrap();
+    let (x, y) = visit.position();
+    let key = visit.plant_key(x, y);
+    let tick = test.world.action_clock.ticks();
+    let fog = Cloud::Fog.density(1);
+    test.world.spell_marks.fog(key, fog, tick + 10);
+    crate::sites::sync_spell_marks(&mut [], &mut test.world);
+    assert_eq!(fog_at(&test, (x, y)), (0, fog), "for the mobs alone");
+    test.world.action_clock.advance(10);
+    crate::sites::sync_spell_marks(&mut [], &mut test.world);
+    assert_eq!(fog_at(&test, (x, y)), (0, 0), "cleared for them too");
+}

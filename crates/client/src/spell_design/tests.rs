@@ -1,10 +1,12 @@
 use shared::spell::{Effect, Filters, Step, Where, WherePart};
 
-use super::draft::{Draft, Goes};
+use super::draft::{Draft, Goes, may_go_on};
 use super::markup::SPELL_DESIGN;
 use super::piece::FilterKind;
 use super::right_click::remove;
 use super::spots::Spot;
+use super::steps::step_wrong;
+use super::toggles::toggle_tip;
 use super::units::{MOST_REPEATS, Unit};
 use crate::common::{MAGIC_ICON, spell_icon};
 
@@ -318,4 +320,30 @@ fn an_effect_between_two_full_runs_stays() {
         draft.remove_unit(0, water),
         Some(Unit::Effect(Effect::Water))
     );
+}
+
+#[test]
+fn self_goes_only_on_a_where_that_reaches_its_caster() {
+    let mut draft = Draft::default();
+    draft.append(Unit::Where(Where::Missile));
+    draft.toggle_filter(FilterKind::Caster);
+    assert!(!draft.has_filter(FilterKind::Caster), "refused");
+    draft.toggle_filter(FilterKind::Enemy);
+    assert!(draft.has_filter(FilterKind::Enemy), "the others aren't");
+    let tip = toggle_tip(FilterKind::Caster, draft.filtered_where());
+    assert!(tip.contains("Missile"), "says why: {tip}");
+    // On a Surround it goes on, and one kept from before can be turned off.
+    draft.clear();
+    draft.append(Unit::Where(Where::Surround));
+    draft.toggle_filter(FilterKind::Caster);
+    assert!(draft.has_filter(FilterKind::Caster));
+    draft.steps = vec![
+        Step::at(Where::Touch, 1),
+        Step::effects(&[(Effect::Heal, 1)]),
+    ];
+    assert!(step_wrong(&draft.steps, 0, (5, draft.filters)), "outlined");
+    draft.toggle_filter(FilterKind::Caster);
+    assert!(!draft.has_filter(FilterKind::Caster), "turned off");
+    assert!(!step_wrong(&draft.steps, 0, (5, draft.filters)));
+    assert!(may_go_on(FilterKind::Caster, Where::Point));
 }

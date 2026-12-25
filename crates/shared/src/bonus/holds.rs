@@ -26,6 +26,14 @@ impl Effect {
     }
 }
 
+/// How many ticks more a spell's paralysis among `effects` holds their bearer
+/// still at `now`: the one hold that can be dispelled, giving back the time.
+pub fn paralysed_for(effects: &[Effect], now: u64) -> u64 {
+    let mut effects = effects.iter();
+    let effect = effects.find(|effect| effect.source == Source::Spell(PARALYSED));
+    effect.map_or(0, |effect| effect.held_for(now))
+}
+
 impl Effects {
     /// How many ticks more an effect from `source` holds their bearer still
     /// at `now`.

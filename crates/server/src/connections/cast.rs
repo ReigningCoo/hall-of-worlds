@@ -93,8 +93,12 @@ struct Cast {
     /// Where it was aimed (`run::aimed_at`), or the first thing it hit: which
     /// hits are kept when there are too many (`spread.rs`).
     centre: Option<Spot>,
-    /// How many of that step's wheres clients were told of to draw.
+    /// How many of that step's wheres and missiles clients were told of to
+    /// draw.
     shown: usize,
+    /// Mana given or drained back so far, in thousandths: never more in all
+    /// than the spell cost (`mana.rs`).
+    mana_back: u32,
     due: u64,
     /// The level it is cast on: it stops if the caster leaves. `None` off
     /// levels (the world map, the Hall), where only a spell with no where
@@ -175,13 +179,13 @@ pub(super) fn start_cast(
         Some("not enough Mana")
     } else if let Some(item) = item {
         at_item::refused(client, world, &spell, item)
-    } else if spell.first_where().is_some() && crate::sites::in_inn(client) {
+    } else if spell.has_where() && crate::sites::in_inn(client) {
         Some("only on themselves in The Way Inn")
     } else {
         None
     };
     let place = client.visit.as_ref().map(|visit| visit.population());
-    if place.is_none() && spell.first_where().is_some() && item.is_none() {
+    if place.is_none() && spell.has_where() && item.is_none() {
         debug!("Not casting: a where off levels");
         return (true, 0);
     }
@@ -216,6 +220,7 @@ pub(super) fn start_cast(
         gathered: Vec::new(),
         centre: None,
         shown: 0,
+        mana_back: 0,
         item,
     });
     let stayed = client.tell_started(&ServerMessage::AbilityStarted {

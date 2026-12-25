@@ -223,6 +223,15 @@ fn point_hits_exactly_its_target_then_the_nearest_on_its_side() {
         hit_ones(&point(&level, &origin, at_friend, 2, FRIEND, &all)),
         [2, 4]
     );
+    // Self + Enemy + Point ×2: you and two enemies, never a friend.
+    let both = Filters {
+        enemy: true,
+        ..CASTER
+    };
+    assert_eq!(
+        hit_ones(&point(&level, &origin, at_friend, 2, both, &all)),
+        [0, 1, 3]
+    );
     // Unfiltered at oneself, it is a spell on the caster.
     let me = Toward::Creature(0);
     assert_eq!(
