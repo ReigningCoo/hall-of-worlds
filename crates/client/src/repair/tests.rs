@@ -3,7 +3,7 @@ use shared::durability::{Condition, FULL, RepairAt, RepairRefused, Repairable};
 use shared::id::Id;
 use shared::item::{Inventory, Item, ItemKind, StackLimits};
 
-use super::colours::row_colour;
+use super::colours::{colour_rows, fill_slots, row_colour};
 use super::details::worker_details;
 use super::panel::Tab;
 use super::rows::{condition_words, on_tab, percent};
@@ -104,4 +104,16 @@ fn a_repair_under_way_is_over_with_a_welcome_or_the_players_life() {
         let panel = app.world().resource::<RepairPanel>();
         assert!(!panel.busy && !panel.waiting(0.0));
     }
+}
+
+/// Bevy refuses a system that could change what it is reading only when it is
+/// first run.
+#[test]
+fn the_systems_can_run() {
+    use bevy::prelude::*;
+    let world = &mut World::new();
+    IntoSystem::into_system(fill_slots).initialize(world);
+    IntoSystem::into_system(colour_rows).initialize(world);
+    IntoSystem::into_system(super::rows::show_rows).initialize(world);
+    IntoSystem::into_system(super::show::show_details).initialize(world);
 }

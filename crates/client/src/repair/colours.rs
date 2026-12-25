@@ -24,14 +24,18 @@ pub(super) fn row_colour(effectiveness: u16) -> Color {
 /// there.
 pub(super) fn fill_slots(
     panel: Res<RepairPanel>,
-    new: Query<(), Added<SlotShown>>,
-    mut slots: Query<(Entity, &UiId, &mut SlotShown, Option<&ItemName>)>,
+    // Slots just there, and all of them: one at a time, as both look at `SlotShown`.
+    mut slots: ParamSet<(
+        Query<(), Added<SlotShown>>,
+        Query<(Entity, &UiId, &mut SlotShown, Option<&ItemName>)>,
+    )>,
     mut commands: Commands,
 ) {
-    if panel.document.is_none() || !(panel.is_changed() || !new.is_empty()) {
+    let new = !slots.p0().is_empty();
+    if panel.document.is_none() || !(panel.is_changed() || new) {
         return;
     }
-    for (entity, id, mut slot, named) in &mut slots {
+    for (entity, id, mut slot, named) in &mut slots.p1() {
         if id.parts() != ("repair", "picture") {
             continue;
         }
