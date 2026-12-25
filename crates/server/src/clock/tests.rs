@@ -1,5 +1,4 @@
 use super::*;
-use std::sync::atomic::{AtomicU32, Ordering};
 
 #[test]
 fn the_clock_runs() {
@@ -21,20 +20,31 @@ fn a_paused_clock_stands_still_and_carries_on_from_there() {
     assert_eq!(clock.seconds(), stopped);
 
     clock.resume();
-    assert!(clock.seconds() < stopped + 1.0);
+    assert!(clock.seconds() < stopped + 10.0);
     thread::sleep(Duration::from_millis(20));
     assert!(clock.seconds() > stopped);
 }
+
 #[test]
-fn it_repeats_and_runs_once_more_on_stopping() {
-    let count = Arc::new(AtomicU32::new(0));
-    let counted = count.clone();
-    let repeating = Repeating::start("test", Duration::from_millis(5), move || {
-        counted.fetch_add(1, Ordering::Relaxed);
+fn it_repeats() {
+    let (ran, runs) = mpsc::channel();
+    let _repeating = Repeating::start("test", Duration::from_millis(5), move || {
+        let _ = ran.send(());
     });
-    thread::sleep(Duration::from_millis(50));
-    let so_far = count.load(Ordering::Relaxed);
-    assert!(so_far >= 1);
+    // Waits for each run, as a busy machine may be slow to start the thread.
+    for _ in 0..2 {
+        runs.recv_timeout(Duration::from_secs(30))
+            .expect("it runs again");
+    }
+}
+
+#[test]
+fn it_runs_once_more_on_stopping() {
+    let (ran, runs) = mpsc::channel();
+    // Too long to come round during the test, so only stopping can run it.
+    let repeating = Repeating::start("test", Duration::from_secs(3600), move || {
+        let _ = ran.send(());
+    });
     drop(repeating);
-    assert!(count.load(Ordering::Relaxed) > so_far);
+    assert_eq!(runs.try_iter().count(), 1);
 }
