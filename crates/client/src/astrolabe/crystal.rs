@@ -17,15 +17,32 @@ const TURNS: f32 = 80.0 / 3600.0;
 /// Where round the planet it starts, and stays under Reduce Motion.
 const START: f32 = 0.3;
 
-/// Order matches `struct Crystal` in the shader; whole `vec4`s.
+/// Order matches `struct Crystal` in `crystal_look.wesl`; whole `vec4`s.
 #[derive(ShaderType, Clone, Copy, Debug, Default, PartialEq)]
-struct CrystalParams {
+pub(super) struct CrystalParams {
     /// `x`: turns a second (0 still), `y`: 1 with a gate to show, `z`: where
     /// round it starts.
     look: Vec4,
     /// `Ease::uniform`s.
     smear: Vec4,
     cracks: Vec4,
+}
+
+impl CrystalParams {
+    /// Black with no gate, and until its planet's picture is begun (`there`).
+    pub(super) fn new(look: &CrystalLook, there: bool, still: bool) -> Self {
+        let there = look.place.is_some() && there;
+        Self {
+            look: Vec4::new(
+                if still { 0.0 } else { TURNS },
+                if there { 1.0 } else { 0.0 },
+                START,
+                0.0,
+            ),
+            smear: look.smear.uniform(),
+            cracks: look.cracks.uniform(),
+        }
+    }
 }
 
 #[derive(Asset, TypePath, AsBindGroup, Debug, Clone, Default, PartialEq)]
@@ -68,20 +85,9 @@ pub(super) fn follow(
     if !changed && shown.is_some_and(|shown| shown.planet == picture) {
         return;
     }
-    // Black until its planet's picture is begun.
-    let there = look.place.is_some() && picture.is_some();
     let still = preferences.graphics.reduce_motion;
     let wanted = CrystalMaterial {
-        params: CrystalParams {
-            look: Vec4::new(
-                if still { 0.0 } else { TURNS },
-                if there { 1.0 } else { 0.0 },
-                START,
-                0.0,
-            ),
-            smear: look.smear.uniform(),
-            cracks: look.cracks.uniform(),
-        },
+        params: CrystalParams::new(&look, picture.is_some(), still),
         planet: picture,
     };
     if shown.is_some_and(|shown| *shown != wanted)

@@ -31,6 +31,7 @@ pub(super) fn cells_of(menu: &FabMenu) -> Vec<(i64, i64)> {
     }
     match target.part {
         FabPart::Piece(piece) => piece.cells().collect(),
+        FabPart::Astrolabe => shared::inn::astrolabe().cells().collect(),
         _ => target.cell.into_iter().collect(),
     }
 }

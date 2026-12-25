@@ -19,6 +19,9 @@ pub enum ButtonStyle {
     Folder,
     /// Destroys something that can't be had back (Delete): red.
     Danger,
+    /// Carved in stone (the Astrolabe's panel): its picture alone, on a faint
+    /// shade under the pointer and in a frame when chosen.
+    Stone,
 }
 
 /// The name of a button that only shows a picture, for hovering over it.
@@ -58,6 +61,9 @@ pub(super) fn look(
     style: ButtonStyle,
     touch: Touch,
 ) -> (Color, BorderColor, Color) {
+    if style == ButtonStyle::Stone {
+        return stone_look(state, touch);
+    }
     let (mut background, mut border, mut text) = state.colours();
     if state == ButtonState::Selected && style == ButtonStyle::Folder {
         // Its lit edges are an ordinary button's background (owner, 2026-11-07).
@@ -84,7 +90,7 @@ pub(super) fn look(
                 background = Color::NONE;
                 border = BorderColor::from(Color::NONE);
             }
-            ButtonStyle::Quiet => {}
+            ButtonStyle::Quiet | ButtonStyle::Stone => {}
         }
     }
     if state.is_disabled() {
@@ -102,6 +108,21 @@ pub(super) fn look(
         }
     }
     (background, border, text)
+}
+
+/// A button carved in stone.
+fn stone_look(state: ButtonState, touch: Touch) -> (Color, BorderColor, Color) {
+    let shade = match touch {
+        _ if state.is_disabled() => 0.0,
+        Touch::Away => 0.0,
+        Touch::Hovered => 0.1,
+        Touch::Pressed => 0.22,
+    };
+    let edge = match state {
+        ButtonState::Selected | ButtonState::DisabledSelected => INK,
+        _ => Color::NONE,
+    };
+    (INK.with_alpha(shade), BorderColor::from(edge), INK)
 }
 
 /// How far across a ripple is and how strongly it shows, `age` seconds on, out of

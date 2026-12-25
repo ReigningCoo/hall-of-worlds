@@ -316,6 +316,17 @@ The world map's water ripples at the same speed in any weather (a storm makes it
 - The world map keeps up to 256 pois' models before forgetting those not in reach.
 - Native builds take graphics memory in small blocks (`MemoryHints::MemoryUsage`). Measured in The Way Inn: about 1 GB less, at the same speed. Memory still isn't given back on leaving.
 
+## 2026-12-25: Choosing on the Astrolabe (Claude's choices, for the owner to check)
+
+What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolabe)).
+
+- **A planet chosen in the crystal goes to its first gate,** the one whose runes are the planet's name.
+- **The hands turn round the planet shown,** even one reached by its runes and never visited. From an address that is no gate's they turn from the last gate.
+- **The inn's door is refused once** with an address that is no gate's, and the last gate is put back, so nobody has to go back to the Astrolabe to get out.
+- **The Down key and its button open the panel** beside the Astrolabe, as Down relights a dark gate beside one.
+- **A refusal never says why.** The client greys what it knows can't be done, so one is only seen when the two disagree.
+- **What trying addresses tells:** whether each is a gate, which planet it is on and whether that gate is broken, for addresses the player can already make from runes they know. It tells nothing of the address beyond the Hall.
+
 ## 2026-12-25: Where Hard's things go when there is nowhere to leave them (Claude's choices, to check)
 
 - Dying on Hard on the world map, in the Hall or anywhere in The Way Inn puts what is dropped away in the character's own room, as the endgame's final battle will (owner), rather than in the receive box or in the wilderness at that point. Dying in their own room leaves no body there. Ironman is unchanged.

@@ -1,11 +1,12 @@
 //! The picture of the planet in the crystal (`planet_view::PlanetPicture`):
-//! begun once the Astrolabe is in sight, filled a little a frame while it is,
+//! begun once the Astrolabe is in sight or its panel open, filled a little a frame while it is,
 //! and gone with it.
 
 use bevy::prelude::*;
 use shared::hall::GatePlace;
 use shared::world::WorldSeed;
 
+use super::panel::Panel;
 use super::place::Standing;
 use crate::common::Astrolabe;
 use crate::planet_view::PlanetPicture;
@@ -28,7 +29,7 @@ impl Planet {
 
 pub(super) fn fill(
     astrolabe: Res<Astrolabe>,
-    standing: Res<Standing>,
+    (standing, panel): (Res<Standing>, Res<Panel>),
     style: Res<SurfaceStyle>,
     mut planet: ResMut<Planet>,
     mut images: ResMut<Assets<Image>>,
@@ -39,7 +40,9 @@ pub(super) fn fill(
         }
         return;
     };
-    let gate = astrolabe.gate.filter(|_| built.in_sight);
+    let gate = astrolabe
+        .gate
+        .filter(|_| built.in_sight || panel.0.is_some());
     let Some(gate) = gate else {
         return;
     };

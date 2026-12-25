@@ -5,6 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::dark_gate::GateState;
+use crate::hall::GateCode;
 use crate::rune::KnownRunes;
 
 /// `ServerMessage::Gates`.
@@ -28,6 +29,13 @@ pub enum GateNews {
     /// The gate their Astrolabe is set to: on going into The Way Inn, and
     /// whenever it changes while they are in it. Only ever their own.
     Astrolabe(ChosenGate),
+    /// The address they have put on it is no gate's: until `Astrolabe` again.
+    NoGate(GateCode),
+    /// What they asked of it can't be done, never why. It shows what it did.
+    Unmoved,
+    /// They tried the inn's door with no gate on it: they haven't moved, and it
+    /// is set back to the last gate (`Astrolabe`).
+    ShutIn,
 }
 
 /// The gate a character's Astrolabe is set to: they step out of the inn

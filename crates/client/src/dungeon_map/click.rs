@@ -11,7 +11,7 @@ use super::herbs::PickPlant;
 use super::inn_way_click::InnWayClicked;
 use crate::common::{
     AimedAt, ClickMode, CreateMobOrder, CurrentDungeon, DoorSigns, DrawnGround, FurnitureClicked,
-    HallBend, HoveredBag, MapPosition, PointerPosition, ShotAim,
+    HallBend, HoveredBag, MapPosition, PointerPosition, ShotAim, UseAstrolabe,
 };
 use crate::connection::ToServer;
 use crate::player::{Player, TravelTo};
@@ -27,7 +27,7 @@ use crate::view3d::{ClickedToken, ViewCamera};
 /// puts a mob made to order there, and in Furniture Mode or Bench Mode it says
 /// which cell was clicked (`FurnitureClicked`), for Place Furniture's or
 /// Create Crafting Bench's panel. A click on
-/// a crafting bench is `BenchClicked`. In the Hall, a click on a hidden way
+/// a crafting bench is `BenchClicked`, one on the Astrolabe `UseAstrolabe`. In the Hall, a click on a hidden way
 /// into the inn goes there and through (`InnWayClicked`). While choosing where
 /// to shoot (`ShotAim`), the ground clicked is the spot (`AimedAt`) instead;
 /// while choosing for Disarm Trap or Set Trap (`traps::TrapAim`), the cell
@@ -46,9 +46,10 @@ pub(super) fn pick_on_click(
     (heights, bend, signs): (Res<DrawnGround>, Res<HallBend>, Res<DoorSigns>),
     player: Single<&MapPosition, With<Player>>,
     (mut travel, mut pick): (MessageWriter<TravelTo>, MessageWriter<PickPlant>),
-    (mut door_clicked, mut bench_clicked): (
+    (mut door_clicked, mut bench_clicked, mut use_astrolabe): (
         MessageWriter<DoorClicked>,
         MessageWriter<BenchClicked>,
+        MessageWriter<UseAstrolabe>,
     ),
     mut to_server: MessageWriter<ToServer>,
     (mut furniture, mut inn_way): (
@@ -143,6 +144,12 @@ pub(super) fn pick_on_click(
         && *mode != ClickMode::Teleport
     {
         bench_clicked.write(BenchClicked { piece });
+        return;
+    }
+    // The Astrolabe: left to `astrolabe`, the same way.
+    let astrolabe = super::bench_picking::astrolabe_clicked(ray, level, seen, walls, ground);
+    if astrolabe.is_some() && *mode != ClickMode::Teleport {
+        use_astrolabe.write(UseAstrolabe);
         return;
     }
     // In the Hall, a hidden way into the inn: to the tile in front, to step

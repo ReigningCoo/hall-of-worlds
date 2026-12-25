@@ -17,7 +17,7 @@ const OFF: [f32; 2] = [0.004, 0.008];
 
 /// A right hand as thick lines with round ends, `(from, to, half its width)`,
 /// a hand's length being 1: the palm, then the thumb and fingers.
-const HAND: [([f32; 2], [f32; 2], f32); 8] = [
+pub(super) const HAND: [([f32; 2], [f32; 2], f32); 8] = [
     ([-0.08, 0.14], [-0.11, 0.38], 0.1),
     ([0.0, 0.12], [0.0, 0.4], 0.11),
     ([0.08, 0.13], [0.1, 0.36], 0.1),

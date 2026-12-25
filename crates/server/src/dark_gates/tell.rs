@@ -33,6 +33,7 @@ pub(crate) fn tell_of_gates(
 }
 
 pub(super) fn tell(client: &mut Client, world: &ServerWorld) {
+    client.leave_astrolabe();
     let (now, map) = (world.action_clock.ticks(), client.map);
     let told = &client.endgame;
     if told.told.is_some() && told.told_on == map && now < told.look_at {

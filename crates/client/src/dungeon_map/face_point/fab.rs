@@ -80,13 +80,12 @@ fn find_ground(
         let ((x, y), (dx, dy)) = (building.door, building.faces);
         Some((x + dx, y + dy))
     });
-    let Some((x, y)) = front.or_else(|| pick(ray, level, seen, walls, ground)) else {
-        return;
-    };
-    let found = place_at(ray, (&dungeon, &shown, &known), ground, (door, (x, y)));
+    // None where a wall is behind what stands there, high on it.
+    let cell = front.or_else(|| pick(ray, level, seen, walls, ground));
+    let found = place_at(ray, (&dungeon, &shown, &known), ground, (door, cell));
     for thing in &mut open.things {
-        thing.cell = Some((x, y));
-        if thing.thing == FabThing::Ground {
+        thing.cell = cell;
+        if let Some((x, y)) = cell.filter(|_| thing.thing == FabThing::Ground) {
             let categories = ground_categories(level, (x, y));
             thing.name = match categories.has(FabCategory::Fire) {
                 true => "Campfire".to_owned(),

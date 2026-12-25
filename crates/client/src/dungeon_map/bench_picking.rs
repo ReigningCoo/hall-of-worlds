@@ -4,7 +4,7 @@
 //! lies on it: each is taken as a box over its
 //! cells, from the ground to above its shelf's tools or its casks.
 //! `click.rs` sends `BenchClicked` for it; `hover.rs` names it. The Astrolabe
-//! is found the same way.
+//! is found the same way, for `common::UseAstrolabe`.
 
 use bevy::prelude::*;
 use shared::dungeon::{Level, Sight};

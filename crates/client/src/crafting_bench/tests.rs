@@ -4,8 +4,9 @@ use shared::dungeon::{Cell, Level};
 use shared::furniture::{Furniture, Material, Piece, Wood};
 use shared::spot::Spot;
 
-use super::state::{front_cell, in_reach, nearest_cell};
+use super::state::in_reach;
 use super::*;
+use crate::common::{front_cell, nearest_cell};
 
 fn bench() -> Piece {
     Piece {

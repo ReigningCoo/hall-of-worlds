@@ -104,12 +104,11 @@ All the numbers in this section are first guesses, to be tuned by eye.
 - Neighbouring gates lead to unrelated planets: each eighth of the Hall holds one gate of every planet, shuffled its own way. The same rule runs backwards, so any gate on a planet finds its place in the Hall at once.
 - Every gate carries a code of 7 runes from an alphabet of 32, written as three and four. It holds the gate's address and its design, and the design part catches most mistyped codes. Runes are drawn from their strokes, never with a font, so they look the same everywhere.
 - There are 8 gate designs, in white marble with thin veins of mithril (owner). The Hall's colour goes once round the whole wheel along its length.
-- Players are not meant to walk the Hall from end to end. Travel to a chosen gate is meant for the inn (see "Decided, not built").
+- Players are not meant to walk the Hall from end to end. Travel to a chosen gate is by [the Way Inn's Astrolabe](way-inn.md#the-astrolabe), the only place where a gate's code can be dialled, never at the gates themselves (owner).
 - The Hall is drawn gently bending and twisting, but in every rule it is straight and flat ([looks and sound](looks-sound.md)).
 
 ## Decided, not built
 
-- **Dialling the Astrolabe** (owner): it stands in [the Way Inn's foyer](way-inn.md) and sets where you step out of the inn, directly opposite its gate; it is to be the only place where a gate's code can be dialled. A code that is no real gate keeps you in. Not dialling at the gates themselves. See [the endgame](../endgame.md).
 - **An 8-rune address beyond the Hall** (owner): in [the endgame](../endgame.md), with its open questions.
 - **Tides in the wilderness:** water there should follow the clock as it does on the world map.
 - **Lakes** where a river ends in a low point, instead of the river just stopping.
