@@ -280,3 +280,23 @@ fn a_session_stands_for_its_account_until_it_runs_out_and_is_never_saved() {
     assert!(queue.flush(Duration::from_secs(5)));
     assert!(queue.load(&SaveKey::Login(hash)).unwrap().is_none());
 }
+
+#[test]
+fn a_lost_login_leads_back_to_the_account_it_was_for() {
+    let backend = Arc::new(MemoryBackend::default());
+    let queue = SaveQueue::new(backend.clone());
+    let key = LoginKey::Email(EmailKey([7; 32]));
+    let mut accounts = Accounts::new(Some(queue.clone()), Default::default()).unwrap();
+    let id = accounts.log_in(&key).unwrap();
+    let brin = accounts.create_character(&id, "Brin").unwrap();
+    queue.remove(SaveKey::Login(key.hash()));
+    assert!(queue.flush(Duration::from_secs(5)));
+
+    let mut restarted = Accounts::new(Some(queue.clone()), Default::default()).unwrap();
+    assert_eq!(restarted.log_in(&key).unwrap(), id);
+    let account = restarted.account(&id).unwrap();
+    assert_eq!(account.characters.len(), 1);
+    assert_eq!(account.characters[0].id, brin);
+    // And the login is kept again.
+    assert_eq!(restarted.login_of(&key).unwrap(), Some(id));
+}

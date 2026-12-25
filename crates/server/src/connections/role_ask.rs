@@ -162,7 +162,7 @@ fn give(
     let change = Change {
         to: &role,
         until: minutes.map(|minutes| time + u64::from(minutes) * 60),
-        reason: reason.trim(),
+        reason: &crate::roles::reason(&reason),
     };
     accounts
         .roles

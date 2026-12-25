@@ -64,6 +64,9 @@ pub struct Accounts {
     loaded: BTreeMap<AccountId, AccountSave>,
     /// Guests not saved yet, with their login's hash (`new_guests.rs`).
     new_guests: BTreeMap<AccountId, String>,
+    /// Characters their players deleted, for `connections::leaving` to stop
+    /// anyone still playing them.
+    pub(crate) deleted: Vec<CharacterId>,
     /// Sessions used since starting, by login hash (`session`).
     sessions: BTreeMap<String, LoginSave>,
     /// Which accounts hold which role.
@@ -90,6 +93,13 @@ impl Accounts {
     /// error if saves can't be reached: making another account would lose theirs.
     pub(crate) fn log_in(&mut self, key: &LoginKey) -> Result<AccountId, String> {
         if let Some(id) = self.login_of(key)? {
+            return Ok(id);
+        }
+        // Their account is there, and only the login to it was lost.
+        if let Some(id) = key.account_id()
+            && self.is_kept(&id)?
+        {
+            self.add_login(key, id);
             return Ok(id);
         }
         let id = key.account_id().unwrap_or_else(|| AccountId(new_id()));

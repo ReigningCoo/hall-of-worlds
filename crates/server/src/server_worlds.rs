@@ -167,6 +167,11 @@ impl ServerWorlds {
         self.open.iter_mut().map(|(id, world)| (*id, world))
     }
 
+    /// Whether anything happened that is to be saved whole, at once.
+    pub(crate) fn save_soon(&self) -> bool {
+        self.open.values().any(|world| world.save_soon)
+    }
+
     /// Opens the world of `seed`, saved or new, if it isn't open. An error if
     /// its save can't be read or used.
     pub(crate) fn open(&mut self, seed: WorldSeed) -> Result<WorldId, String> {

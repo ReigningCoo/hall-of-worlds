@@ -99,6 +99,7 @@ pub(super) fn delete_chosen(
     info!("Account {} deleted character {}", account.0, id.0);
     world.storage.remove_character(&id);
     accounts.remove_character(&id);
+    accounts.deleted.push(id);
     offer_characters(client, accounts, world, allowed)
 }
 

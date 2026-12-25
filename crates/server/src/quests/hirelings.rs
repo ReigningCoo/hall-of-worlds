@@ -46,6 +46,8 @@ pub(crate) fn note_hired(
     hired.retain(|&(_, _, on, _)| on >= day);
     hired.insert((town, building, day, slot));
     world.save_world();
+    // With whoever hired them.
+    world.save_soon = true;
 }
 
 /// Tells the client the board at `building`, if it has one. `false` if the

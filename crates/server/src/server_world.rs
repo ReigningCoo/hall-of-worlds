@@ -48,8 +48,7 @@ pub struct ServerWorld {
     pub(crate) river_points: shared::river::RiverPoints,
     params: WorldParams,
     celestial: Celestial, // the suns and moons: tides, mist's hour
-    /// The server's clock, which the world's time is worked out from (`time`).
-    pub(crate) server_clock: ServerClock,
+    pub(crate) server_clock: ServerClock, // what `time` is worked out from
     /// The world's time: game minutes since it began, by the server's clock.
     time: WorldTime,
     pub(crate) action_clock: ActionClock, // what creatures' energy goes by
@@ -59,7 +58,7 @@ pub struct ServerWorld {
     /// `time` has been moved or sped up, which everyone in the world needs telling.
     pub(crate) clock_moved: bool,
     pub(crate) lightning_second: i64, // the server clock's second last looked in
-    pub(crate) lightning_asked: BTreeSet<shared::id::Id>, // by dev tools
+    pub(crate) lightning_asked: BTreeSet<shared::id::Id>, // by them now (developer tools)
     /// Each level's weather as last worked out, and Fog Here's (`sites::weather`).
     pub(crate) level_weather: crate::sites::LevelWeathers,
     /// The weather and climate, for lightning and levels' weather (`server_world/weather.rs`).
@@ -69,6 +68,7 @@ pub struct ServerWorld {
     /// The sites entered so far (loaded when first needed).
     pub(super) sites: BTreeMap<SiteId, SiteSave>,
     unsaved_sites: Unsaved<SiteId>,
+    pub(crate) save_soon: bool, // save everything this tick (`connections::save_due`)
     /// Sites whose saves couldn't be reached: blank in `sites`, never saved over the real one.
     unreachable_sites: BTreeSet<SiteId>,
     pub(crate) populations: Populations, // who is on the site levels in use
@@ -89,8 +89,7 @@ pub struct ServerWorld {
     pub(crate) bench_changes: Vec<crate::sites::BenchKey>,
     /// Trees chopped at, felled or grown lately, for `sites::share_trees`.
     pub(crate) tree_changes: Vec<crate::sites::TreeChange>,
-    /// Furniture put down by hand (dev tools), for `sites::share_furniture`.
-    pub(crate) furniture_changes: Vec<crate::sites::FurnitureChange>,
+    pub(crate) furniture_changes: Vec<crate::sites::FurnitureChange>, // put down by hand (dev tools)
     pub(crate) standing: crate::sites::Standing,
     pub(crate) mobs_frozen: bool, // Freeze Mobs: no mob here thinks or moves
     pub(crate) stacks: StackLimits, // how big stacks of items may get here
@@ -199,6 +198,7 @@ impl ServerWorld {
             furniture_changes: Vec::new(),
             standing: Default::default(),
             mobs_frozen: false,
+            save_soon: false,
             stacks: crate::stack_limits::from_environment(),
             spell_marks: default(),
             level_weather: default(),

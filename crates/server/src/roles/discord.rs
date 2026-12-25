@@ -71,7 +71,7 @@ impl Roles {
             return Err("that account's role isn't one you can hand back to Discord".into());
         }
         let key = target.0.to_string();
-        let reason = match reason.trim() {
+        let reason = match super::audit::reason(reason).as_str() {
             "" => String::new(),
             reason => format!(": {reason}"),
         };

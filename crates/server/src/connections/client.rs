@@ -1,7 +1,6 @@
-//! What a connected `Client` can do: its position, speed, inventory, saving and leaving.
+//! What a connected `Client` can do: its position, speed, inventory and saving.
 
 use bevy::prelude::*;
-use shared::difficulty::Difficulty;
 use shared::energy::{Energy, NORMAL_SPEED};
 use shared::id::Id;
 use shared::item::{Inventory, Item};
@@ -260,38 +259,5 @@ impl Client {
         self.link
             .send(&ServerMessage::Refused(SAVES_TROUBLE.into()));
         false
-    }
-
-    /// Forgets everything about its character but the connection: for one being
-    /// deleted, before another is made. Nothing is saved.
-    pub(super) fn forget_character(&mut self) {
-        // The link moves to the fresh client; a spare one stands in meanwhile.
-        let (_, spare) = shared::protocol::local_pair();
-        let link = std::mem::replace(&mut self.link, spare);
-        let fresh = Client::new(link, None);
-        let kept = (self.host, self.account, self.world, self.makes_characters);
-        *self = Client {
-            role: std::mem::take(&mut self.role),
-            host: kept.0,
-            account: kept.1,
-            world: kept.2,
-            makes_characters: kept.3,
-            // The player's default for a new one, never Ironman.
-            difficulty: self.difficulty.map(Difficulty::for_existing),
-            ..fresh
-        };
-    }
-
-    /// Disconnects it: the player leaves their level, and the character is
-    /// saved.
-    pub(super) fn disconnect(&mut self, world: &mut ServerWorld) {
-        self.gone = true;
-        // Saved at this tick even if nothing else has changed, for a deadly
-        // poison to wait from (`wait_poisons`).
-        self.unsaved |= self.sheet.deadly_poisoned();
-        sites::leave(self, world);
-        self.save(world);
-        sites::close_own_room(self, world);
-        world.save_sites();
     }
 }

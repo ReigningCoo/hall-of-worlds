@@ -21,6 +21,7 @@ mod set_role;
 mod stamp;
 
 use audit::Audit;
+pub(crate) use audit::reason;
 use disk::Disk;
 use file::{HeldRole, RolesFile};
 pub(crate) use set_role::{Actor, Change};

@@ -18,6 +18,8 @@ pub(crate) struct MemoryBackend {
     pub aside: Mutex<Vec<SaveKey>>,
     pub broken: Mutex<BTreeSet<SaveKey>>,
     pub cant_read: AtomicBool,
+    /// Only these can't be read.
+    pub out_of_reach: Mutex<BTreeSet<SaveKey>>,
     pub cant_write: AtomicBool,
 }
 
@@ -29,7 +31,8 @@ impl MemoryBackend {
 
 impl SaveBackend for MemoryBackend {
     fn load(&self, key: &SaveKey) -> Result<Option<Save>, LoadError> {
-        if self.cant_read.load(Ordering::Relaxed) {
+        let out_of_reach = self.out_of_reach.lock().unwrap().contains(key);
+        if out_of_reach || self.cant_read.load(Ordering::Relaxed) {
             return Err(LoadError::CantReach("told not to read".into()));
         }
         if self.broken.lock().unwrap().contains(key) {
