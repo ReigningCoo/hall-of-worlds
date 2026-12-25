@@ -141,6 +141,7 @@ pub struct CreateMobPrefs {
     pub gear: bool,
     pub still: bool,
     pub void: bool,
+    pub boss: bool,
     pub seed: u64,
 }
 

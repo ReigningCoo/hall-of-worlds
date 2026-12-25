@@ -69,6 +69,7 @@ pub(crate) fn companion_mob(
         band: owners_band(tie.owner),
         penned: false,
         void: false,
+        boss: None,
         ..spawn_as(body.seed, body.kind, body.gender, cell)
     };
     if let Some(job) = body.job {

@@ -90,6 +90,7 @@ pub fn spawn_in_band(seed: Seed, member: Member, number: u32, position: (i64, i6
         coins: roll_member_coins(&roll, member),
         penned: false,
         void: false,
+        boss: None,
         band,
         hive: None,
         size: None,

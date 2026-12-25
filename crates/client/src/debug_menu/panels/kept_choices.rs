@@ -129,6 +129,7 @@ pub(super) fn mob_prefs(order: &DevMob) -> CreateMobPrefs {
         gear: order.gear,
         still: order.still,
         void: order.void,
+        boss: order.boss,
         seed: order.seed,
     }
 }
@@ -145,6 +146,7 @@ pub(super) fn mob_order(kept: &CreateMobPrefs, start: DevMob) -> DevMob {
         gear: kept.gear,
         still: kept.still,
         void: kept.void,
+        boss: kept.boss,
         seed: kept.seed,
         ..start
     }

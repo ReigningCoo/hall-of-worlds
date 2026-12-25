@@ -10,7 +10,7 @@ use shared::energy::ACTION_TICKS_PER_SECOND;
 use shared::id::Id;
 use shared::protocol::ServerMessage;
 
-use super::health_bars::{BORDER_COLOUR, under_token};
+use super::health_bars::{BORDER_COLOUR, Ranked, Row, edge_width, under_token};
 use crate::common::Other;
 use crate::connection::FromServer;
 use crate::view3d::{TokenView, ViewCamera};
@@ -75,6 +75,7 @@ pub(super) fn show_wind_up_bars(
     camera: Single<(&Camera, &GlobalTransform), With<ViewCamera>>,
     tokens: Query<(&TokenView, &GlobalTransform, &InheritedVisibility)>,
     owners: Query<&Other>,
+    ranks: Query<&Ranked>,
     mut bars: Query<(Entity, &WindUpBar, &mut Node, &Children)>,
     mut fills: Query<&mut Node, (With<WindUpFill>, Without<WindUpBar>)>,
     mut commands: Commands,
@@ -91,7 +92,10 @@ pub(super) fn show_wind_up_bars(
         let Some(done) = progress_of(view.owner).filter(|_| shown.get()) else {
             continue;
         };
-        if let Some(node) = under_token(camera, eye, (token, view.ring_radius()), ui_scale.0, 1) {
+        let row = Row::Under {
+            edge: edge_width(ranks.get(view.owner).ok()),
+        };
+        if let Some(node) = under_token(camera, eye, (token, view.ring_radius()), ui_scale.0, row) {
             placed.push((view.owner, node, done));
         }
     }

@@ -82,7 +82,7 @@ fn a_boss_at_a_place_of_one_level_is_met_and_slain_in_the_wilderness() {
     let boss = |test: &TestClient| {
         let place = test.client.visit.as_ref().unwrap().population();
         let mut mobs = test.world.populations.0[&place].mobs.iter();
-        let boss = mobs.find(|mob| mob.is_boss() && mob.kept_with(place.0) == home);
+        let boss = mobs.find(|mob| mob.is_quest_boss() && mob.kept_with(place.0) == home);
         boss.map(|mob| mob.id)
     };
     let id = boss(&test).expect("its boss is about");

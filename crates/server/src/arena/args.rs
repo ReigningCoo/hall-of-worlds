@@ -2,14 +2,17 @@
 //!
 //! - `list`: the scenes.
 //! - `play <scene or category> [seed=1] [bouts=1] [net=<weights file>]
-//!   [colony=<weights file>] [out=]`: runs scenes with the hand-written
-//!   scores (or a net, and for hives a colony net), writing replays.
+//!   [colony=<weights file>] [boss=<tier>] [out=]`: runs scenes with the
+//!   hand-written scores (or a net, and for hives a colony net), writing
+//!   replays. With `boss=`, the first mob tested in each is a boss.
 //! - `train <category> [generations=20] [population=16] [bouts=1] [seed=1]
 //!   [threads=] [out=]`: trains a brain, writing it, a log and replays.
 //!
 //! `out` is where things are written, `target/arena` unless given.
 
 use std::path::{Path, PathBuf};
+
+use shared::item::Quality;
 
 use super::brain::Brain;
 use super::genome::Genome;
@@ -29,7 +32,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
             Ok(())
         }
         ["play", what] => {
-            let (brain, scenes) = scenes_of(what)?;
+            let (brain, mut scenes) = scenes_of(what)?;
+            let boss = option(&options, "boss").map(tier_named).transpose()?;
+            scenes.iter_mut().for_each(|scene| scene.boss = boss);
             let seed = number(&options, "seed", 1)?;
             let bouts = number(&options, "bouts", 1)?;
             let seeds: Vec<u64> = (0..bouts).map(|n| seed + n).collect();
@@ -80,6 +85,12 @@ fn number(options: &[(&str, &str)], key: &str, default: u64) -> Result<u64, Stri
             .parse()
             .map_err(|_| format!("{key}={value} isn't a whole number"))
     })
+}
+
+/// A boss's tier by its name.
+fn tier_named(name: &str) -> Result<Quality, String> {
+    let named = |tier: &Quality| format!("{tier:?}").eq_ignore_ascii_case(name);
+    (Quality::ALL.into_iter().find(named)).ok_or(format!("no tier called {name}"))
 }
 
 /// A scene by name, or every scene of a category.

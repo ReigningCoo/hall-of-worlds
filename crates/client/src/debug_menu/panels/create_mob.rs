@@ -33,6 +33,8 @@ pub(in crate::debug_menu) enum MobSwitch {
     Still,
     /// A void creature: jet black with a skin of stars.
     Void,
+    /// A boss: harder, with a silver edge to its health bar.
+    Boss,
 }
 
 impl MobSwitch {
@@ -41,6 +43,7 @@ impl MobSwitch {
         match self {
             Self::Still => &mut order.still,
             Self::Void => &mut order.void,
+            Self::Boss => &mut order.boss,
         }
     }
 }
@@ -75,6 +78,7 @@ pub(super) static CREATE_MOB: Template = html!(
       <select id="gear" width="100"><option>Rolled</option></select>
       <input id="still" type="checkbox" label="Still" readonly/>
       <input id="void" type="checkbox" label="Void" readonly/>
+      <input id="boss" type="checkbox" label="Boss" readonly/>
     </span>
     <span nowrap valign="middle">
       <label for="seed">Seed</label>
@@ -128,6 +132,7 @@ pub(super) fn bind(bound: &mut EntityCommands, id: &UiId) {
     match name {
         "still" => bound.insert(MobSwitch::Still),
         "void" => bound.insert(MobSwitch::Void),
+        "boss" => bound.insert(MobSwitch::Boss),
         "seed" => bound.insert(MobSeed),
         "new_seed" => bound.insert(MobNewSeed),
         "create" => bound.insert(MobCreate),

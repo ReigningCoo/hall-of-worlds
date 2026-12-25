@@ -114,7 +114,7 @@ fn choose_mob_options(
     }
 }
 
-/// Still and Void, the new seed button, and Create, which turns Mob Mode on and off.
+/// Still, Void and Boss, the new seed button, and Create, which turns Mob Mode on and off.
 #[allow(clippy::too_many_arguments)]
 fn press_mob_buttons(
     mut pressed: MessageReader<ButtonPressed>,
