@@ -134,7 +134,7 @@ Something wants to take over the Hall. The whole plan, with every decision, is i
 - **Dark gates** are shared by everyone on a server. One gate on each planet is dark, guarded on the planet side by void creatures and a boss. It is relit from there over about an hour, and 24 hours later another on that planet goes dark. Their state is kept outside any planet's data, because the Hall and the planet both read it.
 - **The story is personal.** A character's victory rewinds the threat for them alone, as a time loop, and the shared world never changes under anyone. Winners still see a dark gate's marble damaged, but it works for them.
 - **Runes are knowledge**, not items: they can't be traded, dropped or lost. One is learnt by crossing back through a gate during its hour of recovery. Known and unknown runes are drawn differently everywhere.
-- **The Astrolabe** in The Way Inn's foyer sets where one steps out onto the Hall. A character who knows all eight runes of the one address beyond the Hall can dial it.
+- **The Astrolabe** in The Way Inn's foyer sets where one steps out onto the Hall (built; choosing on it isn't yet). A character who knows all eight runes of the one address beyond the Hall can dial it.
 - **Together:** a group sees broken gates and void creatures while any member hasn't finished the story. Void creatures go further: if anyone near could see them they are there for everyone near, so that strangers can help each other (owner).
 
 Already in the game: the Hall's staggered gates, the gates' veins of mithril, and the void creatures' look, which nothing in play uses yet. The places beyond the Hall, the last fight and the enemy itself are not designed.

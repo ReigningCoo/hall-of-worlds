@@ -191,7 +191,7 @@ pub(super) fn welcome(
         }
         (None, Some(at)) => crate::hall::enter(client, world, at),
         // New characters start in The Way Inn (`move_inn` takes them in).
-        (None, None) if new => sites::inn::start_in_inn(client),
+        (None, None) if new => sites::inn::start_in_inn(client, world),
         (None, None) => world_map::look_around(client, world),
     }
 }

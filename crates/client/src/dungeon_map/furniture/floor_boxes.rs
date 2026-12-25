@@ -3,7 +3,7 @@
 
 use bevy::prelude::*;
 use shared::dungeon::Level;
-use shared::furniture::Piece;
+use shared::furniture::{Furniture, Piece};
 
 use super::frame::Frame;
 use super::parts_of;
@@ -21,6 +21,10 @@ pub(in crate::dungeon_map) fn floor_boxes(
     piece: &Piece,
     origin: DrawOrigin,
 ) -> Option<(Rect, Vec<Rect>)> {
+    if piece.furniture == Furniture::Astrolabe {
+        let ground = crate::astrolabe::ground(piece, origin);
+        return Some((ground, vec![ground]));
+    }
     let (parts, _) = parts_of(level, piece);
     let frame = Frame::of(piece, origin);
     let under =

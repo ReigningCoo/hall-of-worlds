@@ -46,6 +46,8 @@ pub struct Level {
     /// `furniture.rs`).
     pub(super) furniture: BTreeMap<(i64, i64), Piece>,
     pub(super) furniture_cells: BTreeMap<(i64, i64), (i64, i64)>,
+    /// How many of those nothing walks over (`furniture_blocks`).
+    pub(super) blocking_furniture: u32,
     /// Furniture standing on other furniture (a spirit rack on a table), kept
     /// the same way apart from what it stands on.
     pub(super) on_top: BTreeMap<(i64, i64), Piece>,
@@ -94,6 +96,7 @@ impl Level {
             locked: BTreeSet::new(),
             furniture: BTreeMap::new(),
             furniture_cells: BTreeMap::new(),
+            blocking_furniture: 0,
             on_top: BTreeMap::new(),
             on_top_cells: BTreeMap::new(),
             decor: BTreeMap::new(),
@@ -177,13 +180,17 @@ impl Level {
     }
 
     /// Whether `(x, y)` can be walked on: a door only when it isn't closed,
-    /// and never under a fruit plant's trunk (as a wild tree); a tree's cell
-    /// once it is felled, until it is grown again (`felled.rs`).
+    /// and never under a fruit plant's trunk (as a wild tree) or a piece of
+    /// furniture that blocks (`furniture_blocks`); a tree's cell once it is felled, until it is grown again (`felled.rs`).
     pub fn is_walkable(&self, x: i64, y: i64) -> bool {
         match self.cell(x, y) {
             Cell::Door | Cell::SecretDoor => !self.is_shut(x, y),
             Cell::Tree => self.felled_at(x, y).is_some(),
-            cell => cell.is_walkable() && (self.fruit.is_empty() || !self.has_trunk(x, y)),
+            cell => {
+                cell.is_walkable()
+                    && (self.fruit.is_empty() || !self.has_trunk(x, y))
+                    && !self.furniture_blocks(x, y)
+            }
         }
     }
 

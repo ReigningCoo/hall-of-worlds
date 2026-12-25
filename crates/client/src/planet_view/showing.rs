@@ -126,7 +126,7 @@ pub(super) fn build_globe(
     picture: Handle<Image>,
 ) -> Globe {
     let planet = Planet::new(world, choice.seed, choice.generator);
-    let size = texture_size(planet.surface.width());
+    let size = texture_size(planet.ground.surface.width());
     let texture = assets.images.add(new_texture(size));
     let relief = assets.images.add(new_relief_texture(size));
     let celestial = planet.celestial(world);

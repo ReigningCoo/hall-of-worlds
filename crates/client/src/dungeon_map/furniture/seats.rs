@@ -123,7 +123,8 @@ pub(super) fn parts(piece: &Piece, under_table: bool) -> Option<Vec<Part>> {
         | Furniture::Sacks { .. }
         | Furniture::Bed { .. }
         | Furniture::Chest { .. }
-        | Furniture::Wardrobe { .. } => {
+        | Furniture::Wardrobe { .. }
+        | Furniture::Astrolabe => {
             return None;
         }
         Furniture::Chair { .. } => chairs::DEPTH,
@@ -160,7 +161,8 @@ pub(super) fn parts(piece: &Piece, under_table: bool) -> Option<Vec<Part>> {
         | Furniture::Sacks { .. }
         | Furniture::Bed { .. }
         | Furniture::Chest { .. }
-        | Furniture::Wardrobe { .. } => {
+        | Furniture::Wardrobe { .. }
+        | Furniture::Astrolabe => {
             return None;
         }
     })

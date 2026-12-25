@@ -64,7 +64,7 @@ Each file has the details. Those marked * are waiting on an answer from the owne
 | [Server](server.md) | Postgres saves, fewer disk writes, following redirects, a list of public games, posts to Discord |
 | [Worlds](worlds.md) | Tides in the wilderness, lakes, marshes*, each world's own hue |
 | [Places](places.md) | Castle wall walks, digging and mining, lock picking, magical traps, clues to trap puzzles, milling as trade |
-| [The Way Inn](way-inn.md) | Varied floors, reading the welcome again*, the spare rooms and stair* |
+| [The Way Inn](way-inn.md) | Dialling the Astrolabe, varied floors, reading the welcome again*, the spare rooms and stair* |
 | [Movement and senses](movement-senses.md) | Mobs seeing by the same light as players, tracking by players, scent washed away by rain, riding |
 | [Characters](characters.md) | Specialising in skills, attributes growing through use, dodging, disguises, starting classes*, alignment's effects, real bonuses for each kind |
 | [Mobs](mobs.md) | Players caught off guard, gifts and opinion that matter*, smart bosses, bees, produce from animals, town guards, undead and constructs |

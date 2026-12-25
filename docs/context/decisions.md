@@ -167,3 +167,15 @@ That the first sight of a dark gate adds a quest to talk to Garrick is the owner
 - **Garrick says nothing of dark gates to someone who hasn't seen one,** and there is no reward.
 - **The way back is a dot on a planet's maps,** the nearest gate that lets them through, but only words in the Hall, as the way in is to be noticed there.
 - **What he said stays in the Quest Log** once it is done, to read again.
+
+## 2026-12-25: The Astrolabe (Claude's choices, for the owner to check)
+
+What it is and does is the owner's ([The Way Inn](design/way-inn.md#the-astrolabe)).
+
+- **The last thing to happen sets it:** a gate gone through, or dying. A choice made on it later will be one more, so going through a gate after choosing changes it again.
+- **Coming in from the Hall no longer leads back to where one stepped off,** but across from the last gate gone through. Only a character who has been through none comes out where they went in.
+- **A gate gone dark stays on it,** and still lets one out opposite: moving it by itself would hide why.
+- **Going out and in again without using a gate changes nothing.**
+- **A winner's crystal** is cracked round a clear planet, as the gate itself is burnt stone round good water.
+- **The planet has no gates marked** and its clouds are only for looks; its pole is tipped towards the viewer.
+- **It took the place of two of the foyer's three chests,** which couldn't be opened.

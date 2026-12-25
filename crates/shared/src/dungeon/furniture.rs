@@ -1,5 +1,6 @@
 //! Furniture on a level (`shared::furniture`): kept as doors are, by the
-//! cells it covers. It never blocks; it only makes moves over it dearer.
+//! cells it covers. It only makes moves over it dearer, but for the one piece
+//! that blocks them (`Furniture::blocks_moves`), whose cells give no footing.
 //! Pieces standing on other furniture (`Furniture::stands_on_furniture`: a
 //! spirit rack on a table) are kept apart, on top, and go with what they
 //! stand on.
@@ -12,6 +13,14 @@ impl Level {
     pub fn furniture_at(&self, x: i64, y: i64) -> Option<&Piece> {
         let at = self.furniture_cells.get(&(x, y))?;
         self.furniture.get(at)
+    }
+
+    /// Whether a piece nothing walks over covers `(x, y)`
+    /// (`Furniture::blocks_moves`).
+    pub fn furniture_blocks(&self, x: i64, y: i64) -> bool {
+        // Asked of every cell walked: most levels have none.
+        self.blocking_furniture > 0
+            && (self.furniture_at(x, y)).is_some_and(|piece| piece.furniture.blocks_moves())
     }
 
     /// The piece standing on other furniture at `(x, y)`, if any.
@@ -68,6 +77,7 @@ impl Level {
         for cell in piece.cells() {
             self.furniture_cells.insert(cell, piece.at);
         }
+        self.blocking_furniture += u32::from(piece.furniture.blocks_moves());
         self.furniture.insert(piece.at, piece);
     }
 
@@ -77,6 +87,7 @@ impl Level {
         let Some(piece) = self.furniture.remove(&at) else {
             return;
         };
+        self.blocking_furniture -= u32::from(piece.furniture.blocks_moves());
         for cell in piece.cells() {
             self.furniture_cells.remove(&cell);
             if let Some(&top) = self.on_top_cells.get(&cell) {

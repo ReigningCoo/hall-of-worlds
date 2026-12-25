@@ -14,8 +14,18 @@ It is one fixed place written in code, as the Hall is, with no generator and no 
 
 - **In:** step off either edge of the Hall's walkway halfway between two gates on that side. Because the two sides' gates are staggered, that is always directly opposite a gate. Clicking or tapping there works too. The tile beyond stays void, and stepping off the walkway anywhere else is refused.
 - **How it shows:** faint glints like mica on the marble, which is slightly worn there, and the same glints on the two cells inside the inn's entrance. They are drawn by a shader alone and nothing about them moves in the game. Reduce Motion keeps only the shimmer that comes from the viewing angle. There is never a large marker (owner): the way in is meant to be noticed or heard about.
-- **Out:** any move onto the entrance door leads back to the walkway tile the character came from, which is saved with them. The key for leaving a site does nothing here.
-- **A new character's first way out** is a walkway tile anywhere along the Hall, rolled from their id, so new players are spread over the planets.
+- **Out:** any move onto the entrance door leads onto the walkway, directly across from the gate the character's Astrolabe is set to (owner). The key for leaving a site does nothing here.
+- **A new character's first gate** is any along the Hall that isn't dark to them, rolled from their id, so new players are spread over the planets.
+
+## The Astrolabe
+
+- A wedge of the gates' own marble, wider than deep and leaning inwards on every side, in the foyer across from the table (owner). It shows the gate one comes out opposite: its address in runes as on the gates, golden handprints either side, and its planet turning in a crystal above.
+- **Everyone sees their own**, whoever stands beside them, and nobody is sent anyone else's.
+- **A rune not yet known** is only cut in the stone, hollow, where a known one is inlaid with gold: told apart by shape, not colour alone.
+- **The crystal** glows golden for a gate that works, is smeared and cracked for one that is broken to the viewer (less and less as it recovers), and is black with no gate (owner). A character past the dark gates sees a clear planet in a cracked crystal. Seeing a broken one begins "The Broken Gates".
+- **What it is set to is one gate, saved with the character, and the last thing to happen decides it:** going through a gate sets it to that gate, and dying to the nearest that isn't dark (see "Waking after dying"). So dying wins over the gate gone through before it, and what the Astrolabe shows is always where one comes out.
+- **A gate that has gone dark since** still lets them out opposite it: nobody is ever shut in, and the crystal warns them.
+- It stops steps, like no other furniture, and leaves room for the largest folk to pass.
 
 ## The layout
 
@@ -23,7 +33,7 @@ Both floors are 41 × 50 cells.
 
 **Downstairs:**
 
-- A 3 × 3 foyer with an archway into the main room. It is kept free of anything to take, and is where the Astrolabe will stand.
+- A 3 × 3 foyer with an archway into the main room. It is kept free of anything to take, and holds the Astrolabe.
 - The main room: seven small private rooms with doors along the left, seven booths along the right, the stairs in the middle, two fireplaces with armchairs at the front and one at the back, and up to 30 groups of tables and chairs scattered from a fixed seed. A clear cell is kept between groups, and tests check that everywhere can be reached.
 - The bar runs across the back, open for three cells at each end so anyone may walk behind it (owner), with no flap. Behind it are racks of casks, bottles and spirits.
 - The kitchen is behind the bar through a wide arch with no door. Its back left corner is kept empty for a stair down one day.
@@ -127,14 +137,14 @@ A fixed chain teaches the game a step at a time. It is always optional, and it i
 
 - **A character who dies wakes in their own bed** (owner), wherever and however they died, the inn and the Hall included. Others in the inn are implied to have carried them in. Ironman stays final: no bed, and none of Garrick's lines.
 - It is the room they have now, whatever its tier, and its widest bed. Until they get up only their own client draws them in it, as nobody else sees into an own room; the server has them on the floor beside it.
-- The front door then leads into the Hall by the nearest gate of the planet they died on that isn't dark to them, one they have been through before if there is any. Dying in the Hall or the inn, it leads back to where they were in the Hall.
+- The Astrolabe is then set to the nearest gate of the planet they died on that isn't dark to them, one they have been through before if there is any. Dying in the Hall sets it to the gate across from the way in nearest to where they fell; dying in the inn leaves it as it was.
 - **Garrick half remembers** (owner). On first arrival he could swear he knows them. After the first death he starts the same speech and catches himself; after the second he is sure he has said it; after the third he says they know it all already, and next time to just come downstairs. From then on he leaves them be. He explains nothing of the loop.
 - Each line is said once: the count, and whether he still owes a line, are saved with the character. If they go downstairs before he reaches them, he lets it go.
 - Players can't otherwise lie in a bed.
 
 ## Decided, not built
 
-- **The Astrolabe** in the foyer, choosing where one steps out onto the Hall: part of the [endgame](../endgame.md).
+- **Changing the Astrolabe's address** at it, on a panel, by planet, by gate or by rune, with an address that is no gate's keeping one in: part of the [endgame](../endgame.md).
 - **A successor to Garrick**, seen only by characters who have finished the main story: see the [endgame](../endgame.md).
 - **Real food and drink** served to patrons, once cooking by mobs exists.
 - **Varied floors**, such as flagstones in the kitchen and inlay in the suites. This needs a floor kept per cell and not per level.

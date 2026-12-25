@@ -23,6 +23,7 @@ impl Level {
             locked,
             furniture,
             furniture_cells,
+            blocking_furniture: _,
             on_top,
             on_top_cells,
             decor,
@@ -55,6 +56,9 @@ impl Level {
         moved
             .furniture
             .retain(|_, piece| piece.cells().any(|cell| inside(&cell)));
+        moved.blocking_furniture = (moved.furniture.values())
+            .filter(|piece| piece.furniture.blocks_moves())
+            .count() as u32;
         moved.furniture_cells = furniture_cells.clone();
         moved
             .furniture_cells

@@ -68,6 +68,8 @@ fn in_oak(furniture: Furniture, cells: u32) -> u32 {
         Furniture::Chest { .. } => 12_000 * cells,
         Furniture::Wardrobe { .. } => 40_000 * cells,
         // Not carried: stone and cloth.
-        Furniture::Fireplace { .. } | Furniture::Sacks { .. } => 10_000 * cells,
+        Furniture::Fireplace { .. } | Furniture::Sacks { .. } | Furniture::Astrolabe => {
+            10_000 * cells
+        }
     }
 }

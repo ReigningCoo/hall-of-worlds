@@ -2,7 +2,7 @@
 //! Way Inn (owner; `inn/waking.rs`), or on Ironman to be deleted.
 
 use super::dev_area::forget_if_area;
-use super::inn::{InnMove, in_inn, way_back_after_death};
+use super::inn::{InnMove, gate_after_death, in_inn};
 use super::leave;
 use crate::ServerWorld;
 use crate::connections::Client;
@@ -17,13 +17,15 @@ pub(crate) fn killed(client: &mut Client, world: &mut ServerWorld, permanent: bo
     client.unsaved = true;
     leave(client, world);
     // While it is still known where they are.
-    let back = way_back_after_death(client, world);
+    let gate = gate_after_death(client, world);
     // In the inn they stay in their instance until they are moved.
     if !in_inn(client) {
         out_of_the_world(client, world);
     }
     if !permanent {
-        client.inn.moving = Some(InnMove::Wake { back });
+        // Later than any gate they went through or chose, so it wins.
+        client.set_astrolabe(gate);
+        client.inn.moving = Some(InnMove::Wake);
     }
 }
 

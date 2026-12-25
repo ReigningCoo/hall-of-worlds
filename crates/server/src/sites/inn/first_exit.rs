@@ -1,26 +1,39 @@
 //! A new character's first way out of the inn (owner, 2026-11-23): a place on
 //! the Hall's walkway rolled from their id, as their world map start is
-//! (`world_map::arrival`), kept as their way back (`inn_return`) like any
-//! other. `HOW_DEBUG_INN_EXIT` puts it somewhere chosen instead, and the debug
-//! API's `server.inn_exit` sets or rerolls it for a player in the inn.
+//! (`world_map::arrival`), and so the gate across from it, which their
+//! Astrolabe starts set to. `HOW_DEBUG_INN_EXIT` puts it somewhere chosen
+//! instead, and the debug API's `server.inn_exit` sets or rerolls it for a
+//! player in the inn.
 
-use shared::hall::{self, HALL_LENGTH, WALKWAY_ROWS};
+use shared::hall::{self, GatePlace, HALL_LENGTH, WALKWAY_ROWS};
 use shared::protocol::CharacterId;
 use shared::rng::Seed;
-use shared::spot::Spot;
+
+use crate::ServerWorld;
+use crate::connections::Client;
 
 /// `HOW_DEBUG_INN_EXIT=x[,y]`: every new character's first way out of the
-/// inn is this Hall tile (`y` the walkway's row, 0 to 2, the middle if left
+/// inn is by this Hall tile (`y` the walkway's row, 0 to 2, the middle if left
 /// out), to test from a known place.
 pub(crate) const VARIABLE: &str = "HOW_DEBUG_INN_EXIT";
 
-/// Where a new character first comes out of the inn into the Hall.
-pub(crate) fn first_way_back(character: &CharacterId) -> Spot {
+/// The gate a new character first comes out of the inn opposite: never one that
+/// is dark for them, but the next along.
+pub(crate) fn first_gate(
+    client: &Client,
+    world: &ServerWorld,
+    character: &CharacterId,
+) -> GatePlace {
     let chosen = std::env::var(VARIABLE)
         .ok()
         .and_then(|text| tile_from(&text));
     let tile = chosen.unwrap_or_else(|| rolled(character.0.seed().derive("inn first exit")));
-    Spot::middle_of(tile)
+    let first = hall::gate_across(tile.0, tile.1).number();
+    // A planet has eight gates, side by side or not, and at most one is dark.
+    (0..8)
+        .map(|along| GatePlace::from_number(first.wrapping_add(along)))
+        .find(|gate| client.can_cross(&world.dark_gates, gate.address()))
+        .unwrap_or(GatePlace::from_number(first))
 }
 
 /// A tile anywhere along the walkway, from a seed.
