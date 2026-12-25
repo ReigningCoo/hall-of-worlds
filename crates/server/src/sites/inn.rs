@@ -36,6 +36,7 @@ mod moving;
 mod own_furniture;
 mod own_room;
 mod peace;
+mod room_open;
 mod stock;
 mod tiers;
 
@@ -50,6 +51,7 @@ pub(crate) use own_furniture::own_furniture;
 pub(in crate::sites) use own_furniture::put_own_furniture;
 pub(crate) use own_room::{close_own_room, hidden_in_own_room, keep_own_room};
 pub(crate) use peace::refuses_harm;
+pub(in crate::sites) use room_open::may_be_at;
 pub(in crate::sites) use stock::stock_inn;
 pub(crate) use stock::{Restocked, restock_inns};
 pub(in crate::sites) use tiers::open_own_door;

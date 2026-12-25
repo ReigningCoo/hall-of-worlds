@@ -112,7 +112,7 @@ pub(crate) fn harm_mob(
         return None;
     }
     let companion = one.companion().is_some();
-    let guard = one.is_guard();
+    let (guard, kept) = (one.is_guard(), one.is_kept());
     let limits = one.limits();
     one.vitals.hurt(harm, limits, tick, 0);
     if harm != Points::ZERO {
@@ -189,11 +189,12 @@ pub(crate) fn harm_mob(
         super::hunt::feast(&mut population.mobs, (mob, lay), by.id, tick, due);
     }
     // A companion is kept with its owner's character, not the site, and what
-    // a dark gate's guards remember isn't kept.
-    if !companion && !guard {
+    // its site doesn't keep (`Mob::is_kept`: a quest's extra, a split-off half,
+    // a dark gate's guard) leaves nothing there either.
+    if !companion && kept {
         record_of(world, kept_with, keep).memory = memory;
     }
-    for one in rallied.into_iter().filter(|_| !guard) {
+    for one in rallied {
         record_of(world, one.kept_with, one.keep).memory = one.memory;
     }
     if dead && !companion {

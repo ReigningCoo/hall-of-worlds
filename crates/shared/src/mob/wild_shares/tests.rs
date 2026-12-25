@@ -181,3 +181,22 @@ fn natives_missing_from_the_planet_are_left_out() {
     };
     assert_eq!(wild_forms(&none), wild_forms(&every));
 }
+
+/// Highland cattle live beside the water in cold places, never out on it.
+#[test]
+fn no_coos_out_on_the_water() {
+    let sea = Around {
+        people: false,
+        all_water: true,
+        ..EVERYWHERE
+    };
+    for biome in [Biome::Tundra, Biome::BorealForest, Biome::Grassland] {
+        let here = land(biome, 0, 0);
+        let coos = |around| {
+            let shares = shares(here, around, Roster::EVERY);
+            weight_of(&shares, CreatureKind::Coo, Form::Native)
+        };
+        assert!(coos(EVERYWHERE) > 0, "{biome:?}");
+        assert_eq!(coos(sea), 0, "{biome:?}");
+    }
+}

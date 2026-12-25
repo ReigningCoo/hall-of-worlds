@@ -86,9 +86,19 @@ impl Town {
             self.roads[plot.road].run = 0;
             return true;
         }
-        self.roads.pop();
+        let gone = self.roads.pop();
         for (x, y) in painted {
             self.level.set(x, y, Cell::Ground);
+        }
+        // What it was made longer by before that was refused stays until the
+        // town is finished, so nothing else moves (`clear_stray_road`).
+        if let Some(gone) = gone {
+            let gone = gone.area(gone.along.0, gone.along.1);
+            for (x, y) in gone.cells() {
+                if self.level.cell(x, y).is_road() {
+                    self.stray.push((x, y));
+                }
+            }
         }
         false
     }

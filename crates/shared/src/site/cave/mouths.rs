@@ -16,12 +16,15 @@ pub(super) struct Mouth {
 /// Digs the cave mouths: outside ground on the south edge (and sometimes the
 /// east or west), as wide as the mouth, with a passage in. Returns where you
 /// arrive from the world map (the middle of the south ground) and the mouths,
-/// south first.
+/// south first. A narrow mouth in the furthest corner would start its passage
+/// out of `bounds` both ways, where nothing can be dug from: `clear` moves it
+/// a cell in (not for caves saved from before, `CORNERED_CAVE_VERSION`).
 pub(super) fn dig_mouths(
     level: &mut Level,
     rng: &mut Rng,
     caves: &[Cave],
     bounds: (i64, i64, i64, i64),
+    clear: bool,
 ) -> ((i64, i64), Vec<Mouth>) {
     let (_, _, width, height) = level.bounds();
     let mouth = |level: &mut Level, rng: &mut Rng, south: bool, east: bool| {
@@ -48,6 +51,11 @@ pub(super) fn dig_mouths(
                 level.set_room(x, y, None);
             }
         }
+        let start = match (clear, south) {
+            (false, _) => start,
+            (true, true) => (start.0.min(bounds.2), start.1),
+            (true, false) => (start.0, start.1.min(bounds.3)),
+        };
         // A passage two wide into the nearest cave.
         let nearest = caves
             .iter()
@@ -115,3 +123,6 @@ pub(super) fn furthest_cave(level: &Level, caves: &[Cave], from: (i64, i64)) -> 
         best.1
     })
 }
+
+#[cfg(test)]
+mod tests;

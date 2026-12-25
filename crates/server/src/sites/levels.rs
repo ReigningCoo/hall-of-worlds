@@ -9,7 +9,6 @@ use shared::protocol::{LevelInfo, RememberedLevel, SeenStairs, ServerMessage, le
 use shared::relief::LevelGround;
 use shared::shop::sells;
 use shared::site::{Exit, MadeLevels, Site, SiteLevel, Stairs, StairsDirection};
-use shared::spot::Spot;
 
 mod arrive;
 mod fall;
@@ -178,11 +177,7 @@ pub(super) fn enter_level(
     let saved = world.site_mut(new.id).levels.entry(index);
     saved.or_default().last_visit = now();
     let site = &new.site;
-    let position = match arrival {
-        Arrival::At(at) if level.level.is_walkable(at.cell().0, at.cell().1) => at,
-        Arrival::At(_) => Spot::middle_of(level.arrive(Exit::WorldMap)),
-        Arrival::From(from) => Spot::middle_of(level.arrive(from)),
-    };
+    let position = arrive::where_to(client, (new.id, index), &level, arrival);
     world.move_mob_aside((new.id, index), position.cell());
     let ground = match new.id {
         SiteId::Poi(_) | SiteId::Dev { .. } | SiteId::Quest { .. } | SiteId::Saved(_) => {

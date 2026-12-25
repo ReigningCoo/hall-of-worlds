@@ -5,6 +5,7 @@
 use shared::combat::{DamageType, HarmKind, Struck};
 use shared::creature::{CreatureKind, Size};
 use shared::hit_location::PartKind;
+use shared::id::Id;
 use shared::vitals::Points;
 
 use crate::connections::tests::TestClient;
@@ -18,8 +19,13 @@ fn a_blob(kind: CreatureKind) -> TestClient {
 
 /// The player harms the first mob by `harm` with a blow of `damage`.
 fn hit(test: &mut TestClient, damage: DamageType, harm: Points) {
+    let first = test.world.populations.0.values().next().unwrap().mobs[0].id;
+    hit_one(test, first, damage, harm);
+}
+
+/// The player harms `mob` by `harm` with a blow of `damage`.
+fn hit_one(test: &mut TestClient, mob: Id, damage: DamageType, harm: Points) {
     let place = *test.world.populations.0.keys().next().unwrap();
-    let mob = test.world.populations.0[&place].mobs[0].id;
     let by = Harmer {
         id: test.client.entity_id(),
         position: test.client.visit.as_ref().unwrap().position(),
@@ -97,4 +103,19 @@ fn a_tiny_one_never_splits() {
     assert_eq!(first.size(), Size::Tiny, "a slime's halves are Tiny");
     hit(&mut test, DamageType::Cut, Points::whole(1));
     assert_eq!(blobs(&test, CreatureKind::Slime).len(), halves);
+}
+
+/// Its site keeps the first half as the one it was; the new one, never kept,
+/// leaves nothing in its save however it is harmed.
+#[test]
+fn a_half_that_isnt_kept_leaves_no_record() {
+    let mut test = a_blob(CreatureKind::Slime);
+    hit(&mut test, DamageType::Cut, Points::whole(1));
+    let halves = blobs(&test, CreatureKind::Slime);
+    let (first, second) = (halves[0].id, halves.last().unwrap().id);
+    hit_one(&mut test, second, DamageType::Blunt, Points::whole(1));
+    let (site, index) = *test.world.populations.0.keys().next().unwrap();
+    let records = &test.world.site(site).levels[&index].records;
+    assert!(records.contains_key(&first));
+    assert!(!records.contains_key(&second));
 }

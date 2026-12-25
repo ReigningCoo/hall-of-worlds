@@ -11,10 +11,10 @@
 //!
 //! The way in is a hole with stairs down from the world map, or a cave mouth:
 //! a strip of outside ground (as wide as the mouth, not the cave) on the
-//! south edge, sometimes another on the east or west; since `CAVE_VERSION`
-//! that level is then a hill of rock round its caves (`outcrop`), its mouths'
-//! passages running out through it. Every level's size is its own, unrelated
-//! to the levels above and below.
+//! south edge, sometimes another on the east or west; since
+//! `CORNERED_CAVE_VERSION` that level is then a hill of rock round its caves
+//! (`outcrop`), its mouths' passages running out through it. Every level's size
+//! is its own, unrelated to the levels above and below.
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod dig;
