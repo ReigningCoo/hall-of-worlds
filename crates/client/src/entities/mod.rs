@@ -39,10 +39,12 @@ pub struct EntitiesPlugin;
 
 impl Plugin for EntitiesPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<Others>()
+        app.add_plugins(UiMaterialPlugin::<health_bars::BossEdgeMaterial>::default())
+            .init_resource::<Others>()
             .init_resource::<health_bars::SeenHealth>()
             .init_resource::<last_fight::LastFight>()
             .init_resource::<wind_up_bars::SeenWindUps>()
+            .add_systems(Startup, health_bars::make_boss_edges)
             .add_systems(
                 PostUpdate,
                 (

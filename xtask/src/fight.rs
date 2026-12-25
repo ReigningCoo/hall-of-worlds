@@ -1,7 +1,9 @@
 //! `cargo xtask fight`: thousands of fights between two equal median people,
 //! by `shared::combat`'s rules (blows landing on places, through the armour
 //! there, a blow off the natural zone leaving the attacker out of position),
-//! printing how long they last. For balancing combat before playing it.
+//! printing how long they last; or, with `boss=<tier>`, between one and a boss
+//! of their kind (`fight/boss.rs`), and how often the boss wins. For balancing
+//! combat before playing it.
 
 use std::process::ExitCode;
 
@@ -15,14 +17,17 @@ use shared::id::Id;
 use shared::item::{Item, ItemKind, Quality};
 use shared::item_form::{ItemForm, ItemOrder, make_item};
 use shared::material::Material;
+use shared::mob::{BossRank, boss_attributes};
 use shared::rng::{Rng, Seed};
 use shared::sheet::Attributes;
 use shared::skill::{SkillId, Skills};
 use shared::spot::Spot;
 
 mod arms;
+mod boss;
 
 use arms::arms;
+use boss::{boss_health, tier_named};
 
 /// Energy gained a second at normal speed: 210 a tick, 20 ticks a second.
 const ENERGY_A_SECOND: f64 = 4200.0;
@@ -85,9 +90,9 @@ struct Side {
 }
 
 impl Side {
-    fn new() -> Self {
+    fn new(health: u64) -> Self {
         Self {
-            left: HEALTH,
+            left: health,
             ready: 0.0,
             attacks: 0,
             open_until: 0.0,
@@ -96,45 +101,51 @@ impl Side {
 }
 
 /// What one fight came to: how long it lasted, and how many blows (and of
-/// them off the natural zone) were struck.
+/// them off the natural zone) were struck, and which side won.
 struct Outcome {
     seconds: f64,
+    winner: Option<usize>,
     blows: u32,
     off_zone: u32,
+}
+
+/// Who stands on one side: the fighter, the same one out of position, and
+/// their Health in thousandths.
+struct Corner<'a> {
+    fighter: Fighter<'a>,
+    open: Fighter<'a>,
+    health: u64,
 }
 
 /// Both sides striking in turn, each blow landing after its wind-up: a blow off
 /// the attacker's natural zone leaves its Defence lowered for a while
 /// (`OutOfPosition`, as ticks in seconds), so the other's blows do more.
-/// `open` is the same fighter out of position.
-fn fight(fighter: &Fighter, open: &Fighter, rng: &mut Rng) -> Outcome {
+fn fight(corners: &[Corner; 2], rng: &mut Rng) -> Outcome {
     let placed = placed();
     let open_for = OUT_OF_POSITION_TICKS as f64 / ACTION_TICKS_PER_SECOND;
-    let mut sides = [Side::new(), Side::new()];
+    let mut sides = [0, 1].map(|n: usize| Side::new(corners[n].health));
     let (mut blows, mut off_zone) = (0, 0);
     loop {
         // Whoever's next blow lands first strikes.
-        let lands = |side: &Side| {
-            let swing = fighter.swing(side.attacks);
-            side.ready + f64::from(swing.wind_up) / ENERGY_A_SECOND
+        let lands = |n: usize| {
+            let swing = corners[n].fighter.swing(sides[n].attacks);
+            sides[n].ready + f64::from(swing.wind_up) / ENERGY_A_SECOND
         };
-        let at = lands(&sides[0]).min(lands(&sides[1]));
-        let me = if lands(&sides[0]) <= lands(&sides[1]) {
-            0
-        } else {
-            1
-        };
+        let at = lands(0).min(lands(1));
+        let me = if lands(0) <= lands(1) { 0 } else { 1 };
         if at > 600.0 {
             return Outcome {
                 seconds: f64::INFINITY,
+                winner: None,
                 blows,
                 off_zone,
             };
         }
+        let (fighter, them) = (&corners[me].fighter, &corners[1 - me]);
         let swing = fighter.swing(sides[me].attacks);
         let defender = match at < sides[1 - me].open_until {
-            true => open,
-            false => fighter,
+            true => &them.open,
+            false => &them.fighter,
         };
         let hit = fighter.harm(&swing, defender, Some(&placed), rng);
         blows += 1;
@@ -147,6 +158,7 @@ fn fight(fighter: &Fighter, open: &Fighter, rng: &mut Rng) -> Outcome {
         if them.left == 0 {
             return Outcome {
                 seconds: at,
+                winner: Some(me),
                 blows,
                 off_zone,
             };
@@ -161,6 +173,8 @@ struct Options {
     fights: usize,
     armour: String,
     skill: u32,
+    /// The tier of the boss on one side, if there is one.
+    boss: Option<Quality>,
 }
 
 fn options(args: &[String]) -> Option<Options> {
@@ -168,12 +182,14 @@ fn options(args: &[String]) -> Option<Options> {
         fights: 2000,
         armour: "none".into(),
         skill: 0,
+        boss: None,
     };
     for arg in args {
         match arg.split_once('=') {
             Some(("fights", n)) => options.fights = n.parse().ok()?,
             Some(("armour", name)) => options.armour = name.into(),
             Some(("skill", n)) => options.skill = n.parse().ok()?,
+            Some(("boss", name)) => options.boss = Some(tier_named(name)?),
             _ => return None,
         }
     }
@@ -193,7 +209,7 @@ pub fn run(args: &[String]) -> ExitCode {
     let Some(options) = options(args) else {
         eprintln!(
             "Usage: cargo xtask fight [fights=2000] [armour=none|padded|leather|mail|plate] \
-             [skill=0]"
+             [skill=0] [boss=common|uncommon|rare|epic|legendary]"
         );
         return ExitCode::FAILURE;
     };
@@ -207,45 +223,70 @@ pub fn run(args: &[String]) -> ExitCode {
          blows off the natural zone",
         options.fights, options.skill, options.armour
     );
-    println!(
-        "{:<28} {:>6} {:>6} {:>6} {:>6} {:>6} {:>9}",
-        "Both using", "least", "10%", "half", "90%", "most", "off zone"
-    );
     let attributes = Attributes::all(100);
+    let others = match options.boss {
+        Some(tier) => boss_attributes(attributes, tier),
+        None => attributes,
+    };
+    let others_health = match options.boss {
+        Some(_) => boss_health(&others, BossRank::Silver),
+        None => HEALTH,
+    };
+    if let Some(tier) = options.boss {
+        println!(
+            "One of them is a boss: {tier:?}, attributes {}, {:.1} Health",
+            others.strength,
+            others_health as f64 / 1000.0
+        );
+    }
+    println!(
+        "{:<28} {:>6} {:>6} {:>6} {:>6} {:>6} {:>9} {:>11}",
+        "Both using", "least", "10%", "half", "90%", "most", "off zone", "second wins"
+    );
     for (n, arms) in arms().iter().enumerate() {
         let skills = skills(options.skill, arms.dual);
-        let fighter = Fighter {
-            kind: CreatureKind::Human,
-            attributes: &attributes,
-            skills: Some(&skills),
-            raised: Raised::default(),
-            wielded: arms.wielded,
-            guard: Guard::NONE,
-            worn: &worn,
+        let corner = |attributes, health| {
+            let fighter = Fighter {
+                kind: CreatureKind::Human,
+                attributes,
+                skills: Some(&skills),
+                raised: Raised::default(),
+                wielded: arms.wielded,
+                guard: Guard::NONE,
+                worn: &worn,
+            };
+            let open = Fighter {
+                raised: Raised::default(),
+                guard: OutOfPosition { until: 1 }.guard(Guard::NONE, 0),
+                ..fighter
+            };
+            Corner {
+                fighter,
+                open,
+                health,
+            }
         };
-        let open = Fighter {
-            raised: Raised::default(),
-            guard: OutOfPosition { until: 1 }.guard(Guard::NONE, 0),
-            ..fighter
-        };
+        let corners = [corner(&attributes, HEALTH), corner(&others, others_health)];
         let mut rng = Seed::new(n as u64).derive("fight").rng();
         let outcomes: Vec<Outcome> = (0..options.fights)
-            .map(|_| fight(&fighter, &open, &mut rng))
+            .map(|_| fight(&corners, &mut rng))
             .collect();
         let blows: u32 = outcomes.iter().map(|outcome| outcome.blows).sum();
         let off_zone: u32 = outcomes.iter().map(|outcome| outcome.off_zone).sum();
+        let second = outcomes.iter().filter(|o| o.winner == Some(1)).count();
         let mut times: Vec<f64> = outcomes.iter().map(|outcome| outcome.seconds).collect();
         times.sort_by(f64::total_cmp);
         let at = |share: usize| times[(times.len() - 1) * share / 100];
         println!(
-            "{:<28} {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>8}%",
+            "{:<28} {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>6.1} {:>8}% {:>10}%",
             arms.name,
             at(0),
             at(10),
             at(50),
             at(90),
             at(100),
-            u64::from(off_zone) * 100 / u64::from(blows.max(1))
+            u64::from(off_zone) * 100 / u64::from(blows.max(1)),
+            second * 100 / options.fights.max(1)
         );
     }
     ExitCode::SUCCESS

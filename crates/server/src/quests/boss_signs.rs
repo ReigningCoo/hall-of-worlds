@@ -46,7 +46,7 @@ fn boss_seen<'a>(
     let visit = client.visit.as_ref()?;
     let place = visit.population();
     let mobs = world.populations.0.get(&place)?.mobs.iter();
-    mobs.filter(|mob| mob.is_boss() && client.seen_entities.contains_key(&mob.id))
+    mobs.filter(|mob| mob.is_quest_boss() && client.seen_entities.contains_key(&mob.id))
         .filter_map(|mob| {
             let at = visit.poi().map(|poi| poi.chunk);
             Some((mob, at.or_else(|| mob.home_chunk(place.0))?))

@@ -4,7 +4,8 @@
 
 use shared::dungeon::{Cell, Level};
 use shared::id::Id;
-use shared::mob::chosen_spawns;
+use shared::item::Quality;
+use shared::mob::{BossRank, chosen_spawns};
 use shared::protocol::{DevMob, DevMobTool, ServerMessage};
 use shared::rng::Seed;
 use shared::vitals::Vital;
@@ -134,6 +135,9 @@ fn create_mob(
         spawn.coins = 0;
     }
     spawn.void = order.void;
+    if order.boss {
+        spawn.make_boss(BossRank::Silver, Quality::Common);
+    }
     let made = population.mobs.iter().filter(|mob| mob.is_dev_made());
     spawn.number = (made.map(|mob| mob.number).max()).map_or(DEV_MOB_NUMBERS, |n| n + 1);
     let carrying = dressed(

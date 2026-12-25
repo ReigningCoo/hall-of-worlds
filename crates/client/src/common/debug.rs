@@ -88,6 +88,7 @@ impl Default for CreateMobOrder {
             gear: true,
             still: false,
             void: false,
+            boss: false,
             seed: 1,
         })
     }

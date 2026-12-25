@@ -1,11 +1,12 @@
 //! What else is known of someone as they come into sight, on their `Other`: a staff
 //! mark, a lantern's light, sneaking, flying, how old they are, an inn title, a void
-//! skin, a boss's look.
+//! skin, a boss's rank and look.
 
 use bevy::prelude::*;
 use shared::mob::EntityLook;
 
 use super::boss_look;
+use super::health_bars::Ranked;
 use crate::common::{
     AtStage, Clickable, Flies, LANTERN_COLOUR, LightSource, Occupied, Sneaks, StaffMark, VoidSkin,
 };
@@ -36,6 +37,9 @@ pub(super) fn mark(commands: &mut Commands, spawned: Entity, look: &EntityLook) 
     }
     if look.void {
         spawned.insert(VoidSkin);
+    }
+    if let Some(rank) = look.rank {
+        spawned.insert(Ranked(rank));
     }
     if let Some(boss) = &look.boss {
         spawned.insert(boss_look::SeenBoss(boss.clone()));

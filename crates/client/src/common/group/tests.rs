@@ -21,6 +21,7 @@ pub(crate) fn member(n: u128, name: &str) -> Member {
         mark: None,
         heading: shared::facing::Heading::SOUTH,
         boss: None,
+        rank: None,
         void: false,
         stage: shared::livestock::Stage::Adult,
         light: 0,

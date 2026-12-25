@@ -52,6 +52,7 @@ fn hive_scene(name: &'static str, breed: u8, bots: Vec<Style>) -> Scenario {
         fair: true,
         seconds: 90,
         layout: Layout::Nest,
+        boss: None,
     }
 }
 
@@ -67,6 +68,7 @@ fn passing(name: &'static str, breed: u8) -> Scenario {
         fair: false,
         seconds: 30,
         layout: Layout::Passing,
+        boss: None,
     }
 }
 
