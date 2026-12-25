@@ -23,9 +23,9 @@ pub(super) struct GatesParams {
 }
 
 /// `server.gates { "player": 0, "skip": 1200, "learn": [3, 17], "won": true }`:
-/// the
-/// gates of the player's planet, the last of them relit, and the runes their
-/// character knows, whether they have won and whether dark gates work for them.
+/// the gates of the player's planet, the last of them relit, and the runes
+/// their character knows, whether they have won and whether dark gates work for
+/// them.
 pub(super) fn gates(
     In(request): In<Option<Value>>,
     mut connections: ResMut<Connections>,
