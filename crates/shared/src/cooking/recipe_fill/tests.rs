@@ -123,3 +123,77 @@ fn a_liquid_just_short_is_enough_and_a_food_never_is() {
         OrderInput::Liquid { ml: 500, .. }
     ));
 }
+
+/// A cut of beef weighing this much.
+fn beef(grams: u32) -> Item {
+    use crate::butchery::{ButcheredForm, Piece};
+    let mut cut = Item::new(Id::for_test(4), ItemKind::Meat);
+    cut.quality = Some(crate::item::Quality::Common);
+    cut.form = Some(ItemForm::Butchered(ButcheredForm {
+        animal: "cattle".to_owned(),
+        piece: Piece::Meat,
+        name: "Beef".to_owned(),
+        grams,
+        coat: None,
+    }));
+    cut
+}
+
+#[test]
+fn a_stew_takes_what_it_needs_of_a_whole_side_of_beef() {
+    let (ingredients, dishes) = (Ingredients::built_in(), Dishes::built_in());
+    let recipe = dish_recipe("beef_stew").unwrap();
+    let mut items = vec![beef(32_500)];
+    let mut asked = 0;
+    for input in recipe.steps.iter().flat_map(|step| &step.inputs) {
+        match input {
+            RecipeInput::Weighed { grams, .. } => asked += grams,
+            RecipeInput::Food { foods, count } => {
+                let (source, key) = usual_food(&foods[0], ingredients).unwrap();
+                assert_eq!(source, Source::Vegetable, "{key}");
+                let def = crate::vegetable::Vegetables::built_in().get(&key).unwrap();
+                let id = Id::for_test(100 + items.len() as u128);
+                items.push(crate::vegetable::new_item(def, *count, id, None));
+            }
+            RecipeInput::Water { .. } => {}
+            RecipeInput::Liquid { .. } => panic!("no milk in a stew"),
+        }
+    }
+    assert!((1..2_000).contains(&asked));
+    let carried = carrying(items);
+    let kitchen = Kitchen {
+        heat: Heat::Hearth,
+        oven: true,
+        tools: crate::crafting_bench::town_tools(),
+        water_faced: true,
+        ..Kitchen::default()
+    };
+    let fill = RecipeFill {
+        kitchen,
+        ..fill(true)
+    };
+    let order = (carried.order_for_recipe(recipe, fill, ingredients)).expect("all there");
+    let taken = order.steps.iter().flat_map(|step| &step.inputs);
+    let taken = taken.map(|input| match input {
+        OrderInput::Weighed { grams, .. } => *grams,
+        _ => 0,
+    });
+    assert_eq!(taken.sum::<u32>(), asked);
+    let skills = CookingSkills::default();
+    let checked = carried.check_cooking(&order, kitchen, ingredients, dishes, skills);
+    let made = checked.unwrap().planned.outputs[0].dish.name.clone();
+    assert_eq!(made, DishName::Real("beef_stew".to_owned()));
+    assert_eq!(
+        carried
+            .cooking_recipe(&order, &[], ingredients)
+            .map(|r| r.steps.len()),
+        Some(recipe.steps.len())
+    );
+    // Too light a cut isn't enough.
+    let little = carrying(vec![beef(asked - 1)]);
+    let weighed = (recipe.steps.iter().flat_map(|step| &step.inputs))
+        .find(|input| matches!(input, RecipeInput::Weighed { .. }))
+        .unwrap();
+    assert!(carried.has_recipe_input(weighed, ingredients));
+    assert!(!little.has_recipe_input(weighed, ingredients));
+}

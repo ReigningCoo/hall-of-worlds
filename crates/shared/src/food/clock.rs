@@ -6,7 +6,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::{CARRIED_CELSIUS, Culture, Curve, Rest, set_percent, turned_quality, warmth_percent};
+use super::{
+    CARRIED_CELSIUS, Culture, Curve, FoodForm, Rest, set_percent, turned_quality, warmth_percent,
+};
+use crate::cooking::History;
 use crate::item::{Inventory, Item, Quality};
 use crate::item_form::ItemForm;
 use crate::yeast::SECONDS_PER_HOUR;
@@ -94,7 +97,14 @@ impl RestClock {
     }
 
     /// Lets `secs` pass at `celsius`, setting `quality` to what it now is.
-    fn pass(&mut self, quality: &mut Option<Quality>, secs: u64, celsius: i32) -> Rested {
+    /// Turning better or worse than it was is noted in `history`, as its new
+    /// kind starts again from there.
+    fn pass(
+        &mut self,
+        (quality, history): (&mut Option<Quality>, &mut History),
+        secs: u64,
+        celsius: i32,
+    ) -> Rested {
         let curve = self.kind.curve();
         if !curve.changes() {
             return Rested::default();
@@ -108,7 +118,9 @@ impl RestClock {
             && self.seconds() >= self.turn_after(after)
         {
             if let Some(wants) = self.kind.culture() {
-                self.base = turned_quality(self.base, self.culture, Some(wants));
+                let turned = turned_quality(self.base, self.culture, Some(wants));
+                history.note_change(self.base, turned);
+                self.base = turned;
             }
             self.kind = into;
             self.rested = 0;
@@ -122,13 +134,18 @@ impl RestClock {
     }
 }
 
+/// A resting food's quality and history.
+type Made<'a> = (&'a mut Option<Quality>, &'a mut History);
+
 impl Item {
-    /// Every resting food in it: itself, those stacked on it, those inside.
-    fn each_rest(&mut self, act: &mut impl FnMut(&mut Option<Quality>, &mut RestClock)) {
-        if let Some(ItemForm::Food(food)) = &mut self.form
-            && let Some(rest) = &mut food.rest
-        {
-            act(&mut self.quality, rest);
+    /// Every resting food in it: itself, those stacked on it, those inside,
+    /// with its quality and history.
+    fn each_rest(&mut self, act: &mut impl FnMut(Made, &mut RestClock)) {
+        if let Some(ItemForm::Food(food)) = &mut self.form {
+            let FoodForm { rest, history, .. } = &mut **food;
+            if let Some(rest) = rest {
+                act((&mut self.quality, history), rest);
+            }
         }
         for above in &mut self.above {
             above.each_rest(act);
@@ -142,12 +159,12 @@ impl Item {
     /// from the ground rests the real time it lay there, until `now`, instead.
     pub fn rest_food(&mut self, secs: u32, now: u64, celsius: i32) -> Rested {
         let mut rested = Rested::default();
-        self.each_rest(&mut |quality, rest| {
+        self.each_rest(&mut |made, rest| {
             let passed = match rest.lying_since.take() {
                 Some(since) => now.saturating_sub(since),
                 None => u64::from(secs),
             };
-            rested = rested.and(rest.pass(quality, passed, celsius));
+            rested = rested.and(rest.pass(made, passed, celsius));
         });
         rested
     }
@@ -163,9 +180,9 @@ impl Item {
     /// `celsius`, counting from then on.
     pub fn settle_lying_food(&mut self, now: u64, celsius: i32) -> Rested {
         let mut rested = Rested::default();
-        self.each_rest(&mut |quality, rest| {
+        self.each_rest(&mut |made, rest| {
             if let Some(since) = rest.lying_since {
-                rested = rested.and(rest.pass(quality, now.saturating_sub(since), celsius));
+                rested = rested.and(rest.pass(made, now.saturating_sub(since), celsius));
                 rest.lying_since = Some(since.max(now));
             }
         });

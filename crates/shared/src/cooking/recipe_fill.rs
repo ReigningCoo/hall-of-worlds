@@ -97,8 +97,8 @@ impl Inventory {
             if left == 0 {
                 break;
             }
-            let (taken, put) = match input.is_liquid() {
-                false => {
+            let (taken, put) = match input {
+                RecipeInput::Food { .. } => {
                     let count = stack.count().min(left);
                     (
                         count,
@@ -108,7 +108,17 @@ impl Inventory {
                         },
                     )
                 }
-                true => {
+                RecipeInput::Weighed { .. } => {
+                    let grams = stack.total_weight().min(left);
+                    (
+                        grams,
+                        OrderInput::Weighed {
+                            stack: stack.id,
+                            grams,
+                        },
+                    )
+                }
+                RecipeInput::Liquid { .. } | RecipeInput::Water { .. } => {
                     let ml = liquid_from(stack, left)?;
                     (
                         ml,

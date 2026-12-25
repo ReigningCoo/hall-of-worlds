@@ -144,13 +144,56 @@ fn cells_offer_niches_by_their_neighbours() {
     assert!(!basement.earth && !basement.dim);
 }
 
-/// Rarer fungi are likelier deeper; very rare ones never on the top level.
+/// Rarer fungi are likelier deeper; very rare ones never in the dark of the top
+/// level, seldom in daylight.
 #[test]
 fn rarer_fungi_gain_with_depth() {
     use crate::vegetable::Abundance;
-    assert_eq!(weight(Abundance::VeryRare, 0), 0);
-    assert!(weight(Abundance::Rare, 4) > weight(Abundance::Rare, 0));
-    assert_eq!(weight(Abundance::Common, 0), weight(Abundance::Common, 5));
+    let top = Some(0);
+    assert_eq!(weight(Abundance::VeryRare, top), 0);
+    assert!(weight(Abundance::Rare, Some(4)) > weight(Abundance::Rare, top));
+    assert_eq!(
+        weight(Abundance::Common, top),
+        weight(Abundance::Common, Some(5))
+    );
+    let daylight = weight(Abundance::VeryRare, None);
+    assert!(daylight > 0 && daylight < weight(Abundance::Rare, None));
+}
+
+/// Every fungus has somewhere it can grow: above ground, at a cave's mouth or
+/// deeper down.
+#[test]
+fn every_fungus_can_grow_somewhere() {
+    use Niche::*;
+    let above = Spot {
+        niches: vec![Soil, Dung, Rock, Insects, Termites, Trees, Roots, Wood],
+        ..Spot::default()
+    };
+    let mouth = Spot {
+        niches: vec![Soil, Dung, Rock, Water, Lava, Roots, Wood],
+        dim: true,
+        earth: true,
+        underground: true,
+        ..Spot::default()
+    };
+    let deepest = Spot {
+        niches: vec![Soil, Dung, Rock, Water, Lava, Remains],
+        earth: true,
+        underground: true,
+        depth: 2,
+        deepest: true,
+        ..Spot::default()
+    };
+    for def in Fungi::built_in().iter() {
+        let grows = [&above, &mouth, &deepest].into_iter().any(|spot| {
+            let lands = (-40..=40).any(|celsius| match def.biomes.is_empty() {
+                true => def.suits_spot(spot, celsius, Biome::SeasonalForest),
+                false => (def.biomes.iter()).any(|&biome| def.suits_spot(spot, celsius, biome)),
+            });
+            lands && weight(def.abundance, spot.levels_down()) > 0
+        });
+        assert!(grows, "{}", def.key);
+    }
 }
 
 /// A felled tree's fungus feeds on wood and suits the land, and shows only

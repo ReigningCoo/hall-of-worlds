@@ -19,7 +19,7 @@ Growth is worked out from the world's clock and each plant's own starting phase,
 - **Herbs** grow wild by biome and yearly temperature, in clumps of up to 5, about two clumps every three world map points (first guess). Commoner ones come up more often; herbalists' beds lean less that way. Marsh herbs grow in the wettest biomes, as the climate has no marshes.
 - **Fruit** is very rare in the wild (owner), a single plant about every 33 points (first guess). 35% of farms' crop fields are orchards, planted in rows by warmth alone. Some fruit grows only in orchards.
 - **Vegetables:** each farm field of crops grows one crop suited to its biome, never a wild-only kind. In the wild, escaped crops are 1.5 times as common as wild fruit and wild-only plants are as common as herbs (owner).
-- **Fungi** are mostly underground (owner): about 1 cave floor cell in 60. A cave is as warm as its land's yearly average. Each kind wants something to grow on or by, such as wood, dung, bones or water. Rarer kinds come up more often the deeper you go. Basements and cellars grow the wood, dung and soil kinds.
+- **Fungi** are mostly underground (owner): about 1 cave floor cell in 60. A cave is as warm as its land's yearly average. Each kind wants something to grow on or by, such as wood, dung, bones or water. Rarer kinds come up more often the deeper you go, and the rarest are a third as likely as rare ones above ground. Basements and cellars grow the wood, dung and soil kinds.
 - **Fungi above ground** are a quarter as common as herbs, except lichens, which are as common as herbs in tundra and boreal forest. Where a tree was felled, wood-feeders may come up (40% of trees) until the sapling does.
 - **Glowing fungi** give light when full grown, each kind its own colour. The light reaches the square root of the number of glowing cells joined together, and stops when they are picked.
 
@@ -110,6 +110,8 @@ Cooking names what it makes by **rules of cooking, not a list of recipes** (owne
 - **Quality** is the ingredients' average, moved by balance (the roles the dish wants, less anything over its share), steps and sub-skills, and luck. Using one tool again on the same thing adds quality only once (owner).
 - **Time:** 10 to 40 seconds a step by tool, a little less with skill.
 - **Liquids:** bottles go in whole (100 ml); vessels and casks by the millilitre.
+- **Meat goes by weight**, in recipes too, since cuts come in any size: a step takes so many grams of a piece and the rest stays with the cook.
+- **What is drained off is gone:** water left behind by a step, but what dough and grain soak up, and the whey of strained milk aren't in what is made, so they make no servings.
 
 ### Eating dishes
 
@@ -125,6 +127,7 @@ A row stopped early gives an intermediate: dough, noodles, roux, stock, butter, 
 - Warm milk sets into yoghurt in 8 hours with a yoghurt culture, 16 wild.
 - **Cultures** are strains of the Yeast item. A ferment always works without one, only slower and a step poorer (owner).
 - Boiled, strained soybeans grow koji in 48 hours with a koji culture. Salted koji becomes moromi when wet or miso when not, and salted fresh cheese becomes cheese. These age a step better every 30, 20 and 15 game days, 3 steps at most. Press Oil turns moromi into soy sauce.
+- **Resting, ageing and cultures raise the dish** made from an intermediate by one quality step at most, and spoiling lowers it by one (owner).
 
 ## Recipes
 

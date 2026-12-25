@@ -9,23 +9,26 @@ use shared::cooking::{
 use shared::item::{Inventory, ItemKind};
 use shared::pour::{BOTTLE_ML, Held};
 
-use super::bench::{Bench, ROWS, Station};
+use super::bench::{Bench, Kind, ROWS, Station};
 use super::kitchen::KitchenNow;
 
 impl Station {
-    /// The step as asked for: its boxes sorted into foods, then liquids.
+    /// The step as asked for: its boxes sorted into foods, those weighed,
+    /// then liquids.
     fn order_step(&self) -> OrderStep {
-        let foods =
-            (self.foods().into_iter()).map(|(stack, count)| OrderInput::Food { stack, count });
-        let liquids =
-            (self.liquids().into_iter()).map(|(stack, ml)| OrderInput::Liquid { stack, ml });
+        let foods = (self.put(Kind::Food).into_iter())
+            .map(|(stack, count)| OrderInput::Food { stack, count });
+        let weighed = (self.put(Kind::Weighed).into_iter())
+            .map(|(stack, grams)| OrderInput::Weighed { stack, grams });
+        let liquids = (self.put(Kind::Liquid).into_iter())
+            .map(|(stack, ml)| OrderInput::Liquid { stack, ml });
         let faced = (self.faced > 0).then_some(OrderInput::WaterFaced { ml: self.faced });
         OrderStep {
             tool: self.tool,
             column: self.column,
             row: self.row,
             height: self.height,
-            inputs: foods.chain(liquids).chain(faced).collect(),
+            inputs: foods.chain(weighed).chain(liquids).chain(faced).collect(),
         }
     }
 }
@@ -66,17 +69,18 @@ impl Bench {
     }
 
     /// How many runs what is carried is enough for: each stack's count (or
-    /// what a vessel or cask holds) over what one run uses of it, at most
+    /// what a vessel or cask holds, or butchered pieces weigh) over what one run uses of it, at most
     /// `MOST_REPEATS`, at least 1. Sources in a hearth's storage allow one.
     pub(super) fn most_runs(&self, carried: &Inventory) -> u32 {
-        let runs = self.uses().into_iter().map(|(id, count, ml)| {
+        let runs = self.uses().into_iter().map(|(id, count, much)| {
             let Some(stack) = carried.find(id) else {
                 return 1;
             };
             let top = stack.top();
             match Held::of(top) {
-                Some(held) if ml > 0 && top.kind != ItemKind::Bottle => held.ml / ml.max(1),
-                _ => stack.count() / (count + ml / BOTTLE_ML).max(1),
+                Some(held) if much > 0 && top.kind != ItemKind::Bottle => held.ml / much,
+                None if much > 0 => stack.total_weight() / much,
+                _ => stack.count() / (count + much / BOTTLE_ML).max(1),
             }
         });
         runs.min().unwrap_or(1).clamp(1, MOST_REPEATS)

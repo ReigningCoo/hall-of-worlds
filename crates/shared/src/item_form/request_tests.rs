@@ -341,6 +341,39 @@ fn blades_keep_their_metal_and_limits() {
     );
 }
 
+/// A size asked for with limits is kept: a weapon that can't be both is refused,
+/// never made at another size or of another kind.
+#[test]
+fn a_weapon_keeps_the_size_asked_for_within_limits() {
+    let long = |cells| RollRequest {
+        limits: Some(Limits {
+            at_least_long: Some(cells),
+            ..Limits::NONE
+        }),
+        ..RollRequest::NONE
+    };
+    let sized = |kind, seed, size, request: &RollRequest| {
+        let mut item = Item::new(Id::for_test(1), kind);
+        item.quality = Some(Quality::Common);
+        let mut new_id = || Id::for_test(2);
+        give_form_to(&mut item, Some(size), Seed::new(seed), request, &mut new_id).map(|()| item)
+    };
+    for kind in [ItemKind::Longsword, ItemKind::Hammer] {
+        for size in [Size::Medium, Size::Giant] {
+            for seed in 0..SEEDS {
+                let item = sized(kind, seed, size, &long(2)).unwrap();
+                assert_eq!((item.kind, item.made.size), (kind, size));
+                let shape = item.shape();
+                assert!(shape.width.max(shape.height) >= 2, "{shape:?}");
+            }
+        }
+    }
+    for seed in 0..SEEDS {
+        let dagger = sized(ItemKind::Dagger, seed, Size::Medium, &long(8));
+        assert_eq!(dagger, Err(Refused(Field::Limits)));
+    }
+}
+
 /// Every value `choices` lists for armour and footwear can be made, with no other
 /// option asked for, and is what the item turns out to have.
 #[test]

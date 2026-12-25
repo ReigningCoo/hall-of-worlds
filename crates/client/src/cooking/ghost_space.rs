@@ -1,15 +1,15 @@
 //! What a cooking ghost (`ghosts`) is drawn as, by `craft_panel::ghost_shown`:
 //! the kind's usual item, faint, with how many are missing (liquids in
-//! 100 ml), its tip naming the foods; and a row's missing intermediate,
+//! 100 ml, meat in 100 g), its tip naming the foods; and a row's missing intermediate,
 //! its source space framed red. Each tip says what is wanted.
 
 use shared::cooking::RecipeInput;
 use shared::item::Inventory;
 use shared::item_text::KindToken;
 
-use super::bench::Bench;
+use super::bench::{Bench, Kind};
 use super::reading::{foods_named, input_token};
-use super::spaces::{ML_STEP, Place, SpaceIcons};
+use super::spaces::{ML_STEP, Place, SpaceIcons, shown_count};
 use crate::craft_panel;
 use crate::dom::SlotShown;
 
@@ -33,6 +33,10 @@ pub(super) fn ghost_shown(
         RecipeInput::Liquid { foods, .. } => (
             ghost.missing.div_ceil(ML_STEP),
             format!("{} ml of {}", ghost.missing, foods_named(foods)),
+        ),
+        RecipeInput::Weighed { foods, .. } => (
+            shown_count(Kind::Weighed, ghost.missing),
+            format!("{} g of {}", ghost.missing, foods_named(foods)),
         ),
         RecipeInput::Water { .. } => (
             ghost.missing.div_ceil(ML_STEP),

@@ -4,6 +4,7 @@
 
 use std::collections::BTreeMap;
 
+use super::cuts::cut_portions;
 use super::order_foods::food_portions;
 use super::size::MOST_FACED_ML;
 use super::{
@@ -36,12 +37,14 @@ pub struct Checked {
     pub culture: Option<Culture>,
 }
 
-/// What one run takes of a stack: items, or millilitres of a container. Added
+/// What one run takes of a stack: items, millilitres of a container, or grams
+/// of butchered pieces (never whole ones of the same stack too). Added
 /// up wider than an order names them, so no sum can wrap.
 #[derive(Default)]
 struct Uses {
     count: u64,
     ml: u64,
+    grams: u64,
 }
 
 impl Inventory {
@@ -72,11 +75,12 @@ impl Inventory {
                     let stored = || kitchen.storage.iter().find(|item| item.id == *id);
                     let item = carried.map(Item::top).or_else(stored);
                     let item = item.filter(|item| item.kind == ItemKind::Intermediate);
-                    let form = item.and_then(Item::food).ok_or(OrderRefused::Source)?;
+                    let food = item.and_then(Item::carried_food);
+                    let food = food.ok_or(OrderRefused::Source)?;
                     if carried.is_some() {
                         uses.entry(*id).or_default().count += 1;
                     }
-                    Some(form.carried())
+                    Some(food)
                 }
                 None => None,
             });
@@ -124,6 +128,9 @@ impl Inventory {
             let stack = self.find(*id).ok_or(OrderRefused::TooFew)?;
             let held = Held::of(stack.top());
             let enough = match held {
+                _ if used.grams > 0 => {
+                    u64::from(stack.total_weight()) >= used.grams && used.count == 0
+                }
                 Some(held) if used.ml > 0 && stack.top().kind != ItemKind::Bottle => {
                     u64::from(held.ml) >= used.ml && used.count == 0
                 }
@@ -203,6 +210,16 @@ impl Inventory {
                         })
                     }
                 }
+            }
+            OrderInput::Weighed { stack, grams } => {
+                let item = self.cook_stack(stack).ok_or(OrderRefused::Food)?;
+                if grams == 0 {
+                    return Err(OrderRefused::Food);
+                }
+                let used = &mut uses.entry(stack).or_default().grams;
+                let foods = cut_portions(item, *used, grams, ingredients);
+                *used += u64::from(grams);
+                return foods.ok_or(OrderRefused::Food);
             }
             OrderInput::WaterFaced { ml } => {
                 if !kitchen.water_faced {

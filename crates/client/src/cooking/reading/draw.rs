@@ -2,15 +2,16 @@
 //! (`cooking::grid`): each step's tool box (a join two rows tall) with its
 //! foods, liquids and water under it (a row's first step's starting with the
 //! row's intermediate to start from, if any), each the kind's usual item with how many (liquids in
-//! 100 ml, as the Cooking panel counts them). What is not to hand is red.
+//! 100 ml, meat in 100 g, as the Cooking panel counts them). What is not to hand is red.
 
 use bevy::prelude::*;
 use shared::cooking::{Recipe, RecipeInput, RecipeStep};
 use shared::item_text::KindToken;
 
+use super::super::bench::Kind;
 use super::super::boxes::tool_look;
 use super::super::grid_nodes::{at, spaces_node};
-use super::super::spaces::{ML_STEP, Place, SpaceIcons};
+use super::super::spaces::{ML_STEP, Place, SpaceIcons, shown_count};
 use super::have::{Have, foods_named, input_token};
 use crate::craft_panel::{space_shown, spawn_step};
 use crate::dom::Solid;
@@ -131,6 +132,11 @@ fn draw_input(
             ml.div_ceil(ML_STEP),
             Place::Input(s, i),
             format!("{ml} ml of {}", foods_named(foods)),
+        ),
+        RecipeInput::Weighed { foods, grams } => (
+            shown_count(Kind::Weighed, *grams),
+            Place::Input(s, i),
+            format!("{grams} g of {}", foods_named(foods)),
         ),
         RecipeInput::Water { ml } => (
             ml.div_ceil(ML_STEP),

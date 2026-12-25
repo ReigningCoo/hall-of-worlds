@@ -1,10 +1,11 @@
 //! What one run of a cooking process takes (`cook.rs`), once checked: each
 //! source whole (carried, or from the hearth's storage), each food stack's
-//! count, whole bottles given back empty, vessels and casks drawn from.
+//! count, butchered pieces by the gram with the rest of one left, whole
+//! bottles given back empty, vessels and casks drawn from.
 
 use std::collections::BTreeMap;
 
-use shared::cooking::{CookOrder, OrderInput, drawn};
+use shared::cooking::{CookOrder, OrderInput, cut_down, cuts, drawn};
 use shared::id::Id;
 use shared::item::ItemKind;
 use shared::pour::BOTTLE_ML;
@@ -38,6 +39,7 @@ pub(super) fn use_up(
         }
     }
     let mut liquids: BTreeMap<Id, u32> = BTreeMap::new();
+    let mut weighed: BTreeMap<Id, u32> = BTreeMap::new();
     for input in order.steps.iter().flat_map(|step| &step.inputs) {
         match *input {
             OrderInput::Food { stack, count } => {
@@ -51,12 +53,41 @@ pub(super) fn use_up(
                 let drawn = liquids.entry(stack).or_default();
                 *drawn = drawn.saturating_add(ml);
             }
+            OrderInput::Weighed { stack, grams } => {
+                let taken = weighed.entry(stack).or_default();
+                *taken = taken.saturating_add(grams);
+            }
             OrderInput::WaterFaced { .. } => {}
         }
     }
     // All of a stack's at once: its top one is what was checked for it all.
     for (stack, ml) in liquids {
         draw(hands, world, stack, ml);
+    }
+    for (stack, grams) in weighed {
+        cut(hands, world, stack, grams);
+    }
+}
+
+/// Takes `grams` from the carried stack `stack` of butchered pieces, from its
+/// top one down: whole ones used up, the last left lighter.
+fn cut(hands: &mut impl Hands, world: &mut ServerWorld, stack: Id, grams: u32) {
+    let Some(item) = hands.inventory().find(stack) else {
+        return;
+    };
+    let (mut whole, mut part) = (0, 0);
+    for (piece, taken) in cuts(item, 0, grams) {
+        match taken == piece.own_weight() {
+            true => whole += 1,
+            false => part = taken,
+        }
+    }
+    let carried = hands.inventory_mut();
+    if let Some(used) = carried.lift_count(stack, whole, &mut new_id) {
+        carried.hand_over(used);
+    }
+    if part > 0 {
+        change_one(hands, world, stack, |piece| cut_down(piece, part));
     }
 }
 

@@ -5,7 +5,7 @@ Food items (cooking plan PR 6, `docs/context/design/food-gathering.md`): what co
 ## Files
 
 - `crates/shared/src/food.rs`: the module list and re-exports. Tests in `food/tests.rs`.
-- `food/form.rs`: `FoodForm`, `Item::food`, `food_mut`.
+- `food/form.rs`: `FoodForm`, `Item::food`, `food_mut`, `carried_food`.
 - `food/rest.rs`: `Rest` (the kinds of intermediate), `Rest::of`, `YOGHURT_SETS`, `NOODLES_DRY`.
 - `food/curve.rs`: `Curve` (Stable, Proves, Turns), `Curve::DOUGH`.
 - `food/clock.rs`: `RestClock`, `Rested`, `Item::{rest_food, lay_food_down, settle_lying_food}`, `Inventory::rest_food`.
@@ -17,7 +17,7 @@ Food items (cooking plan PR 6, `docs/context/design/food-gathering.md`): what co
 
 ## Public API
 
-- `FoodForm::carried()` adds the item's own kind to the history's `rests`, so what is made from it knows what went in.
+- `Item::carried_food() -> Option<Carried>`: what it brings to a row: its portions, and its history with its own kind added to `rests` and whether it has got better (`History::raised`) or worse (`spoiled`: over-proved, turned wild, or decayed) than it was made. A dish made from it is a step better, a step worse, or neither for both, however many went in (owner: one step at most).
 - `FoodForm { dish, portions, history, rest }` (`ItemForm::Food`, boxed): `dish` (`cooking::Dish`, named when made), `portions` (one serving's for a Dish, the whole for an intermediate), `history` (`cooking::History`), `rest` (`Some` only for an intermediate). `name()` (a Dish by its dish; an intermediate by its kind, dough and noodles with their biggest food: "Wheat Dough"), `grams()` (water a gram a ml), `shape()` (bowls, plates, pies, cakes 2 × 2; loaves, flatbreads, strips, sausages 2 × 1; else and intermediates 1 × 1), `diet(ingredients)`, `carried()` (a `cooking::Carried` for a source space).
 - `food_item(output, quality, culture, ingredients, id, made_at)`: an output as an item: `Rest::of` (milk heated alone: Warm Milk; milk worked in Bowls alone: Butter; flour and a fat in a Pan: Roux; real butter and ghee, yoghurt, paneer and other fresh cheeses, fresh egg pasta dough, bone broth; generic Dough, uncooked Noodles, Curd, a Sieve after a Cauldron: Stock), else a Dish counted in `servings_of` (about `SERVING_GRAMS`, 300 g, each), each serving's portions cut evenly. A culture goes in only where `Rest::culture` wants one.
 - The long processes (PR 12): `Rest::of(output, ingredients)` asks `long_process` first: soybeans (and seasonings only) through a Cauldron then a Sieve are Cooked Soybeans, which turn into Soybean Koji after `KOJI_GROWS` (48 h; a koji culture wanted: any other strain 1.5×, wild 2× and a step poorer); an output whose last source was Koji (`History::rests`), salted (`Source::Pantry` salt at least `SALTED_PERCENT`, 5%, of its foods' grams) at a step without heat, is Moromi when its water still in it (`Output::water`) is half its foods' grams or more, else Miso; one from Fresh Cheese salted the same way is a Cheese. Moromi, Miso and Cheese age (`Curve::Ages`): a step better each 30, 20 and 15 game days (`fermentation::GAME_DAY_SECS`, an hour each) of rest at the usual pace, 3 steps at most, never worse. `soy_sauce_bottles(item)`: a moromi's soybean grams ÷ `SOY_GRAMS_PER_BOTTLE` (100), at least 1; 0 for anything else (pressed by `potion::Pressing::Moromi`).

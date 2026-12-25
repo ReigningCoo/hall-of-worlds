@@ -33,7 +33,7 @@ pub(super) fn inputs_fit(inputs: &[OrderInput]) -> bool {
     let (mut foods, mut liquids, mut faced) = (0, 0, 0);
     for input in inputs {
         match input {
-            OrderInput::Food { .. } => foods += 1,
+            OrderInput::Food { .. } | OrderInput::Weighed { .. } => foods += 1,
             OrderInput::Liquid { .. } => liquids += 1,
             OrderInput::WaterFaced { .. } => faced += 1,
         }

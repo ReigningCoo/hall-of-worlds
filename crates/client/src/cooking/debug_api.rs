@@ -11,7 +11,7 @@ use shared::cooking::Tool;
 use shared::id::Id;
 
 use super::OpenCooking;
-use super::bench::{Bench, Station};
+use super::bench::{Bench, Kind, Station};
 use super::kitchen::Kitchens;
 use super::limits::{fits, put, swap_boxes, swap_fits};
 use super::spaces::{Place, more_faced};
@@ -110,8 +110,9 @@ fn cooking(
                 "column": step.column,
                 "row": step.row,
                 "height": step.height,
-                "foods": step.foods(),
-                "liquids": step.liquids(),
+                "foods": step.put(Kind::Food),
+                "weighed": step.put(Kind::Weighed),
+                "liquids": step.put(Kind::Liquid),
                 "faced": step.faced,
                 "ghosts": (step.ghosts(&carried.0).iter())
                     .map(|ghost| json!({"input": ghost.input, "missing": ghost.missing}))

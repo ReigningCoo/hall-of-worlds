@@ -86,9 +86,9 @@ impl Have {
 /// The kind of item an input is written as: its usual food, or water.
 pub(in crate::cooking) fn input_token(input: &RecipeInput) -> Option<KindToken> {
     match input {
-        RecipeInput::Food { foods, .. } | RecipeInput::Liquid { foods, .. } => {
-            foods.first().cloned().map(KindToken::Food)
-        }
+        RecipeInput::Food { foods, .. }
+        | RecipeInput::Liquid { foods, .. }
+        | RecipeInput::Weighed { foods, .. } => foods.first().cloned().map(KindToken::Food),
         RecipeInput::Water { .. } => Some(KindToken::Water(None)),
     }
 }

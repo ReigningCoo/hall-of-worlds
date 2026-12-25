@@ -456,3 +456,47 @@ fn each_of_a_stack_goes_in_at_its_own_weight_and_quality() {
     assert_eq!(used(vec![hearts(2)]), both);
     assert_eq!(used(vec![hearts(1), hearts(1)]), both, "named twice");
 }
+
+#[test]
+fn a_cut_goes_in_by_weight() {
+    use crate::durability::FULL;
+    let mut stack = heart(200, 1, FULL);
+    stack.put_on(heart(250, 4, FULL));
+    let stack_id = stack.id;
+    let carried = carrying(vec![stack]);
+    let weighed = |grams| OrderInput::Weighed {
+        stack: stack_id,
+        grams,
+    };
+    let fry = |inputs| check(&carried, &order(Tool::Pan, inputs), town());
+    let grams = |inputs| -> u32 {
+        let checked = fry(inputs).unwrap();
+        let portions = checked.planned.outputs[0].portions.iter();
+        let grams = portions.map(|portion| match portion {
+            Portion::Food { grams, .. } => *grams,
+            Portion::Water { .. } => 0,
+        });
+        grams.sum()
+    };
+    assert_eq!(grams(vec![weighed(120)]), 120);
+    assert_eq!(grams(vec![weighed(300), weighed(150)]), 450);
+    let more = fry(vec![weighed(300), weighed(151)]);
+    assert_eq!(more, Err(OrderRefused::TooFew));
+    let most = fry(vec![weighed(u32::MAX), weighed(u32::MAX)]);
+    assert_eq!(most, Err(OrderRefused::TooFew));
+    assert_eq!(fry(vec![weighed(0)]), Err(OrderRefused::Food));
+    // Not by the piece and by weight at once.
+    let one = OrderInput::Food {
+        stack: stack_id,
+        count: 1,
+    };
+    assert_eq!(fry(vec![one, weighed(10)]), Err(OrderRefused::TooFew));
+    // Only what comes off an animal in pieces.
+    let eggs = carrying(vec![eggs(2)]);
+    let egg = OrderInput::Weighed {
+        stack: Id::for_test(1),
+        grams: 50,
+    };
+    let refused = check(&eggs, &order(Tool::Pan, vec![egg]), town());
+    assert_eq!(refused, Err(OrderRefused::Food));
+}

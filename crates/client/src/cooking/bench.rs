@@ -21,6 +21,8 @@ pub(super) enum Kind {
     Food,
     /// Water, milk or honey, counted in millilitres.
     Liquid,
+    /// A butchered food (meat, an organ, fat), counted in grams.
+    Weighed,
 }
 
 /// One step: its tool, its place in the grid, and what is put into it.
@@ -32,8 +34,8 @@ pub(super) struct Station {
     pub(super) row: u8,
     /// 1, or 2 when it joins both rows.
     pub(super) height: u8,
-    /// Its input boxes: carried stacks of raw food, each with how many of
-    /// it go in, and bottles, vessels or casks of water, milk or honey, each
+    /// Its input boxes: carried stacks of raw food, each with how many (or
+    /// how many grams) of it go in, and bottles, vessels or casks of water, milk or honey, each
     /// with how many millilitres (bottles in whole 100 ml).
     pub(super) inputs: Inputs<Kind>,
     /// Millilitres of the water faced.
@@ -56,18 +58,9 @@ impl Station {
         }
     }
 
-    /// The raw foods put in, with how many of each.
-    pub(super) fn foods(&self) -> Vec<(Id, u32)> {
-        (self.inputs.of(Kind::Food))
-            .map(|i| (i.id, i.amount))
-            .collect()
-    }
-
-    /// The liquids put in, with how many millilitres of each.
-    pub(super) fn liquids(&self) -> Vec<(Id, u32)> {
-        (self.inputs.of(Kind::Liquid))
-            .map(|i| (i.id, i.amount))
-            .collect()
+    /// What is put in of a kind, with how much of each.
+    pub(super) fn put(&self, kind: Kind) -> Vec<(Id, u32)> {
+        (self.inputs.of(kind)).map(|i| (i.id, i.amount)).collect()
     }
 
     /// Whether it covers the grid's place `(column, row)`.
@@ -247,12 +240,12 @@ impl Bench {
     }
 
     /// Every stack named anywhere on it, with what one run uses of it:
-    /// `(id, items, millilitres)`.
+    /// `(id, items, millilitres or grams)`.
     pub(super) fn uses(&self) -> Vec<(Id, u32, u32)> {
         let mut uses: Vec<(Id, u32, u32)> = Vec::new();
-        let mut add = |id: Id, count: u32, ml: u32| match uses.iter_mut().find(|u| u.0 == id) {
-            Some(found) => (found.1, found.2) = (found.1 + count, found.2 + ml),
-            None => uses.push((id, count, ml)),
+        let mut add = |id: Id, count: u32, much: u32| match uses.iter_mut().find(|u| u.0 == id) {
+            Some(found) => (found.1, found.2) = (found.1 + count, found.2 + much),
+            None => uses.push((id, count, much)),
         };
         for id in self.sources.iter().flatten() {
             add(*id, 1, 0);
@@ -261,7 +254,7 @@ impl Bench {
             for input in &step.inputs.0 {
                 match input.kind {
                     Kind::Food => add(input.id, input.amount, 0),
-                    Kind::Liquid => add(input.id, 0, input.amount),
+                    Kind::Liquid | Kind::Weighed => add(input.id, 0, input.amount),
                 }
             }
         }

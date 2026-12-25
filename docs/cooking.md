@@ -62,7 +62,7 @@ Using Cook opens the Cooking panel, with your Inventory beside it. It has two ta
 
 - **Along the top:** the seven tools. One you don't have to hand has a red edge; the others have the colour of the quality you would use. Drag one down onto a place in a row, or click it to add it to the end of the top row.
 - **The rows of steps:** two rows, worked left to right, for two parts of a dish made side by side. Drag a step to move it, or off the rows to take it out. Click a step to stretch it over both rows: it then joins what they have made, as when a sauce meets its noodles.
-- **Under each step:** boxes for what goes into it. Drag food, water, milk and honey from your Inventory into them, again for one more, and click one to take it out. Food must be carried. Water can come from a bottle, a vessel or a cask, or straight from fresh water you are facing.
+- **Under each step:** boxes for what goes into it. Drag food, water, milk and honey from your Inventory into them, again for one more, and click one to take it out. Meat goes in 500 g at a time, and organs, fat and bones 100 g at a time, whatever the size of the piece: what is left of it stays with you. The number on it counts each 100 g. Food must be carried. Water can come from a bottle, a vessel or a cask, or straight from fresh water you are facing.
 - **On the right:** **Start**, how many times to make it (up to 99), and what one run makes, at the least quality it can be, with its chance of success, its labels and what eating it does. **Clear** empties the rows.
 
 Bottles go in whole, 100 ml at a time, and come back to you empty. Vessels and casks give just what is asked.
@@ -93,7 +93,7 @@ How good a dish is depends on:
 
 ## Eating
 
-A dish comes in servings of about 300 g each. Watering it down past four times the weight of its food makes the servings bigger, not more. Let go of one on your clothes to eat it. Dishes can't go on the action bar yet.
+A dish comes in servings of about 300 g each. Water drained off by a Sieve, or left behind when boiled food goes on to another tool, makes no servings, and neither does the whey from strained milk. Watering it down past four times the weight of its food makes the servings bigger, not more. Let go of one on your clothes to eat it. Dishes can't go on the action bar yet.
 
 Eating one makes you **Well Fed**: Health and Mana come back a little at a time for 20 minutes from a Poor dish, and 10 minutes more for each step of quality. Meat, eggs, fat and nuts lean it towards Health, bread, grains and sweet things towards Mana. Moving and fighting don't end it.
 
@@ -106,6 +106,8 @@ Dishes go off after a few days, and a stale one feeds you for a shorter time (se
 ## Food that rests
 
 Stop a row early and you may get something half made instead of a dish: dough, noodles, a roux, stock, butter or fresh cheese. You can't eat it as it is. Put it at the start of a row to go on with it, all of it at once. A Range can store it.
+
+How well it rested carries on into the dish: one that got better as it rested makes the dish a step better, and one that got worse, turned without a culture or began to go off makes it a step worse. It is never more than one step, however long it rested.
 
 Some of these change as they rest:
 

@@ -2,7 +2,7 @@
 //! PR 5; the ghosts themselves are `craft_panel`'s since crafting panels
 //! PR 4, for the Codex too): its steps placed, and what each asks for (`Station::wanted`, each
 //! row's intermediate in `Bench::wanted_sources`) filled from matching
-//! carried stacks with the recipe's counts and millilitres; the water faced
+//! carried stacks with the recipe's counts, grams and millilitres; the water faced
 //! gives water when there is some. Whatever is still missing is a ghost: a
 //! faint red picture of it in the step's spaces, and Start stays off while
 //! any is left. Ghosts fill themselves when what they want is picked up,
@@ -17,13 +17,24 @@ use shared::item::{Inventory, Item};
 use super::bench::{Bench, Kind, ROWS, Station};
 use super::kitchen::KitchenNow;
 use super::spaces::{ML_STEP, MOST_FOODS, MOST_LIQUIDS, most_ml};
-use crate::craft_panel::{Ghost, Input, Wants, ghosts};
+use crate::craft_panel::{Ghost, Input, Inputs, Wants, ghosts};
 
-/// The most boxes of `kind` a step takes.
-fn most(kind: Kind) -> usize {
+/// The most boxes of `kind` a step takes, with what else is in it.
+fn most(kind: Kind, inputs: &Inputs<Kind>) -> usize {
+    let beside = |other: Kind| MOST_FOODS.saturating_sub(inputs.of(other).count());
     match kind {
-        Kind::Food => MOST_FOODS,
+        Kind::Food => beside(Kind::Weighed),
+        Kind::Weighed => beside(Kind::Food),
         Kind::Liquid => MOST_LIQUIDS,
+    }
+}
+
+/// What an input's boxes count as.
+fn kind_wanted(wanted: &RecipeInput) -> Kind {
+    match wanted {
+        RecipeInput::Food { .. } => Kind::Food,
+        RecipeInput::Weighed { .. } => Kind::Weighed,
+        RecipeInput::Liquid { .. } | RecipeInput::Water { .. } => Kind::Liquid,
     }
 }
 
@@ -182,11 +193,11 @@ impl Bench {
         only: Option<Id>,
     ) -> bool {
         let wanted = self.steps[step].wanted[ghost.input].clone();
-        let liquid = wanted.is_liquid();
+        let kind = kind_wanted(&wanted);
         // Liquids go in by whole 100 ml, as a drop does.
-        let mut need = match liquid {
-            true => ghost.missing.div_ceil(ML_STEP) * ML_STEP,
-            false => ghost.missing,
+        let mut need = match kind {
+            Kind::Liquid => ghost.missing.div_ceil(ML_STEP) * ML_STEP,
+            Kind::Food | Kind::Weighed => ghost.missing,
         };
         if matches!(wanted, RecipeInput::Water { .. }) && kitchen.water_faced && only.is_none() {
             self.steps[step].faced += need;
@@ -195,21 +206,25 @@ impl Bench {
         let stacks: Vec<(Id, u32)> = (carried.recipe_stacks(&wanted, Ingredients::built_in()))
             .into_iter()
             .filter(|stack| only.is_none_or(|id| id == stack.id))
-            .map(|stack| match liquid {
-                true => (stack.id, most_ml(carried, stack.id)),
-                false => (stack.id, stack.count()),
+            .map(|stack| match kind {
+                Kind::Liquid => (stack.id, most_ml(carried, stack.id)),
+                Kind::Weighed => (stack.id, stack.total_weight()),
+                Kind::Food => (stack.id, stack.count()),
             })
             .collect();
         let mut changed = false;
         for (id, has) in stacks {
-            let used = (self.uses().into_iter())
-                .find(|u| u.0 == id)
-                .map_or(0, |(_, count, ml)| if liquid { ml } else { count });
+            let used =
+                (self.uses().into_iter())
+                    .find(|u| u.0 == id)
+                    .map_or(0, |(_, count, much)| match kind {
+                        Kind::Food => count,
+                        Kind::Liquid | Kind::Weighed => much,
+                    });
             let take = need.min(has.saturating_sub(used));
             if take == 0 {
                 continue;
             }
-            let kind = if liquid { Kind::Liquid } else { Kind::Food };
             let input = Input {
                 id,
                 amount: take,
@@ -227,7 +242,7 @@ impl Bench {
                         }),
                     );
                 }
-                None if inputs.room_for(kind, usize::MAX, most(kind), "").is_ok() => {
+                None if (inputs.room_for(kind, usize::MAX, most(kind, inputs), "")).is_ok() => {
                     inputs.set(usize::MAX, Some(input));
                 }
                 None => continue,

@@ -15,6 +15,13 @@ pub enum Wanted {
 }
 
 impl Wanted {
+    /// Where the food comes from.
+    pub fn source(&self) -> Source {
+        match self {
+            Self::Any(source) | Self::One(source, _) => *source,
+        }
+    }
+
     /// Whether the food with this source and key is it.
     pub fn matches(&self, source: Source, key: &str) -> bool {
         match self {

@@ -54,8 +54,9 @@ pub fn skill_steps(history: &History) -> u32 {
 }
 
 /// The least quality, what the preview shows: `ingredient_quality` moved by
-/// `balance` − `BALANCED_ROLES`, and by `skill_steps` only when `chance` is
-/// at least `CERTAIN`; Poor to Legendary, then at most `AWAY_CAP` unless
+/// `balance` − `BALANCED_ROLES`, by its intermediates' resting or spoiling
+/// (`History::rested_steps`), and by `skill_steps` only when `chance` is at
+/// least `CERTAIN`; Poor to Legendary, then at most `AWAY_CAP` unless
 /// worked at a hearth.
 pub fn least_quality(
     ingredients: Quality,
@@ -69,7 +70,8 @@ pub fn least_quality(
     } else {
         0
     };
-    capped(moved(ingredients, balance - BALANCED_ROLES + skill), heat)
+    let steps = balance - BALANCED_ROLES + history.rested_steps() + skill;
+    capped(moved(ingredients, steps), heat)
 }
 
 /// `quality`, at most `AWAY_CAP` unless worked at a hearth.

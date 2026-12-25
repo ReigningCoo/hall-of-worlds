@@ -76,8 +76,10 @@ impl CaskForm {
         match self.liquid.clone() {
             Some(Liquid::Drink(drink)) if !self.opened => {
                 let percent = ageing_percent * self.toast.ageing_percent() / 100;
-                let secs = secs.saturating_mul(percent) / 100;
-                self.age(*drink, secs, &mut settled)
+                let parts =
+                    (secs.saturating_mul(percent)).saturating_add(u64::from(self.time.aged_part));
+                self.time.aged_part = (parts % 100) as u8;
+                self.age(*drink, parts / 100, &mut settled)
             }
             Some(Liquid::Drink(drink)) => self.sour(*drink, secs, &mut settled),
             Some(Liquid::Juice(fruit) | Liquid::Cordial(fruit)) if self.opened => {

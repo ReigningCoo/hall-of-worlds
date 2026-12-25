@@ -68,3 +68,13 @@ A blank worked further without finishing it takes only tools it hasn't had, each
 - **A drink's open time only travels** (owner: it goes with it when poured). It doesn't grow in a vessel or bottle, water has none, and bottles stacked take the longest.
 - **Repeated tools count once for quality** (owner), in food made before too. A join keeps its extra half, once for each tool used. The chance still counts every step.
 - **Only what your own hireling would keep counts as given**, for what it lets you take in return.
+
+## 2026-12-25: Crafts and food in ordinary play (Claude's choices, for the owner to check)
+
+- **Meat, organs, fat and bones go into cooking by the gram**, in recipes and on the panel (a drop is 500 g of meat, 100 g of the rest). A recipe used to ask for whole cuts, which weigh anything. Older recipes' cuts are read as those weights.
+- **Resting raises a dish one step at most and spoiling lowers it one** (owner). A ferment that turned without a culture and food that has begun to decay count as spoiling, and both together cancel out.
+- **Curd is a fifth of its milk's weight**, the rest whey. Dough and grain keep water up to their own weight when it is drained, and a stock keeps all of it.
+- **A very rare fungus weighs a third of a rare one in daylight**, where it could never come up.
+- **A smith's weapon keeps the size asked for:** limits that size can't meet are refused before any metal is spent.
+- **A deadly poison isn't replaced by a milder dose of the same**, such as a second death cap's false recovery.
+- **An emptied cask keeps its toast.**

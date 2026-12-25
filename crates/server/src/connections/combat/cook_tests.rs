@@ -228,3 +228,48 @@ fn liquid_from_a_stack_of_vessels_comes_from_one_of_them() {
     held.sort_unstable();
     assert_eq!(held, [100, 250]);
 }
+
+#[test]
+fn meat_is_cut_from_the_top_piece_and_the_rest_kept() {
+    use shared::butchery::{ButcheredForm, Piece as Cut};
+    use shared::item_form::ItemForm;
+    let beef = |id, grams| {
+        let mut cut = Item::new(Id::for_test(id), ItemKind::Meat);
+        cut.quality = Some(shared::item::Quality::Common);
+        cut.form = Some(ItemForm::Butchered(ButcheredForm {
+            animal: "cattle".to_owned(),
+            piece: Cut::Meat,
+            name: "Beef".to_owned(),
+            grams,
+            coat: None,
+        }));
+        cut
+    };
+    let mut test = TestClient::new();
+    test.enter_a_castle();
+    carrying(&mut test, 1, ItemKind::Bowl);
+    let mut stack = beef(93, 1_800);
+    stack.put_on(beef(94, 1_500));
+    give(&mut test, stack);
+    let mut mix = order(Tool::Bowl, 1, None, 1);
+    let weighed = |grams| OrderInput::Weighed {
+        stack: Id::for_test(93),
+        grams,
+    };
+    // Named twice: the whole of the top one, and some of the next.
+    mix.steps[0].inputs = vec![weighed(1_000), weighed(700)];
+    test.send(&[ClientMessage::Cook(mix.clone())]);
+    run(&mut test, MIXING_TICKS, false);
+    let cuts = |test: &TestClient| -> Vec<u32> {
+        let stacks = test.client.inventory.items.iter();
+        let pieces = stacks.flat_map(|placed| placed.item.members());
+        pieces
+            .filter_map(|item| Some(item.butchered()?.grams))
+            .collect()
+    };
+    assert_eq!(cuts(&test), [1_600]);
+    // Less than the two ask for is left: nothing is taken.
+    test.send(&[ClientMessage::Cook(mix)]);
+    run(&mut test, MIXING_TICKS, false);
+    assert_eq!(cuts(&test), [1_600]);
+}

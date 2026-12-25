@@ -20,7 +20,7 @@ use super::drag::{BenchAim, Dragging};
 use super::ghost_space::{ghost_shown, source_missing_tip};
 use super::grid_nodes::{at, place_id, row_node, spaces_node, water_shown};
 use super::kitchen::{KitchenNow, Kitchens};
-use super::spaces::{ML_STEP, Place, SpaceIcons, in_place, places, tip};
+use super::spaces::{ML_STEP, Place, SpaceIcons, in_place, places, shown_count, tip};
 use crate::character::CharacterSheet;
 use crate::common::Wording;
 use crate::craft_panel::{space_shown, spawn_place, spawn_running, spawn_step, spawn_tool};
@@ -239,15 +239,14 @@ impl Draw<'_> {
             _ => 0,
         };
         let water = (faced > 0).then(water_shown);
-        let liquid = match place {
-            Place::Input(step, n) => (self.bench.steps.get(step))
-                .and_then(|s| s.inputs.get(n))
-                .is_some_and(|input| input.kind == Kind::Liquid),
-            _ => false,
+        let input = match place {
+            Place::Input(step, n) => self.bench.steps.get(step).and_then(|s| s.inputs.get(n)),
+            _ => None,
         };
+        let kind = input.map_or(Kind::Food, |input| input.kind);
         let stack = in_place(self.bench, place).and_then(|(id, n)| {
             let item = self.carried.find(id).or_else(|| self.kitchen.stored(id))?;
-            Some((item, if liquid { n / ML_STEP } else { n }))
+            Some((item, shown_count(kind, n)))
         });
         let stack = stack.or(water.as_ref().map(|item| (item, faced / ML_STEP)));
         let aimed = self
@@ -257,7 +256,10 @@ impl Draw<'_> {
             .map(|(_, ok)| ok);
         let filled = stack.is_some();
         let mut shown = space_shown(stack, self.icons.of(place), aimed.map(|ok| ok.is_ok()));
-        let mut words = tip(place).to_owned();
+        let mut words = match input {
+            Some(input) if kind == Kind::Weighed => format!("{} g. {}", input.amount, tip(place)),
+            _ => tip(place).to_owned(),
+        };
         if let (Place::Input(..), true) = (place, filled) {
             words.push_str(". Click or tap to take it out, or drag it to another box");
         }
