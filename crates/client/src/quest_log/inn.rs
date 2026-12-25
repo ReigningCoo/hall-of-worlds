@@ -67,7 +67,11 @@ pub(super) fn show_inn_detail(
         QuestState::Ready if story => QuestState::Taken,
         state => state,
     };
-    dom.set_text(&id("state"), plain(lang, state_message(state)));
+    let state = match state {
+        QuestState::Done if story => "log-tab-completed",
+        state => state_message(state),
+    };
+    dom.set_text(&id("state"), plain(lang, state));
     let active = matches!(entry.state, QuestState::Taken | QuestState::Ready);
     dom.empty(&id("paras"));
     let said = match entry.state {

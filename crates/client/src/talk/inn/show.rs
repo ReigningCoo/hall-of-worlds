@@ -1,6 +1,7 @@
 //! Writing out an inn panel when what it shows changes. Garrick: his quest
 //! on offer (Accept, Decline), under way (its steps as far as they have
-//! gone, Complete once ready), just handed in (his words on it, Back), or
+//! gone, Complete once ready), just handed in (his words on it, Back),
+//! or all he has to tell for the story's quest, which asking him hands in, or
 //! his greeting once every quest is done. The cook and the barkeep: what
 //! they say for the quest under way, or a greeting; the barkeep with a
 //! Trade button. Anyone else on the staff: a greeting. Garrick and the
@@ -109,9 +110,12 @@ fn page_of(talk: &InnTalk, book: &InnBook, lang: &Lang) -> Page {
 /// What Garrick has to say.
 fn garrick(talk: &InnTalk, book: &InnBook, lang: &Lang) -> Page {
     if let Some(quest) = talk.ended {
+        // The story's is handed in by asking him: this is his answer.
+        let told = quest.is_story().then(|| inn_told(lang, quest));
+        let told = told.into_iter().flatten();
         return Page {
             title: inn_title(lang, quest),
-            paragraphs: vec![inn_said(lang, quest, "done")],
+            paragraphs: told.chain([inn_said(lang, quest, "done")]).collect(),
             reward: inn_reward_line(lang, quest).unwrap_or_default(),
             back: true,
             ..default()
@@ -139,7 +143,7 @@ fn garrick(talk: &InnTalk, book: &InnBook, lang: &Lang) -> Page {
             page.accept = true;
         }
         InnOfferState::Taken | InnOfferState::Ready => {
-            page.paragraphs = inn_told(lang, quest);
+            page.paragraphs = vec![inn_said(lang, quest, "under-way")];
             if let Some(entry) = book.entries.get(&quest) {
                 page.steps = inn_step_lines(lang, entry);
             }

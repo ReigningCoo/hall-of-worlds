@@ -162,6 +162,7 @@ That the first sight of a dark gate adds a quest to talk to Garrick is the owner
 
 - **Seen means plainly in view,** by the server's own sight: within 16 tiles and in their field of view in the Hall, a cell they see in the wilderness, or within 40 points on the world map. A recovering gate doesn't count, nor any to someone who can go through it.
 - **It stands beside the tutorial,** which it neither waits for nor stops, and Garrick speaks of it first. It is followed by itself only when nothing else is being followed and no tutorial quest is under way.
+- **Talking to him completes it.** He walks about while he is being read, so there is no Complete to press.
 - **Given up, it comes back** with the next dark gate seen after leaving the inn. Once he has been asked, never.
 - **Garrick says nothing of dark gates to someone who hasn't seen one,** and there is no reward.
 - **The way back is a dot on a planet's maps,** the nearest gate that lets them through, but only words in the Hall, as the way in is to be noticed there.

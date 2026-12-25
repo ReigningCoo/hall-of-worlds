@@ -1,9 +1,7 @@
 //! "The Broken Gates": begun once for each character, beside the tutorial,
 //! followed when nothing else is, and talked of before the chain.
 
-use shared::protocol::{
-    ClientMessage, InnAsk, InnNews, InnOffer, InnOfferState, Marker, QuestAsk, QuestState,
-};
+use shared::protocol::{ClientMessage, InnAsk, InnNews, Marker, QuestAsk, QuestState};
 use shared::quest::QuestKind;
 use shared::tutorial::{Deed, InnQuest, TutorialBook};
 
@@ -110,17 +108,11 @@ fn garrick_tells_of_it_before_his_own_quests() {
             _ => None,
         })
     };
+    // Asking is all there is to it; his own comes next.
     let told = ask(&mut test, InnAsk::Talk { mob: garrick });
-    let state = InnOfferState::Ready;
-    let story = InnOffer {
-        quest: STORY,
-        state,
-    };
-    assert_eq!(offer(&told), Some(story));
-    let told = ask(&mut test, InnAsk::TurnIn(STORY));
     assert!(told.contains(&InnNews::TurnedIn(STORY)), "{told:?}");
+    assert!(saved(&test).book.is_done(STORY));
     assert_eq!(saved(&test).followed, None);
-    let told = ask(&mut test, InnAsk::Talk { mob: garrick });
     assert_eq!(offer(&told).map(|offer| offer.quest), Some(InnQuest::Ale));
 }
 
