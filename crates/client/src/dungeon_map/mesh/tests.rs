@@ -223,6 +223,31 @@ fn has_point(mesh: &Mesh, point: [f32; 3]) -> bool {
         })
 }
 
+/// Whether a flat piece of `mesh` lies over the ground at (`x`, `z`).
+fn covers(mesh: &Mesh, x: f32, z: f32) -> bool {
+    let side = |a: Vec3, b: Vec3| (b.x - a.x) * (z - a.z) - (b.z - a.z) * (x - a.x);
+    mesh.triangles().is_ok_and(|mut triangles| {
+        triangles.any(|triangle| {
+            let [a, b, c] = triangle.vertices;
+            let sides = [side(a, b), side(b, c), side(c, a)];
+            sides.iter().all(|&side| side > 0.0) || sides.iter().all(|&side| side < 0.0)
+        })
+    })
+}
+
+/// A door seen from behind has only the far side of the wall beside it
+/// drawn, so its floor runs on under that wall, or black squares show.
+#[test]
+fn floor_runs_on_under_the_wall_beside_a_door() {
+    let level = door_in_a_wall();
+    let views = views_from(&level, &[(0, -1)]);
+    let meshes = through_a_door(&views, &views[0].sight, &level);
+    for x in [-0.47, 0.47] {
+        let (x, z) = (CELL_SIZE * x, CELL_SIZE * 1.03);
+        assert!(covers(&meshes.solid[Surface::Floor.index()], x, z), "{x}");
+    }
+}
+
 /// Past a door, the far side of the wall beside it is out of sight, but the
 /// floor there can be in sight: as memory the mask would hide it, leaving
 /// a black hole.

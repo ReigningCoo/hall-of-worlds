@@ -179,3 +179,30 @@ fn a_container_puts_its_header_first_and_its_footer_last() {
     let footer = app.world().get::<Element>(children[2]).unwrap();
     assert_eq!(footer.tag, Tag::Footer);
 }
+
+/// How many elements there were when Bevy came to pass visibility down, and to
+/// lay the interface out.
+#[derive(Resource, Default)]
+struct Seen([usize; 2]);
+
+#[test]
+fn what_is_built_is_there_before_it_is_shown_and_laid_out() {
+    use bevy::camera::visibility::VisibilitySystems;
+    use bevy::ui::UiSystems;
+
+    static ROW: Template = html!("row", r#"<form id="r"><p>A row</p></form>"#);
+    let mut app = app();
+    let shown = |rows: Query<&Element>, mut seen: ResMut<Seen>| seen.0[0] = rows.iter().count();
+    let laid = |rows: Query<&Element>, mut seen: ResMut<Seen>| seen.0[1] = rows.iter().count();
+    app.init_resource::<Seen>().add_systems(
+        PostUpdate,
+        (
+            shown.in_set(VisibilitySystems::VisibilityPropagate),
+            laid.in_set(UiSystems::Prepare),
+        ),
+    );
+    app.world_mut().spawn(document(&ROW));
+    app.update();
+    let [shown, laid] = app.world().resource::<Seen>().0;
+    assert!(shown > 0 && laid == shown, "{shown} shown, {laid} laid out");
+}

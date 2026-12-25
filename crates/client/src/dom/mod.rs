@@ -37,6 +37,7 @@ mod tag;
 mod template;
 mod theme;
 
+use bevy::camera::visibility::VisibilitySystems;
 use bevy::prelude::*;
 
 pub use change::Dom;
@@ -127,10 +128,9 @@ impl Plugin for DomPlugin {
         debug_api::add(app);
         app
             // After `Update`, where documents are spawned and changed, and in
-            // time to be laid out this frame: before Bevy passes the interface's
-            // scale down and measures words, or a panel whose rows were just built
-            // is laid out a frame without their words' size, and a tap on them
-            // falls beside it.
+            // time to be laid out and seen this frame: before Bevy measures
+            // words, and before it passes visibility down, or rows just built
+            // are not drawn for a frame, and a tap on them goes through.
             .add_systems(
                 PostUpdate,
                 (
@@ -160,12 +160,12 @@ impl Plugin for DomPlugin {
                     ),
                 )
                     .chain()
-                    .before(bevy::ui::UiSystems::Prepare),
+                    .before(bevy::ui::UiSystems::Prepare)
+                    .before(VisibilitySystems::VisibilityPropagate),
             )
             .add_systems(
                 PostUpdate,
-                surface_cues::surface_cues
-                    .after(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate),
+                surface_cues::surface_cues.after(VisibilitySystems::VisibilityPropagate),
             )
             .add_systems(Update, control_cues::control_cues)
             .add_systems(

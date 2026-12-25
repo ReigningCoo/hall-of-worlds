@@ -20,7 +20,7 @@ pub fn sepia(lightness: f32) -> [f32; 3] {
 /// The same for a lightness and channels in linear light, as vertex colours
 /// and material colours are.
 pub fn sepia_linear(lightness: f32) -> [f32; 3] {
-    let on_screen = Srgba::gamma_function(lightness.clamp(0.0, 1.0));
+    let on_screen = Srgba::gamma_function_inverse(lightness.clamp(0.0, 1.0));
     let [r, g, b] = sepia(on_screen);
     LinearRgba::from(Color::srgb(r, g, b)).to_f32_array_no_alpha()
 }
