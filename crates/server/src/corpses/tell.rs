@@ -5,6 +5,7 @@ use shared::protocol::{ButcherNews, CorpseLook, ServerMessage};
 
 use crate::ServerWorld;
 use crate::connections::{Client, Phase};
+use crate::storage::SiteId;
 
 /// What a player was last told of a body: its id, whether it held loot,
 /// and whether it had parts left.
@@ -25,27 +26,11 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld) {
             continue;
         };
         let place = (visit.id(), visit.index());
-        let level = world.site(place.0).levels.get(&place.1);
-        let gone = level.is_some_and(|level| {
-            (level.corpses.values()).any(|body| body.gone(now, body.holds(&level.ground)))
-        });
-        if gone {
-            let level = world.site_mut(place.0).levels.entry(place.1).or_default();
-            let ground = &level.ground;
-            level
-                .corpses
-                .retain(|_, body| !body.gone(now, body.holds(ground)));
-        }
-        let level = world.site(place.0).levels.get(&place.1);
-        let lying: Vec<CorpseLook> = level
-            .into_iter()
-            .flat_map(|level| {
-                level.corpses.values().map(|body| CorpseLook {
-                    loot: body.holds(&level.ground),
-                    parts: !body.corpse.is_empty(),
-                    ..body.look.clone()
-                })
-            })
+        // In the inn, those in their own rooms are in their own copy, as bags
+        // are (`ground::tell`).
+        let sites: Vec<SiteId> = std::iter::once(place.0).chain(visit.own_rooms()).collect();
+        let lying: Vec<CorpseLook> = (sites.into_iter())
+            .flat_map(|site| lying_on(world, (site, place.1), now))
             .collect();
         // Those told before on this level stay told; others once in sight.
         let before = (client.ground_told.corpses.as_ref())
@@ -72,4 +57,29 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld) {
             client.ground_told.corpses = told;
         }
     }
+}
+
+/// The bodies on this level as they are at `now` (seconds since 1970), those
+/// that have gone let go of first.
+fn lying_on(world: &mut ServerWorld, (site, index): (SiteId, u32), now: u64) -> Vec<CorpseLook> {
+    let level = world.site(site).levels.get(&index);
+    let gone = level.is_some_and(|level| {
+        (level.corpses.values()).any(|body| body.gone(now, body.holds(&level.ground)))
+    });
+    if gone {
+        let level = world.site_mut(site).levels.entry(index).or_default();
+        let ground = &level.ground;
+        level
+            .corpses
+            .retain(|_, body| !body.gone(now, body.holds(ground)));
+    }
+    let Some(level) = world.site(site).levels.get(&index) else {
+        return Vec::new();
+    };
+    let looks = level.corpses.values().map(|body| CorpseLook {
+        loot: body.holds(&level.ground),
+        parts: !body.corpse.is_empty(),
+        ..body.look.clone()
+    });
+    looks.collect()
 }

@@ -45,6 +45,7 @@ mod feeling;
 mod feeling_shown;
 mod fight;
 mod flight;
+mod flounder;
 mod foes;
 mod forget_spawn;
 mod gaze;
@@ -56,9 +57,11 @@ mod heal;
 pub(crate) mod heard;
 #[cfg(test)]
 mod heard_tests;
+mod hold;
 mod hunt;
 mod inn_folk;
 mod inspect;
+mod let_go;
 #[cfg(test)]
 mod light_tests;
 mod made;
@@ -175,8 +178,7 @@ const FRIENDLY_GAP: i64 = 2;
 const ATTACK_GAP: i64 = 1;
 /// How many steps a mob wanders after losing someone, before going home.
 const SETTLING_STEPS: u8 = 6;
-/// How long going home may take, in ticks: past this it just gets there, once
-/// nobody can see it.
+/// Ticks going home may take: past this it just gets there, once nobody can see it.
 const HOME_WITHIN: u64 = 1200;
 /// What thinking with nothing to do costs: a straight step's worth.
 const THINKING_COST: u32 = STRAIGHT_COST * SITE_SCALE;
@@ -200,8 +202,7 @@ pub(crate) struct Mob {
     /// Where it started, and goes back to.
     pub home: (i64, i64),
     pub doing: Doing,
-    /// Who it has in its sights: a player or another creature it means to get
-    /// close to as an enemy (`Doing::target`). Never told to players.
+    /// The enemy it means to get close to (`Doing::target`). Never told to players.
     pub target: Option<Id>,
     /// Which of its level's mobs it is.
     number: u32,
@@ -244,8 +245,7 @@ pub(crate) struct Mob {
     /// A site's own mob about in the wilderness: the site whose first level
     /// keeps it (`home_level` 0), its `home` in wilderness cells.
     kept_in: Option<SiteId>,
-    /// One of a wilderness block's own: its number may be any, so it says
-    /// nothing of what made it (`made.rs`).
+    /// A wilderness block's own: its number says nothing of what made it (`made.rs`).
     wild: bool,
     escort: Option<Escortee>, // someone a quester escorts (`escortee`): never kept
     /// A character's companion (`companion`): never kept, on its owner's side.

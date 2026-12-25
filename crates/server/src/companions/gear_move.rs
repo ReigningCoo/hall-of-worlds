@@ -4,12 +4,11 @@
 //! The Way Inn with it there (`sheet::room_place`). What it is made to wear
 //! is locked on; what is taken from it comes back unlocked. Giving raises
 //! its morale by the worth and taking lowers it, as trading does
-//! (`morale_rules::after_trade`); a taking that would leave it under
+//! (`Companion::traded`); a taking that would leave it under
 //! `TAKING_FLOOR` is refused. A pet's are its tack and what that holds
 //! (PR 9, `shared::tack`): no morale moves for them.
 
-use shared::companion::morale_rules::{after_trade, may_take};
-use shared::companion::{CompanionKind, CompanionRefusal, GearPlace};
+use shared::companion::{Companion, CompanionKind, CompanionRefusal, GearPlace};
 use shared::furniture::Held;
 use shared::id::Id;
 use shared::item::{Inventory, StackLimits};
@@ -102,7 +101,7 @@ fn take(
     }
     let worth = copper_worth(found);
     let companion = companion_of(client, who)?;
-    if !pet && !may_take(companion.0, 0, worth, companion.1) {
+    if !pet && !companion.may_take(0, worth) {
         return Err(CompanionRefusal::TooUnhappy);
     }
     // Into the chest: there must be room first.
@@ -177,17 +176,13 @@ fn give_them(
     Ok(worth)
 }
 
-/// The client's companion `who`'s morale and the wage its gifts go by.
-fn companion_of(
-    client: &Client,
-    who: Id,
-) -> Result<(shared::companion::Morale, u32), CompanionRefusal> {
+/// The client's companion `who`.
+fn companion_of(client: &Client, who: Id) -> Result<&Companion, CompanionRefusal> {
     let kept = client.companions.kept.iter();
     let companion = kept
         .map(|kept| &kept.save.companion)
         .find(|one| one.id == who);
-    let companion = companion.ok_or(CompanionRefusal::NotYours)?;
-    Ok((companion.morale, companion.gift_wage()))
+    companion.ok_or(CompanionRefusal::NotYours)
 }
 
 /// Its gear saved and its morale moved by `worth` copper given (or taken,
@@ -202,9 +197,8 @@ fn settle(client: &mut Client, world: &mut ServerWorld, place: (SiteId, u32), wh
         kept.save.gear = Some(gear);
     }
     let companion = &mut kept.save.companion;
-    let wage = companion.gift_wage();
     let (given, taken) = (worth.max(0) as u64, (-worth).max(0) as u64);
-    companion.morale = after_trade(companion.morale, given, taken, wage);
+    companion.traded(given, taken);
     client.unsaved = true;
     bevy::log::info!(
         "{} changed companion {who:?}'s things: gave {given} copper's worth, took {taken}",

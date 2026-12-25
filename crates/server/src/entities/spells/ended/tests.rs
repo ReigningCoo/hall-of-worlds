@@ -45,7 +45,6 @@ fn a_paralysis_dispelled_gives_the_mob_its_time_back() {
         end: Some(tick + TICKS),
         ends_on: EndsOn::NOTHING,
     };
-    let by = (by, place.1);
     assert!(lay_on_mob(&mut test.world, place, mob, effect, by, tick));
     let population = test.world.populations.0.get_mut(&place).unwrap();
     population.due.insert((tick, mob));

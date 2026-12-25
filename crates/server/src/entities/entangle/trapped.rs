@@ -95,9 +95,9 @@ pub(crate) fn trap_mob(
         .iter()
         .flat_map(|(_, effects)| effects.iter().cloned());
     for effect in others.into_iter().chain(spores) {
-        lay_on_mob(world, place, mob, effect, (by.poisoning(), index), tick);
+        lay_on_mob(world, place, mob, effect, by.poisoning(), tick);
     }
-    bleed_mob(world, (place, index), mob, hit.bleed, by);
+    bleed_mob(world, place, mob, hit.bleed, by);
     if hit.harm > shared::vitals::Points::ZERO {
         let by = Harmer {
             struck: hit.struck,

@@ -119,3 +119,20 @@ fn a_half_that_isnt_kept_leaves_no_record() {
     assert!(records.contains_key(&first));
     assert!(!records.contains_key(&second));
 }
+
+/// Away from home, the new half is one more its home level waits for.
+#[test]
+fn a_half_split_off_away_from_home_is_counted_there() {
+    let mut test = a_blob(CreatureKind::Ooze);
+    let population = test.world.populations.0.values_mut().next().unwrap();
+    let before = population.away;
+    let mob = &mut population.mobs[0];
+    mob.way_back.push(crate::entities::Hop {
+        stairs: mob.position,
+        to_level: mob.home_level,
+        arrives: mob.position,
+    });
+    hit(&mut test, DamageType::Cut, Points::whole(10));
+    let population = test.world.populations.0.values().next().unwrap();
+    assert_eq!(population.away, before + 1);
+}

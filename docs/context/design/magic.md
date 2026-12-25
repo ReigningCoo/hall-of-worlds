@@ -75,7 +75,7 @@ There are 18, each with its own skill. Each counts for more the better that skil
 - **Mixtures.** Fire with Water is steam: half as much harm again as fire, fires put out, and a cloud nobody sees through for 5 seconds a pair. Water with Air is fog: harmless cover for 20 seconds a pair, thicker with more but never as thick as steam. A mixture not in the table simply does each of its parts.
 - **Casting a lasting effect again** adds its time to what is left and keeps the stronger of the two. Strength never adds up across casts.
 - Mobs keep spells' effects as players do, but can't be made wet, lit, floated or teleported.
-- What a spell leaves on a place (ice, a cloud) is kept by the server for its time and never saved, and comes and goes for creatures there whether or not a player is. Ice cast on ice lasts longer. Fog as a rule is in [movement and senses](movement-senses.md).
+- What a spell leaves on a place (ice, a cloud) is kept by the server for its time and never saved, and comes and goes for creatures there whether or not a player is. Ice cast on ice lasts longer. Creatures walk on it too, and one it thaws under is in the water by the same rule as players (owner). Fog as a rule is in [movement and senses](movement-senses.md).
 
 ## Resisting
 
@@ -140,7 +140,6 @@ Mana is the real limit on a spell. The caps on steps, wheres and effects only ke
 - **More mixtures.** The owner is to choose them.
 - **Rare effects learned from trainers or books** (Teleport, say). Every effect is open from the start until there are trainers (owner).
 - **Mobs designing spells of their own.** They cast from the server's list, and never yet choose one meant for escaping.
-- **Ice that mobs know about.** Water frozen by a spell carries players but not mobs.
 - **Fire lighting lanterns,** once a lantern can be unlit.
 - **Magical traps** for Identify and Dispel to work on: see [places](places.md).
 

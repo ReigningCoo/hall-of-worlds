@@ -65,6 +65,10 @@ fn between_players(clients: &mut [Client], i: usize, j: usize) -> Result<(), Ref
     if side_a.offers.is_empty() && side_b.offers.is_empty() {
         return Err(Refusal::Nothing);
     }
+    // Not even a quest item put into a bag already offered changes hands.
+    if !side_a.still_carried(&a.inventory) || !side_b.still_carried(&b.inventory) {
+        return Err(Refusal::NotCarried);
+    }
     let comes_off = |client: &mut Client, side: &shared::trade::Side| {
         side.offers
             .iter()

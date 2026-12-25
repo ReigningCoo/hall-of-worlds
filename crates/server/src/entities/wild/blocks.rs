@@ -7,6 +7,7 @@ use shared::wilderness::BlockPos;
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
+use super::super::let_go::leave_carried;
 use super::super::{Doing, Mob, Population, dressed};
 use super::core::Core;
 use super::{AREA_BLOCKS, Area, WILD_BLOCK_KEPT, place, resets, site_mobs, trails};
@@ -152,7 +153,12 @@ fn keep(world: &mut ServerWorld, mobs: Vec<Mob>) {
     let (companions, mobs): (Vec<Mob>, Vec<Mob>) =
         (mobs.into_iter()).partition(|mob| mob.companion.is_some());
     maps.areas.part(companions);
-    for mut mob in mobs.into_iter().filter(stays) {
+    let (staying, going): (Vec<Mob>, Vec<Mob>) = mobs.into_iter().partition(stays);
+    for mob in &going {
+        leave_carried(world, place(0), mob);
+    }
+    let maps = &mut world.wilderness;
+    for mut mob in staying {
         mob.stand_down();
         let block = maps.wild.block_of(mob.position.0, mob.position.1);
         let kept = maps
@@ -176,6 +182,7 @@ pub(super) fn forget_old(world: &mut ServerWorld, now: Instant) {
         .filter(|(_, (_, since))| now.duration_since(*since) >= WILD_BLOCK_KEPT)
         .map(|(&block, _)| block)
         .collect();
+    let mut unkept = Vec::new();
     for block in old {
         let Some((mobs, _)) = maps.areas.kept.remove(&block) else {
             continue;
@@ -184,6 +191,10 @@ pub(super) fn forget_old(world: &mut ServerWorld, now: Instant) {
             maps.gone(mob.home);
             maps.areas.take_gear(mob.id);
         }
+        unkept.extend(mobs.into_iter().filter(|mob| !mob.is_kept()));
+    }
+    for mob in &unkept {
+        leave_carried(world, place(0), mob);
     }
 }
 

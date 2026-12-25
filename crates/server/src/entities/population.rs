@@ -281,8 +281,10 @@ impl Population {
         }
     }
 
-    /// Whether every mob is at rest, so nothing is going on here.
+    /// Whether every mob is at rest on its own level, so nothing is going on
+    /// here.
     pub(super) fn is_settled(&self) -> bool {
-        self.away == 0 && self.mobs.iter().all(|mob| mob.doing == Doing::Idle)
+        let at_rest = |mob: &Mob| mob.doing == Doing::Idle && mob.way_back.is_empty();
+        self.away == 0 && self.mobs.iter().all(at_rest)
     }
 }

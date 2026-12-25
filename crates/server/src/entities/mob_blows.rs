@@ -109,11 +109,11 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
             how: shared::combat::HarmKind::Poison,
             ..by
         };
-        super::wound_mob(world, (place, here_index), target, &venom, poisoned, tick);
+        super::wound_mob(world, place, target, &venom, poisoned, tick);
     }
     // A critical cut or stab may leave it bleeding (combat feedback plan PR 5).
     let bleed = shared::combat::Bleed::of(by.critical, hit.struck, harm, hit.skill, tick);
-    super::bleed_mob(world, (place, here_index), target, bleed, by);
+    super::bleed_mob(world, place, target, bleed, by);
 }
 
 /// Wraps mob `target` on `place` in the coils of a mob of `kind` and

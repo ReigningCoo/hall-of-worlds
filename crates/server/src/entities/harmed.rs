@@ -224,9 +224,17 @@ fn split_in_two(
     (limits, tick): (shared::vitals::Limits, u64),
 ) -> Option<u16> {
     let population = world.populations.0.get_mut(&place)?;
-    super::split::split(population, mob, half, tick);
+    let other = super::split::split(population, mob, half, tick);
     let one = population.mobs.iter().find(|one| one.id == mob)?;
     let left = health_left(&one.vitals, limits, tick);
+    // Off its own level, the new half has gone from there too.
+    let home = (place.0, one.home_level);
+    if other.is_some()
+        && !one.way_back.is_empty()
+        && let Some(home) = world.populations.0.get_mut(&home)
+    {
+        home.away += 1;
+    }
     if let Some(told) = (world.harmed.iter_mut()).rfind(|harm| harm.id == mob) {
         told.left = left;
     }

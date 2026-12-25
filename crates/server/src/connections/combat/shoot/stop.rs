@@ -148,7 +148,7 @@ fn poison(
         critical: false,
         how: shared::combat::HarmKind::Poison,
     };
-    wound_mob(world, (shot.place, shot.here), id, &coating, by, tick);
+    wound_mob(world, shot.place, id, &coating, by, tick);
 }
 
 /// `shot` reached its flight's end: a wall, or the floor where its momentum
@@ -253,6 +253,7 @@ fn kindle_where(world: &mut ServerWorld, shot: &InFlight, at: Spot) {
 
 /// `item` left on the ground at `at` on `shot`'s level.
 pub(super) fn drop_left(world: &mut ServerWorld, shot: &InFlight, at: Spot, item: Item) {
+    let at = world.on_ground(shot.ground, at);
     let level = (world.site_mut(shot.ground).levels)
         .entry(shot.here)
         .or_default();

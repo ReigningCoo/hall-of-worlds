@@ -252,3 +252,15 @@ That the first sight of a dark gate adds a quest to talk to Garrick is the owner
 - A Point after the first step that finds nobody ends the spell. Its effects used to land on the caster. What came before it stands, and so does the Mana paid.
 - A paralysis dispelled or cut short gives back the time still owed for it, to players and creatures alike. Being let go of a net or a trap is unchanged.
 - At most 200 missiles of a step are drawn, as wheres are. The rest fly and hit unseen.
+
+## 2026-12-25: Companions, bodies and loot (Claude's choices, to check)
+
+- A gift's worth that comes to less than a point of morale is kept towards the next. A single tiny gift no longer raises it by a whole point.
+- The share owed at a dismissal is paid as a wage is: a hireling kept at the inn takes it from the room's chest first, else it comes from the coins carried.
+- What companions carry decays while their owner plays, wherever they are. Something rotted that finds no room falls at the owner's feet, or is thrown away by one resting at the inn. Wear of clothes and lantern oil aren't counted for them yet.
+- An animal tamed drops what it carried and what was stuck in it where it stands.
+- Arrows and thrown things that hit a companion fall to the ground instead of staying in it.
+- Someone else's companion can't be traded with or given things by hand.
+- A creature the ice thaws under makes for the nearest side before anything else, and rests there if it was at rest.
+- What a mob no save keeps (a split-off half, a quest's extra) had picked up lies on the ground once its level is let go of.
+- A body or bag left past the planet's seam lies at its place round the planet, where players walk to.

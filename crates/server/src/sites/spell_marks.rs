@@ -5,9 +5,10 @@
 //! are (`PlantKey`, so the wilderness and its cutouts agree), until an action
 //! tick, never saved: a restart thaws everything. Every tick each player's
 //! level is given them as they are now, its cells sent again where that
-//! changed, and those over are forgotten. Spell fog is set on the mobs' copies
-//! of the level too (`ServerWorld::on_levels`), whoever is there, so it hides
-//! from them and clears for them when it is over.
+//! changed, and those over are forgotten. Both are set on the mobs' copies of
+//! the level too (`ServerWorld::on_levels`), whoever is there: fog hides from
+//! them, and they walk on ice, making for the side if it thaws under them
+//! (`entities::flounder`).
 
 use std::collections::BTreeMap;
 
@@ -70,9 +71,18 @@ fn thickest(clouds: &[(FogDensity, u64)], tick: u64) -> FogDensity {
         .unwrap_or(0)
 }
 
-/// Sets the spell fog on every copy of a level mobs see by, whether a player
-/// is there or not.
-fn fog_for_mobs(world: &mut ServerWorld, tick: u64) {
+/// Sets the ice and spell fog on every copy of a level mobs go by, whether a
+/// player is there or not.
+fn mark_for_mobs(world: &mut ServerWorld, tick: u64) {
+    let mut ices = Vec::new();
+    for (&key, &(was, until)) in &world.spell_marks.ice {
+        let wanted = if until > tick { Cell::Ice } else { was };
+        let copies = world.on_levels(key).into_iter();
+        ices.extend(copies.map(|(place, cell)| (place, cell, (was, wanted))));
+    }
+    for (place, cell, cells) in ices {
+        world.populations.set_frozen(place, cell, cells, tick);
+    }
     let mut fogs = Vec::new();
     for (&key, clouds) in &world.spell_marks.fog {
         let density = thickest(clouds, tick);
@@ -85,14 +95,14 @@ fn fog_for_mobs(world: &mut ServerWorld, tick: u64) {
 }
 
 /// Sets every player's level's ice and spell fog as they are now, and its
-/// mobs' fog, then forgets those over.
+/// mobs' too, then forgets those over.
 pub(crate) fn sync_spell_marks(clients: &mut [Client], world: &mut ServerWorld) {
     let marks = &world.spell_marks;
     if marks.ice.is_empty() && marks.fog.is_empty() {
         return;
     }
     let tick = world.action_clock.ticks();
-    fog_for_mobs(world, tick);
+    mark_for_mobs(world, tick);
     let marks = &world.spell_marks;
     for client in clients.iter_mut() {
         let Some(visit) = &mut client.visit else {

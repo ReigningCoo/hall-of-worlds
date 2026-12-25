@@ -15,7 +15,7 @@
 //! a pet in tricks (`training`) and what it tells of them (`TrickReport`);
 //! the hirelings on a town Inn's or Tavern's board each day (`board`);
 //! hirelings' wages and coin shares (`wages`) and how their morale moves
-//! (`morale_rules`); escortees' patience on the way home (`escort`); the
+//! (`morale_rules`, `gifts`); escortees' patience on the way home (`escort`); the
 //! job a hireling is hired for (`Job`); a hireling's own skill sheet
 //! (`skills`); what it does with something let go of on it (`fed`); its
 //! Character panel's news and moves (`CompanionSheet`, `GearPlace`); its
@@ -26,6 +26,7 @@ mod ask;
 pub mod board;
 pub mod escort;
 pub mod fed;
+mod gifts;
 mod job;
 mod keeping;
 mod kind;

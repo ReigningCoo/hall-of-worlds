@@ -5,7 +5,7 @@ use shared::creature::Size;
 use shared::ground::in_reach;
 use shared::id::Id;
 use shared::item::{Item, ItemKind};
-use shared::spot::Spot;
+use shared::spot::{CELL_SPAN, Spot};
 
 use crate::ServerWorld;
 use crate::connections::{Client, hand_to_receive_box};
@@ -96,6 +96,20 @@ pub(crate) fn put_down(client: &mut Client, world: &mut ServerWorld, mut item: I
         && index == 0
     {
         client.mark_pile(pile, logs, world.width);
+    }
+}
+
+impl ServerWorld {
+    /// Where something left at `at` on a level of `site` lies: in the
+    /// wilderness its place round the planet, as a mob or a shot may be past
+    /// the seam, where nobody ever walks to.
+    pub(crate) fn on_ground(&self, site: SiteId, at: Spot) -> Spot {
+        if site != SiteId::Wilderness {
+            return at;
+        }
+        let (x, _) = at.cell();
+        let round = self.wilderness.wild.wrap(x);
+        at.offset((round - x) * CELL_SPAN, 0)
     }
 }
 

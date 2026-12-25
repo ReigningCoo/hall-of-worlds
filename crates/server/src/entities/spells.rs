@@ -3,7 +3,7 @@
 //! of them. What they do to blows (`combat::Guard`) and to resisting magic
 //! is worked out again whenever they change; a spell's poison harms it once
 //! a second, as from whoever cast it, so a poisoned mob can die of it.
-//! Paralysis is the energy it would have gained meanwhile, spent at once.
+//! Paralysis holds it still (`hold.rs`).
 //! PR 13: Haste and Slow change its pace (`chill.rs`), Blessing and Weakness
 //! its attributes in a fight, a Calm keeps it from being unfriendly to anyone
 //! (`feeling.rs`) or keeping anyone apart (`timid.rs`) until harmed, and Fear sends it fleeing whoever cast it. A coated
@@ -28,7 +28,9 @@ use shared::spell::{
 };
 use shared::vitals::{Points, Vital};
 
+use super::desire::ground_index;
 use super::harmed::{Harmer, harm_mob};
+use super::hold::hold_mob;
 use super::think::Wake;
 use super::{Doing, Mob};
 use crate::ServerWorld;
@@ -43,17 +45,17 @@ pub(crate) struct MobSpells {
     guard: Guard,
     /// Resistance to harmful magic per mille (Warding).
     resisting: u64,
-    /// Who poisoned it, and on which of their levels, for the harm to count
-    /// as theirs; and when the poison next harms.
-    poisoner: Option<(Harmer, u32)>,
+    /// Who poisoned it, for the harm to count as theirs; and when the poison
+    /// next harms.
+    poisoner: Option<Harmer>,
     next_poison: u64,
     /// Its pace per mille (Haste, Slow).
     pace: u64,
     /// Its attributes with a Blessing's or Weakness's, if one lies on it.
     attributes: Option<Attributes>,
-    /// A bleeding wound, who gave it and on which of their levels
-    /// (`bleed.rs`, combat feedback plan PR 5).
-    pub(super) bleed: Option<(shared::combat::Bleed, Harmer, u32)>,
+    /// A bleeding wound and who gave it (`bleed.rs`, combat feedback plan
+    /// PR 5).
+    pub(super) bleed: Option<(shared::combat::Bleed, Harmer)>,
 }
 
 impl Default for MobSpells {
@@ -139,15 +141,15 @@ impl MobSpells {
     }
 
     /// The poison's harm a second, if it is due at `tick`, and who did it.
-    fn poison_due(&mut self, tick: u64) -> Option<(Points, Harmer, u32)> {
-        let (by, index) = self.poisoner?;
+    fn poison_due(&mut self, tick: u64) -> Option<(Points, Harmer)> {
+        let by = self.poisoner?;
         if tick < self.next_poison {
             return None;
         }
         self.next_poison = tick + SECOND;
         let totals = Totals::of(self.effects.iter().flat_map(|e| &e.bonuses));
         let harm = Points(totals.draining(Vital::Health));
-        Some((harm, by, index))
+        Some((harm, by))
     }
 }
 
@@ -164,17 +166,18 @@ fn drains(source: Source) -> bool {
 /// for players alone so far.
 const PLAYERS_ONLY: [shared::spell::Part; 5] = [LIT, DARKENED, LEVITATING, TELEPORTING, ANCHORED];
 
-/// A spell's `effect`, cast by `by` on their level `index`, lies on mob `mob`
-/// on `place` from `tick`, in place of one from the same source; a poison
-/// counts as theirs, harming from a second on. Paralysis spends the energy it
-/// lasts; a Calm stops it fighting and fleeing, Fear sends it fleeing them. Whether it
-/// took (there, and something that changes a mob).
+/// A spell's `effect`, cast by `by`, lies on mob `mob` on `place` from `tick`,
+/// in place of one from the same source; a poison counts as theirs, harming
+/// from a second on. Paralysis holds it still (`hold.rs`); a Calm stops it
+/// fighting and fleeing (sending one that has left its own level back to it),
+/// Fear sends it fleeing them. Whether it took (there, and something that
+/// changes a mob).
 pub(crate) fn lay_on_mob(
     world: &mut ServerWorld,
     place: (SiteId, u32),
     mob: Id,
     effect: Effect,
-    (by, index): (Harmer, u32),
+    by: Harmer,
     tick: u64,
 ) -> bool {
     if let Source::Spell(part) = effect.source
@@ -182,25 +185,31 @@ pub(crate) fn lay_on_mob(
     {
         return false;
     }
+    if effect.source == Source::Spell(PARALYSED) {
+        let ticks = effect.end.unwrap_or(tick).saturating_sub(tick);
+        hold_mob(world, place, mob, ticks, tick);
+    }
     let Some(one) = find(world, place, mob) else {
         return false;
     };
-    if effect.source == Source::Spell(PARALYSED) {
-        let ticks = effect.end.unwrap_or(tick).saturating_sub(tick);
-        let cost = u64::from(one.speed) * ticks;
-        one.energy
-            .spend(tick, one.speed, u32::try_from(cost).unwrap_or(u32::MAX));
-    }
     if drains(effect.source) {
-        one.spells.poisoner = Some((by, index));
+        one.spells.poisoner = Some(by);
         one.spells.next_poison = tick + SECOND;
     }
     // A Calm stops it fighting and fleeing at once.
     let busy = matches!(one.doing, Doing::Fleeing { .. } | Doing::Breakout { .. });
     if effect.source == Source::Spell(CALMED) && (busy || one.doing.target().is_some()) {
-        one.doing = Doing::Idle;
+        // One that followed someone off its level goes back to it.
+        one.doing = match one.way_back.is_empty() {
+            true => Doing::Idle,
+            false => Doing::GoingHome { since: tick },
+        };
     }
-    let due = (effect.source == Source::Spell(FRIGHTENED)).then(|| one.frighten(by.id, tick));
+    let due = match effect.source {
+        Source::Spell(FRIGHTENED) => Some(one.frighten(by.id, tick)),
+        Source::Spell(CALMED) if one.doing != Doing::Idle => Some(one.next_due(tick)),
+        _ => None,
+    };
     let spells = &mut one.spells;
     // Cast again, it lasts longer (`bonus::Effect::stacked_on`).
     let effect = match spells
@@ -253,13 +262,15 @@ pub(crate) fn poison_mobs(world: &mut ServerWorld, tick: u64) {
                 continue;
             }
             mob.refresh_spells(tick);
-            if let Some((harm, by, index)) = mob.spells.poison_due(tick) {
-                due.push((place, index, mob.id, harm, by));
+            if let Some((harm, by)) = mob.spells.poison_due(tick) {
+                due.push((place, mob.id, harm, by));
             }
         }
     }
-    for (place, index, mob, harm, by) in due {
-        harm_mob(world, (place, index), mob, harm, by.poisoning(), tick);
+    for (place, mob, harm, by) in due {
+        // On the level it is on now: it may have taken stairs since.
+        let on = (place, ground_index(place));
+        harm_mob(world, on, mob, harm, by.poisoning(), tick);
     }
 }
 

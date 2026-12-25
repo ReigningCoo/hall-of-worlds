@@ -146,6 +146,12 @@ impl Client {
             if !self.age_yeast(world, before, played) {
                 return false;
             }
+            // Their companions' things by the same clocks, once a minute.
+            let minutes = played / TICKS_PER_MINUTE - before / TICKS_PER_MINUTE;
+            if minutes > 0 {
+                let now = crate::quests::unix_now().max(0) as u64;
+                crate::companions::age_gear(self, world, minutes as u32 * 60, now);
+            }
             // Skills rust from disuse, looked at once a minute of playtime.
             if played / TICKS_PER_MINUTE != before / TICKS_PER_MINUTE
                 && self.sheet.skills.rust(played)
