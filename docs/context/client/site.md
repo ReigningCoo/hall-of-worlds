@@ -25,5 +25,5 @@ Moving between maps: entering a world map poi (into the wilderness where it is s
 - Nothing changes floors while fighting (owner, 2026-11-08): arriving on stairs then leaves the player standing on them, and Down or Up takes them once the fight is over. The server refuses too.
 - The Up key (`<`) off stairs leaves from any outside cell of a site's first level, a cave's only from its edge (owner's rule, `can_leave`); the server keeps the cell in `left_at` as for walking out, so coming back in arrives there.
 - Leaving by walking needs a cell on the very edge of the level (owner's rule): ground with walls or more ground on all four sides doesn't count, so a building's outside can be walked round to another door. The server checks it again.
-- The way each staircase goes down is worked out by the server (`shared::site::Site::stairs_descend`) and arrives with its cell.
+- The way each staircase goes down is worked out by the server (`shared::site::MadeLevels::stairs_descend`) and arrives with its cell.
 - What the player has seen of a level is remembered by the server with the character, and sent again (`remembered`) on coming back to it. On coming into a site (`LevelInfo::entering_site`) the server also sends what is remembered of its other levels.

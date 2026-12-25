@@ -4,7 +4,9 @@
 use shared::mob::{Floor, Habitat, Lair, Spawn, site_spawns};
 use shared::poi::{ChunkPos, Poi};
 use shared::protocol::SeenStairs;
-use shared::site::{BuildingLook, Exit, FieldLook, Rect, Site, SiteLevel, StairsDirection};
+use shared::site::{
+    BuildingLook, Exit, FieldLook, MadeLevels, Rect, Site, SiteLevel, StairsDirection,
+};
 use shared::wilderness::{ChunkPlan, Cutout, gates_of};
 
 use super::super::levels::seen_stairs;
@@ -45,15 +47,16 @@ pub(in crate::sites) fn ensure_chunk(world: &mut ServerWorld, chunk: ChunkPos) {
         .map(|c| c.flats(&world.ground))
         .unwrap_or_default();
     if let (Some(cutout), Some(site)) = (plan.cutout(), &site) {
-        let first = site.level(0);
-        stairs = cutout_stairs(cutout, site, &first);
-        entrance = entrance_of(cutout, &first);
+        let levels = MadeLevels::new(site);
+        let first = levels.level(0);
+        stairs = cutout_stairs(cutout, &levels);
+        entrance = entrance_of(cutout, first);
         if let Some(offset) = cutout.offset() {
-            (buildings, fields) = looks(&first, offset);
+            (buildings, fields) = looks(first, offset);
             walls = first.walls.iter().map(|wall| wall.moved(offset)).collect();
             town.clone_from(&first.buildings);
             let land = world.habitat_of_poi(cutout.poi());
-            spawns = first_level_mobs(cutout.poi(), (&first, Floor::of(site, 0)), offset, land);
+            spawns = first_level_mobs(cutout.poi(), (first, Floor::of(site, 0)), offset, land);
             only_level = site.levels() == 1;
             if only_level {
                 let poi = *cutout.poi();
@@ -63,7 +66,7 @@ pub(in crate::sites) fn ensure_chunk(world: &mut ServerWorld, chunk: ChunkPos) {
                 let boss = crate::entities::boss_spawn(world, &poi, (0, 1), on);
                 spawns.extend(boss.map(|spawn| moved_spawn(spawn, offset)));
             }
-            let plants = crate::sites::site_plants(world, (cutout.poi(), site), 0, &first);
+            let plants = crate::sites::site_plants(world, (cutout.poi(), site), 0, first);
             let moved = |(x, y): (i64, i64)| (x + offset.0, y + offset.1);
             herbs = (plants.herbs.into_iter())
                 .map(|(at, patch)| (moved(at), patch))
@@ -78,10 +81,10 @@ pub(in crate::sites) fn ensure_chunk(world: &mut ServerWorld, chunk: ChunkPos) {
                 .map(|(at, patch)| (moved(at), patch))
                 .collect();
             if let Some(poi) = &poi {
-                crate::sites::stock_set_in_cellar(world, poi, site, &first, offset);
+                crate::sites::stock_set_in_cellar(world, poi, site, first, offset);
                 let id = SiteId::Poi(poi.chunk);
-                crate::sites::stock_benches(world, (id, poi), 0, &first);
-                crate::sites::furnishings::stock_furnishings(world, (id, poi), site, 0, &first);
+                crate::sites::stock_benches(world, (id, poi), 0, first);
+                crate::sites::furnishings::stock_furnishings(world, (id, poi), site, 0, first);
             }
         }
     }
@@ -185,7 +188,8 @@ pub(in crate::sites) fn site_as_saved(world: &mut ServerWorld, poi: &Poi) -> Opt
 /// A cutout's stairs as players see them: the site's first level's, moved, or
 /// the way down into a site entered from above, built as the stairs it arrives
 /// at.
-fn cutout_stairs(cutout: &Cutout, site: &Site, first: &SiteLevel) -> Vec<SeenStairs> {
+fn cutout_stairs(cutout: &Cutout, levels: &MadeLevels) -> Vec<SeenStairs> {
+    let first = levels.level(0);
     match cutout.offset() {
         Some((ox, oy)) => cutout
             .stairs()
@@ -199,7 +203,7 @@ fn cutout_stairs(cutout: &Cutout, site: &Site, first: &SiteLevel) -> Vec<SeenSta
                 SeenStairs {
                     x: stairs.x,
                     y: stairs.y,
-                    ..seen_stairs(site, 0, &first.level, own)
+                    ..seen_stairs(levels, 0, &first.level, own)
                 }
             })
             .collect(),
@@ -208,7 +212,7 @@ fn cutout_stairs(cutout: &Cutout, site: &Site, first: &SiteLevel) -> Vec<SeenSta
             let Some(&below) = below else {
                 return Vec::new();
             };
-            let seen = seen_stairs(site, 0, &first.level, below);
+            let seen = seen_stairs(levels, 0, &first.level, below);
             cutout
                 .stairs()
                 .iter()

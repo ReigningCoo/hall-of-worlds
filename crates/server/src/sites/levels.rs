@@ -8,7 +8,7 @@ use shared::poi::Poi;
 use shared::protocol::{LevelInfo, RememberedLevel, SeenStairs, ServerMessage, level_chunk};
 use shared::relief::LevelGround;
 use shared::shop::sells;
-use shared::site::{Exit, Site, SiteLevel, Stairs, StairsDirection};
+use shared::site::{Exit, MadeLevels, Site, SiteLevel, Stairs, StairsDirection};
 use shared::spot::Spot;
 
 mod arrive;
@@ -36,14 +36,15 @@ pub(super) struct NewVisit {
 }
 
 /// Level `index` of a site with players' changes over it, its stairs as
-/// players see them, and its doors as they are now.
+/// players see them, and its doors as they are now. `levels` are the site's.
 pub(super) fn level_of(
     world: &mut ServerWorld,
     new: &NewVisit,
+    levels: &MadeLevels,
     index: u32,
 ) -> (SiteLevel, Vec<SeenStairs>, VisitDoors) {
     let site = &new.site;
-    let mut level = site.level(index);
+    let mut level = levels.level(index).clone();
     let saved = world.site_mut(new.id).levels.entry(index).or_default();
     for (&(x, y), &cell) in &saved.changes {
         level.level.set(x, y, cell);
@@ -57,11 +58,11 @@ pub(super) fn level_of(
     let stairs = level
         .stairs
         .iter()
-        .map(|&stairs| seen_stairs(site, index, &level.level, stairs))
+        .map(|&stairs| seen_stairs(levels, index, &level.level, stairs))
         .collect();
     let floor = Floor::of(site, index);
     ensure_locks(world, (new.id, &new.poi), floor, &level);
-    super::traps::ensure_traps(world, (new.id, &new.poi, site), floor, &level);
+    super::traps::ensure_traps(world, (new.id, &new.poi, levels), floor, &level);
     let door_site = DoorSite {
         id: new.id,
         index,
@@ -73,20 +74,25 @@ pub(super) fn level_of(
 }
 
 /// Stairs on level `index` of a site (`level`) as players see them.
-pub(super) fn seen_stairs(site: &Site, index: u32, level: &Level, stairs: Stairs) -> SeenStairs {
+pub(super) fn seen_stairs(
+    levels: &MadeLevels,
+    index: u32,
+    level: &Level,
+    stairs: Stairs,
+) -> SeenStairs {
     SeenStairs {
         x: stairs.x,
         y: stairs.y,
         direction: stairs.direction,
-        // Only for looks: the other level is generated without changes.
-        descends: site.stairs_descend(index, level, stairs),
-        style: site.stairs_style(index, stairs),
+        // Only for looks: the other level is as generated, without changes.
+        descends: levels.stairs_descend(index, level, stairs),
+        style: levels.site().stairs_style(index, stairs),
         open_to_sky: match stairs.to {
             Exit::WorldMap => true,
-            // Also only for looks, and only worth generating going up.
+            // Also only for looks, and only worth looking at going up.
             Exit::Level(other) => {
                 stairs.direction == StairsDirection::Up
-                    && site
+                    && levels
                         .level(other)
                         .level
                         .cell(stairs.x, stairs.y)
@@ -102,6 +108,7 @@ pub(super) fn send_other_levels(
     client: &Client,
     world: &mut ServerWorld,
     new: &NewVisit,
+    levels: &MadeLevels,
     index: u32,
 ) -> bool {
     let Some(memory) = client.character.memory.get(&new.id) else {
@@ -113,7 +120,7 @@ pub(super) fn send_other_levels(
         if other == index || other >= new.site.levels() || !known {
             continue;
         }
-        let (level, stairs, doors) = level_of(world, new, other);
+        let (level, stairs, doors) = level_of(world, new, levels, other);
         let walls = level.walls.clone();
         let level = &level.level;
         let looks = |x, y| {
@@ -166,7 +173,8 @@ pub(super) fn enter_level(
     arrival: Arrival,
     entering_site: bool,
 ) -> bool {
-    let (level, stairs, doors) = level_of(world, &new, index);
+    let levels = MadeLevels::new(&new.site);
+    let (level, stairs, doors) = level_of(world, &new, &levels, index);
     let saved = world.site_mut(new.id).levels.entry(index);
     saved.or_default().last_visit = now();
     let site = &new.site;
@@ -210,11 +218,12 @@ pub(super) fn enter_level(
     if !client.link.send(&ServerMessage::EnterLevel(info)) {
         return false;
     }
-    if entering_site && !send_other_levels(client, world, &new, index) {
+    if entering_site && !send_other_levels(client, world, &new, &levels, index) {
         return false;
     }
     let mirrors = mirror_of_first(world, &new, index, &level);
-    let floors = floors_of(client, world, &new, index);
+    let floors = floors_of(client, world, &new, &levels, index);
+    drop(levels);
     let NewVisit {
         poi,
         id,

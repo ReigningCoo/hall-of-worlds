@@ -15,7 +15,7 @@ use shared::item::{Item, ItemKind};
 use shared::item_form::ItemForm;
 use shared::mob::Floor;
 use shared::poi::Poi;
-use shared::site::{Exit, Site, SiteLevel, StairsDirection};
+use shared::site::{Exit, MadeLevels, SiteLevel, StairsDirection};
 use shared::trap::{Denizen, TrapGround, TrapSite, place_traps};
 
 use super::doors::key_holders;
@@ -83,7 +83,7 @@ pub(crate) use stepped::stepped;
 /// floor's placed at once the first time, then its puzzles across them.
 pub(in crate::sites) fn ensure_traps(
     world: &mut ServerWorld,
-    (id, poi, site): (SiteId, &Poi, &Site),
+    (id, poi, levels): (SiteId, &Poi, &MadeLevels),
     floor: Floor,
     site_level: &SiteLevel,
 ) {
@@ -104,8 +104,8 @@ pub(in crate::sites) fn ensure_traps(
         SiteId::Quest { .. } => TrapSite::QuestDungeon,
         _ => TrapSite::Poi(poi.kind),
     };
-    if puzzles::whole_site(world, (id, trap_site), site) {
-        return puzzles::place_site(world, (id, poi, site), (trap_site, index), site_level);
+    if puzzles::whole_site(world, (id, trap_site), levels.site()) {
+        return puzzles::place_site(world, (id, poi, levels), (trap_site, index), site_level);
     }
     place_level(world, (id, poi, trap_site), floor, site_level);
 }

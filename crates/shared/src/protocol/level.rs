@@ -253,7 +253,7 @@ pub struct SeenStairs {
     pub y: i64,
     pub direction: StairsDirection,
     /// The way it goes down, as a grid step from its top end to its bottom
-    /// end (`Site::stairs_descend`), the same on both levels it joins.
+    /// end (`MadeLevels::stairs_descend`), the same on both levels it joins.
     pub descends: (i64, i64),
     /// What it is built as (`Site::stairs_style`), the same at both ends.
     pub style: StairsStyle,
