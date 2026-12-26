@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use shared::body::{Layout, Limb, Role, Side, Wings};
 
 use super::trunk::Axes;
-use super::{Shaped, Triangle, birds, point};
+use super::{Colours, Shaped, Triangle, birds, point, wings};
 
 /// A row of feathers along an arm: how many; from where to where, in its bones; how long
 /// they are at both ends, in the upper arm's length; how wide, as a share of that; how far
@@ -58,7 +58,13 @@ const TAIL: usize = 5;
 
 /// Every feather a body has, those of wing-arms shaded, each colour a share of the
 /// feathers' own.
-pub(in crate::item_art) fn plumage(layout: &Layout) -> Shaped {
+///
+/// Leather wings beside four legs come with it, in these colours outright (a dragon's
+/// feathers are `PAINTED`).
+pub(in crate::item_art) fn plumage(layout: &Layout, colours: &Colours) -> Shaped {
+    if layout.parts.wings.beside() > 0 {
+        return wings::build(layout, colours);
+    }
     if layout.parts.wings != Wings::Arms {
         return birds::feathers(layout);
     }
@@ -69,6 +75,15 @@ pub(in crate::item_art) fn plumage(layout: &Layout) -> Shaped {
         }
     }
     feathers
+}
+
+/// The joints of every wing that opens as its body flies, each after the one it hangs from.
+pub(in crate::item_art) fn wing_joints(layout: &Layout) -> Vec<birds::WingJoint> {
+    match layout.parts.wings.beside() {
+        0 if layout.parts.wings.folding() => birds::wing_joints(layout),
+        0 => Vec::new(),
+        _ => wings::wing_joints(layout),
+    }
 }
 
 /// The tail of a body whose arms are wings.

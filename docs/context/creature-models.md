@@ -67,7 +67,19 @@ A drake (dragons plan PR 1) is a reptile with its legs held under it (`Parts::ra
 - **`reptiles/kinds.rs`'s `DRAGON`**: the head's outline, neck and tail, shared by dragons; the measured head is `shared::body`'s `DRAKE_HEAD`. `Is::Dragon` in `face.rs` gives it teeth, a slit eye and nostrils.
 - **`dragons/ridge.rs`**: the line along the back, from the skull to the tail's end, that the rest stands on. **`crest.rs`**: a spine at each step of it (`Parts::crest` high). **`scales.rs`**: rows of keeled scales either side. **`horns.rs`**: the short horns at jaw and brow; the two long ones are `body/horns.rs`'s `Horns::Dragon`.
 - **Colours are values, never shapes** (owner): `shared::sheet::DragonColours`, a named list per kind in `sheet/dragon_coats.rs`, reaches the model as `Colours::dragon`. A new colour is a new set of values there and nothing here.
-- **Cost:** a drake is 6,800 triangles, built in 15 to 25 ms; a dragon may have 12,000 (a test).
+- **Forms** (owner): one Dragon kind whose body is heavy with one pair of wings or two, or long, thin and wingless (`shared::sheet::DragonForm`, a look like any other; a planet has one). `Layout::of_look` picks the body; nothing else branches on the form, only on what the body has (`Wings::Beside`, `Parts::winds`).
+- **Winding** (`Parts::winds`, `Rig::winds`): the trunk is a chain of bones as a snake's (`model/coils.rs`), the forelegs on the first and the hind legs and tail on the last. The trunk's share of every weight goes along the chain (`weights.rs`, `along_trunk`).
+- **Cost:** a drake is 6,800 triangles, built in 15 to 25 ms, and a dragon 6,600 to 10,100; a dragon may have 12,000 (a test).
+
+## Leather wings beside legs
+
+`body/wings.rs` puts a pair or two of wings on **any body with its legs under it**: for the next one, set `Parts::wings` to `Wings::Beside(pairs)` and `Parts::wing` to how far each reaches open. Folding, bones, weights, hit places, blending into other bodies and flight all follow from those two.
+
+- **`fold.rs`**: where each bone lies folded, as shares of the reach: arm, forearm, four fingers, and the innermost fold of skin at the elbow. Folded, parts of the skin lie over others, so which side of it is up is told by how it goes when open (`Sheet::add_wound`), not by how it lies.
+- **`membrane.rs`**: columns of points between neighbouring lines, each moving with both by how near it is, so opening the bones stretches the skin flat. **`bones.rs`**: the round bones and the claws.
+- **In the rig** they are `JointRole::Feathered` with `WingBone::Finger(n)`, `RigJoint::nth` telling the pairs apart. `animation/flight/beside.rs` opens and beats them, a second pair behind the first.
+- **Colours** are the dragon's own (`DragonColours::wings`, hide on the arms, claws), or shades of the coat for a body with none.
+- A wyvern's, whose wings are its forelegs, walk as well as fold, so it needs its own way of standing on them; the skin, bones and beat can be shared. Feathered wings (griffins, pegasi) can take the fold, the joints and the beat, with feathers in the skin's place.
 
 ## Snakes
 

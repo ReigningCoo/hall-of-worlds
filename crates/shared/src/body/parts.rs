@@ -6,10 +6,12 @@
 mod feet;
 mod horns;
 mod people;
+mod wings;
 
 pub use feet::{Feet, Toes};
 pub use horns::Horns;
 pub use people::People;
+pub use wings::Wings;
 
 use crate::creature::CreatureKind;
 use crate::gender::Gender;
@@ -85,27 +87,6 @@ pub enum Jelly {
     Puddle,
 }
 
-/// Wings, if any.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Wings {
-    None,
-    /// The arms are wings: feathers along them, hands at their tips.
-    Arms,
-    /// A bird's wings, folded along its sides.
-    Folded,
-    /// A bat's wings: bare leather stretched over long fingers, folded along
-    /// its sides at rest (Bestiary plan PR 18).
-    Leather,
-}
-
-impl Wings {
-    /// Wings of its own folded along its sides, beating as it flies: a bird's
-    /// or a bat's (not arms that are wings).
-    pub fn folding(self) -> bool {
-        matches!(self, Wings::Folded | Wings::Leather)
-    }
-}
-
 /// What covers a trunk beyond its plain coat (`Parts::coat_length`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Coat {
@@ -169,6 +150,9 @@ pub struct Parts {
     /// A long limbless trunk lying along the ground, moving in waves along
     /// it: a snake's (`beasts/serpent.rs`, Bestiary plan PR 13).
     pub slither: bool,
+    /// A long body on legs, winding from side to side as it goes and through the air:
+    /// a dragon's of the eastern form.
+    pub winds: bool,
     /// A body of jelly with no head or limbs, wobbling as it moves: an
     /// ooze's column or a slime's puddle (`beasts/mass.rs`, Bestiary plan PR 14).
     pub jelly: Jelly,
@@ -179,6 +163,9 @@ pub struct Parts {
     /// upright tail fin (`beasts/fish.rs`, Bestiary plan PR 19).
     pub fins: bool,
     pub wings: Wings,
+    /// How far each of its wings reaches when open, from the shoulder to the tip, for
+    /// those beside its legs (`Wings::Beside`); 0 for any other.
+    pub wing: i32,
     /// A mane along the top of the neck, hanging this far down its sides, as a
     /// horse's.
     pub mane: i32,
@@ -260,10 +247,12 @@ pub const NONE: Parts = Parts {
     sprawl: false,
     raised: false,
     slither: false,
+    winds: false,
     jelly: Jelly::None,
     floating: false,
     fins: false,
     wings: Wings::None,
+    wing: 0,
     mane: 0,
     tail_hair: 0,
     dewlap: 0,

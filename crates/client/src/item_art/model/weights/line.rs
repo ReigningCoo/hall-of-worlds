@@ -28,20 +28,30 @@ impl Line {
         if !(is_snake(layout) || is_fish(layout)) || !in_row {
             return None;
         }
+        Some(Self::over(rig, (0..rig.joints.len()).collect()))
+    }
+
+    /// A long body's trunk alone, whose legs and neck hang from it (`Rig::winds`).
+    pub(super) fn trunk(rig: &Rig) -> Option<Self> {
+        let trunk = |at: &usize| rig.joints[*at].role == JointRole::Trunk;
+        (rig.winds).then(|| Self::over(rig, (0..rig.joints.len()).filter(trunk).collect()))
+    }
+
+    /// Along these joints.
+    fn over(rig: &Rig, mut order: Vec<usize>) -> Self {
         let ends = |at: usize| {
             let joint = &rig.joints[at];
             let (a, b) = (joint.from.z, joint.to.z);
             (a.min(b), a.max(b))
         };
-        let mut order: Vec<usize> = (0..rig.joints.len()).collect();
         order.sort_by(|&a, &b| ends(a).0.total_cmp(&ends(b).0));
         let long = |at: usize| (ends(at).1 - ends(at).0).max(1.0);
-        Some(Line {
+        Line {
             between: (order.windows(2))
                 .map(|pair| (ends(pair[1]).0, long(pair[0]).min(long(pair[1])) * PASSES))
                 .collect(),
             joints: order.into_iter().map(|at| at as u16).collect(),
-        })
+        }
     }
 
     pub(super) fn at(&self, at: Vec3) -> Weights {

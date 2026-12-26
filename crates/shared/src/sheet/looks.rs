@@ -289,6 +289,7 @@ impl Trait {
                 _ => super::bird_looks::bird_feathers(kind).unwrap_or(HEN_FEATHERS),
             },
             Self::Markings => markings_choices(kind),
+            Self::Form => super::dragon_forms::dragon_forms(kind),
             Self::Caste => match kind {
                 GiantAnt => CASTES,
                 _ => &[],

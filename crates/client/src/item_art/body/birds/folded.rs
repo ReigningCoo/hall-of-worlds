@@ -94,12 +94,14 @@ pub(in crate::item_art) struct WingJoint {
     pub(in crate::item_art) side: Side,
     pub(in crate::item_art) bone: WingBone,
     pub(in crate::item_art) on: Option<WingBone>,
+    /// Which pair it is of, from the front.
+    pub(in crate::item_art) pair: usize,
     pub(in crate::item_art) from: Vec3,
     pub(in crate::item_art) to: Vec3,
 }
 
-/// Both folded wings' joints, each after the one it hangs from.
-pub(in crate::item_art) fn wing_joints(layout: &Layout) -> Vec<WingJoint> {
+/// Both of a bird's folded wings' joints, each after the one it hangs from.
+pub(in crate::item_art::body) fn wing_joints(layout: &Layout) -> Vec<WingJoint> {
     let flank = Flank::of(layout);
     let places = Places::of(&Kind::of(layout).wing);
     let [shoulder, elbow, wrist, hand] =
@@ -124,6 +126,7 @@ pub(in crate::item_art) fn wing_joints(layout: &Layout) -> Vec<WingJoint> {
                 side,
                 bone,
                 on: hung,
+                pair: 0,
                 from: on(from),
                 to: on(to),
             })

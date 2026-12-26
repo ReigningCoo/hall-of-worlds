@@ -6,7 +6,7 @@ use crate::creature::CreatureKind;
 use crate::hit_location::{Sector, Striker};
 use crate::item::Item;
 use crate::rng::Rng;
-use crate::sheet::Attributes;
+use crate::sheet::{Attributes, DragonForm};
 use crate::shield::Family;
 use crate::skill::{SkillId, Skills};
 use crate::vitals::Points;
@@ -25,6 +25,8 @@ pub const PRACTICE_PER_BLOW: u32 = 8;
 /// have no skills, so count from the floor) and what it holds.
 pub struct Fighter<'a> {
     pub kind: CreatureKind,
+    /// A dragon's form, for where blows land on it; `None` for any other.
+    pub form: Option<DragonForm>,
     pub attributes: &'a Attributes,
     pub skills: Option<&'a Skills>,
     /// What its gear's quality bonuses add to its skills (none for mobs yet).
@@ -94,6 +96,7 @@ impl<'a> Fighter<'a> {
     ) -> Self {
         Self {
             kind,
+            form: None,
             attributes,
             skills: None,
             raised: Raised::default(),

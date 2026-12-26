@@ -19,9 +19,10 @@ mod reach;
 mod sector;
 mod striker;
 mod trunk;
+mod wings;
 
 pub use along::{Along, WHOLE_LIMB};
-pub use body_parts::{hit_parts, parts_of};
+pub use body_parts::{hit_parts, hit_parts_in, parts_of};
 pub use part::{Facing, HitPart, PartKind};
 pub use reach::{Approach, EDGE_UNITS, LUNGE_MM, LUNGE_UNITS, Reached, reachable, size_shares};
 pub use sector::Sector;

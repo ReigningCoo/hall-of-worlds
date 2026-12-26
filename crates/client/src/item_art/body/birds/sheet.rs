@@ -8,15 +8,15 @@ use super::super::Shaped;
 use crate::item_art::body::shaped::WingShare;
 
 #[derive(Clone, Copy)]
-pub(super) struct Point {
-    pub(super) at: Vec3,
+pub(in crate::item_art::body) struct Point {
+    pub(in crate::item_art::body) at: Vec3,
     /// Out of its upper side.
-    pub(super) out: Vec3,
-    pub(super) share: Option<WingShare>,
+    pub(in crate::item_art::body) out: Vec3,
+    pub(in crate::item_art::body) share: Option<WingShare>,
 }
 
 /// Columns, each of as many points.
-pub(super) struct Sheet(pub(super) Vec<Vec<Point>>);
+pub(in crate::item_art::body) struct Sheet(pub(in crate::item_art::body) Vec<Vec<Point>>);
 
 /// How light a feather is underneath.
 pub(super) const BELOW: u8 = 200;
@@ -25,10 +25,23 @@ impl Sheet {
     /// Adds it, this thick in the middle, its underside through these rows in one shade,
     /// each face above in that of its column and row (a share of the feathers' own
     /// colour).
-    pub(super) fn add(
+    pub(in crate::item_art::body) fn add(
         &self,
         feathers: &mut Shaped,
         thick: f32,
+        (under, below): (&[usize], u8),
+        shade: impl Fn(usize, usize) -> u8,
+    ) {
+        self.add_wound(feathers, (thick, None), (under, below), shade);
+    }
+
+    /// The same, its upper side the one its columns then its rows go round clockwise as
+    /// it is seen (or the other way), if given, rather than the one its points face as it
+    /// lies: for one folded so close that it may lie over itself.
+    pub(in crate::item_art::body) fn add_wound(
+        &self,
+        feathers: &mut Shaped,
+        (thick, clockwise): (f32, Option<bool>),
         (under, below): (&[usize], u8),
         shade: impl Fn(usize, usize) -> u8,
     ) {
@@ -59,7 +72,11 @@ impl Sheet {
                         true => below,
                         false => shade(column, pair[0]),
                     };
-                    quad(feathers, corners, light);
+                    let turned = match clockwise {
+                        Some(clockwise) => clockwise == (side < 0.0),
+                        None => faces_away(&corners),
+                    };
+                    wound(feathers, corners, turned, light);
                 }
             }
         }
@@ -67,9 +84,18 @@ impl Sheet {
 }
 
 /// Two faces turned to face out of these corners.
-pub(super) fn quad(feathers: &mut Shaped, [a, b, c, d]: [Point; 4], light: u8) {
+pub(in crate::item_art::body) fn quad(feathers: &mut Shaped, corners: [Point; 4], light: u8) {
+    wound(feathers, corners, faces_away(&corners), light);
+}
+
+/// Whether these corners go round the other way from how they face.
+fn faces_away([a, b, c, d]: &[Point; 4]) -> bool {
     let across = (c.at - a.at).cross(d.at - b.at);
-    let turned = across.dot(a.out + b.out + c.out + d.out) < 0.0;
+    across.dot(a.out + b.out + c.out + d.out) < 0.0
+}
+
+/// Two faces going round these corners, or the other way.
+fn wound(feathers: &mut Shaped, [a, b, c, d]: [Point; 4], turned: bool, light: u8) {
     // Cut the shorter way across.
     let faces = match a.at.distance_squared(c.at) <= b.at.distance_squared(d.at) {
         true => [[a, b, c], [a, c, d]],

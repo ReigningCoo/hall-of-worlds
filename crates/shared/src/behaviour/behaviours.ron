@@ -417,6 +417,20 @@
         keeps_lair: true,
         bands: [(key: "lone", weight: 1)],
     ),
+    // A dragon lairs alone too, bolder and more curious, and guards harder.
+    (
+        kind: Dragon,
+        temper: Hostile,
+        drives: (aggression: 85, courage: 95, curiosity: 55, wander: 25, cohesion: 0, guarding: 95, desire: 60),
+        defends: Nobody,
+        alarm: Some((call: "roar", loudness: 32)),
+        hunts: [Deer, Elk, Antelope, Bison, Boar, Goat, Sheep, Cattle, Horse],
+        desires: [Food],
+        scavenges: true,
+        active: Day,
+        keeps_lair: true,
+        bands: [(key: "lone", weight: 1)],
+    ),
     (
         kind: Tortoise,
         temper: Timid,

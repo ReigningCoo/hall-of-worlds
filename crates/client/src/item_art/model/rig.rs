@@ -1,6 +1,6 @@
 //! A body's skeleton for skinning (`common::Rig`): the trunk, neck, head, each
 //! limb's bones, folded wings and a tail, each joint hanging from the one before it, and a taur's
-//! upper body standing on its lower one; a snake's trunk a chain (`coils`).
+//! upper body standing on its lower one; a snake's trunk, or a long dragon's, a chain (`coils`).
 
 use bevy::prelude::*;
 use shared::body::{Feet, Layout, Role};
@@ -23,6 +23,7 @@ pub(in crate::item_art) fn rig_of(layout: &Layout) -> Rig {
     }
     rig.sprawl = layout.parts.sprawl;
     rig.slither = layout.parts.slither;
+    rig.winds = layout.parts.winds;
     rig.swims = layout.parts.fins;
     rig.jelly = layout.parts.jelly != shared::body::Jelly::None;
     rig.floating = layout.parts.floating;
@@ -58,7 +59,7 @@ fn add(rig: &mut Rig, layout: &Layout, on: Option<usize>) {
     };
     let spine = &layout.spine;
     let neck_base = neck_root(layout);
-    let (trunk, rear) = match layout.parts.slither && !upper {
+    let (trunk, rear) = match (layout.parts.slither || layout.parts.winds) && !upper {
         true => super::coils::coils(rig, layout, neck_base, on),
         false => {
             let from = point(spine.at(0));
@@ -103,7 +104,7 @@ fn add(rig: &mut Rig, layout: &Layout, on: Option<usize>) {
             0,
         );
     }
-    limbs(rig, layout, first, trunk, upper);
+    limbs(rig, layout, first, [trunk, rear], upper);
     feathered(rig, layout, first, trunk);
     if layout.parts.tail > 0 && !upper {
         let path = tail_path(layout, layout.parts.tail as f32);
@@ -123,18 +124,16 @@ fn add(rig: &mut Rig, layout: &Layout, on: Option<usize>) {
     }
 }
 
-/// A bird's or a bat's wings' bones, folded, the first hanging from the trunk; their part the
+/// The bones of wings (a bird's, a bat's, a dragon's), folded, the first hanging from the trunk; their part the
 /// trunk's too.
 fn feathered(rig: &mut Rig, layout: &Layout, first: u32, trunk: usize) {
-    if !layout.parts.wings.folding() {
-        return;
-    }
     let before = rig.joints.len();
     for joint in wing_joints(layout) {
         let on = joint.on.and_then(|on| {
             (rig.joints[before..].iter())
                 .position(|hung| {
-                    hung.side == Some(joint.side) && hung.role == JointRole::Feathered(on)
+                    (hung.side, hung.nth) == (Some(joint.side), joint.pair)
+                        && hung.role == JointRole::Feathered(on)
                 })
                 .map(|at| before + at)
         });
@@ -146,14 +145,15 @@ fn feathered(rig: &mut Rig, layout: &Layout, first: u32, trunk: usize) {
             role: JointRole::Feathered(joint.bone),
             side: Some(joint.side),
             bone: 0,
-            nth: 0,
+            nth: joint.pair,
             upper: first > 0,
         });
     }
 }
 
-/// Each limb's bones, the first hanging from the trunk.
-fn limbs(rig: &mut Rig, layout: &Layout, first: u32, trunk: usize, upper: bool) {
+/// Each limb's bones, the first hanging from the trunk: from its last bone, a winding
+/// one's hind legs.
+fn limbs(rig: &mut Rig, layout: &Layout, first: u32, [trunk, rear]: [usize; 2], upper: bool) {
     let mut seen: Vec<(Role, shared::body::Side)> = Vec::new();
     for (slot, limb) in layout.limbs.iter().enumerate() {
         let Some(limb) = limb else {
@@ -165,7 +165,10 @@ fn limbs(rig: &mut Rig, layout: &Layout, first: u32, trunk: usize, upper: bool) 
             .count();
         seen.push((limb.role, limb.side));
         let joints = layout.joints(limb);
-        let mut parent = trunk;
+        let mut parent = match limb.role {
+            Role::Hindleg => rear,
+            _ => trunk,
+        };
         for (bone, pair) in joints.windows(2).enumerate() {
             rig.joints.push(RigJoint {
                 part: first + BodyPart::limb(slot, bone),

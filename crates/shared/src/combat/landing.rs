@@ -8,7 +8,7 @@ use super::aim::{aim, best_type, choose_place, choose_type};
 use super::critical::rolls_skill_critical;
 use super::hidden::hidden_strike;
 use super::{Fighter, Met, Placed, Struck, Weapon, skill_percent};
-use crate::hit_location::{Approach, Reached, Striker, hit_parts, reachable, size_shares};
+use crate::hit_location::{Approach, Reached, Striker, hit_parts_in, reachable, size_shares};
 use crate::protection::{guards_on, natural_guard, through_met};
 use crate::rng::Rng;
 use crate::skill::SkillId;
@@ -44,7 +44,7 @@ impl Fighter<'_> {
         let defence = skill_percent(defender.value(defender.wielded.main.defence_skill()));
         let skill = skill_percent(self.value(skill));
         let skilled = rolls_skill_critical(skill, defence, rng);
-        let parts = hit_parts(defender.kind);
+        let parts = hit_parts_in(defender.kind, defender.form);
         let mut reached = match (placed, striker) {
             (Some(placed), Some(striker)) => {
                 let approach = Approach::new(

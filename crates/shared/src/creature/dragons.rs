@@ -30,3 +30,26 @@ pub(super) const DRAKE: CreatureDef = CreatureDef {
     abilities: &[],
     looks: &[Trait::CoatColour, Trait::Markings],
 };
+
+/// A young dragon (about 1.5 m at the shoulder, 6 m long and 1.1 t): a flier on four
+/// legs, winged or not (`sheet::DragonForm`), more than twice a drake and with a mind
+/// of its own.
+pub(super) const DRAGON: CreatureDef = CreatureDef {
+    name: "Dragon",
+    weight: 1_100_000,
+    size: Size::Giant,
+    inventory: (6, 4),
+    body: &HORSE,
+    speed: 130,
+    uses_stairs: false,
+    playable: false,
+    attributes: medians(420, 100, 420, 140),
+    bonus_set: &[],
+    skills: &[
+        ("athletics/running", level_practice(3)),
+        ("athletics/climbing", level_practice(3)),
+        ("athletics/swimming", level_practice(3)),
+    ],
+    abilities: &[],
+    looks: &[Trait::CoatColour, Trait::Markings, Trait::Form],
+};

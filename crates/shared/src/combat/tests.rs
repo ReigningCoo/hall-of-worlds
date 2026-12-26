@@ -215,6 +215,7 @@ fn a_fighter_swings_and_practises_its_own_skills() {
     let attributes = Attributes::all(100);
     let skills = Skills::default();
     let unarmed = Fighter {
+        form: None,
         kind: CreatureKind::Human,
         attributes: &attributes,
         skills: Some(&skills),
@@ -241,6 +242,7 @@ fn a_fighter_swings_and_practises_its_own_skills() {
     );
     // Two hands: turns, the off hand with dual wielding practised too.
     let dual = Fighter {
+        form: None,
         wielded: Wielded {
             main: sword(),
             off: Some(blade(Family::Dagger, 300, 350)),

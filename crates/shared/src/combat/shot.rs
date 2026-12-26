@@ -11,7 +11,7 @@ use super::aim::{aim, best_type, choose_place, choose_type};
 use super::critical::rolls_skill_critical;
 use super::{Fighter, Hit, Met, Split, Struck, roll_blow, skill_percent};
 use crate::facing::Heading;
-use crate::hit_location::{Reached, Sector, hit_parts, size_shares};
+use crate::hit_location::{Reached, Sector, hit_parts_in, size_shares};
 use crate::protection::{guards_on, natural_guard, through_met};
 use crate::rng::Rng;
 use crate::skill::SkillId;
@@ -80,7 +80,7 @@ impl Fighter<'_> {
             return stopped;
         }
         let harm = shot.harm * roll_blow(rng) / 1000;
-        let parts = hit_parts(defender.kind);
+        let parts = hit_parts_in(defender.kind, defender.form);
         let mut reached: Vec<Reached> = (parts.iter())
             .filter(|part| sector.sees(part))
             .map(|&part| Reached {

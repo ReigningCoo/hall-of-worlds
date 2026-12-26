@@ -184,6 +184,7 @@ impl Column {
             out,
             share: Some(WingShare {
                 side: Side::Left,
+                pair: 0,
                 from,
                 to,
                 share,

@@ -76,6 +76,7 @@ impl ServerWorld {
         }
         let self_tick = self.action_clock.ticks();
         let made_at = self.made_now();
+        let dragons = self.pois.dragons();
         let saved = self.site_mut(id).levels.entry(index).or_default();
         let unsettled = std::mem::take(&mut saved.unsettled);
         let mut scents = std::mem::take(&mut saved.scents);
@@ -88,6 +89,7 @@ impl ServerWorld {
             .into_iter()
             .filter(|spawn| !dead.contains(&spawn.number) && !about.contains(&spawn.number))
             .map(|spawn| {
+                let spawn = spawn.on_planet(dragons);
                 let carried_on = unsettled.get(&spawn.number);
                 let id = *saved.mobs.entry(spawn.number).or_insert_with(new_id);
                 let carrying = saved

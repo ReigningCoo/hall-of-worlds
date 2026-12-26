@@ -93,6 +93,7 @@ impl CreatureModels {
                 triangles: &piece.shaped.triangles,
                 moves,
                 shares: &piece.shaped.shares,
+                normals: &piece.shaped.normals,
             });
         }
         let skin = [(&built.skin, Moves::ByPlace), (&built.arms, Moves::Arms)].map(
@@ -100,6 +101,7 @@ impl CreatureModels {
                 triangles,
                 moves,
                 shares: &[],
+                normals: &[],
             },
         );
         let model = TokenModel(Arc::new(ModelMeshes {

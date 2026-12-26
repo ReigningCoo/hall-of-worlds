@@ -27,7 +27,7 @@ pub enum Coat {
     Hide,
     /// A spider's or a scorpion's shell.
     Chitin,
-    /// Heavy scales over plates of bone: crocodiles, giant lizards, drakes.
+    /// Heavy scales over plates of bone: crocodiles, giant lizards, dragons.
     Scales,
     /// A tortoise's shell, and thick scales on its head and legs.
     Shell,
@@ -96,8 +96,8 @@ impl CreatureKind {
             Crocodile => &[N::Bite],
             GiantLizard => &[N::Bite, N::Claws],
             Tortoise => &[N::Beak],
-            // A drake's jaws, and both its forefeet's claws.
-            Drake => &[N::Bite, N::Claws, N::Claws],
+            // A dragon's or a drake's jaws, and both its forefeet's claws.
+            Dragon | Drake => &[N::Bite, N::Claws, N::Claws],
             // A viper's fangs; a python grips with its teeth, then squeezes.
             Viper => &[N::Bite],
             // An ooze's or a slime's acid touch (`durability::acid`).
@@ -196,7 +196,7 @@ impl CreatureKind {
             GiantAnt | GiantBeetle | GiantCentipede | GiantScorpion | GiantSpider => {
                 NaturalArmour::all(Chitin)
             }
-            Crocodile | Drake | GiantLizard | Python | Viper => NaturalArmour::all(Scales),
+            Crocodile | Dragon | Drake | GiantLizard | Python | Viper => NaturalArmour::all(Scales),
             Tortoise => NaturalArmour::all(Shell),
             // A fish's scales; an eel's slimy skin; a shark's rough hide.
             Fish => NaturalArmour::all(FineScales),

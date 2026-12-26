@@ -2,13 +2,13 @@ use std::collections::BTreeMap;
 
 use bevy::prelude::*;
 use shared::creature::CreatureKind;
-use shared::sheet::{Appearance, Trait};
+use shared::sheet::{Appearance, DragonForm, Trait};
 
 use super::super::reptiles;
 use super::*;
 
 /// Every kind of dragon.
-const DRAGONS: [CreatureKind; 1] = [CreatureKind::Drake];
+const DRAGONS: [CreatureKind; 2] = [CreatureKind::Dragon, CreatureKind::Drake];
 /// The most triangles one may have, its details too.
 const MOST: usize = 12_000;
 
@@ -42,6 +42,22 @@ fn they_are_not_too_many_triangles() {
         let count = body.triangles.len() + on.triangles.len();
         assert!(count <= MOST, "{kind:?}: {count}");
         assert_eq!(on.triangles.len(), on.colours.len(), "{kind:?}");
+    }
+}
+
+#[test]
+fn no_form_of_a_dragon_is_too_many_with_its_wings() {
+    let kind = CreatureKind::Dragon;
+    for form in DragonForm::ALL {
+        let layout = Layout::in_form(kind, Some(form)).unwrap();
+        let worn = Colours::of(kind, &Appearance::default());
+        let skin = reptiles::build(&layout);
+        let mut on = Shaped::default();
+        reptiles::details(&mut on, &layout, &worn, &skin.triangles);
+        let wings = super::super::plumage(&layout, &worn).triangles.len();
+        assert_eq!(wings > 0, form != DragonForm::Wingless);
+        let count = skin.triangles.len() + on.triangles.len() + wings;
+        assert!(count <= MOST, "{form:?}: {count}");
     }
 }
 

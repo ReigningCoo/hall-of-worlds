@@ -1,7 +1,8 @@
 //! Flying (`common::Flies`, `shared::flight`): a flyer rises above the ground, high
 //! to travel and low to fight, and beats its wings (wing-arms, and a
-//! bird's or a bat's opened from their folds, `wings`) while it is up;
-//! landed, it settles back and folds them.
+//! bird's or a bat's opened from their folds, `wings`, a dragon's, `beside`) while it is
+//! up; landed, it settles back and folds them. A long dragon with none winds through the
+//! air (`winding`).
 
 use std::f32::consts::TAU;
 
@@ -13,41 +14,47 @@ use super::pose::Pose;
 use crate::common::Rig;
 use crate::common::rig::JointRole;
 
+mod beside;
+mod heights;
+mod winding;
 pub(super) mod wings;
 
-/// How high a flyer flies, in the model's millimetres (first guesses).
-pub(super) const HIGH: f32 = 1500.0;
-const LOW: f32 = 500.0;
+pub(super) use heights::Manner;
+#[cfg(test)]
+use heights::{HIGH, LOW};
 
-/// How quickly it rises or settles: the share of the way left gone a second.
-const EASE: f32 = 3.0;
-
-/// Wing beats a second; slower under Reduce Motion.
-const BEATS: f32 = 4.0;
+/// Wing beats a second at most under Reduce Motion.
 const STILL_BEATS: f32 = 1.5;
-
-/// The height it is going to now.
-fn height(flight: Option<Flight>) -> f32 {
-    match flight {
-        Some(Flight::High) => HIGH,
-        Some(Flight::Low) => LOW,
-        Some(Flight::Landed) | None => 0.0,
-    }
-}
 
 /// Eases `aloft` (its height now) towards how high it flies, lifts the pose by it
 /// and beats the wings while it is up.
 pub(super) fn fly(pose: &mut Pose, rig: &Rig, flight: Option<Flight>, aloft: &mut f32, at: Beat) {
-    let wanted = height(flight);
-    *aloft += (wanted - *aloft) * (1.0 - (-EASE * at.seconds).exp());
+    let manner = Manner::of(rig);
+    let wanted = manner.height(flight);
+    *aloft += (wanted - *aloft) * (1.0 - (-manner.ease * at.seconds).exp());
     if *aloft < 1.0 {
         *aloft = aloft.max(0.0);
         return;
     }
     pose.lift.y += *aloft;
-    let up = (*aloft / LOW).min(1.0);
-    let beats = if at.still { STILL_BEATS } else { BEATS };
-    let beat = (at.now * beats * TAU + at.seed).sin();
+    let up = (*aloft / manner.low).min(1.0);
+    let beats = match at.still {
+        true => manner.beats.min(STILL_BEATS),
+        false => manner.beats,
+    };
+    let turn = at.now * beats * TAU + at.seed;
+    if manner.large {
+        let ease = beside::smooth(up);
+        let over = (*aloft - manner.low) / (manner.high - manner.low);
+        let strength = beside::strength(at.now, at.seed, over);
+        beside::tuck(pose, rig, ease * at.free);
+        beside::open(pose, rig, ease, (turn, strength));
+        if rig.winds {
+            winding::wind(pose, rig, ease, (at.now, at.seed, at.still));
+        }
+        return;
+    }
+    let beat = turn.sin();
     let Some(along) = spine(rig) else {
         return;
     };
@@ -63,7 +70,7 @@ pub(super) fn fly(pose: &mut Pose, rig: &Rig, flight: Option<Flight>, aloft: &mu
         pose.turn_about(index, along, angle * up * sign);
     }
     if wings::has_any(rig) {
-        wings::open(pose, rig, up, at.now * beats * TAU + at.seed);
+        wings::open(pose, rig, up, turn);
     }
 }
 
@@ -75,6 +82,8 @@ pub(super) struct Beat {
     pub now: f32,
     pub seed: f32,
     pub still: bool,
+    /// How little its limbs are taken by anything it does, of 1.
+    pub free: f32,
 }
 
 /// The way along the spine, hips to neck, turned flat across (about which wings lift).

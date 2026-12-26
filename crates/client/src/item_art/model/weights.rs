@@ -52,6 +52,8 @@ pub(super) struct Weigher<'a> {
     flesh: Option<Flesh>,
     /// A snake's bones in a row, whose points go by how far along it they are.
     line: Option<Line>,
+    /// A long body's trunk, bending in a row between its legs (`Rig::winds`).
+    trunk: Option<Line>,
     /// An insect's or its like, whose shell never bends with its legs.
     shell: Option<Shell>,
     /// A people's, which bend there more smoothly.
@@ -112,6 +114,7 @@ impl<'a> Weigher<'a> {
             band: (span * BAND_SHARE).max(1.0),
             flesh: None,
             line: None,
+            trunk: None,
             shell: None,
             hips: None,
             shoulders: None,
@@ -128,6 +131,7 @@ impl<'a> Weigher<'a> {
         Self {
             flesh: Flesh::of(layout),
             line: Line::of(rig, layout),
+            trunk: Line::trunk(rig),
             shell: Shell::of(rig, layout),
             shoulders: hips.as_ref().and_then(|_| Shoulders::of(rig)),
             hips,
@@ -162,12 +166,13 @@ impl<'a> Weigher<'a> {
         self.rig.joints[usize::from(joints[most.unwrap_or(0)])].part
     }
 
-    /// The joints a point of a bird's wing moves with.
+    /// The joints a point of a wing moves with.
     pub(super) fn on_wing(&self, share: &WingShare) -> Weights {
         let joint = |bone: Option<WingBone>| {
             let of = |joint: &RigJoint| match bone {
                 Some(bone) => {
-                    joint.role == JointRole::Feathered(bone) && joint.side == Some(share.side)
+                    joint.role == JointRole::Feathered(bone)
+                        && (joint.side, joint.nth) == (Some(share.side), share.pair)
                 }
                 None => joint.role == JointRole::Trunk,
             };
@@ -214,7 +219,13 @@ impl<'a> Weigher<'a> {
             Some(flesh) if among.may(joint) && !joint.upper => flesh.outside(at, joint),
             _ => bare(joint),
         };
-        let told = |at: usize| self.shell.as_ref().is_some_and(|shell| shell.has(at));
+        let told = |at: usize| {
+            // A long trunk's first bone stands for all of them, until it is known how much
+            // of the point is the trunk's.
+            let row = self.trunk.is_some() && at > 0;
+            self.shell.as_ref().is_some_and(|shell| shell.has(at))
+                || row && self.rig.joints[at].role == JointRole::Trunk
+        };
         let distances: Vec<f32> = (self.rig.joints.iter().enumerate())
             .map(|(at, joint)| if told(at) { f32::MAX } else { distance(joint) })
             .collect();
@@ -240,6 +251,9 @@ impl<'a> Weigher<'a> {
             weights.0[slot] = joint as u16;
             weights.1[slot] = share / total;
         }
+        if let Some(trunk) = &self.trunk {
+            return along_trunk(weights, trunk.at(at));
+        }
         let weights = match &self.hands {
             Some(hands) if among == Among::Arms => hands.bent(at, weights),
             _ => match shoulders {
@@ -252,6 +266,24 @@ impl<'a> Weigher<'a> {
             None => weights,
         }
     }
+}
+
+/// Weights with the share of the first bone (the trunk's) given to the two of its row this
+/// point is by, in place of the least other.
+fn along_trunk((mut joints, mut shares): Weights, (row, by): Weights) -> Weights {
+    let Some(slot) = (0..MOST).find(|&at| joints[at] == 0 && shares[at] > 0.0) else {
+        return (joints, shares);
+    };
+    let whole = shares[slot];
+    (joints[slot], shares[slot]) = (row[0], whole * by[0]);
+    if by[1] > 0.0 {
+        let least = (0..MOST).filter(|&at| at != slot);
+        let least = least.min_by(|&a, &b| shares[a].total_cmp(&shares[b]));
+        let least = least.unwrap_or(MOST - 1);
+        shares[slot] += shares[least];
+        (joints[least], shares[least]) = (row[1], whole * by[1]);
+    }
+    (joints, shares)
 }
 
 /// A point moving only with this joint (what is held, slung or hung).

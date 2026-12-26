@@ -80,6 +80,7 @@ fn defence_is_raised_then_attacks_wind_up_slower_while_it_recharges() {
     let attributes = Attributes::default();
     let skills = Skills::default();
     let fighter = |guard: Guard| Fighter {
+        form: None,
         kind: CreatureKind::Human,
         attributes: &attributes,
         skills: Some(&skills),

@@ -34,6 +34,7 @@ fn holding<'a>(
     wielded: Wielded,
 ) -> Fighter<'a> {
     Fighter {
+        form: None,
         kind,
         attributes,
         skills: Some(skills),

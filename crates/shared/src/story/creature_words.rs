@@ -39,6 +39,7 @@ impl Selector for CreatureKind {
             Chicken => "chicken",
             Coo => "coo",
             Donkey => "donkey",
+            Dragon => "dragon",
             Drake => "drake",
             Drider => "drider",
             Dromedary => "dromedary",

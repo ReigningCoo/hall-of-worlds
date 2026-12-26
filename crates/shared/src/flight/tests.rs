@@ -95,6 +95,7 @@ fn pigeons_wild_birds_and_bats_fly_among_kinds() {
         [
             K::Bat,
             K::Crow,
+            K::Dragon,
             K::Eagle,
             K::Hawk,
             K::Owl,
@@ -126,6 +127,7 @@ fn now(moved: bool, fighting: bool, still_for: u64, can_land: bool) -> Aloft {
         moved,
         fighting,
         still_for,
+        since: 0,
         can_land,
     }
 }

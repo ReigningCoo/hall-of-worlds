@@ -25,7 +25,7 @@ fn names_no_longer_known_start_as_the_panel_does() {
     let kept = DevAreaPrefs {
         size: 7,
         generator: "Maze".into(),
-        mobs: "Dragon".into(),
+        mobs: "Griffin".into(),
         count: 0,
         seed: "x".into(),
     };

@@ -31,6 +31,7 @@ impl Mob {
             &self.worn,
             self.spells.guard(),
         );
+        fighter.form = self.appearance.dragon_form(self.kind);
         // A hireling fights by its own sheet (companions' home plan PR 4).
         fighter.skills = self.sheet();
         fighter

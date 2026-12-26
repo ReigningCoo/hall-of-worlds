@@ -207,11 +207,13 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
     );
     resets::reset_if_due(world, seed, block, &plan);
     let made_at = world.made_now();
+    let dragons = world.pois.dragons();
     let saved = world.site(SiteId::Wilderness).levels.get(&0);
     // Each of its own, looked up: the whole wilderness's are kept together.
     let plan: Vec<_> = (plan.into_iter())
         .filter(|spawn| saved.is_none_or(|level| !level.dead.contains(&spawn.number)))
         .map(|spawn| {
+            let spawn = spawn.on_planet(dragons);
             let id = wild_mob_id(seed, spawn.number);
             let record = saved.and_then(|level| level.records.get(&id)).cloned();
             (spawn, id, record)

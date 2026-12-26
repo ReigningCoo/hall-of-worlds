@@ -16,9 +16,13 @@
 //! server's mover). Chickens, ducks, geese and the other kept birds walk (a
 //! short flutter isn't worth a flight), and so do birdfolk, as players of
 //! their kind do. The wild birds (crow, raven, hawk, eagle, owl, vulture) and
-//! the bat (PR 18) always fly. A floating eye floats
+//! the bat (PR 18) always fly, and so does a dragon, with
+//! wings or without, but walks most of the time (`walker.rs`). A floating eye floats
 //! over water, holes and fences as a flyer does (`mob::kind_footing`) but
 //! keeps to its one height: always within reach, never landing.
+
+mod walker;
+pub use walker::walks_too;
 
 use serde::{Deserialize, Serialize};
 
@@ -44,7 +48,15 @@ pub fn flies(kind: CreatureKind) -> bool {
     use CreatureKind as K;
     matches!(
         kind,
-        K::Pigeon | K::Crow | K::Raven | K::Hawk | K::Eagle | K::Owl | K::Vulture | K::Bat
+        K::Pigeon
+            | K::Crow
+            | K::Raven
+            | K::Hawk
+            | K::Eagle
+            | K::Owl
+            | K::Vulture
+            | K::Bat
+            | K::Dragon
     )
 }
 
@@ -63,6 +75,8 @@ pub struct Aloft {
     pub fighting: bool,
     /// How long it has been still, in ticks.
     pub still_for: u64,
+    /// How long since it took off or landed, in ticks.
+    pub since: u64,
     /// A walker could stand where it is (`movement::mob_can_stand`): not over
     /// water, lava, a hole or a fence.
     pub can_land: bool,

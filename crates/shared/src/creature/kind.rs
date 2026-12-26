@@ -42,6 +42,9 @@ pub enum CreatureKind {
     Drider,
     /// The one-humped camel.
     Dromedary,
+    /// A dragon: four-legged, winged or long and wingless by its planet, and a flier
+    /// either way (`sheet::DragonForm`).
+    Dragon,
     /// A drake: a wingless dragon on four strong legs, lairing alone in deep
     /// caves and far-off wilds.
     Drake,

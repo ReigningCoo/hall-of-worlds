@@ -32,6 +32,7 @@ fn fighter<'a>(
     shield: Option<HeldShield>,
 ) -> Fighter<'a> {
     Fighter {
+        form: None,
         kind: CreatureKind::Human,
         attributes,
         skills: Some(skills),

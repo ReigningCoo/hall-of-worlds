@@ -29,7 +29,7 @@ fn missing_choices_are_as_the_panel_starts() {
 fn wrong_names_say_what_would_do() {
     let why = parse_dev_area("16,maze").unwrap_err();
     assert!(why.contains("Moat"), "{why}");
-    let why = parse_dev_area("16,empty,dragon").unwrap_err();
+    let why = parse_dev_area("16,empty,griffin").unwrap_err();
     assert!(why.contains("Wolf"), "{why}");
     assert!(parse_dev_area("big").is_err());
 }

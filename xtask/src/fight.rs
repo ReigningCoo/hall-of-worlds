@@ -247,6 +247,7 @@ pub fn run(args: &[String]) -> ExitCode {
         let skills = skills(options.skill, arms.dual);
         let corner = |attributes, health| {
             let fighter = Fighter {
+                form: None,
                 kind: CreatureKind::Human,
                 attributes,
                 skills: Some(&skills),

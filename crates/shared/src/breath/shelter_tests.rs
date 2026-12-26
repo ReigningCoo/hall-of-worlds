@@ -25,6 +25,7 @@ fn past(face_cm2: Option<u32>, guard: u64, sector: Sector) -> u64 {
     });
     let attributes = Attributes::all(100);
     let fighter = Fighter {
+        form: None,
         kind: CreatureKind::Human,
         attributes: &attributes,
         skills: None,

@@ -139,21 +139,28 @@ impl Layout {
         if layout.worn_frame().is_some() {
             layout.parts.sex = gender;
         }
-        let Some(sexes) = Beast::of(kind).and_then(|beast| beast.sexes) else {
-            return Some(layout);
-        };
-        let sex = match gender {
-            Gender::Male => sexes.male,
-            Gender::Female => sexes.female,
-            Gender::Neutral => return Some(layout),
+        match Beast::of(kind) {
+            Some(beast) => Some(beast.sexed(layout, gender)),
+            None => Some(layout),
+        }
+    }
+}
+
+impl Beast {
+    /// Its body as one of this gender has it.
+    pub(super) fn sexed(&self, layout: Layout, gender: Gender) -> Layout {
+        let sex = match (self.sexes, gender) {
+            (Some(sexes), Gender::Male) => sexes.male,
+            (Some(sexes), Gender::Female) => sexes.female,
+            (None, _) | (_, Gender::Neutral) => return layout,
         };
         let mut sexed = layout;
         sexed.parts = sex.on(layout.parts);
         sexed.neck.radius += layout.neck.radius * sex.neck / WHOLE;
-        Some(match sex.size {
+        match sex.size {
             WHOLE => sexed,
             size => sexed.scaled(size),
-        })
+        }
     }
 }
 

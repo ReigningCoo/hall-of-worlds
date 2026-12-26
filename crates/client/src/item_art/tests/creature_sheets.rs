@@ -10,7 +10,7 @@ use shared::body::Layout;
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
 use shared::livestock::Stage;
-use shared::sheet::{Appearance, Trait};
+use shared::sheet::{Appearance, DragonForm, Trait};
 
 use super::animal_sheets;
 use super::people_sheets::is_people;
@@ -26,8 +26,10 @@ fn is_other(kind: CreatureKind) -> bool {
 fn colours(kind: CreatureKind) -> Vec<(String, Look)> {
     let mut rows: Vec<(String, Look)> = Vec::new();
     for gender in [Gender::Male, Gender::Female] {
-        for choice in 0..4 {
+        for choice in 0..8 {
             let mut looks = Appearance::default();
+            // Every form of a dragon in turn.
+            looks = looks.in_form(kind, DragonForm::ALL[usize::from(choice) % 3]);
             for look in [Trait::FeatherColour, Trait::CoatColour, Trait::Markings] {
                 looks.0.insert(look, choice);
             }
@@ -35,6 +37,25 @@ fn colours(kind: CreatureKind) -> Vec<(String, Look)> {
             if let Some(look) = look.filter(|look| rows.iter().all(|(_, row)| row != look)) {
                 rows.push((format!("{gender:?} {choice}"), look));
             }
+        }
+    }
+    rows
+}
+
+/// Each form of a dragon, grown (the first colour, and another marked) and young.
+fn forms(kind: CreatureKind) -> Vec<(String, Look)> {
+    let mut rows = Vec::new();
+    for (nth, form) in (0u8..).zip(DragonForm::ALL) {
+        for (stage, colour) in [
+            (Stage::Adult, 0),
+            (Stage::Adult, nth + 4),
+            (Stage::Young, 0),
+        ] {
+            let mut looks = Appearance::default().in_form(kind, form);
+            looks.0.insert(Trait::CoatColour, colour);
+            looks.0.insert(Trait::Markings, u8::from(colour > 0));
+            let look = character_look_at(kind, Gender::Neutral, stage, &looks, &[]);
+            rows.extend(look.map(|look| (format!("{form:?} {stage:?} {colour}"), look)));
         }
     }
     rows
@@ -59,6 +80,7 @@ fn draw_creature_sheets() {
         .filter(|kind| is_other(*kind) && chosen(*kind))
         .map(|kind| match on("HOW_DEBUG_SHEETS_COLOURS") {
             true => (kind, colours(kind)),
+            false if kind.def().looks.contains(&Trait::Form) => (kind, forms(kind)),
             false => (kind, animal_sheets::rows(kind, true)),
         })
         .collect();

@@ -66,8 +66,9 @@ impl Colours {
             skin,
             coat,
             mane: darker(coat),
-            // A bat's leather wings: its coat, darker.
+            // A bat's leather wings: its coat, darker; a dragon's in colours of their own.
             feathers: (appearance.feathers(kind))
+                .or_else(|| appearance.dragon(kind).map(|_| PAINTED))
                 .or_else(|| appearance.coat(kind).map(darker))
                 .unwrap_or(Self::PLAIN.feathers),
             hair: appearance.hair_colour(kind).unwrap_or(Self::PLAIN.hair),

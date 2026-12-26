@@ -53,8 +53,9 @@ mod snakes;
 mod tack;
 mod tail;
 mod trunk;
+mod wings;
 
-pub(super) use birds::{Kind, wing_joints};
+pub(super) use birds::Kind;
 pub(super) use coat_hair::coat_hair;
 pub(super) use details::details;
 pub(super) use fishes::is_fish;
@@ -71,7 +72,7 @@ pub(super) use morph::placed as morph_placed;
 pub(super) use morph::{morph_parts, pieces as bare_pieces};
 use neck_and_head::neck_and_head;
 pub(super) use person::underwear;
-pub(super) use plumage::plumage;
+pub(super) use plumage::{plumage, wing_joints};
 pub(super) use shaped::{Shaped, WingShare, mesh_of, mesh_with};
 pub(super) use shapes::{blob, limb, loft, tube};
 #[cfg(test)]
@@ -92,11 +93,7 @@ const BEAST_CELLS: (u8, u8) = (2, 2);
 
 /// What a body's picture takes up.
 pub(super) fn cells(layout: &Layout) -> (u8, u8) {
-    if layout.frame().is_some() {
-        CELLS
-    } else {
-        BEAST_CELLS
-    }
+    layout.frame().map_or(BEAST_CELLS, |_| CELLS)
 }
 /// How many of a picture's pixels are one cell, for the margin's sake.
 const PIXELS_PER_CELL: f32 = 64.0;

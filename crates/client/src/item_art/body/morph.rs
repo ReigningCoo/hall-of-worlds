@@ -84,7 +84,7 @@ fn view(turn: f32) -> Quat {
 /// Hair goes on the larger head: a taur's upper body's, unless it is still growing out
 /// of a body whose own head is shrinking away.
 pub(in crate::item_art) fn pieces(layout: &Layout, styled: Hair, colours: &Colours) -> [Shaped; 8] {
-    let ((skin, coat), feathers) = (build_coated(layout), plumage(layout));
+    let ((skin, coat), feathers) = (build_coated(layout), plumage(layout, colours));
     let drawn = skin.triangles.clone();
     let upper = layout.upper_body();
     let own = upper.as_ref().unwrap_or(layout);
