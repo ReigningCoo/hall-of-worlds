@@ -2,6 +2,7 @@ use shared::crafting_bench::{BenchTools, Craft};
 use shared::creature::CreatureKind;
 use shared::door::Side;
 use shared::furniture::{Furniture, Material, Piece, Stone};
+use shared::grimoire::{Grimoire, MobMagic};
 use shared::protocol::{BenchAsk, ClientMessage, DevBench, DevMob, DevMobTool};
 use shared::sheet::Feeling;
 use shared::site::{DevArea, DevLayout, DevMobs};
@@ -129,12 +130,27 @@ fn a_mob_in_a_lit_furnace_burns_too_and_one_in_a_cold_one_does_not() {
     }
 }
 
+/// The id of a goblin that knows no magic, as magic is rolled from the id.
+fn no_caster_id() -> Id {
+    let grimoire = Grimoire::built_in();
+    (1..1000)
+        .map(|n| Id::for_test(0xf12e_0000 + n))
+        .find(|&id| MobMagic::of(CreatureKind::Goblin, id, &grimoire).is_none())
+        .expect("such a goblin")
+}
+
 /// Whether a goblin after the player on the furnace's far side ever steps
 /// into it on its way, and whether it gets there.
 fn chased(lit: bool) -> (bool, bool) {
     let mut test = by_a_furnace((FIRE.0, FIRE.1 + 3), lit);
     test.client.heading = shared::facing::Heading::NORTH;
-    let id = create(&mut test, (FIRE.0, FIRE.1 - 3), false);
+    create(&mut test, (FIRE.0, FIRE.1 - 3), false);
+    // Its own id is new each run, and about one goblin in six casts: it would
+    // stand still to do so, for good, as mobs' spells aren't run here.
+    let id = no_caster_id();
+    let place = test.client.visit.as_ref().unwrap().population();
+    let population = test.world.populations.0.get_mut(&place).unwrap();
+    population.mobs[0].id = id;
     let (mut through, mut there) = (false, false);
     for _ in 0..30 * SECOND {
         tick(&mut test, 1);
