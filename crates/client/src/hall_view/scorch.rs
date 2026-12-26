@@ -34,8 +34,7 @@ pub(super) fn scorch_ground(
     let now = time.elapsed_secs_wrapped();
     let mut wanted: BTreeMap<Entity, (Transform, f32)> = gates
         .standing()
-        .values()
-        .filter_map(|&frame| {
+        .filter_map(|(_, frame)| {
             let (stone, place) = frames.get(frame).ok()?;
             let burn = looks.get(stone.place)?.burn.at(now);
             let dark = (burn * STEPS).round() / STEPS;

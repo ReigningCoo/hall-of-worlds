@@ -61,8 +61,8 @@ pub fn build_opening(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
     let window = scene.level.cell(x, y) == Cell::Window;
     let half = half_thickness(scene.shape, 0.0);
     // A framed window's sill stands right across; a door's wall only beside
-    // the hole. Columns barely touch the floor, so it runs on under them, but
-    // it fades in from the sides like a door to meet the walls beside it.
+    // the hole, and columns fade in from the sides like a door, to meet the
+    // walls beside them.
     let along = if window && scene.shape == Shape::Built {
         0.0
     } else {
@@ -79,10 +79,10 @@ pub fn build_opening(layers: &mut Layers, scene: &Scene, (x, y): (i64, i64)) {
             south: (along, HALF_CELL),
         }
     };
-    let columns = window && scene.shape == Shape::Natural;
-    let foot: &[Patch] = if columns { &[] } else { &[wall] };
+    // The floor runs on under the wall: often only the wall's far side is
+    // drawn (a door seen from outside, from behind), and would leave a hole.
     for quarter in QUARTERS {
-        tile.floor_quarter(layers, floor_layer, quarter, foot, &[wall]);
+        tile.floor_quarter(layers, floor_layer, quarter, &[], &[wall]);
     }
     tile.build_opening_wall(layers, east_west, window, in_sight);
     tile.build_battlements(layers);

@@ -19,7 +19,7 @@ use super::creatures::Present;
 use super::seen::watchers;
 use super::spread::MOST_SHOWN;
 use super::step::{aimed_of, origins};
-use super::{Aimed, Cast};
+use super::{Aimed, Cast, Start};
 use crate::TICKS_PER_SECOND;
 
 /// One missile flying.
@@ -130,7 +130,11 @@ pub(super) fn fly(
                 clients[player].link.send(&news);
             }
         }
-        cast.landed.push(aimed_of(&hit, present));
+        let from = Start {
+            creature: missile.from,
+            at: missile.path.from,
+        };
+        cast.landed.push(aimed_of(&hit, present, from));
         false
     });
     cast.flying = flying;

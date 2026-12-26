@@ -101,6 +101,7 @@ mod wild_ground;
 
 use click::pick_on_click;
 pub use click::{BenchClicked, DoorClicked};
+pub(crate) use daylight::sky_over;
 use herbs::{
     DrawnPatches, HerbHeading, aim_at_herbs, pick_on_arrival, show_pick_bar, update_herbs,
 };
@@ -110,6 +111,7 @@ pub(crate) use liquid::SURFACE_DROP;
 pub use parts::Shown;
 use parts::{DungeonScene, MemoryPart, SolidPart, StairsThroughPart, SurfaceMaterials, TokenLight};
 use pictures::apply_theme;
+pub(crate) use remembered_models::MemoryLight;
 use showing::{hide_scene, hide_unseen_tokens, show_scene};
 use spawn_scene::{load_tile, spawn_scene};
 use update_meshes::update_meshes;

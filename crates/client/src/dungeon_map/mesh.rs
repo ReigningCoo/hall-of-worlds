@@ -37,9 +37,9 @@ use memory::{copy_as_memory, sizes};
 pub use meshes::{DungeonMeshes, View, WallFace};
 pub use surface::Surface;
 
-/// How bright remembered (out of sight) surfaces are drawn, on their sepia
-/// pictures: an even grey vertex colour, so the brown isn't added twice.
-pub const MEMORY_SHADE: f32 = 0.3;
+/// Remembered surfaces' vertex colour, over their sepia pictures: an even grey,
+/// so the brown isn't added twice.
+pub use crate::common::MEMORY_SHADE;
 
 #[cfg(test)]
 mod tests;

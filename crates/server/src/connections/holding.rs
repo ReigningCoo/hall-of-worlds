@@ -2,7 +2,8 @@
 //! (`bonus::Effect::holds_still`): they owe the time it lasts, so can't act
 //! until it is over, whatever else ends meanwhile.
 
-use shared::bonus::{Effect, paralysed_for};
+use shared::bonus::{Effect, Source, paralysed_for};
+use shared::spell::PARALYSED;
 
 use super::Client;
 
@@ -18,7 +19,7 @@ impl Client {
         self.refresh_attributes(tick);
         self.update_speed(tick);
         let longer = (self.sheet.effects.held_by(source, tick)).saturating_sub(before);
-        self.energy.hold(tick, self.speed, longer);
+        self.owe_hold(source, tick, longer);
         self.unsaved = true;
     }
 
@@ -27,13 +28,24 @@ impl Client {
     pub(super) fn let_go(&mut self, before: u64, tick: u64) {
         let after = paralysed_for(&self.sheet.effects.0, tick);
         let sooner = before.saturating_sub(after);
-        self.energy.let_go(tick, self.speed, sooner);
+        self.energy.let_go(tick, self.speed, (before, sooner));
+    }
+
+    /// Held still by `source` for `ticks` from `tick`: they owe the time.
+    fn owe_hold(&mut self, source: Source, tick: u64, ticks: u64) {
+        match source {
+            Source::Spell(PARALYSED) => self.energy.paralyse(tick, self.speed, ticks),
+            _ => self.energy.hold(tick, self.speed, ticks),
+        }
     }
 
     /// Joining at `tick`: what still holds them goes on holding them.
     pub(super) fn held_on_joining(&mut self, tick: u64) {
-        for effect in &self.sheet.effects.0 {
-            self.energy.hold(tick, self.speed, effect.held_for(tick));
+        let effects = self.sheet.effects.0.iter();
+        let holds: Vec<_> =
+            (effects.map(|effect| (effect.source, effect.held_for(tick)))).collect();
+        for (source, ticks) in holds {
+            self.owe_hold(source, tick, ticks);
         }
     }
 }

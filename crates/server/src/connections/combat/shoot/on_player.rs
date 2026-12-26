@@ -66,7 +66,8 @@ pub(super) fn shot_player(
     } = shooter.shot_harm(&shot.shot, &client.defender(tick), where_it_is, &mut rng);
     // Their armour or shield wears by it (durability plan PR 3).
     let by = Striking::shot(&shot.shot, hit.struck);
-    if client.inventory.wear_struck(&hit.met, by, None) {
+    let owed = &mut client.activity.wear_owed;
+    if (client.inventory).wear_struck(owed, &hit.met, by, None) {
         client.send_inventory();
     }
     if blocked {

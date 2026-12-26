@@ -111,7 +111,7 @@ pub(super) fn show_middle(
         200,
         difference.map(difference_pieces).unwrap_or_default(),
     );
-    let affordable = trading.totals.affordable(carried.0.coins_carried(), None);
+    let affordable = trading.totals.affordable(carried.0.coins_to_spend(), None);
     let can = with && trading.is_busy() && affordable;
     dom.set_flag("trade/complete", "disabled", !can);
     let said = window.said.clone().unwrap_or_default();

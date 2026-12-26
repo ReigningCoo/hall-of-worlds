@@ -48,9 +48,30 @@ fn quality_makes_it_tougher() {
 fn a_blade_on_flesh_barely_wears() {
     let on_flesh = blow_wear(rule(100), SOFT);
     let on_plate = blow_wear(rule(100), 100);
-    assert_eq!(on_plate, BLOW_WEAR as u16);
+    // In thousandths of a hundredth.
+    assert_eq!(on_plate, BLOW_WEAR * 1000);
     assert_eq!(on_flesh * 10, on_plate);
     assert_eq!(blow_wear(rule(200), SOFT), 0, "adamantine never notices");
+}
+
+#[test]
+fn fine_steel_wears_slowly_on_flesh() {
+    let id = Id::for_test(1);
+    let worn_by_blows = |quality| {
+        // With no form, of its kind's usual steel.
+        let mut sword = Item::new(id, ItemKind::Sword);
+        sword.quality = Some(quality);
+        let mut inventory = Inventory::default();
+        inventory.worn.push(sword);
+        let mut owed = WearOwed::default();
+        (0..1_000)
+            .filter(|_| inventory.wear_striker(&mut owed, id, &Met::FLESH))
+            .count()
+    };
+    assert_eq!(worn_by_blows(Quality::Common), 1_000, "every blow");
+    assert_eq!(worn_by_blows(Quality::Uncommon), 869);
+    let artifact = worn_by_blows(Quality::Artifact);
+    assert!((500..869).contains(&artifact), "{artifact}");
 }
 
 #[test]
@@ -107,18 +128,23 @@ fn struck_armour_and_a_parrying_weapon_wear() {
         .worn
         .push(Item::new(armour, ItemKind::TorsoArmour));
     inventory.worn.push(Item::new(sword, ItemKind::Sword));
+    let mut owed = WearOwed::default();
     let met = Met::FLESH.with_layer(armour, 1000).meeting(100);
     let by = Striking {
         hardness: 100,
         bite: 1000,
         damage: DamageType::Cut,
     };
-    assert!(inventory.wear_struck(&met, by, Some(sword)));
+    assert!(inventory.wear_struck(&mut owed, &met, by, Some(sword)));
     let now = |id| inventory.find(id).map(|item| item.condition.now);
     assert!(now(armour) < Some(FULL));
     assert!(
         now(sword) < Some(FULL),
         "with no shield, the weapon parried"
     );
-    assert!(!inventory.wear_struck(&Met::FLESH, by, None), "nothing met");
+    let flesh = Met::FLESH;
+    assert!(
+        !inventory.wear_struck(&mut owed, &flesh, by, None),
+        "nothing met"
+    );
 }

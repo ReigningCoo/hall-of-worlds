@@ -273,7 +273,7 @@ pub(super) use coat::coat;
 pub(crate) use mob_blows::take_mob_blows;
 pub(super) use relight::start_relight;
 pub(crate) use shoot::{MobShots, fly_mob_shots, loose_mob_shots};
-pub(super) use shoot::{Shooting, fly_shots};
+pub(super) use shoot::{Shooting, fly_shots, let_go_of_gone};
 pub(super) use struck::killed;
 pub(crate) use struck::{die_of_poison, trapped};
 

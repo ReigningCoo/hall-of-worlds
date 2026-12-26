@@ -7,8 +7,9 @@ use shared::trap::{
 };
 
 use super::dev::DevTrap;
+use super::parts::flip_at;
 use super::play_tests::{cave, cell, place, set, snare, snared, trap};
-use super::{TrapPlace, keep_known_traps};
+use super::{TrapNow, TrapPlace, keep_known_traps};
 use crate::connections::tests::TestClient;
 use crate::ids::new_id;
 
@@ -247,4 +248,30 @@ fn show_puzzle_parts_tells_parts_unseen_and_their_trap() {
     assert!(parts.iter().all(|p| p.trap == Some(snare.id)));
     let known = traps.iter().find(|t| t.id == snare.id).unwrap();
     assert_eq!(known.safety.unwrap().parts, 2);
+}
+
+#[test]
+fn a_puzzle_is_a_deed_only_the_first_time_it_is_solved() {
+    let mut cave = cave();
+    let here = place(&cave.test);
+    let (on, off) = (PartState::On, PartState::Off);
+    let parts = vec![
+        stone(here.index, cave.from, on, off),
+        stone(here.index, cave.to, on, on),
+    ];
+    let snare = puzzled(snare(cave.to, Setter::Site), parts, false);
+    let id = snare.id;
+    set(&mut cave.test, snare);
+    let at = (here, (cave.from.0 as i32, cave.from.1 as i32));
+    let mut flipped = || {
+        let world = &mut cave.test.world;
+        let now = TrapNow::of(world);
+        let clients = std::slice::from_mut(&mut cave.test.client);
+        flip_at(world, clients, at, now)
+    };
+    assert_eq!(flipped(), (true, true));
+    assert_eq!(flipped(), (true, false));
+    assert_eq!(flipped(), (true, false));
+    // It makes the trap safe each time all the same.
+    assert_eq!(trap(&mut cave.test, id).safe, Safe::Held);
 }

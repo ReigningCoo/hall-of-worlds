@@ -14,6 +14,15 @@ fn the_grids_have_the_columns_drawn() {
     assert_eq!(SHEET.source.matches(&columns).count(), 2);
 }
 
+/// Everything that can grow long scrolls within a share of the window.
+#[test]
+fn every_page_fits_the_window() {
+    for id in ["attributes", "grids", "skills", "spells"] {
+        let scroll = format!("<scroll id=\"{id}_scroll\" max-height=\"50%\">");
+        assert!(SHEET.source.contains(&scroll), "{id}");
+    }
+}
+
 #[test]
 fn a_pet_carries_nothing() {
     let sheet = CompanionSheet {

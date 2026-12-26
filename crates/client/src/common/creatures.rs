@@ -152,10 +152,12 @@ pub enum WorkEnergy {
     /// It was called off before it was done: what is still owed for it comes
     /// back but for `penalty`. Said twice, it counts once.
     CalledOff { penalty: u32 },
-    /// Not work: a spell's paralysis was dispelled or cut short, this many
-    /// ticks before it would have ended, and the time owed for them comes
-    /// back.
-    LetGo { ticks: u64 },
+    /// Not work: a spell's paralysis holds the player still this many ticks
+    /// more, which may be given back (`LetGo`).
+    Paralysed { ticks: u64 },
+    /// It was dispelled or cut short with `before` ticks still to go, to end
+    /// `sooner` ticks earlier: what was taken for them comes back.
+    LetGo { before: u64, sooner: u64 },
     /// The player died: nothing is owed any more, for anything.
     Forgiven,
 }

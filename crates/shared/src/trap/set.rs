@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use super::{Links, Mount, Puzzle, Safe, Safety, TrapPiece};
 use crate::coating::Coating;
 use crate::id::Id;
-use crate::item::Quality;
+use crate::item::{Item, Quality};
 
 /// Where a set trap is: a cell of a level (a wall trap's cell is the one in
 /// front it is set off from, `wall` the wall cell it shoots from), or a door
@@ -63,6 +63,10 @@ pub struct SetTrap {
     pub spent: bool,
     /// An arrow trap's arrows left.
     pub arrows: u8,
+    /// Those arrows themselves, the next first, if a character loaded it
+    /// (`SetTrap::load`); empty for a site's, and in older saves.
+    #[serde(default)]
+    pub loaded: Vec<Item>,
     pub setter: Setter,
     pub links: Links,
     pub safety: Option<Safety>,
@@ -98,6 +102,7 @@ impl SetTrap {
             hidden,
             spent: false,
             arrows: 0,
+            loaded: Vec::new(),
             setter,
             links: Links::default(),
             safety: None,

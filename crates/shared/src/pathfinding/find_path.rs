@@ -3,7 +3,7 @@
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
-use super::{DIRECTIONS, Path, distance_squared, estimate};
+use super::{DIRECTIONS, Path, distance_squared, least_cost};
 use crate::dungeon::Level;
 use crate::movement::{Gait, Step, step_cost, step_on_level_by};
 
@@ -49,8 +49,8 @@ pub fn find_path_by(
     cost_of: impl Fn((i64, i64), (i64, i64)) -> u32,
     gait: Gait,
 ) -> Path {
-    let cheapest = gait.cheapest_per_mille();
-    let least = |at: (i64, i64)| estimate(at, to) * cheapest.min(1000) / 1000;
+    let cheapest = gait.cheapest_per_mille().min(1000);
+    let least = |at: (i64, i64)| least_cost(at, to, cheapest);
     let (min_x, min_y, width, height) = level.bounds();
     let index = |(x, y): (i64, i64)| ((y - min_y) * width + (x - min_x)) as usize;
     if !level.contains(from.0, from.1) {

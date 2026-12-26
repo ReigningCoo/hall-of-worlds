@@ -37,7 +37,7 @@ use crate::storage::{SiteId, SiteSave, Storage, tests::TestFolder};
 /// A server world, a client connected to it, and the client's end.
 pub(crate) struct TestClient {
     pub world: ServerWorld,
-    accounts: Accounts,
+    pub(super) accounts: Accounts,
     pub client: Client,
     pub end: ClientLink,
     /// The answers to `Hello`.
@@ -180,7 +180,9 @@ impl TestClient {
         }
     }
 
-    fn let_time_pass(&mut self) {
+    /// Does what the client has queued, as its energy allows, without the end
+    /// of the tick (`look_round` and what is told then).
+    pub(super) fn let_time_pass(&mut self) {
         act(&mut self.client, &mut self.world, 6);
         while self.time_passes && !self.client.waiting.is_empty() {
             self.world.action_clock.advance(1);

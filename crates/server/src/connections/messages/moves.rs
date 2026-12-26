@@ -101,6 +101,8 @@ pub(super) fn move_taken(client: &mut Client, world: &mut ServerWorld, to: Spot)
         let (moved, cost) = client.level_move(world, walked, wild);
         return (stayed && moved, slower(cost));
     }
+    // Turned first, so they see the way they are going.
+    client.face_spot(to);
     let stayed =
         sites::moved(client, to) && sites::follow(client, world) && sites::follow_inn(client);
     let Some(now) = client.visit.as_ref().map(Visit::spot) else {

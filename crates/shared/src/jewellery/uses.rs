@@ -9,8 +9,12 @@ use super::{Blank, JewelJob, JewelRefused, JewelWork, Parts, request_for, waste_
 use crate::craft::{Draft, MaterialUse, finish_seed};
 use crate::id::{Id, stand_ins};
 use crate::item::{Item, ItemKind, Quality};
-use crate::item_form::{ItemForm, ItemOrder, try_make_item};
+use crate::item_form::{ItemForm, ItemOrder, Ornament, OrnamentKind, try_make_item};
 use crate::material::Material;
+
+/// The most stations a chain can have: what one is cast for on its own when
+/// its design doesn't say how many, as its gems are only chosen later.
+const MOST_STATIONS: u8 = 7;
 
 /// What a making takes from each row's ingot (none for a row not cast).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -22,7 +26,7 @@ pub struct JewelUses {
 /// The design `draft` finished as `request_for` makes it, of `metal`, at
 /// Common, rolled from `seed_id`'s finishing seed: what the making's weights
 /// come from. Blanks cast without finishing are weighed as if every tool
-/// would work the rest.
+/// would work the rest, a chain for as many stations as it may be given.
 pub fn usual(
     work: &JewelWork,
     draft: &Draft,
@@ -36,6 +40,12 @@ pub fn usual(
     };
     let mut request = request_for(draft, parts, &used, work.gems.len());
     request.material = Some(metal);
+    if !finishing
+        && parts.ornament == Some(OrnamentKind::Stations)
+        && draft.request.settings.is_none()
+    {
+        request.settings = Some(MOST_STATIONS);
+    }
     let order = ItemOrder {
         size: draft.size,
         request,
@@ -48,12 +58,15 @@ pub fn usual(
 }
 
 /// A blank's grams in `item`: a ring's band all of it; a necklace's strand
-/// all but its ornament, a mount or charm its ornament.
+/// all but what hangs from it, a mount or charm that. Stations' settings are
+/// soldered onto the chain, so they are cast with it.
 pub fn blank_grams(blank: Blank, item: &Item) -> u32 {
     let set: u32 = item.set_gems().map(Item::total_weight).sum();
     let whole = item.own_weight().saturating_sub(set);
     let ornament = match &item.form {
-        Some(ItemForm::Necklace(necklace)) => necklace.ornament_grams_at(item.made.size),
+        Some(ItemForm::Necklace(necklace)) if necklace.ornament != Ornament::Stations => {
+            necklace.ornament_grams_at(item.made.size)
+        }
         _ => 0,
     };
     match blank {

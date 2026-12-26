@@ -159,3 +159,26 @@ fn against_wall_faces_away_from_it() {
     assert_eq!(piece.facing, Side::East);
     assert!(piece.is_well_made());
 }
+
+#[test]
+fn rugs_never_lie_over_stairs() {
+    let mut rugs = 0;
+    for (site, _, index, made) in furnished(24) {
+        for decor in made
+            .level
+            .decor()
+            .filter(|d| matches!(d, Decor::Rug { .. }))
+        {
+            rugs += 1;
+            let covered = decor.cells();
+            for stairs in &made.stairs {
+                assert!(
+                    !covered.contains(&(stairs.x, stairs.y)),
+                    "{:?}, level {index}: {decor:?}",
+                    site.kind()
+                );
+            }
+        }
+    }
+    assert!(rugs > 0);
+}

@@ -135,11 +135,15 @@ fn ticks_for(from: (i64, i64), to: (i64, i64), speed: u32, on_level: bool) -> u3
     cost.div_ceil(speed.max(1)).min(MOST_TICKS)
 }
 
-/// What of a look is sent again when it changes: its stage of life, own size,
-/// name and, for a companion, whose it is, what kind and whether it is
-/// knocked out (drawn lying).
+/// What of a look is sent again when it changes: its kind, gender and
+/// appearance (someone shapeshifted, say), stage of life, own size, name and,
+/// for a companion, whose it is, what kind and whether it is knocked out
+/// (drawn lying).
 fn redrawn(look: &EntityLook) -> Redrawn {
     Redrawn {
+        kind: look.kind,
+        gender: look.gender,
+        appearance: look.appearance.clone(),
         stage: look.stage,
         size: look.size,
         name: look.name.clone(),
@@ -150,8 +154,14 @@ fn redrawn(look: &EntityLook) -> Redrawn {
 /// What of a look `redrawn` keeps, to send it again when it changes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Redrawn {
+    kind: shared::creature::CreatureKind,
+    gender: shared::gender::Gender,
+    appearance: shared::sheet::Appearance,
     stage: shared::livestock::Stage,
     size: Option<shared::creature::Size>,
     name: Option<String>,
     companion: Option<shared::companion::CompanionLook>,
 }
+
+#[cfg(test)]
+mod tests;

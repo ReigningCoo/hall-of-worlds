@@ -23,7 +23,7 @@ pub struct OwnGroup {
     pub members: Vec<Member>,
     /// Invites waiting for an answer: who, by name.
     pub invited: Vec<(Id, String)>,
-    /// The server's limit, invites counted (`HOW_GROUP_SIZE`); 0 until told.
+    /// The server's limit, invites and hirelings counted (`HOW_GROUP_SIZE`); 0 until told.
     pub size: u8,
     /// Other members' Health and Mana, as last told.
     pub vitals: HashMap<Id, ToldVitals>,
@@ -49,9 +49,11 @@ impl OwnGroup {
         self.leader.is_none() || self.leader == self.me
     }
 
-    /// Members and invites, against `size`.
+    /// The places taken, against `size`: members, their hirelings and
+    /// invites.
     pub fn count(&self) -> usize {
-        self.members.len() + self.invited.len()
+        let hirelings = self.members.iter().map(|one| usize::from(one.hirelings));
+        self.members.len() + self.invited.len() + hirelings.sum::<usize>()
     }
 
     /// No one more can be invited (not known until told).

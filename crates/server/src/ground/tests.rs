@@ -287,6 +287,19 @@ fn bags_are_only_told_of_when_seen_and_remembered_until_seen_again() {
 }
 
 #[test]
+fn forgetting_a_level_forgets_its_bags_out_of_sight() {
+    let mut test = in_a_site();
+    let far_cell = test.client.visit.as_mut().unwrap().walkable_out_of_sight();
+    let here = test.client.visit.as_ref().unwrap().position();
+    lay_down(&mut test, Spot::middle_of(far_cell), ItemKind::CopperCoin);
+    for (x, y) in [far_cell, here] {
+        test.send(&[ClientMessage::DevTeleport { x, y }]);
+    }
+    let answers = test.send(&[ClientMessage::DevForgetMap]);
+    assert!(bags_told(&answers).is_empty(), "{answers:?}");
+}
+
+#[test]
 fn a_bag_seen_to_fill_up_looks_it() {
     let mut test = in_a_site();
     let here = test.client.visit.as_ref().unwrap().spot();

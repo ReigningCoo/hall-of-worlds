@@ -127,6 +127,8 @@ pub enum Look {
     Parcel,
     /// A quest's keepsake, whatever it is: a bundle in cloth, tied.
     Keepsake,
+    /// The Backpack: leather, with a rolled blanket on top (`backpack.rs`).
+    Backpack,
     /// The Bag: cloth, gathered by a drawstring (`bag.rs`).
     Bag,
     /// The Pouch: leather, with a flap and a toggle (`pouch.rs`).

@@ -18,24 +18,33 @@ use crate::common::{
 use crate::dungeon_map::{CELL_SIZE, cell_centre};
 use shared::wilderness::SCALE;
 
-/// The gates standing (each frame, with its runes and water as children), by
-/// their cell as the client counts it, and the plain stone their runes share
-/// (the frames' is `GateStone`).
+/// A gate standing: its frame, with its runes and water as children, and what
+/// it was built as.
+struct Standing {
+    frame: Entity,
+    gate: GatePlace,
+    in_wilderness: bool,
+}
+
+/// The gates standing, by their cell as the client counts it, and the plain
+/// stone their runes share (the frames' is `GateStone`).
 #[derive(Resource, Default)]
 pub(super) struct Gates {
-    standing: BTreeMap<(i64, i64), Entity>,
+    standing: BTreeMap<(i64, i64), Standing>,
     stone: Option<Handle<StandardMaterial>>,
 }
 
 impl Gates {
     /// Each gate's frame, by its cell.
-    pub(super) fn standing(&self) -> &BTreeMap<(i64, i64), Entity> {
-        &self.standing
+    pub(super) fn standing(&self) -> impl Iterator<Item = ((i64, i64), Entity)> {
+        self.standing.iter().map(|(&cell, gate)| (cell, gate.frame))
     }
 }
 
 /// When the stretch of the Hall changes, stands the gates on it and takes
-/// away those off it; anywhere else, takes them all away.
+/// away those off it, and any whose cell is another gate's now (the Hall
+/// entered again elsewhere, its cells counted from there); anywhere else,
+/// takes them all away.
 pub(super) fn place_gates(
     dungeon: Res<CurrentDungeon>,
     world: Option<Res<CurrentWorld>>,
@@ -68,10 +77,10 @@ pub(super) fn place_gates(
         },
         None => BTreeMap::new(),
     };
-    gates.standing.retain(|cell, frame| {
-        let stays = wanted.contains_key(cell);
+    gates.standing.retain(|cell, stood| {
+        let stays = stood.in_wilderness == in_wilderness && wanted.get(cell) == Some(&stood.gate);
         if !stays {
-            commands.entity(*frame).despawn();
+            commands.entity(stood.frame).despawn();
         }
         stays
     });
@@ -140,7 +149,12 @@ pub(super) fn place_gates(
                 },
             ));
         }
-        gates.standing.insert(cell, frame);
+        let stood = Standing {
+            frame,
+            gate,
+            in_wilderness,
+        };
+        gates.standing.insert(cell, stood);
     }
 }
 
@@ -193,8 +207,8 @@ pub(super) fn remove_gates(mut gates: ResMut<Gates>, mut commands: Commands) {
 }
 
 fn remove(gates: &mut Gates, commands: &mut Commands) {
-    for (_, frame) in std::mem::take(&mut gates.standing) {
-        commands.entity(frame).despawn();
+    for (_, stood) in std::mem::take(&mut gates.standing) {
+        commands.entity(stood.frame).despawn();
     }
 }
 

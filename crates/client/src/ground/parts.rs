@@ -25,6 +25,12 @@ pub(super) struct Bag {
 #[derive(Resource, Default)]
 pub(super) struct Heading(pub(super) Option<Spot>);
 
+/// What a remembered bag is drawn with: `outside` goes by the sky's light.
+pub(super) struct MemoryPair {
+    pub(super) inside: Handle<StandardMaterial>,
+    pub(super) outside: Handle<StandardMaterial>,
+}
+
 /// What a bag is drawn with.
 #[derive(Resource)]
 pub(super) struct BagAssets {
@@ -34,10 +40,10 @@ pub(super) struct BagAssets {
     pub(super) star: Handle<Mesh>,
     /// The lit ones are lit as creatures' models are (radiance in sites).
     pub(super) lit: Handle<ModelMaterial>,
-    pub(super) remembered: Handle<StandardMaterial>,
+    pub(super) remembered: MemoryPair,
     /// Casks', coloured by their meshes alone (no weave).
     pub(super) cask_lit: Handle<ModelMaterial>,
-    pub(super) cask_remembered: Handle<StandardMaterial>,
+    pub(super) cask_remembered: MemoryPair,
     /// Logs' bark: rougher, with no sheen.
     pub(super) log_lit: Handle<ModelMaterial>,
     pub(super) sparkle: Handle<StandardMaterial>,

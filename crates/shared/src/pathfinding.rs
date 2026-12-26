@@ -21,7 +21,7 @@ mod world_path;
 pub use distance_map::DistanceMap;
 pub use find_path::{find_path, find_path_by};
 pub use flood::Flood;
-use measure::{distance_squared, estimate};
+use measure::{distance_squared, least_cost};
 pub use path::Path;
 pub use sized_path::{PAST_SOMEONE, SizedPath, find_sized_path, find_sized_path_among};
 pub use straighten::{straighten, straighten_by};

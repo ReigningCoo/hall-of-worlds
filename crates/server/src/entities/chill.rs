@@ -25,6 +25,7 @@ impl Mob {
     /// energy gained until then at the speed it had.
     pub(super) fn repace(&mut self, tick: u64) {
         self.energy.settle(tick, self.speed);
+        self.spells.held.settle(tick, self.speed);
         let chill = if self.chilled.is_some() {
             CHILL_SPEED_PERCENT
         } else {

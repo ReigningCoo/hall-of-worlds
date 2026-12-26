@@ -40,7 +40,7 @@ What wear does depends on the item:
 | Clothes | Being worn | Their bonuses fall |
 | Bags | Being worn or carried | Slower to put things into and take things out of |
 
-Hard things wear soft ones: a steel sword wears leather armour far more than leather wears the sword, and two very hard things wear each other less than two soft ones. Better quality lasts longer.
+Hard things wear soft ones: a steel sword wears leather armour far more than leather wears the sword, and two very hard things wear each other less than two soft ones. Better quality lasts longer. A fine steel weapon still wears on creatures without armour, only slowly.
 
 **Bags:** moving an item into or out of a bag takes a moment, longer the more worn the bag is. For the bags you wear, the time follows how worn they are together. A long move shows a "Rummaging in a bag" bar.
 

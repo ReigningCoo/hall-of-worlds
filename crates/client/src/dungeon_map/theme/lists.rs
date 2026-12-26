@@ -104,6 +104,10 @@ pub(super) const ICE: Theme = Theme {
     shape: Shape::Natural,
 };
 
+/// Water frozen by a spell, anywhere: snow's picture, tinted by the mesh
+/// (`mesh/cells.rs`).
+pub(super) const FROZEN: Texture = t("snow_02", 1.1);
+
 /// The Hall of Worlds: polished marble, tinted by the Hall's hue
 /// (`pictures::floor_tint`), a castle's walls at its edges.
 pub(super) const HALL: Theme = Theme {

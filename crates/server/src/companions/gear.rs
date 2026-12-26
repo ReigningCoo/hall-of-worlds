@@ -9,6 +9,8 @@
 //! a trade that would leave it under `TAKING_FLOOR` is refused
 //! (`may_trade`). One's own pet (PR 9) takes tack it can wear and whatever
 //! its tack's pack has room for, coins too; its morale never moves for it.
+//! Someone escorted takes only coins, which raise their morale as a
+//! hireling's.
 
 use shared::id::Id;
 use shared::item::Item;
@@ -121,9 +123,9 @@ pub(crate) fn take_asked(
     worth
 }
 
-/// The client's hireling `who` was given things worth `given` copper and
+/// The client's companion `who` was given things worth `given` copper and
 /// asked for things worth `taken` in a trade: its gear saved and its morale
-/// moved (`Companion::traded`). `false` if the client has gone.
+/// moved (`Companion::traded`) unless it is a pet. `false` if the client has gone.
 pub(crate) fn traded(
     client: &mut Client,
     world: &mut ServerWorld,
@@ -141,7 +143,7 @@ pub(crate) fn traded(
         kept.save.gear = Some(gear);
     }
     let companion = &mut kept.save.companion;
-    if companion.kind == shared::companion::CompanionKind::Hireling {
+    if companion.kind.is_hireling() {
         companion.traded(given, taken);
     }
     bevy::log::info!(

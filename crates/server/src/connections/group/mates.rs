@@ -13,6 +13,7 @@ pub(super) fn note_mates(clients: &mut [Client], groups: &Groups) {
         client.group.mates.clear();
         client.group.held_back = false;
         client.group.others = GroupSlots::default();
+        client.group.counted = 0;
     }
     for group in groups.all.values() {
         for seat in &group.seats {
@@ -22,6 +23,7 @@ pub(super) fn note_mates(clients: &mut [Client], groups: &Groups) {
             let others = group.seats.iter().map(|other| other.id);
             let mates = others.filter(|&other| other != seat.id).collect();
             clients[j].group.mates = mates;
+            clients[j].group.counted = seat.hirelings;
             let slots = group.slots();
             clients[j].group.others = GroupSlots {
                 players: slots.players.saturating_sub(1),

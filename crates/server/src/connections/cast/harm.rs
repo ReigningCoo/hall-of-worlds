@@ -7,7 +7,8 @@
 //! them as its blows do, by their difficulty, sparing only its friends, and
 //! may kill them, at `MOB_HARM_PERCENT` of the harm (mob combat abilities
 //! plan PR 5). Mobs die as by a blow. A player caster hears of each, and
-//! a player harmed by someone else's spell hears of it too.
+//! a player harmed by someone else's spell hears of it too. Harming anyone
+//! but themselves counts as fighting for a player caster (owner).
 
 use shared::bonus::Cancel;
 use shared::combat::HarmKind;
@@ -50,7 +51,7 @@ pub(super) fn harm_targets(
     let power = spell_power(outcome, &caster.attributes, skills);
     let fire = outcome == Outcome::Part(Part::plain(Effect::Fire));
     let caster_id = caster.id;
-    let mut changed = false;
+    let (mut changed, mut fought) = (false, false);
     for &index in targets {
         let id = at.present.ids[index];
         let harm = resisted(before, power, at.present.resistances[index]);
@@ -78,6 +79,7 @@ pub(super) fn harm_targets(
         };
         changed |= harm != Points::ZERO || dried;
         let target = (index != 0).then_some(id);
+        fought |= target.is_some();
         if let Some(me) = caster.player() {
             tell_harmed(&mut clients[me], (None, target), harm, left);
         }
@@ -85,6 +87,9 @@ pub(super) fn harm_targets(
         if let Some(player) = victim.filter(|&player| caster.player() != Some(player)) {
             tell_harmed(&mut clients[player], (Some(caster_id), None), harm, left);
         }
+    }
+    if fought {
+        caster.in_combat(clients, at.tick);
     }
     changed
 }

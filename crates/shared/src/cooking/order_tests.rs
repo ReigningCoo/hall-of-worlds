@@ -306,6 +306,7 @@ fn butter() -> Item {
             dish: output.dish.clone(),
             portions: output.portions.clone(),
             history: output.history.clone(),
+            servings: 1,
             rest: None,
         }
     };

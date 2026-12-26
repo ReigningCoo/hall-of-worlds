@@ -71,7 +71,7 @@ pub(super) fn spawn_bag(
                 BagPart::Remembered,
                 of_bag,
                 Mesh3d(meshes.remembered.clone()),
-                MeshMaterial3d(remembered.clone()),
+                MeshMaterial3d(remembered.inside.clone()),
                 body,
                 hidden,
             ))

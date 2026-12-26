@@ -66,7 +66,8 @@ pub(super) fn near(a: &Client, b: &Client) -> bool {
     let (Some(a), Some(b)) = (&a.visit, &b.visit) else {
         return false;
     };
-    crate::entities::one_map(a.population(), b.population()) && in_reach(a.spot(), b.spot())
+    crate::entities::one_map(a.population(), b.population())
+        && in_reach(a.spot(), a.near_side(b.spot()))
 }
 
 /// How far an NPC may be to be traded with, in cells.

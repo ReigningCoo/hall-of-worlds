@@ -22,12 +22,13 @@ pub(super) use waking::{get_up, put_to_bed};
 /// Written as markup, so its darkening is an element: the pointer is on it,
 /// and no press goes past it to the game. With the system menu's own layer
 /// (it blocks the game, not the menu); the Ironman one a layer higher, over
-/// the creation screen that follows. A press outside the panel does nothing.
+/// the creation screen that follows. A press outside the panel does nothing, and
+/// Esc still opens the menu (`stays`).
 static KILLED: Template = html!(
     "vitals.killed",
     r#"
 <form id="killed">
-  <dialog id="requester" title="Killed" depth="0" hidden>
+  <dialog id="requester" title="Killed" depth="0" stays hidden>
     <p width="420">You have been killed, try again!</p>
     <footer>
       <button id="ok" class="main">OK</button>
@@ -35,7 +36,7 @@ static KILLED: Template = html!(
   </dialog>
 </form>
 <form id="killed_for_good">
-  <dialog id="requester" title="Killed" depth="1" hidden>
+  <dialog id="requester" title="Killed" depth="1" stays hidden>
     <p width="420">
       You have been killed. On Ironman death is permanent: your character and
       everything they had are gone. Make a new one to play again.

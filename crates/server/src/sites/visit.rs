@@ -6,7 +6,7 @@ use shared::dungeon::Sight;
 use shared::movement::{Gait, LevelMove, move_on_level};
 use shared::poi::Poi;
 use shared::site::Site;
-use shared::spot::Spot;
+use shared::spot::{CELL_SPAN, Spot};
 
 use super::{Place, Visit};
 use crate::storage::{SiteId, VisitSave};
@@ -151,6 +151,17 @@ impl Visit {
             Place::Wilderness { width, .. } => Some(width),
             Place::Site { .. } => None,
         }
+    }
+
+    /// Where someone at `spot` on the same map is as this player counts it: in the
+    /// wilderness, on the copy of the planet nearest them.
+    pub(crate) fn near_side(&self, spot: Spot) -> Spot {
+        let Some(width) = self.wraps_at() else {
+            return spot;
+        };
+        let across = spot.cell().0 - self.position().0;
+        let laps = (across + width / 2).div_euclid(width);
+        spot.offset(-laps * width * CELL_SPAN, 0)
     }
 
     /// Whether they came into the site from the wilderness.

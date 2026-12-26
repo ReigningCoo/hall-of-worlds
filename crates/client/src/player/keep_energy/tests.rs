@@ -87,9 +87,27 @@ fn the_next_character_owes_nothing_of_the_last_ones() {
 fn let_go_early_only_the_hold_comes_back() {
     let mut app = app();
     app.world_mut().write_message(WorkEnergy::Begun(20 * SPEED));
-    app.world_mut().write_message(SpentEnergy(60 * SPEED));
-    assert_eq!(waits(&mut app), 80);
     app.world_mut()
-        .write_message(WorkEnergy::LetGo { ticks: 60 });
+        .write_message(WorkEnergy::Paralysed { ticks: 60 });
+    assert_eq!(waits(&mut app), 80);
+    app.world_mut().write_message(WorkEnergy::LetGo {
+        before: 60,
+        sooner: 60,
+    });
     assert_eq!(waits(&mut app), 20);
+}
+
+#[test]
+fn let_go_at_another_speed_all_of_the_hold_comes_back() {
+    let mut app = app();
+    app.world_mut()
+        .write_message(WorkEnergy::Paralysed { ticks: 60 });
+    assert_eq!(waits(&mut app), 60);
+    app.insert_resource(PlayerSpeed(SPEED / 2));
+    assert_eq!(waits(&mut app), 60, "as much is owed");
+    app.world_mut().write_message(WorkEnergy::LetGo {
+        before: 60,
+        sooner: 60,
+    });
+    assert_eq!(waits(&mut app), 0);
 }

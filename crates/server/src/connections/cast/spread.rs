@@ -7,6 +7,8 @@
 
 use std::collections::HashSet;
 
+use shared::facing::Heading;
+use shared::id::Id;
 use shared::spot::Spot;
 
 use super::Aimed;
@@ -19,10 +21,18 @@ pub(super) const MOST_HITS: usize = 500;
 /// the rest hit all the same.
 pub(super) const MOST_SHOWN: usize = 200;
 
+/// What tells two hits apart for anything that follows from them. Where they
+/// came from doesn't: of two alike, the first is kept.
+type Alike = (Option<Id>, Spot, i32, Heading);
+
+fn alike(hit: &Aimed) -> Alike {
+    (hit.creature, hit.at, hit.height, hit.heading)
+}
+
 /// Hits being gathered: never more than twice `MOST_HITS` at once.
 pub(super) struct Spread {
     kept: Vec<Aimed>,
-    seen: HashSet<Aimed>,
+    seen: HashSet<Alike>,
     /// Where the spell was aimed, or the first hit.
     centre: Option<Spot>,
 }
@@ -40,7 +50,7 @@ impl Spread {
     pub fn extend(&mut self, hits: impl IntoIterator<Item = Aimed>) {
         for hit in hits {
             self.centre.get_or_insert(hit.at);
-            if !self.seen.insert(hit) {
+            if !self.seen.insert(alike(&hit)) {
                 continue;
             }
             self.kept.push(hit);
@@ -66,7 +76,7 @@ impl Spread {
         order.truncate(MOST_HITS);
         order.sort_unstable();
         self.kept = order.into_iter().map(|index| self.kept[index]).collect();
-        self.seen = self.kept.iter().copied().collect();
+        self.seen = self.kept.iter().map(alike).collect();
     }
 }
 

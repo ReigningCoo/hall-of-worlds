@@ -1,5 +1,7 @@
 //! How many connections a server takes: in all, and from one address. Both are
 //! generous, as many players can share an address (a school, a phone network).
+//! One address may have several times as many connections as players, as
+//! browsers open several each to download the game.
 //! Addresses of a home or office network, and of this computer, only count in
 //! all: they may be many players brought in by a router, Docker or a tunnel.
 //!
@@ -20,9 +22,15 @@ use crate::environment::option_on;
 /// files many systems allow a program, leaving some for saves.
 const IN_ALL: usize = 800;
 
-/// The most connections from one address, unless told otherwise. A player
-/// playing has one; a browser loading the game has a few more for a moment.
+/// The most playing from one address, unless told otherwise: each has one
+/// connection.
 const PER_ADDRESS: usize = 100;
+
+/// How many times as many connections one address may have open in all: a
+/// browser loading the game has several for a moment, so many people opening
+/// it together all get their pages (owner, 2026-12-25; four is Claude's
+/// choice). No network has more, however wide (`WIDER`'s `times` go no higher).
+const CONNECTIONS_TIMES: usize = 4;
 
 /// How long a connection may take to ask for something: its first request, or
 /// another after an answer.
@@ -40,7 +48,7 @@ const READ_WITHIN: Duration = Duration::from_secs(60);
 pub struct ConnectionLimits {
     /// The most in all; 0 for no limit.
     pub in_all: usize,
-    /// The most from one address; 0 for no limit.
+    /// The most playing from one address; 0 for no limit.
     pub per_address: usize,
     /// Whether connections come through a proxy, so aren't counted by where
     /// they come from.
@@ -117,6 +125,18 @@ impl ConnectionLimits {
         })
     }
 
+    /// The most playing from a network allowed `times` one address's worth, if
+    /// there is a limit.
+    pub(super) fn playing_from_one(&self, times: usize) -> Option<usize> {
+        (self.per_address > 0).then(|| self.per_address.saturating_mul(times))
+    }
+
+    /// The most connections of any sort from one address, or from any network
+    /// it is counted in, if there is a limit.
+    pub(super) fn connections_from_one(&self) -> Option<usize> {
+        self.playing_from_one(CONNECTIONS_TIMES)
+    }
+
     /// The address to count a connection from `peer` by, if any.
     pub(super) fn counted_peer(&self, peer: IpAddr) -> Option<IpAddr> {
         counted(peer).filter(|_| !self.behind_proxy)
@@ -132,7 +152,7 @@ impl ConnectionLimits {
 }
 
 /// The networks an IPv6 address is also counted in, by how many of its bits they
-/// share, each with how many times one address's connections it may have. A
+/// share, each with how many times one address's players it may have. A
 /// provider gives one customer anything from a /64 to a /48, so counting only
 /// /64s would give some of them hundreds of addresses' worth.
 const WIDER: [(u8, usize); 2] = [(56, 2), (48, 4)];
@@ -146,7 +166,7 @@ pub(super) struct Network {
 }
 
 /// Every network a counted address is in, with how many times one address's
-/// connections each may have.
+/// players each may have.
 pub(super) fn networks(counted: IpAddr) -> Vec<(Network, usize)> {
     match counted {
         IpAddr::V4(_) => vec![(

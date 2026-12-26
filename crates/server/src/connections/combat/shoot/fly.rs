@@ -40,7 +40,10 @@ pub(in crate::connections) fn fly_shots(clients: &mut [Client], worlds: &mut Ser
         }
         for world in on {
             fly_due(clients, i, worlds.of(world), world);
-            keep_holds(clients, i, worlds.of(world), world);
+            // Those who have gone let go of theirs once all else is done.
+            if !clients[i].gone {
+                keep_holds(clients, i, worlds.of(world), world);
+            }
         }
     }
 }

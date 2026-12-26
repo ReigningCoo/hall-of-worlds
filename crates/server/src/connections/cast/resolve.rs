@@ -17,7 +17,7 @@ use super::flight::{launch_missiles, missile_paths};
 use super::pay::{fizzle, pay, practise};
 use super::run::{finish_where, next_step};
 use super::seen::{tell_landed, tell_where};
-use super::step::{away_headings, effect_targets, landing_cells, where_step};
+use super::step::{away_headings, effect_targets, landing_cells, pull_ends, where_step};
 use crate::{ServerWorld, TICKS_PER_SECOND};
 
 /// Resolves the cast's next step, ending the spell after its last or when
@@ -71,6 +71,7 @@ pub(super) fn run_step(
         cost,
         mana_left,
         away: away_headings(&cast, present, &targets, caster.heading),
+        pull: pull_ends(&cast, present, &targets),
         item: cast.item,
     };
     let cells = landing_cells(&cast, present);

@@ -106,7 +106,7 @@ Unless marked (owner), every number here is a first guess, for the owner to chec
 - **What they do** follows each trap's nature: harm by quality through the armour at that place, bleeding, slowing, poison, a hold that has to be broken, a fall to the floor below, or a bell that brings the level's people. The chance to bleed starts at 50% (owner), less for dodging, and Toughness lowers the bleeding.
 - **Safeties** let those who live there pass: a lever or a hidden hole that holds a trap off for 30 seconds, a catch held by heat, a lock with a key, or one that sleeps by the sky, such as by day.
 - **Where:** caves, ruins, crypts, castles, forts, towers, pyramids and quests' dungeons most, on the ground, doors and chests. Never in towns, farms, herbalists' huts, oases or the inn. Kobolds are the great trap makers (owner): each one on a level adds a trap. At most 10 a level.
-- **Denizens** know their own traps. They step past snares and alarms, work levers, holes and locks, go round the rest and answer an alarm. Strangers, other mobs included, set them off. A companion knows the traps its owner knows, its owner's own among them.
+- **Denizens** know their own traps. They step past snares and alarms, work levers, holes and locks, go round the rest and answer an alarm. Strangers, other mobs included, set them off. A companion knows the traps its owner knows, its owner's own among them, and leaves a door shut whose trap they know of until the trap has been dealt with or the door is open (owner).
 - **Coming onto one** by a teleport, or by being knocked there, sets it off as walking does, for players and mobs alike (owner).
 - **Finding:** what a character knows is theirs, shared with their group. Searching shows only that a trap is there. Detect Traps finds them twice as well and tells the kind and the safety. The magic effect Identify finds them too.
 - **Disarming** takes 3 to 15 seconds, at 30% plus 0.6 for each percent of skill, kept between 5% and 95%, and harder when poisoned. The worse half of failures set the trap off. A disarmed trap is left on the ground if it is a kind that can be carried, with any arrows it still had.
@@ -116,6 +116,7 @@ Unless marked (owner), every number here is a first guess, for the owner to chec
 
 - A character can have 10 traps set on a planet at once, each lasting 2 real days. In the wilderness only snares and jaw traps can be set. None can be set in towns or the inn.
 - A player's trap catches only mobs and animals, never another player (owner).
+- Setting an Arrow Trap takes up to 12 arrows the player carries, and it can't be set with none. The player is told how many it took, or that they have none (owner). It shoots those very arrows, and disarming gives back what is left of them.
 - Snares and jaw traps in the wilderness catch small game by world time, even with nobody near: a snare up to 12 kg, a jaw trap up to 30 kg. The odds each game hour go by Trapping and the trap's quality, at most 25%. The catch stays as long as its trap, alive for the first real day and then dead and spoiling by the usual clock (owner). Butchering a live one kills it.
 - Smithing, Woodwork and Leatherwork make traps ([crafting](crafting.md)). Nets, gas and alarms can only be found.
 

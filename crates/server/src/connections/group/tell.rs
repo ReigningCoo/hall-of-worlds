@@ -73,6 +73,7 @@ pub(super) fn members(group: &Group, size: u8) -> GroupNews {
         name: seat.name.clone(),
         look: seat.look.clone(),
         online: seat.online,
+        hirelings: seat.hirelings,
     };
     GroupNews::Members {
         leader: group.leader,

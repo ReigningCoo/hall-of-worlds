@@ -36,7 +36,7 @@ A belt can't come off, or be swapped for a worse one, while the slots left could
 
 **Moving things.** Rearranging or sorting one grid is free. Moving to another container costs a little by weight, and a quarter of a second for a bag. Sort lays out largest first, or changes nothing if anything wouldn't fit. A filter fades what isn't in the chosen category; a bag fades by its own category, not by what is in it (owner).
 
-**The bin** keeps the last thing dropped on it until the next destroys it, instead of asking for confirmation. **Locked items** can't be sold, traded or offered.
+**The bin** keeps the last thing dropped on it until the next destroys it, instead of asking for confirmation. **Locked items** can't be sold, traded or offered, and locked coins are never spent (owner).
 
 **On the ground** things lie in bags anywhere on a level, never on the world map, shared by everyone there and kept until taken. From afar only how full a bag looks shows. Characters remember how bags looked, so a remembered one may be gone.
 
@@ -52,7 +52,7 @@ Limits are server settings: 2,000 g a cell of the shape, and 99 in all. One item
 
 ## Coins
 
-Copper (1 g), silver (3 g) and gold (5 g) coins are items with weight, 100 of one worth one of the next (owner). A stack reaching 100 turns into one of the next kind in the same container; gold stops at the stack limit. Mobs' money and quest rewards come as the fewest coins.
+Copper (1 g), silver (3 g) and gold (5 g) coins are items with weight, 100 of one worth one of the next (owner). A stack reaching 100 turns into one of the next kind in the same container; gold stops at the stack limit. Locked coins turn into locked ones (owner), in stacks of their own. Mobs' money and quest rewards come as the fewest coins.
 
 ## Quality and bonuses
 
@@ -130,7 +130,7 @@ Armour, clothes, underclothes and footwear each have a form of properties and a 
 
 `value = (materials + labour) × quality`, worked out in shared code from the item alone (owner).
 
-- Materials are the item's own weight × its main material's price a kilogram. Labour is the time to make it at Common with no bonuses, at half a copper a minute, paid in full however skilled the maker.
+- Materials are the item's own weight × its main material's price a kilogram. Labour is the time to make it at Common with no bonuses, at half a copper a minute, paid in full however skilled the maker. The servings one cooking makes share its labour.
 - Raw goods go by weight and abundance, without labour. The anchor: **a Common apple is 1 copper.**
 - Quality doubles: Poor 1, Common 2, Uncommon 4, up to Legendary 32 and Artifact 64. No quality counts as Common. A bottle has a quality and price of its own, apart from what is in it (owner).
 - The item's own part is × its condition. Contents, set gems and liquids add their own worth.
@@ -151,7 +151,7 @@ One trade window (T, or the Trade button at a shop's door) serves shops, people 
 **Shops** pay 50% of value and ask 150% (owner). Standing in the town and the Trading skill each move both by up to 25 points, but a shop always keeps at least 5% each way, so never better than 95% and 105%, and haggling can't go past those either (owner). Things the shop doesn't normally sell fetch half as much, each thing in a bag by its own kind.
 
 - What is bought lies in the Buying box (8 wide, growing) while still the shop's; what is sold stays in the inventory, marked with a small bag.
-- Coins are paid highest first and change given, whatever the weight. What doesn't fit goes to the receive box, so a full pack never blocks a trade.
+- Coins are paid highest first and change given, whatever the weight. Only unlocked ones are spent, here and for wages, hiring, rooms and shares owed, and only they count towards what can be afforded (owner). What doesn't fit goes to the receive box, so a full pack never blocks a trade.
 - What a shop pays is rounded **down**, or a pinch of anything would sell for a whole copper again and again.
 - Coins, quest items, locked items and anything holding them can't be sold.
 
@@ -165,7 +165,7 @@ Every item has a **condition**, a percentage kept in hundredths, and a **ceiling
 
 **Effectiveness** is `1 − (1 − c)²`, so players needn't keep everything topped up: 75% condition works at 94%, 50% at 75%, 25% at 44% and 10% at 19%. Colours follow it, and it scales weapons' harm, protection, and good bonuses. Tools count a quality step worse below 75%, 50% and 25% effectiveness, and a broken one can't be used. Counted stacks and stock join at the weighted average; single items in different condition don't stack.
 
-**Wear when two things meet** is `base × H_other × 100 × 100 ÷ (H_mine² × T_mine)`. H is hardness (steel 100, adamantine 200, mithril 150, iron 80, bronze 70, leather 30, wood 25, cloth and flesh 10); T is toughness by quality (Common 100, 15 more a step, Poor 85). The softer side takes most of it: an adamantine sword on steel armour wears at ¼ and the armour at 2 times.
+**Wear when two things meet** is `base × H_other × 100 × 100 ÷ (H_mine² × T_mine)`. H is hardness (steel 100, adamantine 200, mithril 150, iron 80, bronze 70, leather 30, wood 25, cloth and flesh 10); T is toughness by quality (Common 100, 15 more a step, Poor 85). The softer side takes most of it: an adamantine sword on steel armour wears at ¼ and the armour at 2 times. A weapon keeps the remainder of each blow's wear until it comes to a hundredth of a percent, so steel better than Common wears on creatures without armour too, only slowly (owner). Mithril and adamantine never do.
 
 The amounts are first guesses. A blow costs a weapon 0.1%; armour loses 0.2% for each Health it takes off, more to flanges and beaks; a shield 0.1% for each Health kept off. Tools lose 0.1% a use. Footwear wears by the ground (rough cave floors most, grass least), clothes and bags by playtime, about 200 hours. A worn bag slows moves in and out, up to 4 times. Natural weapons never wear, nor does mobs' gear in use, so what a mob drops is given a condition of 90 to 100% (owner).
 

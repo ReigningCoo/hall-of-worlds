@@ -35,6 +35,10 @@ mod flats_tests;
 #[cfg(test)]
 mod found_tests;
 #[cfg(test)]
+mod remembered_tests;
+#[cfg(test)]
+mod seam_tests;
+#[cfg(test)]
 mod shop_tests;
 #[cfg(test)]
 mod tests;

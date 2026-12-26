@@ -1,7 +1,8 @@
 //! Air knocking creatures back, and a vacuum pulling them in (magic plan PR
 //! 12): how far, by the Air skill and the count, and where a creature's
 //! circle ends up along that way without passing walls (`clearance`). The
-//! server shares the distance out by the target's resistance, as harm.
+//! server shares the distance out by the target's resistance, as harm. A pull
+//! ends beside what it pulls towards (owner).
 //! Numbers are first guesses.
 
 use crate::clearance::{Footing, check_segment_by};
@@ -24,6 +25,14 @@ pub const MOST_KNOCK: u64 = 5 * CELL_SPAN as u64;
 pub fn knock_units(count: u32, skills: Option<&Skills>) -> u64 {
     let percent = skills.map_or(0, |s| skill_percent(s.value(Effect::Air.skill())));
     (KNOCK_UNITS * (100 + percent) / 100 * u64::from(count)).min(MOST_KNOCK)
+}
+
+/// How far of `units` a creature of `size` at `at` is pulled towards `to`: no
+/// further than until its circle meets that of whoever stands there
+/// (`beside`), or reaches the spot itself with nobody on it.
+pub fn pulled_units(at: Spot, size: Size, (to, beside): (Spot, Option<Size>), units: u64) -> u64 {
+    let circles = size.radius() + beside.map_or(0, Size::radius);
+    units.min(at.distance(to).saturating_sub(circles.unsigned_abs()))
 }
 
 /// Where a creature of `size` at `at` ends up knocked `units` going

@@ -113,7 +113,7 @@ fn mana_refills_straight_away_after_casting() {
     assert!(vitals.spend_mana(w(10), most, 1000, 0));
     assert_eq!(vitals.told(Vital::Mana, most, 1000).refills_in, 0);
     assert_eq!(vitals.at(Vital::Mana, most, 1000 + REFILL_TICKS / 4), w(15));
-    // Casting isn't fighting: Health doesn't wait either.
+    // Casting alone isn't fighting: Health doesn't wait either.
     assert_eq!(vitals.told(Vital::Health, most, 1000).refills_in, 0);
 }
 

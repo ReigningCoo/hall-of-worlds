@@ -13,8 +13,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::movement::step_cost;
 
+mod hold_owed;
 mod owed;
 
+pub use hold_owed::HoldOwed;
 pub use owed::{TimeOwed, ticks_cost};
 
 /// How many ticks of action time pass in a second. The server's ticks, and what

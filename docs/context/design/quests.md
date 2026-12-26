@@ -77,6 +77,7 @@ Alignment itself is in [characters](characters.md). For quests:
 
 - Quest lists are per planet (owner), 20 at a time, dailies included.
 - Failing or abandoning wipes the progress and every quest item, wherever it is, so nothing can be restarted nearly done. The quest can be taken again after an hour of real time.
+- Abandoning is refused in a fight in that quest's own dungeon, as it takes the player out of it, and they are told why (owner).
 - What fails a quest today: an escortee killed or gone home, and a bounty cleared by someone else.
 - **Dailies:** the one on offer is the current UTC day's, the same for everyone. A giver offers the next one 24 hours after the last was handed in. An accepted daily is kept until done, because players don't always control their time (owner).
 - **Coins** depend on the town's size (from 30 to 120 copper before anything else, first guess), the work, the distance and the place in the chain. Dailies pay half.

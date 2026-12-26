@@ -19,9 +19,17 @@ pub struct FoodForm {
     pub portions: Vec<Portion>,
     /// Its steps and the cooks' sub-skills at them.
     pub history: History,
+    /// How many servings the cooking made, which share its labour
+    /// (`value`); 1 for an intermediate, and for what was saved before this.
+    #[serde(default = "one")]
+    pub servings: u32,
     /// An intermediate's clock; `None` for a Dish.
     #[serde(default)]
     pub rest: Option<RestClock>,
+}
+
+fn one() -> u32 {
+    1
 }
 
 impl FoodForm {

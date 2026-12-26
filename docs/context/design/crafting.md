@@ -177,7 +177,7 @@ Six tools: Cards (Carding), Spindle (Spinning), Band Loom (Weaving), Vat (Dyeing
 
 **Colour.** Stripes, checks and tartan come from thread of two colours. Fibre, thread, cloth or the finished garment can be dyed in a heated Vat, a ml of dye for 2 g. An unfixed dye costs a quality step.
 
-**Garments** take their cloth's weave, pattern and colours. 15% of the cloth comes back as offcuts, as good as the poorest piece cut. At most four pieces go into one garment. Padded armour is Tailoring's, quilted in 18 to 30 layers by Sewing.
+**Garments** take their cloth's weave, pattern and colours. 15% of the cloth comes back as offcuts, as good as the poorest piece cut. At most four pieces go into one garment. Padded armour is Tailoring's, quilted at the Needle; how well it is made shows only in its quality (owner).
 
 **Dividing line** (owner): cloth, felt, fur linings and padding are Tailoring's; leather garments, leather armour and brigandines are Leatherwork's.
 
@@ -225,7 +225,7 @@ Eight tools: Crucible (Casting), Draw Plate (Wiredrawing), Jeweller's Hammer (Fo
 
 **Two rows and one join.** The top row works a ring's band or a necklace's strand, the bottom row what hangs from it. A leather cord is a strand with no work of its own, so it goes straight into the joining step. A Blowpipe or Pliers step joins them, and every step after works the joined piece. The Crucible needs a lit Jeweller's Bench or a Forge; the Blowpipe takes any flame.
 
-**Gems.** A rough stone is cut on the Lap with an abrasive that is used up. Emery cuts up to topaz, cuts ruby and sapphire slowly at half the chance, and never cuts diamond; Diamond Dust cuts everything. A faceted stone comes out a size smaller, a cabochon the same size, and never better than the rough. Settings are made round the gems given, so crafting never makes a stone out of nothing. The Burnisher alone takes the gems out of any ring or necklace and sets others.
+**Gems.** A rough stone is cut on the Lap with an abrasive that is used up. Emery cuts up to topaz, cuts ruby and sapphire slowly at half the chance, and never cuts diamond; Diamond Dust cuts everything. A faceted stone comes out a size smaller, a cabochon the same size, and never better than the rough. Settings are made round the gems given, so crafting never makes a stone out of nothing. Stations' settings are cast with their chain, so one cast plain hasn't the metal for them. The Burnisher alone takes the gems out of any ring or necklace and sets others.
 
 Crafted rings may be of any metal; rings found or sold stay copper, iron, silver or gold (owner).
 

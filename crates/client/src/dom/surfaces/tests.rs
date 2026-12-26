@@ -202,3 +202,21 @@ fn only_a_panel_that_moves_is_resizable() {
         "`resizable` is for a `<panel>` that moves (`moveable` or `grip`)"
     );
 }
+
+static WIDE: Template = html!(
+    "wide",
+    r#"<form id="w">
+        <dialog id="layer" title="Wide" modal width="640" min-width="50%" height="75%"><p>In</p></dialog>
+    </form>"#
+);
+
+#[test]
+fn a_big_dialog_is_never_under_its_least_width() {
+    let mut app = app();
+    app.world_mut().spawn(document(&WIDE));
+    app.update();
+    let layer = find(&mut app, "w/layer");
+    let panel = app.world().get::<Children>(layer).expect("a panel")[0];
+    let node = app.world().get::<Node>(panel).unwrap();
+    assert_eq!((node.width, node.min_width), (px(640), percent(50)));
+}

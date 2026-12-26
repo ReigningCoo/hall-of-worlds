@@ -36,7 +36,20 @@ fn ticks_spent(app: &mut App, effects: Vec<Effect>, tick: u64) -> u32 {
     app.world_mut().write_message(FromServer(clock));
     app.update();
     let mut spent = app.world_mut().resource_mut::<Messages<SpentEnergy>>();
-    spent.drain().map(|SpentEnergy(cost)| cost / SPEED).sum()
+    let spent: u32 = spent.drain().map(|SpentEnergy(cost)| cost / SPEED).sum();
+    // A paralysis is said apart; what else was is left for `ticks_back`.
+    let mut work = app.world_mut().resource_mut::<Messages<WorkEnergy>>();
+    let said: Vec<WorkEnergy> = work.drain().collect();
+    let mut paralysed = 0;
+    for work in said {
+        match work {
+            WorkEnergy::Paralysed { ticks } => paralysed += ticks as u32,
+            other => {
+                app.world_mut().write_message(other);
+            }
+        }
+    }
+    spent + paralysed
 }
 
 #[test]
@@ -63,7 +76,7 @@ fn ticks_back(app: &mut App) -> u64 {
     let mut work = app.world_mut().resource_mut::<Messages<WorkEnergy>>();
     work.drain()
         .map(|work| match work {
-            WorkEnergy::LetGo { ticks } => ticks,
+            WorkEnergy::LetGo { sooner, .. } => sooner,
             _ => 0,
         })
         .sum()

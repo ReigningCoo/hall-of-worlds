@@ -11,8 +11,8 @@ use std::collections::BTreeMap;
 
 use super::bag::{Model, Size, size_of};
 use super::{
-    BagAssets, BagMeshes, LOWEST_SPARKLE, SPARKLE, SPARKLE_SCALE, STAR_EDGE, STAR_HOVER_OUTLINE,
-    STAR_LONG, STAR_OUTLINE, STAR_SHORT, WEAVE_PIXELS,
+    BagAssets, BagMeshes, LOWEST_SPARKLE, MemoryPair, SPARKLE, SPARKLE_SCALE, STAR_EDGE,
+    STAR_HOVER_OUTLINE, STAR_LONG, STAR_OUTLINE, STAR_SHORT, WEAVE_PIXELS,
 };
 use crate::common::{CasterMaterial, ModelMaterial, lit_material};
 use crate::view3d::XrayMaterial;
@@ -110,6 +110,22 @@ pub(super) fn ensure_meshes(assets: &mut BagAssets, meshes: &mut Assets<Mesh>, l
     assets.bags.insert((load, 0), made);
 }
 
+/// What remembered bags are drawn with, unlit: indoors and in the open.
+fn memory_pair(
+    picture: Option<Handle<Image>>,
+    materials: &mut Assets<StandardMaterial>,
+) -> MemoryPair {
+    let material = StandardMaterial {
+        base_color_texture: picture,
+        unlit: true,
+        ..default()
+    };
+    MemoryPair {
+        inside: materials.add(material.clone()),
+        outside: materials.add(material),
+    }
+}
+
 pub(super) fn make_assets(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -147,11 +163,7 @@ pub(super) fn make_assets(
             perceptual_roughness: 0.95,
             ..default()
         })),
-        remembered: materials.add(StandardMaterial {
-            base_color_texture: Some(weave),
-            unlit: true,
-            ..default()
-        }),
+        remembered: memory_pair(Some(weave), &mut materials),
         cask_lit: lit_materials.add(lit_material(StandardMaterial {
             perceptual_roughness: 0.75,
             ..default()
@@ -161,10 +173,7 @@ pub(super) fn make_assets(
             reflectance: 0.1,
             ..default()
         })),
-        cask_remembered: materials.add(StandardMaterial {
-            unlit: true,
-            ..default()
-        }),
+        cask_remembered: memory_pair(None, &mut materials),
         sparkle: materials.add(StandardMaterial {
             base_color: SPARKLE,
             unlit: true,

@@ -25,9 +25,9 @@ fn ids() -> impl FnMut() -> Id {
 #[test]
 fn coins_are_paid_highest_first_with_change_back() {
     let mut stored = chest_with(&[(ItemKind::CopperCoin, 5), (ItemKind::SilverCoin, 1)]);
-    assert_eq!(stored.coins_in(), 105);
+    assert_eq!(stored.coins_to_spend(), 105);
     assert!(stored.pay_coins(41, 1_000, None, &mut ids()));
-    assert_eq!(stored.coins_in(), 64);
+    assert_eq!(stored.coins_to_spend(), 64);
     let silver = stored
         .items()
         .filter(|item| item.kind == ItemKind::SilverCoin);
@@ -38,6 +38,19 @@ fn coins_are_paid_highest_first_with_change_back() {
 fn too_few_coins_pay_nothing() {
     let mut stored = chest_with(&[(ItemKind::CopperCoin, 5)]);
     assert!(!stored.pay_coins(6, 1_000, None, &mut ids()));
-    assert_eq!(stored.coins_in(), 5);
+    assert_eq!(stored.coins_to_spend(), 5);
     assert!(stored.pay_coins(0, 1_000, None, &mut ids()));
+}
+
+#[test]
+fn locked_coins_in_a_chest_are_left_there() {
+    let mut stored = chest_with(&[(ItemKind::CopperCoin, 5), (ItemKind::GoldCoin, 1)]);
+    let gold = Id::for_test(2);
+    let lying = stored.items_mut().find(|item| item.id == gold);
+    lying.expect("put in").locked = true;
+    assert_eq!(stored.coins_to_spend(), 5);
+    assert!(!stored.pay_coins(6, 1_000, None, &mut ids()));
+    assert!(stored.pay_coins(5, 1_000, None, &mut ids()));
+    let left: Vec<_> = stored.items().map(|item| (item.id, item.locked)).collect();
+    assert_eq!(left, [(gold, true)]);
 }

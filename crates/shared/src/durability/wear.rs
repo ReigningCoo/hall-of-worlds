@@ -5,7 +5,8 @@
 //! armour 2×). Amounts in hundredths of a percent; first guesses, to balance by
 //! playing.
 
-use super::{SOFT, WearRule};
+use super::{SOFT, WearRule, hardness};
+use crate::material::Material;
 
 /// What a blow that lands wears its weapon by, steel on steel at Common:
 /// 0.1%, so about a thousand blows on plate before it is blunt and broken,
@@ -25,16 +26,30 @@ pub const SHIELD_WEAR_PER_HEALTH: u32 = 10;
 /// `other` (steel 100): `base × other × 100 × 100 / (H_mine² × T_mine)`, in
 /// hundredths of a percent, at most a whole condition.
 pub fn met_wear(base: u64, other: u16, mine: WearRule) -> u16 {
+    (met_thousandths(base, other, mine) / 1000) as u16
+}
+
+/// `met_wear` in thousandths of a hundredth of a percent, for what keeps the
+/// remainder (`WearOwed`).
+fn met_thousandths(base: u64, other: u16, mine: WearRule) -> u32 {
     let hardness = u64::from(mine.hardness.max(1));
     let below = hardness * hardness * u64::from(mine.toughness.max(1));
-    let wear = base * u64::from(other) * 100 * 100 / below;
-    wear.min(u64::from(super::FULL)) as u16
+    let wear = base * u64::from(other) * 100 * 100 * 1000 / below;
+    wear.min(u64::from(super::FULL) * 1000) as u32
 }
 
 /// A weapon's wear for a blow that met `hardest` (the hardest armour or
-/// shield it met, `SOFT` for flesh).
-pub fn blow_wear(weapon: WearRule, hardest: u16) -> u16 {
-    met_wear(u64::from(BLOW_WEAR), hardest.max(SOFT), weapon)
+/// shield it met, `SOFT` for flesh), in thousandths of a hundredth of a
+/// percent, the remainder kept until a whole hundredth is owed: so a fine
+/// steel weapon wears on flesh too, only slowly (owner). What is harder than
+/// steel (mithril, adamantine) wears by whole hundredths only, so never on
+/// flesh.
+pub fn blow_wear(weapon: WearRule, hardest: u16) -> u32 {
+    let wear = met_thousandths(u64::from(BLOW_WEAR), hardest.max(SOFT), weapon);
+    match weapon.hardness > hardness(Material::Steel) {
+        true => wear / 1000 * 1000,
+        false => wear,
+    }
 }
 
 /// A piece of armour's wear for taking `taken` thousandths of Health off a

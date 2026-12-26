@@ -1,6 +1,9 @@
 use shared::poi::CHUNK_SIZE;
+use shared::protocol::{QuestAsk, QuestNews, QuestRefusal, ServerMessage};
 use shared::quest::{DungeonWay, Hook, Quest, Target};
+use shared::vitals::CALM_AFTER;
 
+use super::ask::answer_quest;
 use super::dungeon::{RESET_AFTER, enter, quest_ended, site_of};
 use super::dungeon_reset::reset_due;
 use super::progress::{Event, advance};
@@ -204,6 +207,30 @@ fn logging_out_inside_keeps_the_copy_with_no_hour_running() {
         saved
     ));
     assert_eq!(visit_site(&test), Some(site));
+}
+
+#[test]
+fn giving_up_waits_for_a_fight_in_the_dungeon_to_end() {
+    let mut test = TestClient::new();
+    let (_, quest, site) = taken_and_in(&mut test);
+    let _ = test.send(&[]);
+    let tick = test.world.action_clock.ticks();
+    let limits = test.client.limits(tick);
+    test.client.sheet.vitals.in_combat(limits, tick);
+    let ask = QuestAsk::Abandon(quest.id);
+    assert!(answer_quest(&mut test.client, &mut test.world, ask.clone()));
+    assert_eq!(visit_site(&test), Some(site), "still inside");
+    assert!(test.client.character.quests.taken.contains_key(&quest.id));
+    let refused = ServerMessage::Quest(QuestNews::Refused {
+        id: quest.id,
+        why: QuestRefusal::Fighting,
+    });
+    assert!(test.send(&[]).contains(&refused), "told why");
+    // The fight over, it goes as ever.
+    test.world.action_clock.advance(CALM_AFTER);
+    assert!(answer_quest(&mut test.client, &mut test.world, ask));
+    assert_ne!(visit_site(&test), Some(site));
+    assert!(!test.client.character.quests.taken.contains_key(&quest.id));
 }
 
 #[test]

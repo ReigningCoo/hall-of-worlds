@@ -2,12 +2,14 @@
 //! safeties they work, and their own traps catching them only when driven in.
 
 use shared::companion::{CompanionKind, Stance};
+use shared::door::{Side, Swing};
+use shared::dungeon::{Cell, Level};
 use shared::item::Quality;
 use shared::ranged::Tangle;
 use shared::trap::{Device, Safe, Safety, SafetyKind, SetTrap, Setter, TrapAt, TrapPiece};
 
 use super::play_tests::{cave, cell, place, set, snare, trap};
-use super::{denizen_traps, opened_by_mob, run_traps};
+use super::{denizen_traps, opened_by_mob, run_traps, trap_mut};
 use crate::connections::tests::TestClient;
 use crate::entities::companion::Tie;
 use crate::entities::is_tangled;
@@ -147,10 +149,54 @@ fn a_companion_knows_the_traps_its_owner_does() {
     set(&mut cave.test, jaw);
     let clients = std::slice::from_ref(&cave.test.client);
     let all = denizen_traps(&mut cave.test.world, clients);
-    let avoided = all[&population].avoided_with(owner, (pet.grams, false));
+    let avoided = all[&population].avoided_with(owner, (pet.grams, false), None);
     assert_eq!(avoided, [(x + 2, y)].into_iter().collect());
     // One of the site's its owner hasn't found, it knows nothing of either.
     set(&mut cave.test, snare(mob.cell, Setter::Site));
     came_in(&mut cave.test, population, pet);
     assert!(snared(&mut cave.test));
+}
+
+/// A room divided by a wall with a gate of two leaves in it, both shut.
+fn gated() -> Level {
+    let mut level = Level::test_room();
+    for x in -7..=7 {
+        level.set(x, 0, Cell::Wall);
+    }
+    for x in [0, 1] {
+        level.set(x, 0, Cell::Door);
+        level.set_swing(x, 0, Swing::Closed);
+    }
+    level
+}
+
+#[test]
+fn a_companion_leaves_a_door_shut_whose_trap_its_owner_knows() {
+    let mut cave = cave();
+    let owner = cave.test.client.entity_id();
+    let here = place(&cave.test);
+    let at = TrapAt::Door { x: 0, y: 0 };
+    let piece = TrapPiece::Device(Device::Alarm);
+    let setter = Setter::Character(owner);
+    let alarm = SetTrap::new(new_id(), piece, at, Quality::Common, setter);
+    let id = alarm.id;
+    set(&mut cave.test, alarm);
+    let avoided = |test: &mut TestClient, owner, level: Option<&Level>| {
+        let clients = std::slice::from_ref(&test.client);
+        let all = denizen_traps(&mut test.world, clients);
+        all[&(here.site, here.index)].avoided_with(owner, (70_000, false), level)
+    };
+    let mut level = gated();
+    // Both leaves, as they open together.
+    let both = [(0, 0), (1, 0)].into_iter().collect();
+    assert_eq!(avoided(&mut cave.test, owner, Some(&level)), both);
+    // Nothing to one without hands, or whose owner doesn't know of it.
+    assert!(avoided(&mut cave.test, owner, None).is_empty());
+    assert!(avoided(&mut cave.test, new_id(), Some(&level)).is_empty());
+    // Open, it is walked through; shut again, only once it is dealt with.
+    level.set_swing(0, 0, Swing::Open(Side::North));
+    assert!(avoided(&mut cave.test, owner, Some(&level)).is_empty());
+    level.set_swing(0, 0, Swing::Closed);
+    trap_mut(&mut cave.test.world, here, id).unwrap().spent = true;
+    assert!(avoided(&mut cave.test, owner, Some(&level)).is_empty());
 }

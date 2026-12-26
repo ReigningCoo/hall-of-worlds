@@ -10,7 +10,8 @@
 //! (`sums`). Where the generators place traps (PR 3): `place_traps`. In play
 //! (PR 4): what going off leaves (`SetTrap::went_off`), asks (`TrapAsk`). What
 //! a player knows of one (PR 5): `KnownTrap`. Characters' own traps (PR 6):
-//! where one may be set, how many and for how long (`own.rs`). Shots, fire
+//! where one may be set, how many and for how long (`own.rs`), and the arrows
+//! loaded into an arrow trap (`loaded.rs`). Shots, fire
 //! and falls (PR 8): an arrow trap's volleys (`arrows.rs`), what going off
 //! shows round a trap (`Burst`), a gas trap's spores (`spores.rs`). Making
 //! traps and hunting with them (PR 10): which craft makes each piece
@@ -34,6 +35,7 @@ mod hold;
 mod hunting;
 mod known;
 mod link;
+mod loaded;
 mod making;
 mod mount;
 mod own;
@@ -78,10 +80,12 @@ pub use hunting::{
 };
 pub use known::{KnownPart, KnownSafety, KnownTrap};
 pub use link::{LINK_CELLS, LinkRefused, Links, MOST_IN_SEQUENCE, MOST_NEXT, STEP_MS, sequence};
+pub use loaded::MOST_LOADED;
 pub use making::{TrapCraft, craft_makes, craft_piece, is_trap_kind, pieces_made_by};
 pub use mount::Mount;
 pub use own::{
-    DISARM_PRACTICE, MOST_OWN_TRAPS, OWN_TRAP_SECONDS, SET_PRACTICE, SetRefused, link_after,
+    DISARM_PRACTICE, MOST_OWN_TRAPS, OWN_TRAP_SECONDS, SET_PRACTICE, SetRefused, TrapLaid,
+    link_after,
 };
 pub use piece::TrapPiece;
 pub use placing::{

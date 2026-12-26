@@ -84,6 +84,32 @@ fn touch_and_fire_harms_the_mob_beside() {
 }
 
 #[test]
+fn harming_a_mob_is_fighting_but_other_casting_is_not() {
+    let (mut test, mob) = beside(CreatureKind::Dwarf);
+    unlock_touch(&mut test);
+    let touch = |effect| {
+        Spell::new(vec![
+            Step::at(Where::Touch, 1),
+            Step::effects(&[(effect, 1)]),
+        ])
+    };
+    let fighting = |test: &TestClient| {
+        let tick = test.world.action_clock.ticks();
+        test.client.sheet.vitals.fighting(tick)
+    };
+    // Each cast fills Health first, which ends the wait of the one before.
+    for (effect, fights) in [
+        (Effect::Water, false),
+        (Effect::Fire, true),
+        (Effect::Heal, false),
+        (Effect::Poison, true),
+    ] {
+        let _ = cast(&mut test, &touch(effect), Some(mob));
+        assert_eq!(fighting(&test), fights, "{effect:?}");
+    }
+}
+
+#[test]
 fn void_heal_harms_the_caster_but_never_below_one() {
     let mut test = magician();
     let told = cast(

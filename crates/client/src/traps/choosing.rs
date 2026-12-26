@@ -11,7 +11,7 @@ use shared::id::Id;
 use super::asks::TrapAim;
 use super::set_panel::SetPanel;
 use crate::common::{OpenPanels, ProgressAsk, ProgressFill};
-use crate::dom::DomInput;
+use crate::dom::{DismissByEscape, DomInput};
 use crate::player::{TakeStep, TravelTo};
 
 /// The choosing bar's key.
@@ -33,7 +33,10 @@ pub(super) enum Choosing {
 pub(super) fn add(app: &mut App) {
     app.add_systems(
         PreUpdate,
-        stop_choosing.after(InputSystems).before(DomInput::Front),
+        stop_choosing
+            .after(InputSystems)
+            .after(DismissByEscape)
+            .before(DomInput::Front),
     );
 }
 

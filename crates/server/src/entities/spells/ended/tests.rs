@@ -23,8 +23,8 @@ fn due(test: &TestClient, place: (SiteId, u32), mob: Id) -> u64 {
     *tick
 }
 
-#[test]
-fn a_paralysis_dispelled_gives_the_mob_its_time_back() {
+/// A dwarf beside the player, just paralysed: where, which, and when.
+fn paralysed() -> (TestClient, (SiteId, u32), Id, u64) {
     let mut test = beside_a_mob(CreatureKind::Dwarf, 1);
     let tick = test.world.action_clock.ticks();
     let place = *test.world.populations.0.keys().next().unwrap();
@@ -46,6 +46,12 @@ fn a_paralysis_dispelled_gives_the_mob_its_time_back() {
         ends_on: EndsOn::NOTHING,
     };
     assert!(lay_on_mob(&mut test.world, place, mob, effect, by, tick));
+    (test, place, mob, tick)
+}
+
+#[test]
+fn a_paralysis_dispelled_gives_the_mob_its_time_back() {
+    let (mut test, place, mob, tick) = paralysed();
     let population = test.world.populations.0.get_mut(&place).unwrap();
     population.due.insert((tick, mob));
     population.turn_again(mob, tick);
@@ -62,4 +68,15 @@ fn a_paralysis_dispelled_gives_the_mob_its_time_back() {
         tick
     ));
     assert_eq!(due(&test, place, mob), tick + 1, "as soon as can be");
+}
+
+#[test]
+fn a_mob_slowed_since_gets_back_what_was_taken() {
+    let (mut test, place, mob, tick) = paralysed();
+    let one = find(&mut test.world, place, mob).unwrap();
+    one.own_speed /= 2;
+    one.repace(tick);
+    end_mob_spells(&mut test.world, place, mob, Ends::Spells, tick);
+    let one = find(&mut test.world, place, mob).unwrap();
+    assert!(one.energy.ready(tick, one.speed));
 }

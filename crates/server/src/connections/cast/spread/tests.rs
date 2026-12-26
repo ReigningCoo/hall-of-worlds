@@ -1,7 +1,7 @@
 use shared::facing::Heading;
 use shared::spot::Spot;
 
-use super::super::Aimed;
+use super::super::{Aimed, Start};
 use super::{MOST_HITS, Spread};
 
 fn at(x: i64, heading: u16) -> Aimed {
@@ -10,7 +10,26 @@ fn at(x: i64, heading: u16) -> Aimed {
         at: Spot { x, y: 0 },
         height: 0,
         heading: Heading(heading),
+        from: from(0),
     }
+}
+
+fn from(x: i64) -> Start {
+    Start {
+        creature: None,
+        at: Spot { x, y: 0 },
+    }
+}
+
+#[test]
+fn alike_from_two_places_are_one() {
+    let mut spread = Spread::new(None);
+    let further = Aimed {
+        from: from(-9),
+        ..at(5, 0)
+    };
+    spread.extend([at(5, 0), further]);
+    assert_eq!(spread.done(), [at(5, 0)], "the first");
 }
 
 #[test]

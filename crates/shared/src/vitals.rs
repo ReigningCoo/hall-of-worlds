@@ -135,7 +135,8 @@ impl Vitals {
 
     /// Spends this much Mana, if there is that much (`false` if not): what is
     /// spent is practice for Mana. Mana keeps refilling, and casting isn't
-    /// fighting (owner, 2026-11-07).
+    /// fighting by itself (owner, 2026-11-07): harming someone else with the
+    /// spell is (owner, 2026-12-25; the caller's `in_combat`).
     pub fn spend_mana(&mut self, amount: Points, limits: Limits, now: u64, playtime: u64) -> bool {
         if self.at(Vital::Mana, limits, now) < amount {
             return false;

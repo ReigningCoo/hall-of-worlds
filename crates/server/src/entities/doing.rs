@@ -84,3 +84,31 @@ pub enum Doing {
         steps_left: u8,
     },
 }
+
+impl Doing {
+    /// The cells it has in mind on its own level are `cells` further along:
+    /// counted on another copy of the planet (`wild::turned`).
+    pub(super) fn shift(&mut self, cells: i64) {
+        match self {
+            Doing::Going { last_seen, .. } | Doing::Guarding { last_seen, .. } => {
+                last_seen.0 += cells;
+            }
+            Doing::Following { stairs, .. } => stairs.0 += cells,
+            Doing::Breakout { past, .. } => {
+                if let Some(past) = past {
+                    past.0 += cells;
+                }
+            }
+            Doing::Investigating { at, .. } | Doing::Shying { from: at, .. } => at.0 += cells,
+            Doing::Taking { at, .. } => {
+                *at = at.offset(cells * shared::spot::CELL_SPAN, 0);
+            }
+            Doing::Idle
+            | Doing::Fleeing { .. }
+            | Doing::Settling { .. }
+            | Doing::GoingHome { .. }
+            | Doing::Tracking { .. }
+            | Doing::Eating { .. } => {}
+        }
+    }
+}

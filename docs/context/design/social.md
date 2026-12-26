@@ -46,9 +46,9 @@ Pets, hirelings and escortees are one thing underneath: an owned mob, saved with
 
 | Stance | What it does |
 | --- | --- |
-| Follow | Keeps within about 3 cells and fights what threatens you; a hireling chases no more than 10 cells from you, or 20 with a script that keeps its distance (first guesses) (the usual one) |
+| Follow | Keeps within about 3 cells and fights what threatens you; hirelings and pets chase no more than 10 cells from you, or 20 for a hireling with a script that keeps its distance (first guesses) (the usual one) |
 | Stay here | Holds its place, but still comes along to another level |
-| Guard me | Fights only to defend you and your group; a hireling chases no further than on Follow |
+| Guard me | Fights only to defend you and your group; hirelings and pets chase no further than on Follow |
 | Assist | Goes for whoever you harmed in the last 10 seconds |
 | Free | Fights whatever its kind would |
 | Passive | Never fights, and keeps from danger |
@@ -64,7 +64,7 @@ Pets, hirelings and escortees are one thing underneath: an owned mob, saved with
 
 Rooms, beds and buying a larger room are in [way-inn](way-inn.md). For companions:
 
-- **Waiting:** in the Hall or the inn, everyone with you waits in your own room, with no bed needed and on full wages. They rejoin you on a planet.
+- **Waiting:** in the Hall or the inn, everyone with you waits in your own room, with no bed needed and on full wages. They leave the floor in front of chests and wardrobes clear while there is other floor. They rejoin you on a planet.
 - **Kept:** one told to stay there needs a bed (a hireling) or a Pet Basket (a pet), which Woodwork makes. A kept hireling takes half wage, from the coins in the room's chest first. They are called and left from anywhere in the inn, and only their owner sees them.
 - Both kinds heal to full and stop being shaken. A paid hireling's morale moves back towards 60, 10 points a day (first guess).
 - Hirelings there mend their own things, the worst first, with tools and materials from their pack or the room's chest. This runs on their owner's playtime.
@@ -113,7 +113,7 @@ Rooms, beds and buying a larger room are in [way-inn](way-inn.md). For companion
 | Left under a quarter Health | −2 every 30 seconds |
 | Knocked out | −5, and up to −30 if their owner was holding back |
 | Gifts | +10 for a day's wage in worth, up to 75; many small ones do what one large one does (owner) |
-| A deed together: a fight won, a quest boss, a trap puzzle, a quest handed in | Straight to 100 |
+| A deed together: a fight won, a quest boss, a trap puzzle solved for the first time (owner), a quest handed in | Straight to 100 |
 
 **Scripts** say how a hireling fights, and start as their job's. A script is a row of weights over the brains mobs already have (what to cast, how brave, how far to stray, whether to keep a distance), and not an AI of its own, so a new one is a new row of data. One a hireling lacks the means for is greyed with the reason. Switches beside it allow potions, spells and picking up coins, and tell them to hold their place.
 
@@ -127,7 +127,7 @@ The person or animal an escort quest is about joins as a quest hireling once met
 
 - A free hireling slot is needed both to take the quest and to meet them.
 - They won't leave their planet. At a World Gate they stay behind and wait there.
-- They take no wage. Their patience is twice the way home, and at least 20 minutes of play. Past it, morale falls by 5 every 3 minutes (first guess), and gifts raise it. At 0 they go home alone and the quest fails.
+- They take no wage. Their patience is twice the way home, and at least 20 minutes of play. Past it, morale falls by 5 every 3 minutes (first guess), and gifts of coins raise it. At 0 they go home alone and the quest fails.
 - They can't be dismissed, kept at the inn or looted, and are never saved: their time and morale are part of the quest's progress.
 
 ## Map marks

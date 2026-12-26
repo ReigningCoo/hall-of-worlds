@@ -85,7 +85,7 @@ fn give(
 fn world_coordinates(surface: Surface) -> bool {
     matches!(
         surface,
-        Surface::Floor | Surface::Wall | Surface::WallBlend | Surface::Built(_)
+        Surface::Floor | Surface::Wall | Surface::WallBlend | Surface::Ice | Surface::Built(_)
     )
 }
 

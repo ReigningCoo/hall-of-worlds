@@ -13,7 +13,7 @@ use bevy::prelude::*;
 use shared::decor::Decor;
 use shared::furniture::{Furniture, Piece};
 
-use super::daylight::{open_air, under_sky};
+use super::daylight::sky_over;
 use super::furniture::{TABLE_TOP, lift_on};
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
@@ -185,7 +185,7 @@ pub(super) fn update_decor(
                     NotShadowCaster,
                 ));
             };
-            copy(&model.memory, &sepia.memory);
+            copy(&model.memory, sepia.memory_on(&dungeon, &want.cells));
             copy(&model.outline, &sepia.outline);
             if now.lit {
                 copy(&model.fill, &lit.fill);
@@ -249,9 +249,7 @@ fn furniture_look(piece: &Piece) -> Option<(DecorLook, f32)> {
 /// Whether a piece throws a shadow from the sun: out in the open, and not
 /// lying flat.
 fn casts(want: &Wanted, dungeon: &CurrentDungeon) -> bool {
-    let air = open_air(dungeon);
-    !matches!(want.look, DecorLook::Rug(..) | DecorLook::Board(_))
-        && (want.cells.iter()).any(|&(x, y)| under_sky(dungeon.level.cell(x, y), air))
+    !matches!(want.look, DecorLook::Rug(..) | DecorLook::Board(_)) && sky_over(dungeon, &want.cells)
 }
 
 /// The dark patch under a piece standing on the floor: furniture's, but for

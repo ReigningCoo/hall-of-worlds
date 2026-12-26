@@ -40,6 +40,7 @@ impl Connections {
         for client in &mut self.clients {
             client.disconnect(worlds.of(client.world));
         }
+        super::combat::let_go_of_gone(&mut self.clients, worlds);
         self.clients.clear();
     }
 }

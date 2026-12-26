@@ -9,5 +9,6 @@ use crate::connections::Client;
 /// changed.
 pub(super) fn after_blow(client: &mut Client, swing: &Swing, met: &Met) -> bool {
     let weapon = Wielded::item_of(&client.inventory, swing.off_hand);
-    weapon.is_some_and(|weapon| client.inventory.wear_striker(weapon, met))
+    let owed = &mut client.activity.wear_owed;
+    weapon.is_some_and(|weapon| client.inventory.wear_striker(owed, weapon, met))
 }

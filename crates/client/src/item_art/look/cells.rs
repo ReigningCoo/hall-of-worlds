@@ -26,6 +26,7 @@ impl Look {
             | Self::Colourant(_)
             | Self::Glaze(_)
             | Self::Coin(_) => (1, 1),
+            Self::Backpack => (3, 4),
             Self::Bag => (3, 3),
             Self::Pouch => (2, 2),
             Self::Keyring | Self::HerbPouch => (2, 1),

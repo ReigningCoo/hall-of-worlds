@@ -13,6 +13,7 @@ mod dark;
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 mod debug_api;
 mod details;
+mod dismiss;
 mod error;
 mod help_mark;
 mod hold;
@@ -36,6 +37,7 @@ mod tag;
 mod template;
 mod theme;
 
+use bevy::camera::visibility::VisibilitySystems;
 use bevy::prelude::*;
 
 pub use change::Dom;
@@ -45,6 +47,7 @@ pub use controls::{UiEvent, UiValue};
 #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
 pub(crate) use details::SummaryOf;
 // (Only desktop Server Options' rows use it so far.)
+pub use dismiss::DismissByEscape;
 #[cfg_attr(not(desktop), allow(unused_imports))]
 pub use help_mark::HelpAfter;
 pub use hold::{Dropped, Hand, HeldItem, HeldObject, HeldOver, HeldThing, HeldWhat, HoldObjects};
@@ -120,11 +123,15 @@ impl Plugin for DomPlugin {
         popup::add(app);
         controls::add(app);
         details::add(app);
+        dismiss::add(app);
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
         debug_api::add(app);
         app
             // After `Update`, where documents are spawned and changed, and in
-            // time to be laid out this frame.
+            // time to be laid out and seen this frame: before Bevy measures
+            // words, before it passes visibility down, and before it works out
+            // what is in front of what, or rows just built are not drawn for a
+            // frame, or are behind their own panel, and a tap on them is lost.
             .add_systems(
                 PostUpdate,
                 (
@@ -154,12 +161,13 @@ impl Plugin for DomPlugin {
                     ),
                 )
                     .chain()
-                    .before(bevy::ui::UiSystems::Layout),
+                    .before(bevy::ui::UiSystems::Prepare)
+                    .before(VisibilitySystems::VisibilityPropagate)
+                    .before(bevy::ui::UiSystems::Stack),
             )
             .add_systems(
                 PostUpdate,
-                surface_cues::surface_cues
-                    .after(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate),
+                surface_cues::surface_cues.after(VisibilitySystems::VisibilityPropagate),
             )
             .add_systems(Update, control_cues::control_cues)
             .add_systems(

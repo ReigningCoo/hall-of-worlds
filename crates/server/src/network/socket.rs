@@ -28,14 +28,15 @@ const LOOK_AGAIN: Duration = Duration::from_millis(10);
 const MOST_UNSENT: usize = 32 * 1024 * 1024;
 
 /// A request to open a WebSocket, which keeps its connection's place until it
-/// closes, and one by its player's address if a proxy says it.
+/// closes, and one among those playing from its address (or the one a proxy
+/// says).
 pub(super) async fn upgrade(
     upgrade: WebSocketUpgrade,
     Extension(place): Extension<Arc<Place>>,
     State(sockets): State<Sockets>,
     headers: HeaderMap,
 ) -> Response {
-    let Some(by_proxy) = sockets.places.enter_by_proxy(&headers) else {
+    let Some(playing) = sockets.places.play(&place, &headers) else {
         return StatusCode::TOO_MANY_REQUESTS.into_response();
     };
     upgrade
@@ -44,7 +45,7 @@ pub(super) async fn upgrade(
         .max_frame_size(MAX_MESSAGE)
         .on_upgrade(async move |socket| {
             carry(socket, sockets).await;
-            drop((place, by_proxy));
+            drop((place, playing));
         })
 }
 

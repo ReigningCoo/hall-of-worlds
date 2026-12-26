@@ -77,6 +77,8 @@ refused-no-room = You can't carry it all. I'll keep it for you until you can.
 refused-not-offered = That isn't mine to give you now.
 refused-not-ready = That isn't done yet.
 refused-no-escort-room = There's no room for anyone else to travel with you: make room among your hirelings or in your group first.
+# Shown as a notice, not said by a giver.
+refused-fighting = You can't abandon this quest while you are fighting in its dungeon.
 
 ## Above the reward, and the giver's words at the end.
 

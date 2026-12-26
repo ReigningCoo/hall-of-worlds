@@ -88,7 +88,8 @@ pub(crate) fn take_mob_blows(
                 // (durability plan PR 3), by an ooze's acid more (Bestiary PR 14).
                 let by = Striking::blow(&swing.weapon, hit.struck).of_kind(kind);
                 let parried = Wielded::item_of(&client.inventory, false);
-                if client.inventory.wear_struck(&hit.met, by, parried) {
+                let owed = &mut client.activity.wear_owed;
+                if (client.inventory).wear_struck(owed, &hit.met, by, parried) {
                     client.send_inventory();
                 }
                 // A hidden part met for the first time this fight, or a critical

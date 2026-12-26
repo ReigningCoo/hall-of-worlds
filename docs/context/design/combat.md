@@ -124,7 +124,7 @@ A blow outside the attacker's natural zone (at the legs, or at full stretch) low
 
 - **Boomerangs** return if they hit nothing, and are caught by skill and Agility: half the time unskilled, never over 95%, from within a cell and a half.
 - **Lines** pull back nets (10 m), harpoons (12 m), lassos and thrown clubs on a strap (3 m), whatever stopped them.
-- **Bolas** trip for 2 seconds if they catch the legs, then slow by 40% for 6 more. **Nets** hold for about 8 seconds and **lassos** for 6 while their thrower stays in reach. That is longer by skill and quality, shorter by the target's Strength, halved for one holding a blade, and always 2 to 20 seconds. Holding harms nobody.
+- **Bolas** trip for 2 seconds if they catch the legs, then slow by 40% for 6 more. **Nets** hold for about 8 seconds and **lassos** for 6 while their thrower stays in reach. That is longer by skill and quality, shorter by the target's Strength, halved for one holding a blade, and always 2 to 20 seconds. Holding harms nobody. A net or lasso holding a creature lets go and lies where the creature stands when its thrower disconnects (owner).
 
 ### Poison on weapons
 

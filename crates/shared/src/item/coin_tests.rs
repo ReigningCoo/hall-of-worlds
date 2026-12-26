@@ -230,3 +230,35 @@ fn made_at_stays_the_bottom_stacks() {
     assert_eq!((part.id, part.count(), part.made_at), (id(3), 2, at(10)));
     assert_eq!(bottom.count(), 6);
 }
+
+#[test]
+fn locked_coins_turn_into_locked_ones() {
+    let limits = StackLimits::default();
+    let locked = |first, kind, count| Item {
+        locked: true,
+        ..coins(first, kind, count)
+    };
+    let mut carried = inventory(
+        (6, 4),
+        vec![
+            (locked(1, CopperCoin, 60), 0, 0),
+            (locked(2, CopperCoin, 50), 1, 0),
+            (coins(3, SilverCoin, 5), 2, 0),
+        ],
+    );
+    assert_eq!(
+        carried.stack_onto(id(2), id(1), limits, &mut crate::id::stand_ins()),
+        Ok(50)
+    );
+    // A stack of its own, beside the silver that isn't locked.
+    assert_eq!(
+        stacks(&carried),
+        [
+            (CopperCoin, 10, 0, 0),
+            (SilverCoin, 1, 1, 0),
+            (SilverCoin, 5, 2, 0)
+        ]
+    );
+    let is_locked = |x| (carried.items.iter()).any(|placed| placed.x == x && placed.item.locked);
+    assert!(is_locked(0) && is_locked(1) && !is_locked(2));
+}

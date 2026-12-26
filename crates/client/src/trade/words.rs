@@ -28,7 +28,7 @@ pub(super) fn refusal_words(why: Refusal) -> &'static str {
         Refusal::NotBetter => "They can't carry that: they have no room for it.",
         Refusal::Locked => "It is locked: unlock it to trade it.",
         Refusal::Changed => "The trade has changed: look again, then lock in.",
-        Refusal::TooUnhappy => "They won't give that up: they are too unhappy as it is.",
+        Refusal::TooUnhappy => "They won't give that up: it would leave them too unhappy.",
     }
 }
 

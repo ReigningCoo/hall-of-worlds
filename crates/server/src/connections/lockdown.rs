@@ -77,5 +77,6 @@ pub(crate) fn apply_lockdown(
             client.disconnect(worlds.of(client.world));
         }
     }
+    super::combat::let_go_of_gone(&mut connections.clients, &mut worlds);
     connections.clients.retain(|client| !client.gone);
 }
