@@ -79,3 +79,24 @@ fn a_fire_put_out_leaves_its_unburnt_kindling_and_ash() {
     test.send(&[ClientMessage::Extinguish]);
     assert!(test.client.fight.pending.is_none());
 }
+
+#[test]
+fn being_harmed_calls_putting_a_fire_out_off() {
+    let mut test = by_a_fire();
+    test.send(&[ClientMessage::Extinguish]);
+    assert!(test.client.fight.pending.is_some(), "putting it out");
+    assert!(test.client.stop_collecting(test.world.action_clock.ticks()));
+    assert!(test.client.fight.pending.is_none());
+    received(&mut test);
+    run(&mut test, extinguish_ticks() + 1, false);
+    let out = |message: &ServerMessage| {
+        let ServerMessage::AbilityLanded { landed, .. } = message else {
+            return false;
+        };
+        matches!(landed, Landed::Extinguished { .. })
+    };
+    assert!(!received(&mut test).iter().any(out));
+    sync(&mut test);
+    let visit = test.client.visit.as_ref().unwrap();
+    assert_eq!(visit.cells().campfires().count(), 1, "still burning");
+}

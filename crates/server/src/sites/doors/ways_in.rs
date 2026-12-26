@@ -8,7 +8,7 @@ use shared::site::{Exit, SiteLevel};
 /// The cells anyone first comes onto level `floor` by: from outside on the
 /// first level, else every staircase from the level before it (a basement's is
 /// the ground floor). All of the level's stairs if none leads back.
-pub(super) fn ways_in(floor: Floor, level: &SiteLevel) -> Vec<(i64, i64)> {
+pub(in crate::sites) fn ways_in(floor: Floor, level: &SiteLevel) -> Vec<(i64, i64)> {
     if floor.index == 0 {
         return vec![level.arrive(Exit::WorldMap)];
     }

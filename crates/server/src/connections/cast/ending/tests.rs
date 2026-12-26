@@ -50,3 +50,12 @@ fn what_ends_other_effects_leaves_a_paralysis() {
     end_on_player(&mut test.client, Ends::Illusion, now + 10);
     assert!(!test.client.ready_for_test(now + TICKS - 2));
 }
+
+#[test]
+fn slowed_since_they_get_back_what_was_taken() {
+    let (mut test, now) = paralysed();
+    test.client.energy.settle(now + 10, test.client.speed);
+    test.client.speed /= 2;
+    assert!(end_on_player(&mut test.client, Ends::Spells, now + 10));
+    assert!(test.client.ready_for_test(now + 10));
+}

@@ -20,6 +20,7 @@ mod clicks;
 mod debug;
 mod fab;
 mod logs;
+mod night;
 mod parts;
 mod placing;
 mod raise;
@@ -35,7 +36,7 @@ use clicks::{change_of_mind, find_hovered, follow_click, open_on_arrival};
 pub use debug::GroundDebug;
 #[cfg(not(target_arch = "wasm32"))]
 use debug::run_debug;
-use parts::{Bag, BagAssets, BagMeshes, BagPart, Bags, Heading, OfBag, Sparkle, Star};
+use parts::{Bag, BagAssets, BagMeshes, BagPart, Bags, Heading, MemoryPair, OfBag, Sparkle, Star};
 use placing::show_placing;
 use raise::raise_bags;
 use server::read_server;
@@ -101,6 +102,7 @@ impl Plugin for GroundPlugin {
                         .chain()
                         .in_set(PlayerSystems::Input)
                         .after(View3dSystems::Click),
+                    (night::remember_outside, night::darken_outside).after(read_server),
                     show_bags
                         .after(read_server)
                         .after(PlayerSystems::Travel)

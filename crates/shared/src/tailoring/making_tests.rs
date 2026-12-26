@@ -13,7 +13,6 @@ use crate::item::{Item, ItemKind, Quality};
 use crate::item_form::{ItemForm, RollRequest};
 use crate::material::Material;
 use crate::potion::Contents;
-use crate::skill::Skills;
 use crate::stock::{Stock, StockForm};
 
 fn cloth(material: Material, grams: u32, textile: Textile) -> Item {
@@ -60,7 +59,7 @@ fn made(making: &Making) -> (Item, TailorUses) {
 fn made_at(making: &Making, quality: Quality, id: Id) -> (Item, TailorUses) {
     let product = making.check().unwrap();
     let skills = master();
-    let uses = uses(making, &product, id, &skills).unwrap();
+    let uses = uses(making, &product, id).unwrap();
     let history = plan_making(making, &skills).history;
     let mut ids = stand_ins();
     let wearer = making.wearer;
@@ -97,7 +96,6 @@ fn a_tunic_is_cut_and_sewn_in_its_cloths_colours() {
     assert!(uses.cloth[0].taken() > weight);
     assert_eq!(uses.offcuts, uses.cloth[0].taken() - weight);
     assert_eq!(uses.thread, (weight * 20 / 1000).max(LEAST_THREAD));
-    assert_eq!(uses.layers, None);
 }
 
 #[test]
@@ -170,7 +168,7 @@ fn narrow_bands_make_belts_but_not_tunics() {
 }
 
 #[test]
-fn padding_is_quilted_in_layers_by_sewing() {
+fn padding_is_made_of_cloth() {
     let request = RollRequest {
         construction: Some(Construction::Padded),
         ..RollRequest::NONE
@@ -182,9 +180,7 @@ fn padding_is_quilted_in_layers_by_sewing() {
     let pieces = [&linen];
     let (item, uses) = made(&making(&gambeson, &row, &pieces, Some(&thread)));
     assert_eq!(item.kind, ItemKind::TorsoArmour);
-    assert_eq!(uses.layers, Some(padding_layers(4)));
-    assert_eq!(padding_layers(0), 18);
-    assert_eq!(padding_layers(9), 30);
+    assert!(uses.cloth[0].taken() > item.own_weight());
 }
 
 #[test]
@@ -226,9 +222,8 @@ fn what_goes_in_is_checked() {
     let pieces = [&scrap];
     let small = making(&tunic, &row, &pieces, Some(&thread));
     let product = small.check().unwrap();
-    let skills = Skills::default();
     assert_eq!(
-        uses(&small, &product, Id::for_test(50), &skills),
+        uses(&small, &product, Id::for_test(50)),
         Err(MakeRefused::TooLittle(0))
     );
 }
@@ -304,7 +299,7 @@ fn every_product_finishes_from_a_plain_design() {
         let woollen = [&wool];
         let either = [&linen[..], &woollen[..]].into_iter().any(|cloth| {
             let making = making(&design, &row, cloth, Some(&thread));
-            making.check().is_ok() && uses(&making, &product, Id::for_test(50), &master()).is_ok()
+            making.check().is_ok() && uses(&making, &product, Id::for_test(50)).is_ok()
         });
         assert!(either, "{:?} can't be made of linen or wool", product.kind);
     }
@@ -404,10 +399,9 @@ fn a_fur_lining_takes_fur_leather() {
     let row = steps(&[Tool::Shears, Tool::Needle]);
     let pieces = [&silk];
     let plain = making(&robe, &row, &pieces, Some(&thread));
-    let skills = master();
     let product = plain.check().unwrap();
     assert_eq!(
-        uses(&plain, &product, Id::for_test(50), &skills),
+        uses(&plain, &product, Id::for_test(50)),
         Err(MakeRefused::Fur)
     );
     let fur = stock_piece(Stock::Leather, Material::Fur, 5_000, 40);
@@ -415,7 +409,7 @@ fn a_fur_lining_takes_fur_leather() {
         fur: Some(&fur),
         ..plain.clone()
     };
-    let used = uses(&lined, &product, Id::for_test(50), &skills).unwrap();
+    let used = uses(&lined, &product, Id::for_test(50)).unwrap();
     assert!(used.fur > 0);
     let (item, _) = made(&lined);
     assert_eq!(fur_grams(&item), used.fur);
@@ -445,10 +439,9 @@ fn gold_thread_takes_gold() {
     let row = steps(&[Tool::Shears, Tool::Needle]);
     let pieces = [&linen];
     let plain = making(&coif, &row, &pieces, Some(&thread));
-    let skills = master();
     let product = plain.check().unwrap();
     assert_eq!(
-        uses(&plain, &product, Id::for_test(50), &skills),
+        uses(&plain, &product, Id::for_test(50)),
         Err(MakeRefused::Gold)
     );
     let gold = stock_piece(Stock::Ingot, Material::Gold, 100, 42);
@@ -456,7 +449,7 @@ fn gold_thread_takes_gold() {
         gold: Some(&gold),
         ..plain
     };
-    let used = uses(&golden, &product, Id::for_test(50), &skills).unwrap();
+    let used = uses(&golden, &product, Id::for_test(50)).unwrap();
     assert_eq!(used.gold, GOLD_THREAD_GRAMS);
     let (item, _) = made(&golden);
     assert_eq!(gold_grams(&item), GOLD_THREAD_GRAMS);

@@ -278,3 +278,16 @@ fn only_pouches_bags_and_holders_go_on_belts() {
     let cells = |inside: ContainerDef| inside.width as u32 * inside.height as u32;
     assert!(cells(pouch) < cells(bag) && cells(bag) < cells(backpack));
 }
+
+#[test]
+fn yeast_in_a_tied_pouchs_cells_weakens_as_the_rest_does() {
+    let mut inventory = with_pouch(&[]);
+    let yeast = crate::yeast::new_item(Quality::Common, id(3), None);
+    inventory
+        .give(yeast, StackLimits::NONE, &mut crate::id::stand_ins())
+        .unwrap();
+    // The first cell the pouch adds, under the 6 x 4 grid.
+    put(&mut inventory, 3, 0, 4).unwrap();
+    assert!(inventory.age_yeast(crate::yeast::WEAKENS_EVERY, 0).weakened);
+    assert_eq!(inventory.find(id(3)).unwrap().quality, Some(Quality::Poor));
+}

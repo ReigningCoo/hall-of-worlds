@@ -28,6 +28,12 @@ pub(crate) struct Wings {
 }
 
 impl Wings {
+    /// Where it was is `cells` further along: counted on another copy of the
+    /// planet (`wild::turned`).
+    pub(super) fn shift(&mut self, cells: i64) {
+        self.last = self.last.offset(cells * shared::spot::CELL_SPAN, 0);
+    }
+
     /// A new mob's wings, if it flies: a flying kind not kept in a pen (a
     /// dovecote's pigeons stay in, walking). Landed to begin with.
     pub(super) fn of(kind: shared::creature::CreatureKind, penned: bool, at: Spot) -> Option<Self> {

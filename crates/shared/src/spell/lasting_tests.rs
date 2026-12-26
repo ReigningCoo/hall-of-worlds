@@ -109,6 +109,25 @@ fn air_knocks_as_far_as_walls_let() {
 }
 
 #[test]
+fn a_pull_ends_beside_whoever_it_is_towards() {
+    let size = crate::creature::Size::Medium;
+    let circles = 2 * size.radius() as u64;
+    let far = Spot::middle_of((5, 1));
+    let to = Spot::middle_of((1, 1));
+    let apart = far.distance(to);
+    // Not there yet: all of it.
+    assert_eq!(pulled_units(far, size, (to, Some(size)), 100), 100);
+    // More than enough: until the circles meet.
+    let most = pulled_units(far, size, (to, Some(size)), MOST_KNOCK);
+    assert_eq!(most, apart - circles);
+    // Nobody there: its own circle reaches the spot.
+    let spot = pulled_units(far, size, (to, None), MOST_KNOCK);
+    assert_eq!(spot, apart - circles / 2);
+    // On it, or touching, already: no way at all.
+    assert_eq!(pulled_units(to, size, (to, Some(size)), MOST_KNOCK), 0);
+}
+
+#[test]
 fn stoneskin_and_gear_together_leave_a_quarter_of_the_harm() {
     let stoneskin = lasting(STONESKIN, 50, None, 0).unwrap();
     let gear = crate::bonus::Bonus::percent(Stat::HarmTaken, -40 * crate::bonus::PER_CENT);

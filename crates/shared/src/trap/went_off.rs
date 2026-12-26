@@ -22,7 +22,7 @@ impl SetTrap {
             Reset::Spent => self.spent = true,
             Reset::Itself => self.safe = Safe::Until(now_ms + REARM_MS),
             Reset::Ammo => {
-                self.arrows = self.arrows.saturating_sub(ARROW_VOLLEY);
+                self.spend_arrows(ARROW_VOLLEY);
                 self.spent = self.arrows == 0;
             }
             Reset::Stays => {}

@@ -2,7 +2,6 @@
 //! Let go of by a paralysis, it can act as soon as it could without it.
 
 use shared::bonus::paralysed_for;
-use shared::energy::ticks_cost;
 use shared::id::Id;
 use shared::spell::Ends;
 
@@ -66,11 +65,12 @@ pub(crate) fn dispel_mob_spells(
 impl Mob {
     /// Its paralysis had `before` ticks to go before some spells were ended at
     /// `tick`: the energy spent on what is no longer to come is given back,
-    /// and a blow it put off comes that much sooner. Whether any was.
+    /// whatever its speed was when it was spent, and a blow it put off comes
+    /// that much sooner. Whether any was.
     fn let_go(&mut self, before: u64, tick: u64) -> bool {
         let after = paralysed_for(&self.spells.effects, tick);
         let sooner = before.saturating_sub(after);
-        let cost = ticks_cost(sooner, self.speed);
+        let cost = (self.spells.held).let_go(tick, self.speed, (before, sooner));
         self.energy.give_back(tick, self.speed, cost);
         self.fight.bring_on(sooner);
         sooner > 0

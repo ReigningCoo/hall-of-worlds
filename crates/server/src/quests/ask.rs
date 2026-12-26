@@ -2,7 +2,7 @@
 //! player's steps, as talking and handing in go by where they stand.
 
 use bevy::prelude::*;
-use shared::protocol::{Offer, QuestAsk, QuestNews, ServerMessage};
+use shared::protocol::{Offer, QuestAsk, QuestNews, QuestRefusal, ServerMessage};
 use shared::quest::QuestId;
 
 use super::clock::unix_now;
@@ -63,6 +63,15 @@ pub(super) fn answer(client: &mut Client, world: &mut ServerWorld, ask: QuestAsk
         // Answered with the group's size by `connections`' `act`
         // (`accept_quest`); this is for tests.
         QuestAsk::Accept(id) => accept::accept(client, world, id, now, true),
+        // Giving it up takes them out of its dungeon, as an exit would, and
+        // no exit can be taken in a fight (owner).
+        QuestAsk::Abandon(id)
+            if super::dungeon::in_copy_of(client, id)
+                && client.sheet.vitals.fighting(world.action_clock.ticks()) =>
+        {
+            info!("Refused giving up a quest while fighting in its dungeon");
+            accept::refuse(client, id, QuestRefusal::Fighting)
+        }
         QuestAsk::Abandon(id) => give_up::end(client, world, id, false, now),
         QuestAsk::TurnIn(id) => turn_in::turn_in(client, world, id, now, true),
         QuestAsk::Enter(id) => super::dungeon::enter(client, world, id, true),

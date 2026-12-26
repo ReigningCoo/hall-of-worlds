@@ -9,9 +9,11 @@
 //! (`place.rs`); Teleport, Light, Haste, Calm, Blessing and Levitate lie on
 //! creatures as the lasting ones do. Void alone dispels (`ending.rs`).
 
+use shared::creature::Size;
 use shared::facing::Heading;
 use shared::skill::SkillId;
 use shared::spell::{Acts, Effect, EffectStep, Mixture, Outcome, Part, acts, outcomes};
+use shared::spot::Spot;
 
 use super::super::Client;
 use super::at_item::identify_item;
@@ -44,6 +46,8 @@ pub(super) struct Landing<'a> {
     /// what it cost, less what it already has in this step or one before.
     pub mana_left: u32,
     pub away: Vec<Heading>,
+    /// What each target would be pulled towards (`step::pull_ends`).
+    pub pull: Vec<Option<(Spot, Option<Size>)>>,
     /// The item it was cast at (`at_item.rs`): Identify and Conceal land on
     /// it alone.
     pub item: Option<shared::id::Id>,

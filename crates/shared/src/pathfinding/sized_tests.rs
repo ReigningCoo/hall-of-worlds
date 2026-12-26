@@ -209,3 +209,26 @@ fn a_route_from_deep_water_passes_an_islet_by() {
         assert_eq!(islet.spots, vec![from, m(0, 2)]);
     }
 }
+
+/// Exactly in line with the shore asked for too, and every piece of the way is
+/// as legal as the whole: nobody is left standing on the islet.
+#[test]
+fn a_route_from_deep_water_goes_round_an_islet_in_line() {
+    let mut level = room(7);
+    for x in -4..=4 {
+        for y in -7..=7 {
+            level.set(x, y, Cell::Water);
+        }
+    }
+    level.set(2, 0, Cell::Floor);
+    for from in [m(0, 0), m(1, 0)] {
+        let path = route(&level, Size::Medium, from, m(6, 0));
+        assert!(path.reached, "{:?}", path.spots);
+        for leg in path.spots.windows(2) {
+            for cell in crate::clearance::cells_passed(leg[0], leg[1]) {
+                assert_ne!(cell.cell(), (2, 0), "{:?}", path.spots);
+            }
+        }
+        assert!(!path.spots.contains(&m(2, 0)), "{:?}", path.spots);
+    }
+}

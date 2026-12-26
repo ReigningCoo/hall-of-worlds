@@ -66,6 +66,11 @@ impl<'a> Furnisher<'a> {
             && self.site.level.furniture_at(cell.0, cell.1).is_none()
     }
 
+    /// Whether stairs, up or down, are on `cell`.
+    pub(super) fn is_stairs(&self, (x, y): (i64, i64)) -> bool {
+        (self.site.stairs.iter()).any(|stairs| (stairs.x, stairs.y) == (x, y))
+    }
+
     /// The room `id`'s floor cells.
     pub(super) fn cells_of(&self, id: RoomId) -> Vec<(i64, i64)> {
         (self.rooms.iter())

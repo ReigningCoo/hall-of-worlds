@@ -33,7 +33,8 @@ pub(crate) struct Activity {
     last_done: u64,
     /// The tick playtime has been counted to.
     counted_to: u64,
-    /// Wear owed by footwear walked in and clothes and bags worn or carried,
+    /// Wear owed by footwear walked in, clothes and bags worn or carried and
+    /// what strikes in a fight,
     /// until a whole hundredth (`shared::durability::WearOwed`).
     pub(crate) wear_owed: shared::durability::WearOwed,
 }

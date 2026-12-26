@@ -6,7 +6,8 @@
 //! - Materials: the item's own weight × a price a kilogram for what it is made
 //!   of (`per_kg`), the finer (its tier) the dearer.
 //! - Labour: the time to make it at Common with no bonuses (an hour × its
-//!   kind's `make_percent`), paid at `LABOUR_PER_MINUTE`.
+//!   kind's `make_percent`), paid at `LABOUR_PER_MINUTE`; a dish's servings
+//!   share it.
 //! - Raw goods (herbs, fruit, vegetables, fungi, eggs, flour, wood, ash) by
 //!   weight and abundance, with no labour (`raw.rs`).
 //! - Liquids by the litre (`liquid.rs`); containers add what is in them.

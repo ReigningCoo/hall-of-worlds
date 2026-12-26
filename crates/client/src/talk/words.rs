@@ -86,6 +86,7 @@ pub(super) fn refusal(lang: &Lang, why: QuestRefusal) -> String {
         QuestRefusal::NotOffered => "refused-not-offered",
         QuestRefusal::NotReady => "refused-not-ready",
         QuestRefusal::NoEscortRoom => "refused-no-escort-room",
+        QuestRefusal::Fighting => "refused-fighting",
     };
     or_partly(lang.render(id, &Args::new()))
 }

@@ -6,15 +6,16 @@
 //! told of each other (`tell.rs`) and each other's Health, Mana and effects
 //! (`share.rs`) and where they are on the same map (`whereabouts.rs`); each
 //! client's group mates noted on it (`mates.rs`) for spells' Friend and The
-//! Way Inn; traps and secret doors a member learns, learnt by the others
-//! (`found.rs`). Groups live in memory only (`Groups`),
-//! never saved.
+//! Way Inn; the places hirelings take kept right within a tick
+//! (`places.rs`); traps and secret doors a member learns, learnt by the
+//! others (`found.rs`). Groups live in memory only (`Groups`), never saved.
 
 mod ask;
 mod found;
 mod groups;
 mod keep;
 mod mates;
+mod places;
 mod share;
 mod tell;
 mod whereabouts;
@@ -23,6 +24,7 @@ use shared::group::GroupAsk;
 
 pub(crate) use found::{Found, share_found};
 pub(crate) use groups::Groups;
+pub(crate) use places::{recount, recount_all};
 
 /// The most asks a client may have waiting in a tick; more are dropped.
 const MOST_ASKED: usize = 16;
@@ -39,6 +41,8 @@ pub(crate) struct GroupState {
     /// The places they, their hirelings and pending invites take
     /// (`mates.rs`).
     others: shared::companion::GroupSlots,
+    /// Its own hirelings, as its mates' `others` count them (`places.rs`).
+    counted: u8,
     /// One of them hasn't won (`mates.rs`): gates are dark for all of them.
     held_back: bool,
     /// Where each mate was last told to be (`whereabouts.rs`).

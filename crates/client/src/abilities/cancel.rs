@@ -12,7 +12,7 @@ use super::manual::Manual;
 use crate::common::{OwnAbility, ShotAim, WorkEnergy};
 use crate::connection::ToServer;
 use crate::debug_menu::DebugMenu;
-use crate::dom::DomInput;
+use crate::dom::{DismissByEscape, DomInput};
 use crate::minimap::FullMap;
 use crate::player::{StopApproach, TakeStep, TravelTo, Walking};
 use crate::system_menu::SystemMenu;
@@ -22,7 +22,10 @@ use crate::system_menu::SystemMenu;
 pub(super) fn add(app: &mut App) {
     app.add_systems(
         PreUpdate,
-        cancel_by_escape.after(InputSystems).before(DomInput::Front),
+        cancel_by_escape
+            .after(InputSystems)
+            .after(DismissByEscape)
+            .before(DomInput::Front),
     );
 }
 

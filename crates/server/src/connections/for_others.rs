@@ -59,7 +59,7 @@ fn in_sight(asker: &mut Client, other: &Client) -> bool {
         .as_ref()
         .zip(asker.visit.as_ref())
         .filter(|(theirs, mine)| crate::entities::one_map(theirs.population(), mine.population()))
-        .map(|(theirs, _)| theirs.position());
+        .map(|(theirs, mine)| mine.near_side(theirs.spot()).cell());
     let visit = asker.visit.as_mut();
     at.zip(visit)
         .is_some_and(|((x, y), visit)| visit.can_see(x, y))

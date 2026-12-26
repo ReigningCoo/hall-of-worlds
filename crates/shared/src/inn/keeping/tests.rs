@@ -2,7 +2,7 @@ use super::*;
 use crate::companion::Keeping;
 use crate::door::Side;
 use crate::furniture::{Bed, FurnitureForm, Material, Wood};
-use crate::inn::{OPEN_TIER, level, may_place};
+use crate::inn::{OPEN_TIER, level, may_place, waiting_spots};
 use crate::item::{Item, ItemKind};
 
 fn upstairs() -> Level {
@@ -79,5 +79,31 @@ fn only_the_room_had_keeps_companions() {
     // Beside the bed in the room had, the smaller ones given up.
     for cell in spots.beds {
         assert_eq!(own_room_at(UPSTAIRS, cell), Some(crate::inn::CORNER_TIER));
+    }
+}
+
+/// In every room, those waiting leave the cells before its chests and
+/// wardrobe clear, until nowhere else is left.
+#[test]
+fn nobody_waits_in_front_of_what_opens_while_there_is_other_floor() {
+    let level = upstairs();
+    for room in own_rooms() {
+        let tiers = match room.tier {
+            OPEN_TIER => RoomTiers::default(),
+            tier => RoomTiers::default().with(tier),
+        };
+        let fronts: Vec<(i64, i64)> = (room.furniture().iter())
+            .filter(|piece| crate::furniture::Holder::of(piece.furniture).is_some())
+            .flat_map(|piece| piece.cells().map(move |cell| piece.facing.beside(cell)))
+            .collect();
+        assert!(!fronts.is_empty());
+        let all = waiting_spots(&level, tiers, &[], usize::MAX);
+        let clear = (all.iter())
+            .take_while(|cell| !fronts.contains(cell))
+            .count();
+        assert!(clear >= 2, "{room:?}");
+        // They are better than nowhere, so they come last.
+        assert!(all[clear..].iter().all(|cell| fronts.contains(cell)));
+        assert!(clear < all.len(), "{room:?}");
     }
 }

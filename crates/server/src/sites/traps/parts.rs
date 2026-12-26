@@ -58,7 +58,7 @@ pub(crate) fn parts_on(world: &mut ServerWorld, place: TrapPlace) -> Vec<PartHer
 
 /// Flips every part at `cell` of `place` (stood at or set in its wall);
 /// a trapped wrong flip sets its trap off. Whether any was flipped, and
-/// whether a puzzle was solved by it.
+/// whether a puzzle was solved by it for the first time.
 pub(crate) fn flip_at(
     world: &mut ServerWorld,
     clients: &mut [Client],
@@ -68,7 +68,7 @@ pub(crate) fn flip_at(
     let here: Vec<PartHere> = (parts_on(world, place).into_iter())
         .filter(|p| p.part.at.cell == cell || p.part.at.wall == Some(cell))
         .collect();
-    let (mut flipped, mut solved) = (false, false);
+    let (mut flipped, mut first) = (false, false);
     for part in here {
         let Some(trap) = trap_mut(world, part.place, part.trap_id()) else {
             continue;
@@ -78,11 +78,11 @@ pub(crate) fn flip_at(
         };
         let after = trap.clone();
         flipped = true;
-        solved |= flip.solved;
+        first |= flip.first;
         bevy::log::debug!("Puzzle part flipped: {flip:?}");
         if flip.set_off && super::is_ready(world, &after, now) {
             set_off(world, clients, (part.place, after.id), Victim::Nobody, now);
         }
     }
-    (flipped, solved)
+    (flipped, first)
 }

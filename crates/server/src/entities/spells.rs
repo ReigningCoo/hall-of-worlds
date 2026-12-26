@@ -19,7 +19,7 @@ pub(crate) use ended::{dispel_mob_spells, end_mob_spells};
 use shared::bonus::{Effect, Source, Stat, Totals};
 use shared::coating::Wound;
 use shared::combat::Guard;
-use shared::energy::ACTION_TICKS_PER_SECOND;
+use shared::energy::{ACTION_TICKS_PER_SECOND, HoldOwed};
 use shared::id::Id;
 use shared::sheet::Attributes;
 use shared::spell::{
@@ -56,6 +56,8 @@ pub(crate) struct MobSpells {
     /// A bleeding wound and who gave it (`bleed.rs`, combat feedback plan
     /// PR 5).
     pub(super) bleed: Option<(shared::combat::Bleed, Harmer)>,
+    /// What of the energy it owes is for a paralysis (`ended.rs`).
+    pub(super) held: HoldOwed,
 }
 
 impl Default for MobSpells {
@@ -69,6 +71,7 @@ impl Default for MobSpells {
             pace: 1000,
             attributes: None,
             bleed: None,
+            held: HoldOwed::default(),
         }
     }
 }
@@ -185,13 +188,18 @@ pub(crate) fn lay_on_mob(
     {
         return false;
     }
-    if effect.source == Source::Spell(PARALYSED) {
-        let ticks = effect.end.unwrap_or(tick).saturating_sub(tick);
+    let paralysis = effect.source == Source::Spell(PARALYSED);
+    let ticks = effect.end.unwrap_or(tick).saturating_sub(tick);
+    if paralysis {
         hold_mob(world, place, mob, ticks, tick);
     }
     let Some(one) = find(world, place, mob) else {
         return false;
     };
+    if paralysis {
+        // Spent already, by `hold_mob`.
+        one.spells.held.hold(tick, one.speed, ticks);
+    }
     if drains(effect.source) {
         one.spells.poisoner = Some(by);
         one.spells.next_poison = tick + SECOND;

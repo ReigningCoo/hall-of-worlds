@@ -11,6 +11,7 @@ use super::super::let_go::leave_carried;
 use super::super::{Doing, Mob, Population, dressed};
 use super::core::Core;
 use super::share::Claims;
+use super::turned::shift_of;
 use super::{AREA_BLOCKS, Area, WILD_BLOCK_KEPT, place, resets, site_mobs, trails};
 use crate::ServerWorld;
 use crate::sites::{AreaGround, Sides};
@@ -74,7 +75,13 @@ pub(super) fn take_in(world: &mut ServerWorld, area: u32, claims: &Claims) {
         };
         // Made new: they have been about lately, and left their scent.
         trails::lay_trails(population, seed, &new, tick);
-        for mob in back.into_iter().flatten().chain(new) {
+        let width = world.wilderness.wild.width();
+        // Kept by an area the other side of the planet's seam, perhaps.
+        let back = back.into_iter().flatten().map(|mut mob| {
+            mob.turn_to(block, at.0, width);
+            mob
+        });
+        for mob in back.chain(new) {
             // A mob kept while chasing carries on as it was.
             if mob.doing != Doing::Idle {
                 population.due.insert((tick, mob.id));
@@ -183,7 +190,6 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
         return Vec::new();
     }
     let land = world.wilderness.wild.habitat_of(block);
-    let width = world.wilderness.wild.width();
     let roster = world.pois.roster();
     // A bandit camp near by raids the roads (Bestiary plan PR 4), until its
     // bounty clears it (PR 5).
@@ -212,7 +218,7 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
         })
         .collect();
     // Into the frame of the player the area is round.
-    let turns = (at.0 - block.x * shared::wilderness::BLOCK_SIZE + width / 2).div_euclid(width);
+    let shift = shift_of(block, at.0, world.wilderness.wild.width());
     let mut mobs: Vec<Mob> = plan
         .into_iter()
         .map(|(spawn, id, record)| {
@@ -233,7 +239,7 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
                 let areas = &mut world.wilderness.areas;
                 areas.keep_gear(id, spawn.kind, &carrying);
             }
-            let position = (spawn.position.0 + turns * width, spawn.position.1);
+            let position = (spawn.position.0 + shift, spawn.position.1);
             let spawn = shared::mob::Spawn { position, ..spawn };
             Mob {
                 memory: record.map_or_else(Memory::default, |r| r.memory.clone()),
@@ -242,7 +248,7 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
             }
         })
         .collect();
-    mobs.extend(site_mobs::site_mobs(world, block, turns * width));
+    mobs.extend(site_mobs::site_mobs(world, block, shift));
     if !mobs.is_empty() {
         world
             .wilderness

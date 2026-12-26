@@ -57,6 +57,7 @@ impl Connections {
             client.link.send(message);
             client.disconnect(worlds.of(client.world));
         }
+        super::combat::let_go_of_gone(&mut self.clients, worlds);
         self.clients.retain(|client| !client.gone);
     }
 

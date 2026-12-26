@@ -95,7 +95,7 @@ fn left_hurt(kept: &mut Kept, tick: u64) {
 }
 
 /// A deed done together (a quest handed in, a quest boss killed, a puzzle
-/// safety solved): every hireling with them, up, has its morale raised to the
+/// safety solved for the first time): every hireling with them, up, has its morale raised to the
 /// top. `false` if the client has gone.
 pub(crate) fn deed(client: &mut Client, world: &mut ServerWorld) -> bool {
     let mut changed = Vec::new();

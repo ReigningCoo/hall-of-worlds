@@ -1,7 +1,7 @@
 //! The one rule for a move on a level: a creature's circle going straight from
 //! one spot to another.
 
-use super::gaps::gaps;
+use super::gaps::{gaps, goes_back_in};
 use super::out_of_depth::flounders_over;
 use super::{Blocker, Footing, blockers_near, has_footing_by, squeeze_per_mille};
 use crate::creature::Size;
@@ -31,8 +31,9 @@ pub struct Passage {
 /// The circle, swept along, must keep at least half its radius from every
 /// blocker but the fence it jumps (squeezing where it has less than its
 /// radius). Someone already out of their depth, over deep water or a hole,
-/// may go on over more of the same, however far, and out of it: slowly, and
-/// never as a jump (`Passage::flounders`).
+/// may go on over more of the same, however far, and out of it: slowly, never
+/// as a jump (`Passage::flounders`), and never over ground and in again, which
+/// nobody may do from that ground.
 pub fn check_segment(level: &Level, size: Size, from: Spot, to: Spot) -> Option<Passage> {
     check_segment_by(level, size, Footing::Walks, from, to)
 }
@@ -72,6 +73,8 @@ pub fn check_segment_by(
             return None;
         }
         jumped = gaps.first().copied();
+    } else if goes_back_in(&footing, (from, to), &gaps) {
+        return None;
     }
     let low = Spot::new(from.x.min(to.x), from.y.min(to.y));
     let high = Spot::new(from.x.max(to.x), from.y.max(to.y));

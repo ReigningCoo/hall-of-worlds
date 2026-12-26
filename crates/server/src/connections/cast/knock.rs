@@ -1,12 +1,13 @@
 //! Air knocking creatures away from where its where came from, and a vacuum
-//! pulling them towards it (magic plan PR 12): as far as the caster's Air
+//! pulling them towards it, never further than beside whoever stands there
+//! (owner) (magic plan PR 12): as far as the caster's Air
 //! skill and the count say, shared out by each target's resistance as harm
 //! is (`spell::resisted`), and as far as walls let (`spell::knocked_to`). A
 //! player knocked is told where the server now has them, as after a refused
 //! move. A trap where they end up may go off, as for a mob (owner).
 
 use shared::facing::Heading;
-use shared::spell::{Knock, effect_power, knock_units, knocked_to};
+use shared::spell::{Knock, effect_power, knock_units, knocked_to, pulled_units};
 use shared::vitals::Points;
 
 use super::super::Client;
@@ -34,11 +35,17 @@ pub(super) fn knock_targets(
         let resistance = at.present.resistances[index];
         let units = shared::spell::resisted(Points(units as u32), power, resistance).0;
         let away = at.away.get(n).copied().unwrap_or_default();
-        let heading = match knock {
-            Knock::Away => away,
-            Knock::In => Heading(away.0.wrapping_add(Heading::WEST.0)),
-        };
         let units = u64::from(units);
+        let (heading, units) = match (knock, at.pull.get(n).copied().flatten()) {
+            (Knock::Away, _) => (away, units),
+            (Knock::In, Some(end)) => {
+                let body = at.present.creatures[index].body;
+                let heading = Heading::towards(body.at, end.0).unwrap_or(away);
+                (heading, pulled_units(body.at, body.size, end, units))
+            }
+            // On the caster alone: a hop back.
+            (Knock::In, None) => (Heading(away.0.wrapping_add(Heading::WEST.0)), units),
+        };
         changed |= match at.present.players[index] {
             Some(player) => {
                 let cell = |client: &Client| client.visit.as_ref().map(|visit| visit.position());

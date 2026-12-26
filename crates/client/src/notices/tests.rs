@@ -8,6 +8,13 @@ fn a_found_poi_is_named_in_words() {
 }
 
 #[test]
+fn abandoning_in_a_fight_says_why_not() {
+    let lang = Lang::new(shared::lang::Language::English);
+    assert!(lang.has("refused-fighting"));
+    assert!(cant_abandon(&lang).contains("fighting"));
+}
+
+#[test]
 fn a_harvest_names_the_herb() {
     let table = HerbTable::default();
     assert_eq!(picked(3, "roseroot", &table), "Picked 3 × Roseroot");

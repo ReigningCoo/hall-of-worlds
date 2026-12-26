@@ -28,17 +28,29 @@ pub(super) struct Places {
 #[derive(Default)]
 struct Taken {
     in_all: usize,
+    /// Every connection counted by its address.
     by_network: HashMap<Network, usize>,
+    /// Those being played (WebSockets), or whose player the proxy named.
+    playing: HashMap<Network, usize>,
     /// When turning one away was last logged.
     logged: Option<Instant>,
+}
+
+/// What a place is for, each with its own limit by address.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum For {
+    /// A new connection, which counts in all: with this many extra.
+    Connection { extra: usize },
+    /// Playing over a connection that has a place already.
+    Playing,
 }
 
 /// A connection's place, given up when dropped.
 pub(super) struct Place {
     places: Arc<Places>,
-    /// Whether it counts in all (not only by its address).
-    in_all: bool,
-    networks: Vec<Network>,
+    what: For,
+    /// The address it is counted by, if any. Never logged.
+    address: Option<IpAddr>,
 }
 
 impl Places {
@@ -65,13 +77,15 @@ impl Places {
             true => FOR_THIS_COMPUTER,
             false => 0,
         };
-        self.take(Some(extra), self.limits.counted_peer(peer))
+        self.take(For::Connection { extra }, self.limits.counted_peer(peer))
     }
 
-    /// A place by address for a player the proxy says is there, whose
-    /// connection has one in all already; `None` if there isn't one.
-    pub(super) fn enter_by_proxy(self: &Arc<Self>, headers: &HeaderMap) -> Option<Place> {
-        self.take(None, self.limits.counted_player(headers))
+    /// A place among those playing for `connection`, counted by its address,
+    /// or by the one a proxy says in `headers`; `None` if there isn't one.
+    pub(super) fn play(self: &Arc<Self>, connection: &Place, headers: &HeaderMap) -> Option<Place> {
+        let address = connection.address;
+        let address = address.or_else(|| self.limits.counted_player(headers));
+        self.take(For::Playing, address)
     }
 
     /// How many are taken in all.
@@ -80,37 +94,51 @@ impl Places {
         self.taken.lock().expect("never poisoned").in_all
     }
 
-    /// Takes a place: in all (with this many extra), and by address.
-    fn take(self: &Arc<Self>, in_all: Option<usize>, address: Option<IpAddr>) -> Option<Place> {
-        let ConnectionLimits {
-            in_all: most,
-            per_address,
-            ..
-        } = self.limits;
+    /// Takes a place, by `address` too if there is one.
+    fn take(self: &Arc<Self>, what: For, address: Option<IpAddr>) -> Option<Place> {
+        let most = self.limits.in_all;
         let mut taken = self.taken.lock().expect("never poisoned");
-        let networks = address.map(networks).unwrap_or_default();
-        let full = in_all.is_some_and(|extra| most > 0 && taken.in_all >= most + extra);
-        let too_many = per_address > 0
-            && networks.iter().any(|(network, times)| {
-                taken.by_network.get(network).copied().unwrap_or(0) >= per_address * times
-            });
+        let full = match what {
+            For::Connection { extra } => most > 0 && taken.in_all >= most + extra,
+            For::Playing => false,
+        };
+        let counts = taken.counts(what);
+        let too_many = address.is_some_and(|address| {
+            networks(address).iter().any(|(network, times)| {
+                let most = match what {
+                    For::Connection { .. } => self.limits.connections_from_one(),
+                    For::Playing => self.limits.playing_from_one(*times),
+                };
+                most.is_some_and(|most| counts.get(network).is_some_and(|open| *open >= most))
+            })
+        });
         if full || too_many {
             taken.log_turned_away(full, Instant::now());
             return None;
         }
-        taken.in_all += usize::from(in_all.is_some());
-        for (network, _) in &networks {
-            *taken.by_network.entry(*network).or_default() += 1;
+        for (network, _) in address.map(networks).unwrap_or_default() {
+            *taken.counts(what).entry(network).or_default() += 1;
+        }
+        if let For::Connection { .. } = what {
+            taken.in_all += 1;
         }
         Some(Place {
             places: self.clone(),
-            in_all: in_all.is_some(),
-            networks: networks.into_iter().map(|(network, _)| network).collect(),
+            what,
+            address,
         })
     }
 }
 
 impl Taken {
+    /// How many each network has of what `what` is counted with.
+    fn counts(&mut self, what: For) -> &mut HashMap<Network, usize> {
+        match what {
+            For::Connection { .. } => &mut self.by_network,
+            For::Playing => &mut self.playing,
+        }
+    }
+
     /// Logs turning a connection away, now and then (never from where).
     fn log_turned_away(&mut self, full: bool, now: Instant) {
         if (self.logged).is_some_and(|last| now.duration_since(last) < LOG_EVERY) {
@@ -119,7 +147,7 @@ impl Taken {
         self.logged = Some(now);
         let why = match full {
             true => "as many are open as HOW_CONNECTION_LIMIT allows",
-            false => "one address has as many open as HOW_ADDRESS_CONNECTION_LIMIT allows",
+            false => "one address has as many as HOW_ADDRESS_CONNECTION_LIMIT allows",
         };
         warn!("Turning connections away: {why}");
     }
@@ -128,12 +156,15 @@ impl Taken {
 impl Drop for Place {
     fn drop(&mut self) {
         let mut taken = self.places.taken.lock().expect("never poisoned");
-        taken.in_all -= usize::from(self.in_all);
-        for network in &self.networks {
-            if let Some(count) = taken.by_network.get_mut(network) {
+        if let For::Connection { .. } = self.what {
+            taken.in_all -= 1;
+        }
+        let counts = taken.counts(self.what);
+        for (network, _) in self.address.map(networks).unwrap_or_default() {
+            if let Some(count) = counts.get_mut(&network) {
                 *count -= 1;
                 if *count == 0 {
-                    taken.by_network.remove(network);
+                    counts.remove(&network);
                 }
             }
         }

@@ -1,8 +1,8 @@
 //! Wear too small to show at once (durability plan PR 4): footwear by the
-//! cell and clothes and bags by the second wear by thousandths of a
-//! hundredth, kept per item until a whole hundredth is owed. The server's
-//! alone: only it wears things, and a remainder lost when a player leaves
-//! is less than a hundredth of a percent.
+//! cell, clothes and bags by the second and what strikes by the blow wear by
+//! thousandths of a hundredth, kept per item until a whole hundredth is
+//! owed. The server's alone: only it wears things, and a remainder lost when
+//! a player leaves is less than a hundredth of a percent.
 
 use std::collections::BTreeMap;
 

@@ -84,7 +84,7 @@ A trap you know of shows as a flat red square on its cell, with a sign for its k
 
 What you find is shared with your group: any member who finds a trap or a hidden door, or sets a trap, lets the others on the same world know. A trap you know of may have gone since (set off, disarmed); whenever you pass close by, you see whether it is still there.
 
-Those who live in a place know their own traps. They walk over snares and alarms, work a lever, hole or lock as they come to it, and keep away from the rest. Your companions know the traps you know, and pass them the same way.
+Those who live in a place know their own traps. They walk over snares and alarms, work a lever, hole or lock as they come to it, and keep away from the rest. Your companions know the traps you know, and pass them the same way. They leave a door shut whose trap you know of until you have opened it or dealt with the trap.
 
 ## Disarm Trap
 
@@ -99,7 +99,7 @@ Set Trap sets a trap or trigger you carry. A panel asks what to set and, if you 
 - Your traps catch only creatures, never other players.
 - You can't set traps in The Way Inn or in towns. In the wilderness you can set only snares and jaw traps, to hunt with.
 - You can have up to 10 traps set on each world, and each goes after two days.
-- An arrow trap you set has no arrows to start with.
+- Setting an arrow trap loads it with up to 12 of the arrows you carry, whole ones before broken, and you are told how many it took. With no arrows you can't set one. Disarm it to get back those it hasn't shot.
 
 ### Hunting
 

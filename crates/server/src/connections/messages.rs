@@ -72,6 +72,8 @@ pub(crate) fn handle_messages(
             let world = clients[i].world;
             clients[i].disconnect(worlds.of(world));
         }
+        // The places their hirelings take, before the next one hires.
+        super::group::recount(clients, i);
         let world = clients[i].world;
         put_out_of_forgotten_sites(clients, i, worlds.of(world));
         // Before anyone's next save.
@@ -91,6 +93,7 @@ pub(crate) fn handle_messages(
     crate::quests::answer_planet_logs(clients, &mut worlds);
     super::role_ask::refresh_roles(clients, accounts, &mut worlds);
     accounts.forget_new_guests(|id| clients.iter().any(|c| !c.gone && c.account == Some(id)));
+    super::combat::let_go_of_gone(clients, &mut worlds);
     clients.retain(|client| !client.gone);
 }
 

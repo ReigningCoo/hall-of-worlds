@@ -96,7 +96,7 @@ tailoring-does-spindle = spins readied fibre into thread, graded Coarse, Medium 
 tailoring-does-band-loom = weaves thread into cloth: plain or twill, striped, checked or tartan from two colours, lawn or net (the choices under the steps). Narrow bands only, wide cloth at a Loom. Weaving.
 tailoring-does-vat = a heated bath: bottles of Dye colour what is in it; a bottle of water fulls wool cloth or felts loose wool; a potion last bathes a garment in it. Needs a lit fire. Dyeing.
 tailoring-does-shears = cuts a design out of cloth, giving offcuts back: what it is and how it is built. Cutting Out.
-tailoring-does-needle = sews it with thread, and quilts padding in layers: its finish. Sewing.
+tailoring-does-needle = sews it with thread, and quilts padding: its finish. Sewing.
 
 ## The Jewellery panel's tools (jewellery plan PR 4): what each step does, then
 ## its sub-skill.

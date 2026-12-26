@@ -48,7 +48,7 @@ pub use back::{
 pub use breaking::{Stop, after_stop};
 pub use design::Design;
 pub use entangle::{
-    CUT_PERCENT, Entangler, HOLD_MS, LASSO_MS, LASSO_STEP_MS, NET_MS, SLOW_PERCENT, SLOW_SECONDS,
+    CUT_PERCENT, Entangler, HOLD_MS, LASSO_MS, NET_MS, SLOW_PERCENT, SLOW_SECONDS, TANGLE_STEP_MS,
     TRIP_SECONDS, Tangle, bolas, hold, hold_ms, ms_ticks,
 };
 pub use family::Family;

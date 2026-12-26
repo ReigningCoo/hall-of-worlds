@@ -45,12 +45,19 @@ pub(super) fn keep_groups(clients: &[Client], groups: &mut Groups, size: u8, now
     });
 }
 
-/// Counts the hirelings with each member online again.
+/// Counts the hirelings with each member online again, for the group to be
+/// told if any changed.
 pub(super) fn count_hirelings(clients: &[Client], groups: &mut Groups) {
-    let seats = groups.all.values_mut().flat_map(|group| &mut group.seats);
-    for seat in seats {
-        if let Some(j) = find(clients, seat.id) {
-            seat.hirelings = crate::companions::hirelings_with(&clients[j]);
+    for group in groups.all.values_mut() {
+        for seat in &mut group.seats {
+            let Some(j) = find(clients, seat.id) else {
+                continue;
+            };
+            let now = crate::companions::hirelings_with(&clients[j]);
+            if now != seat.hirelings {
+                seat.hirelings = now;
+                group.changed = true;
+            }
         }
     }
 }

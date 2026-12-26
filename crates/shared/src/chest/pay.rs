@@ -1,21 +1,23 @@
 //! Coins in a chest spent (companions' home plan PR 3: a kept hireling's
 //! retainer taken from its owner's room chest): coins lying in it, not in
 //! bags inside it, highest first, the change put back as the fewest coins.
+//! Locked ones are never spent, as for coins carried (owner).
 
 use super::Stored;
 use crate::id::Id;
 use crate::item::{COINS, MadeAt, coin_items};
 
 impl Stored {
-    /// What the coins lying in it are worth in copper.
-    pub fn coins_in(&self) -> u64 {
-        (self.items())
+    /// What the coins lying in it that may be spent (not locked) are worth in
+    /// copper.
+    pub fn coins_to_spend(&self) -> u64 {
+        (self.items().filter(|item| !item.locked))
             .filter_map(|item| Some(u64::from(item.count()) * item.kind.coin_value()?))
             .sum()
     }
 
-    /// Pays `copper` from the coins lying in it, gold first, the change put
-    /// back: `false`, and nothing changed, if there aren't that many or the
+    /// Pays `copper` from the unlocked coins lying in it, gold first, the
+    /// change put back: `false`, and nothing changed, if there aren't that many or the
     /// change has no room.
     pub fn pay_coins(
         &mut self,
@@ -27,7 +29,7 @@ impl Stored {
         if copper == 0 {
             return true;
         }
-        if self.coins_in() < copper {
+        if self.coins_to_spend() < copper {
             return false;
         }
         let mut trial = self.clone();
@@ -35,7 +37,7 @@ impl Stored {
         for kind in COINS.into_iter().rev() {
             let value = kind.coin_value().expect("every one is a coin");
             let stacks: Vec<(Id, u32)> = (trial.items())
-                .filter(|item| item.kind == kind)
+                .filter(|item| item.kind == kind && !item.locked)
                 .map(|item| (item.id, item.count()))
                 .collect();
             for (stack, count) in stacks {

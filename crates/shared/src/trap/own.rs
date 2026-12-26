@@ -20,6 +20,15 @@ pub const OWN_TRAP_SECONDS: u64 = 2 * 24 * 60 * 60;
 pub const SET_PRACTICE: u32 = 48;
 pub const DISARM_PRACTICE: u32 = 48;
 
+/// A trap set: what its setter is told of it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TrapLaid {
+    /// The quality it was set at.
+    pub quality: Quality,
+    /// How many of their arrows went into it: an arrow trap's, else 0.
+    pub arrows: u8,
+}
+
 /// Why a trap can't be set there.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SetRefused {
@@ -40,6 +49,8 @@ pub enum SetRefused {
     NotYours,
     /// The link can't be made.
     Link(LinkRefused),
+    /// They carry no arrows to load an arrow trap with.
+    NoArrows,
 }
 
 impl SetTrap {

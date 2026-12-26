@@ -162,7 +162,7 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             };
             // Denizens keep off their own traps.
             let traps = own_traps.get(&place);
-            let feared = keeping_off(mob, traps, (&taken, feared), &mut maps);
+            let feared = keeping_off(mob, (traps, &*level), (&taken, feared), &mut maps);
             let taken_now = feared.as_ref().unwrap_or(&taken);
             let ground = (&*level, relief.as_ref());
             // One the ice thawed under makes for the side first.

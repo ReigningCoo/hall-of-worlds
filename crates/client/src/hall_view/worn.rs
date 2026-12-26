@@ -51,8 +51,8 @@ pub(super) fn place_worn(
 ) {
     if dungeon.is_changed() {
         let wanted = worn_tiles(&dungeon);
-        worn.lying.retain(|cell, (patch, _)| {
-            let stays = wanted.contains_key(cell);
+        worn.lying.retain(|cell, (patch, side)| {
+            let stays = wanted.get(cell) == Some(side);
             if !stays {
                 commands.entity(*patch).despawn();
             }

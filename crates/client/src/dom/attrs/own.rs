@@ -20,7 +20,7 @@ pub(super) enum Kind {
     OneOf(&'static [&'static str]),
 }
 
-pub(super) const OWN: [(&str, Kind); 50] = [
+pub(super) const OWN: [(&str, Kind); 52] = [
     ("for", Kind::Text),
     ("src", Kind::Text),
     ("alt", Kind::Text),
@@ -57,12 +57,16 @@ pub(super) const OWN: [(&str, Kind); 50] = [
     ("rolled", Kind::Flag),
     ("resizable", Kind::Flag),
     ("closable", Kind::Flag),
+    // A question Esc doesn't close.
+    ("stays", Kind::Flag),
     ("hover", Kind::Flag),
     ("auto", Kind::Flag),
     ("depth", Kind::Number),
     ("max-height", Kind::Length),
     // How wide a paragraph may grow before its words wrap.
     ("max-width", Kind::Length),
+    // The least of a big dialog's width, where its `width` would be less.
+    ("min-width", Kind::Length),
     ("scrollbars", Kind::OneOf(&["auto", "always"])),
     // A grid of things: how big, whose places they are, and what it takes.
     ("columns", Kind::Count),

@@ -1,25 +1,24 @@
 //! What a making uses and gives (tailoring plan PR 3): the cloth's grams
 //! (the product's weight, offcuts on top, given back as a smaller piece),
-//! the thread's (about 2% of the garment), the dye's, padding's layers,
-//! and the finished item (through a work piece and `craft::finish`, so its
-//! options are the draft's its tools decided), dressed in its cloth and
-//! bathed in a potion if the last step was one. A garment is always cut as
+//! the thread's (about 2% of the garment), the dye's, and the finished item
+//! (through a work piece and `craft::finish`, so its options are the draft's
+//! its tools decided), dressed in its cloth and bathed in a potion if the
+//! last step was one. A garment is always cut as
 //! the usual make its cloth was weighed for, however fine it comes out.
 
 use super::dress::dress;
 use super::dye_bath::{bath, ml_for};
 use super::making::cloth_of;
-use super::{MakeRefused, Making, Product, SEWING, Tool, padding_layers, request_for};
+use super::{MakeRefused, Making, Product, Tool, request_for};
 use crate::craft::{
     Draft, FinishRefused, MaterialUse, WorkForm, WorkHistory, finish, finish_seed,
-    least_material_quality, new_work_piece, sub_root,
+    least_material_quality, new_work_piece,
 };
 use crate::creature::CreatureKind;
 use crate::id::{Id, stand_ins};
 use crate::item::{Item, MadeAt, Quality};
 use crate::item_form::{Field, ItemForm, ItemOrder, Refused, fields, try_make_item};
 use crate::rng::Seed;
-use crate::skill::Skills;
 use crate::stock::{StockForm, new_item};
 
 /// Offcuts the Shears leave, in percent of the cloth kept (owner: about
@@ -41,8 +40,6 @@ pub struct TailorUses {
     pub thread: u32,
     /// Dye used by a Vat step, in ml.
     pub dye_ml: u32,
-    /// Padding's quilted layers (none for the rest).
-    pub layers: Option<u32>,
     /// Grams of Fur leather for a fur lining (PR 3b).
     pub fur: u32,
     /// Grams of gold for gold thread (PR 3b).
@@ -79,12 +76,7 @@ fn usual(making: &Making, product: &Product, seed: Seed) -> Option<Item> {
 /// What the making takes, checked against what each piece holds. The
 /// weight is that of the usual make (`finish_seed` of `work_piece`, the id
 /// the work piece will have).
-pub fn uses(
-    making: &Making,
-    product: &Product,
-    work_piece: Id,
-    skills: &Skills,
-) -> Result<TailorUses, MakeRefused> {
+pub fn uses(making: &Making, product: &Product, work_piece: Id) -> Result<TailorUses, MakeRefused> {
     let item = usual(making, product, finish_seed(work_piece)).ok_or(MakeRefused::WrongCloth)?;
     let fur = super::fur_grams(&item);
     let gold = super::gold_grams(&item);
@@ -120,15 +112,11 @@ pub fn uses(
     if bath(making.dyes).is_some_and(|(_, ml)| ml < dye_ml) {
         return Err(MakeRefused::TooLittleDye);
     }
-    let layers = product
-        .padded
-        .then(|| padding_layers(sub_root(skills, SEWING)));
     Ok(TailorUses {
         cloth,
         offcuts: taken.saturating_sub(grams),
         thread,
         dye_ml,
-        layers,
         fur,
         gold,
     })

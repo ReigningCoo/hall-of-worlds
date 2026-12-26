@@ -18,7 +18,7 @@ pub(super) fn raise_gates(
     if !heights.is_changed() && !gates.is_changed() && !bend.is_changed() {
         return;
     }
-    for (&(x, y), &frame) in gates.standing() {
+    for ((x, y), frame) in gates.standing() {
         if let Ok(mut place) = places.get_mut(frame) {
             let ground = heights.drawn(x, y) * CELL_SIZE;
             let straight = cell_centre(heights.origin, x, y) + Vec3::Y * ground;

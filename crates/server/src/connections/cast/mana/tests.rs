@@ -36,6 +36,7 @@ fn land_two(test: &mut TestClient, gives: bool) -> [u32; 2] {
         cost,
         mana_left: cost.milli(),
         away: Vec::new(),
+        pull: Vec::new(),
         item: None,
     };
     [(); 2].map(|()| {

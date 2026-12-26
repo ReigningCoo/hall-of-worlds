@@ -246,3 +246,20 @@ fn someone_escorted_cant_be_dismissed() {
         shared::companion::CompanionRefusal::EscortStays
     )));
 }
+
+#[test]
+fn coins_given_to_someone_escorted_raise_their_morale() {
+    let mut test = TestClient::new();
+    let (quest, _, _) = taken_and_there(&mut test);
+    meet(&mut test, &quest);
+    let mob = escortee_id(&test.client, quest.id);
+    let worth = u64::from(shared::companion::escort::ESCORT_GIFT_WAGE);
+    let (client, world) = (&mut test.client, &mut test.world);
+    assert!(crate::companions::traded(client, world, mob, worth, 0));
+    let morale = crate::companions::escort_morale(&test.client, mob).expect("with them");
+    assert!(morale.value() > HIRED_MORALE);
+    // Kept with the quest, as they are never saved.
+    tick(&mut test);
+    let progress = &test.client.character.quests.taken[&quest.id];
+    assert_eq!(progress.escort_morale, Some(morale.value()));
+}

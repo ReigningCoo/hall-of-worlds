@@ -252,4 +252,6 @@ pub(super) fn build_document(
 }
 
 #[cfg(test)]
+mod frame_tests;
+#[cfg(test)]
 pub(super) mod tests;

@@ -52,6 +52,27 @@ pub(super) fn gaps(
     Some(gaps)
 }
 
+/// Whether the line from `from` to `to`, over these `gaps`, comes onto ground
+/// with `footing` and goes on over a gap after it.
+pub(super) fn goes_back_in(
+    footing: &impl Fn(i64, i64) -> bool,
+    (from, to): (Spot, Spot),
+    gaps: &[(i64, i64)],
+) -> bool {
+    // How far along a cell the line crosses is: it only ever goes one way
+    // east or west, and one way north or south.
+    let (east, south) = ((to.x - from.x).signum(), (to.y - from.y).signum());
+    let along = |(x, y): (i64, i64)| x * east + y * south;
+    let Some(last) = gaps.iter().map(|&gap| along(gap)).max() else {
+        return false;
+    };
+    let (min_x, min_y) = Spot::new(from.x.min(to.x), from.y.min(to.y)).cell();
+    let (max_x, max_y) = Spot::new(from.x.max(to.x), from.y.max(to.y)).cell();
+    (min_y..=max_y)
+        .flat_map(|y| (min_x..=max_x).map(move |x| (x, y)))
+        .any(|at| along(at) < last && footing(at.0, at.1) && crosses((from, to), at, at))
+}
+
 /// Whether a line crosses the inside of the cells from `first` (the north
 /// west one) to `last`.
 fn crosses((from, to): (Spot, Spot), first: (i64, i64), last: (i64, i64)) -> bool {

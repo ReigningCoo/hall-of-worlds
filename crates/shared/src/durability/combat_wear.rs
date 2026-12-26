@@ -1,9 +1,10 @@
 //! A player's things worn by fighting (durability plan PR 3): the weapon that
 //! struck by the hardest thing it met, the armour a blow met by what each piece
-//! took off, and the shield or the weapon that kept some of it off. The server
-//! calls these; mobs' gear doesn't wear.
+//! took off, and the shield or the weapon that kept some of it off. What strikes
+//! keeps the remainder of each blow's wear (`WearOwed`). The server calls
+//! these; mobs' gear doesn't wear.
 
-use super::{Wears, armour_wear, blow_wear, rules, shield_wear};
+use super::{WearOwed, Wears, armour_wear, blow_wear, rules, shield_wear};
 use crate::combat::{DamageType, Met, Shot, Struck, Weapon};
 use crate::id::Id;
 use crate::item::Inventory;
@@ -41,19 +42,26 @@ impl Striking {
 
 impl Inventory {
     /// The carried item `id` (a weapon, a shield bashing, a boot kicking)
-    /// struck and met `met`: worn by the hardest thing it met. Whether it
-    /// changed.
-    pub fn wear_striker(&mut self, id: Id, met: &Met) -> bool {
+    /// struck and met `met`: worn by the hardest thing it met, what is less
+    /// than a whole hundredth kept in `owed`. Whether it changed.
+    pub fn wear_striker(&mut self, owed: &mut WearOwed, id: Id, met: &Met) -> bool {
         let Some(rule) = self.find(id).and_then(|item| rules(item).wear) else {
             return false;
         };
-        self.wear_down(id, blow_wear(rule, met.hardest))
+        owed.wear(self, id, blow_wear(rule, met.hardest)).changed
     }
 
     /// Struck by `by`, meeting `met`: each worn piece by what it took off, and
     /// the shield by what it kept off; with no shield in it, the main hand's
-    /// weapon `parried` (its id) as a blow on it. Whether anything changed.
-    pub fn wear_struck(&mut self, met: &Met, by: Striking, parried: Option<Id>) -> bool {
+    /// weapon `parried` (its id) as a blow on it, its remainder kept in `owed`.
+    /// Whether anything changed.
+    pub fn wear_struck(
+        &mut self,
+        owed: &mut WearOwed,
+        met: &Met,
+        by: Striking,
+        parried: Option<Id>,
+    ) -> bool {
         let mut changed = false;
         for piece in met.pieces() {
             let Some(rule) = self.find(piece.item).and_then(|item| rules(item).wear) else {
@@ -66,7 +74,7 @@ impl Inventory {
             Some(shield) => changed |= self.wear_shield(shield, met.blocked, by),
             None => {
                 if let Some(weapon) = parried {
-                    changed |= self.wear_striker(weapon, &Met::FLESH.meeting(by.hardness));
+                    changed |= self.wear_striker(owed, weapon, &Met::FLESH.meeting(by.hardness));
                 }
             }
         }

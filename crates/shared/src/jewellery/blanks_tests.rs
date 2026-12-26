@@ -2,13 +2,13 @@
 //! one is worked again only by a tool new to it, and none is finished into
 //! more metal than it holds.
 
-use super::rules_tests::{chain_and_pendant, ingot, top, work};
+use super::rules_tests::{chain_and_pendant, gem, ingot, top, work};
 use super::*;
 use crate::craft::{Draft, WorkHistory};
-use crate::creature::Size;
+use crate::creature::{CreatureKind, Size};
 use crate::id::{Id, stand_ins};
 use crate::item::{Item, ItemKind, Quality};
-use crate::item_form::{NecklaceLength, RollRequest, StrandKind, Thickness};
+use crate::item_form::{Cut, NecklaceLength, OrnamentKind, RollRequest, StrandKind, Thickness};
 use crate::material::Material;
 use crate::skill::Skills;
 
@@ -104,4 +104,62 @@ fn a_chain_is_finished_only_into_what_it_has_the_metal_for() {
     assert_eq!(finish(&fine), Ok(()));
     let heavy = chain(Thickness::Heavy, NecklaceLength::Long);
     assert_eq!(finish(&heavy), Err(JewelRefused::TooLittleMetal));
+}
+
+/// A fine choker with stations, this many if asked.
+fn stations(settings: Option<u8>) -> Draft {
+    let mut draft = chain(Thickness::Fine, NecklaceLength::Choker);
+    draft.request.ornament = Some(OrnamentKind::Stations);
+    draft.request.settings = settings;
+    draft
+}
+
+#[test]
+fn a_chain_is_cast_with_its_stations_settings() {
+    let draft = stations(Some(3));
+    let gold = ingot(Material::Gold, 1);
+    let mut tools = CHAIN_TOOLS.to_vec();
+    tools.extend([Tool::Blowpipe, Tool::Burnisher]);
+    let steps = top(&tools);
+    let mut necklace = work(&steps, Some(&draft));
+    necklace.top = Some(&gold);
+    let job = necklace.check().unwrap();
+    let rolls = Id::for_test(10);
+    let used = uses(&necklace, &job, rolls).unwrap();
+    let done = (&WorkHistory::default(), Quality::Common);
+    let human = CreatureKind::Human;
+    let ids = &mut stand_ins();
+    let made = made_item(&necklace, &job, &used, done, human, rolls, None, ids).unwrap();
+    assert_eq!(settings_of(&made).unwrap().len(), 3);
+    assert_eq!(used.top.unwrap().grams, made.own_weight());
+}
+
+#[test]
+fn a_chain_cast_for_stations_has_metal_for_any_number_of_them() {
+    let gold = ingot(Material::Gold, 1);
+    let steps = top(&CHAIN_TOOLS);
+    let cast = |draft: &Draft| {
+        let mut cast = work(&steps, Some(draft));
+        cast.top = Some(&gold);
+        blanks(&cast).remove(0)
+    };
+    let stones: Vec<Item> = (20..27)
+        .map(|id| gem(Material::Garnet, Cut::Cabochon, Size::Tiny, id))
+        .collect();
+    let steps = top(&[Tool::Blowpipe, Tool::Burnisher]);
+    let finish = |blank: &Item, count: usize| {
+        let draft = stations(None);
+        let gems: Vec<&Item> = stones[..count].iter().collect();
+        let mut necklace = work(&steps, Some(&draft));
+        (necklace.top, necklace.gems) = (Some(blank), &gems);
+        let job = necklace.check().unwrap();
+        uses(&necklace, &job, blank.rolls_from()).map(|_| ())
+    };
+    let ready = cast(&stations(None));
+    for count in [0, 3, 5, 7] {
+        assert_eq!(finish(&ready, count), Ok(()), "{count} gems");
+    }
+    // One cast plain hasn't the metal for settings.
+    let plain = cast(&chain(Thickness::Fine, NecklaceLength::Choker));
+    assert_eq!(finish(&plain, 3), Err(JewelRefused::TooLittleMetal));
 }

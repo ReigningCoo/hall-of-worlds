@@ -39,6 +39,14 @@ pub(crate) struct GateGuard {
     gone_at: Option<u64>,
 }
 
+impl GateGuard {
+    /// Its post is `cells` further along: counted on another copy of the
+    /// planet (`wild::turned`).
+    pub(super) fn shift(&mut self, cells: i64) {
+        self.post.0 += cells;
+    }
+}
+
 /// Whether the guards of this world's broken gate are about now, for whoever is
 /// near it.
 pub(crate) fn guards_about(world: &ServerWorld) -> bool {

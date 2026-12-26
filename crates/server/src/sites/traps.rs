@@ -1,7 +1,8 @@
 //! Traps put on a site level the first time it is used (traps plan PR 3,
 //! `shared::trap::place_traps`): on the ground, walls, doors and chests by
 //! the kind of poi and who lives there, each safety's key given to one of its
-//! mobs as door keys are (`doors/locks.rs`). Kept in its save from then on,
+//! mobs as door keys are (`doors/locks.rs`), found from the way in
+//! (`doors/ways_in.rs`). Kept in its save from then on,
 //! whoever comes first and from wherever, and never sent to a client until
 //! known (PR 5: `known.rs`, `known_tell.rs`, `looked.rs`). Players disarm
 //! and set their own (PR 6: `disarm.rs`, `set.rs`, `own.rs`). Arrows, fire,
@@ -18,7 +19,7 @@ use shared::poi::Poi;
 use shared::site::{Exit, MadeLevels, SiteLevel, StairsDirection};
 use shared::trap::{Denizen, TrapGround, TrapSite, place_traps};
 
-use super::doors::key_holders;
+use super::doors::{key_holders, ways_in};
 use crate::ServerWorld;
 use crate::ids::new_id;
 use crate::storage::{LevelSave, SiteId};
@@ -147,12 +148,15 @@ fn place_level(
     let makers = (denizens.iter()).any(|d| d.kind == shared::creature::CreatureKind::Kobold);
     let locked = locked_doors(saved);
     let reach = reach_without(level, &starts, &locked);
+    // Keys only where someone who has come no further than this level can go.
+    let from_way_in = reach_without(level, &ways_in(floor, site_level), &locked);
     let has_below = (site_level.stairs.iter())
         .any(|s| s.direction == StairsDirection::Down && matches!(s.to, Exit::Level(_)));
     let ground = TrapGround {
         level,
         starts: &starts,
         reach: &reach,
+        from_way_in: &from_way_in,
         has_below,
     };
     let placed = place_traps(poi.seed, (site, index), &ground, &denizens, &mut new_id);
@@ -174,6 +178,8 @@ fn locked_doors(saved: &LevelSave) -> BTreeSet<(i64, i64)> {
         .collect()
 }
 
+#[cfg(test)]
+mod arrow_tests;
 #[cfg(test)]
 mod denizen_tests;
 #[cfg(test)]

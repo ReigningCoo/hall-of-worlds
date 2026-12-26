@@ -5,7 +5,7 @@ use shared::site::SiteLevel;
 use shared::wilderness::Cutout;
 
 use super::sight::memory;
-use super::{Mirror, NewVisit, Visit, add_masks, all_cells, beside, send_cells};
+use super::{Mirror, NewVisit, Visit, add_masks, all_cells, beside, keep_within, send_cells};
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::storage::{CellMasks, SiteId};
@@ -54,7 +54,8 @@ fn remembered_here(client: &mut Client, visit: &Visit) -> CellMasks {
     };
     // The wilderness: only its window, kept by where it is round the planet.
     let memory = memory(client, visit);
-    let (min_x, min_y, columns, rows) = visit.level.level.bounds();
+    let bounds = visit.level.level.bounds();
+    let (min_x, min_y, columns, rows) = bounds;
     let (first, _) = level_chunk(min_x, min_y);
     let (last, _) = level_chunk(min_x + columns - 1, min_y + rows - 1);
     let chunks_round = width / LEVEL_CHUNK_SIZE;
@@ -66,6 +67,9 @@ fn remembered_here(client: &mut Client, visit: &Visit) -> CellMasks {
             }
         }
     }
+    // A town at its edge can end the window part way through a level chunk: the rest
+    // of that chunk isn't sent, and mustn't count as sent once the window reaches it.
+    keep_within(&mut found, bounds);
     found
 }
 

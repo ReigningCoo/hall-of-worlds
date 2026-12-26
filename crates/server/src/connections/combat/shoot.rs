@@ -44,6 +44,7 @@ use crate::storage::SiteId;
 #[cfg(test)]
 pub(in crate::connections) use fly::fly_due;
 pub(in crate::connections) use fly::fly_shots;
+pub(in crate::connections) use hold::let_go_of_gone;
 pub(super) use loose::land_shot;
 pub(crate) use mob::{MobShots, fly_mob_shots, loose_mob_shots};
 pub(crate) use trap::{TrapShot, loose_trap_shot};

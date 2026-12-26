@@ -7,6 +7,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use shared::door::gate_partner;
+use shared::dungeon::Level;
 use shared::id::Id;
 use shared::trap::{Cause, DenizenWay, Passer, SafeFor, SetTrap};
 
@@ -40,11 +42,13 @@ impl DenizenTraps {
 
     /// The cells a companion of player `owner`, weighing `grams`
     /// (`levitating` or not), keeps off: those of the traps its owner knows
-    /// that it would set off all the same.
+    /// that it would set off all the same, and, if it `opens` doors (the
+    /// level as it is now), the shut doors whose trap they know (owner).
     pub(crate) fn avoided_with(
         &self,
         owner: Id,
         (grams, levitating): (u32, bool),
+        opens: Option<&Level>,
     ) -> BTreeSet<(i64, i64)> {
         let passer = Passer {
             grams,
@@ -53,12 +57,28 @@ impl DenizenTraps {
             player: false,
         };
         let known = self.known.get(&owner);
-        (self.traps.iter())
-            .filter(|(trap, _)| known.is_some_and(|known| known.contains(&trap.id)))
-            .filter(|(trap, ready)| trap.sets_off(Cause::Enters(passer), *ready))
-            .map(|(trap, _)| cell_of(trap))
-            .collect()
+        let knows = |trap: &SetTrap| known.is_some_and(|known| known.contains(&trap.id));
+        let mut cells = BTreeSet::new();
+        for (trap, ready) in self.traps.iter().filter(|(trap, _)| knows(trap)) {
+            if trap.sets_off(Cause::Enters(passer), *ready) {
+                cells.insert(cell_of(trap));
+            }
+            if let Some(level) = opens
+                && trap.sets_off(Cause::Opens { player: false }, *ready)
+            {
+                cells.extend(shut_leaves(level, cell_of(trap)));
+            }
+        }
+        cells
     }
+}
+
+/// The door at `at` and a gate's other leaf, which opens with it, if they
+/// are shut.
+fn shut_leaves(level: &Level, at: (i64, i64)) -> impl Iterator<Item = (i64, i64)> {
+    let shut = level.is_shut(at.0, at.1);
+    let other = gate_partner(level, at.0, at.1).filter(|&(x, y)| level.is_shut(x, y));
+    (shut.then_some(at).into_iter()).chain(other.filter(|_| shut))
 }
 
 fn cell_of(trap: &SetTrap) -> (i64, i64) {

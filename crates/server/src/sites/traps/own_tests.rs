@@ -33,7 +33,7 @@ fn give_snare(test: &mut TestClient) -> shared::id::Id {
 }
 
 /// Asks `ask`, lets the work on `piece` be done, and what landed.
-fn work(test: &mut TestClient, ask: TrapAsk, piece: TrapPiece) -> Vec<Landed> {
+pub(super) fn work(test: &mut TestClient, ask: TrapAsk, piece: TrapPiece) -> Vec<Landed> {
     let mut answers = test.send(&[ClientMessage::Trap(ask)]);
     test.land_for(work_ms(piece) / 50 + 5);
     answers.extend(std::iter::from_fn(|| test.end.receive().unwrap()));

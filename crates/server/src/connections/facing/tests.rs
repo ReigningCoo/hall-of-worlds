@@ -3,7 +3,9 @@
 use shared::difficulty::Difficulty;
 use shared::facing::Heading;
 use shared::protocol::ClientMessage;
+use shared::spot::Spot;
 
+use crate::connections::answer;
 use crate::connections::tests::TestClient;
 
 /// How many cells of their level the player remembers.
@@ -41,5 +43,36 @@ fn turning_round_and_round_looks_once() {
         test.client.face(way);
         assert!(!has_turned(&test));
     }
+    assert!(remembered(&test) > before);
+}
+
+/// On Hard only what is faced is seen: a move is seen from facing the way it
+/// goes, not the way they faced before it.
+#[test]
+fn a_move_is_looked_at_the_way_it_goes() {
+    let mut test = TestClient::new();
+    test.send(&[ClientMessage::SetDifficulty(Difficulty::Hard)]);
+    test.enter_a_castle();
+    let visit = test.client.visit.as_mut().unwrap();
+    let (x, y) = visit.room_to_walk_east(1);
+    visit.move_for_test((x, y));
+    test.client.face(Heading::WEST);
+    assert!(test.client.look_round());
+    let before = remembered(&test);
+    let (map, to) = (test.client_map(), Spot::middle_of((x + 1, y)));
+    let options = test.options();
+    // Sent and taken, but without the tick's end, which would look again.
+    answer(
+        &mut test.client,
+        ClientMessage::Move { map, number: 1, to },
+        &mut test.world,
+        &mut test.accounts,
+        &options,
+        None,
+    );
+    test.let_time_pass();
+    assert_eq!(test.client.visit.as_ref().unwrap().spot(), to);
+    assert_eq!(test.client.heading, Heading::EAST);
+    assert!(!has_turned(&test), "nothing is left to look at");
     assert!(remembered(&test) > before);
 }

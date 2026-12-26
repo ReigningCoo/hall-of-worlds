@@ -126,6 +126,33 @@ fn coins_are_paid_highest_first_with_change() {
 }
 
 #[test]
+fn locked_coins_are_never_spent() {
+    let mut inventory = carrying(vec![
+        coins(ItemKind::GoldCoin, 1, 1),
+        coins(ItemKind::SilverCoin, 50, 2),
+    ]);
+    let limits = StackLimits::default();
+    assert!(inventory.set_locked(Id::for_test(1), true));
+    assert_eq!(inventory.coins_carried(), 15_000);
+    assert_eq!(inventory.coins_to_spend(), 5_000);
+    inventory
+        .pay_coins(1, limits, None, &mut stand_in())
+        .unwrap();
+    assert_eq!(inventory.coins_to_spend(), 4_999);
+    let gold = inventory.find(Id::for_test(1)).expect("still carried");
+    assert!(gold.locked && gold.count() == 1);
+    // More than the unlocked ones is refused, whatever is locked.
+    let refused = inventory.pay_coins(5_000, limits, None, &mut stand_in());
+    assert_eq!(refused, Err(crate::item::PayRefused::NotEnough));
+    // Coins coming in never join the locked ones.
+    inventory
+        .receive_coins(10_000, limits, None, &mut stand_in())
+        .unwrap();
+    assert_eq!(inventory.find(Id::for_test(1)).unwrap().count(), 1);
+    assert_eq!(inventory.coins_to_spend(), 14_999);
+}
+
+#[test]
 fn a_trade_is_all_at_once() {
     let sword = Item::new(Id::for_test(10), ItemKind::Sword);
     let stone = Item::new(Id::for_test(11), ItemKind::Stone);

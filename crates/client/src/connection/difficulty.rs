@@ -28,6 +28,7 @@ pub(super) fn keep_difficulty(
 /// Native: while playing on the built-in server, asks it to allow Server
 /// Options' difficulties whenever they differ from what it was last asked,
 /// and again after each welcome. `HOW_DIFFICULTIES`, if set, wins there.
+/// Never any other server: those are for whoever runs it to set.
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn ask_difficulties(
     connection: Option<Res<super::ServerConnection>>,
@@ -41,11 +42,12 @@ pub(super) fn ask_difficulties(
         .read()
         .any(|FromServer(message)| matches!(message, ServerMessage::Welcome { .. }));
     let on_its_own = connection.is_some_and(|connection| connection.local);
-    if welcomed || !on_its_own || !status.is_connected() {
+    if !on_its_own || !(welcomed || status.is_connected()) {
         *asked = None;
-        if !welcomed {
-            return;
-        }
+        return;
+    }
+    if welcomed {
+        *asked = None;
     }
     let wanted = preferences.server_difficulties;
     if *asked != Some(wanted) {
@@ -54,3 +56,6 @@ pub(super) fn ask_difficulties(
         *asked = Some(wanted);
     }
 }
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod tests;

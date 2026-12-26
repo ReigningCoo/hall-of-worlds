@@ -257,7 +257,6 @@ impl Inventory {
                         offcuts: 0,
                         thread: 0,
                         dye_ml: 0,
-                        layers: None,
                         fur: 0,
                         gold: 0,
                     },
@@ -266,9 +265,8 @@ impl Inventory {
                 let (product, rolls, used, planned) = checked
                     .with_making(|making| {
                         let product = making.check()?;
-                        let (rolls, used) = first_roll(checked.rolls, |rolls| {
-                            uses(making, &product, rolls, skills)
-                        })?;
+                        let (rolls, used) =
+                            first_roll(checked.rolls, |rolls| uses(making, &product, rolls))?;
                         Ok((product, rolls, used, plan_making(making, skills)))
                     })
                     .map_err(TailorRefused::Make)?;

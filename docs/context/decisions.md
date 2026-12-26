@@ -378,6 +378,58 @@ What the panel does is the owner's ([The Way Inn](design/way-inn.md#the-astrolab
 - **A deposit goes no further than a shop:** a vessel sold to a town's shop has none after. Traded between players it keeps it.
 - **The inn's staff stand still** for 8 seconds when talked to, and barkeeps and waiters while traded with and 2 seconds after.
 
+## 2026-12-25: Companions and groups (Claude's choices, to check)
+
+- A pet has a hireling's leash on Follow and Guard me, but none while it guards a spot or is out scouting. One following a scent gives up once it is itself that far from its owner. Someone escorted has no leash, as before.
+- A trap puzzle's first solving is the puzzle's, not each player's: one somebody else has solved is no deed.
+- A companion that can't open doors takes no notice of a door's trap. One whose only way is through a trapped door waits at it.
+- In the smallest room, with both beds kept, the cell before the chest is the only one left, so one more companion still waits there.
+- The Group panel's count is what the limit counts: members, their hirelings and invites.
+
+## 2026-12-25: The server's leftovers (Claude's choices, to check)
+
+- One address may have four times as many connections open as players (400 by default), half of all the server takes. `HOW_ADDRESS_CONNECTION_LIMIT` sets both, rather than a setting for each. A wider IPv6 network gets no more connections than one address, though it may have more players.
+- A trap safety's key is only carried by a creature that can be reached from the way into its level. Where traps go hasn't changed. Traps already placed stay as they are.
+- A paralysis laid again over one still lasting is given back whole when it is dispelled.
+
+## 2026-12-25: Crafts' leftovers (Claude's choices, to check)
+
+- The servings of a dish share the labour of the cooking that made them, which is six minutes' (a tenth of the usual hour, as for all food). Each bowl of a big pot used to count the whole of it. A dish cooked before this keeps its old worth, and doesn't stack with new ones.
+- Stations' settings are part of the chain's metal. A chain cast on its own for stations, with no number asked, is cast for seven, so any number of gems can be set later. A chain cast before this is a few grams short for stations, but can be finished as anything lighter.
+
+## 2026-12-25: Fighting, spells and quests (Claude's choices, to check)
+
+- Harming with a spell counts as fighting whenever it lands on someone else, however little of it gets through, as a blocked blow does. A spell's poison counts as it is laid, not for as long as it lasts. Harming only yourself changes nothing new. Curses, paralysis, knocking about and draining Mana aren't fighting by themselves.
+- A vacuum pulls towards where whoever its where came from is now: the caster, or for a later where the creature the one before hit. From a spot with nobody on it, it stops at the spot. Cast on yourself alone it is still a hop back.
+- Abandon is refused in a fight in a group mate's copy of the quest's dungeon too. The reason is a notice at the top of the window. Anywhere else it works as before, fighting or not.
+
+## 2026-12-25: Arrow traps and nets (Claude's choices, to check)
+
+- An arrow trap takes arrows from anywhere they are carried, the quiver too: whole ones before broken, then the smallest stack first, as shooting does. It keeps the very arrows put in, so their heads count, and those not shot come back when it is disarmed. An empty one can't be refilled where it is: disarm it and set it again.
+- Nets now hold a second at a time, as lassos do, for as long in all as before. A creature let go of early is free within a second.
+- Nets and lassos also drop where their creature stands when players are sent away or the server stops. Things still in the air when their thrower disconnects are lost, as before.
+
+## 2026-12-25: Coins, steel and padding (Claude's choices, to check)
+
+- Locked coins lying in the inn room's chest aren't spent on a kept hireling's wage or share either. With only locked coins left a wage is missed, and a share owed holds up a dismissal, until some are unlocked. Only a coin's own lock counts: unlocked coins in a locked bag are spent.
+- The remainder of a blow's wear is kept for everything that strikes or parries and is no harder than steel, so iron and bronze wear a little faster than when each blow was rounded down. Mithril and adamantine still never wear on creatures without armour. Up to a hundredth of a percent owed is forgotten when a player leaves.
+- Padding's layers were never kept on an item, so nothing saved changes. Its design now says "quilted", with no layers.
+
+## 2026-12-25: Older faults (Claude's choices, to check)
+
+- Esc on any question in play (Dismiss, Destroy quest item, Press Juice, a craft's, a group's or a trade's asking) is the same as a press outside it: the safe answer, so a group or a trade is refused. The killed requesters aren't closed by it: Esc still opens the menu over them.
+- Settings is 640 wide where the window has the room, and half the window when that is wider.
+- The Backpack's picture: a leather sack with a dark flap, two brass-buckled straps and a rolled blanket on top.
+- A rug is never placed where any of it would be on stairs or their opening, so a few rooms lose their rug or have it elsewhere.
+- Forget Map in the debug menu also forgets the bags remembered on that level.
+- What is remembered as a model of its own (trees, fungi, decor, benches' tools, casks, bottles, known traps) is drawn in sepia at the same share of its own lightness as remembered ground and walls (`MEMORY_SHADE`, 0.3); bags keep a little less (0.22). Out in the open they all darken with the sky's light too, as remembered ground does, so at night nothing remembered is brighter than what is in sight.
+
+## 2026-12-25: The client's leftovers (Claude's choices, to check)
+
+- Swimming out of one's depth in one line ends at the first ground met: a line may not cross an islet and go on into the water, as nobody may step in from the islet. Routes go round.
+- Water frozen by a spell is drawn with snow's picture tinted blue, the same everywhere, not the place's own floor.
+- The client asks only its own built-in server to allow Server Options' difficulties, never one it joins, even where the player's role may set them there.
+
 ## 2026-12-25: First clothes for every people (Claude's choices, for the owner to check)
 
 All Common, in the wearer's size, and theirs to keep. What isn't said (the cut, and the cloth where none is named) is rolled, but every shirt ends at the hip: longer ones hung out over the trousers.

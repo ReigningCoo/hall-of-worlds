@@ -24,8 +24,11 @@ fn it_ends_on_its_back_with_its_legs_drawn_in_over_it() {
         let (rig, places) = dead(kind, 1.0);
         let trunk = places[0][0].y;
         for (joint, [from, to]) in rig.joints.iter().zip(&places) {
+            // A head's bone goes up to a crown well above the head as drawn, which is no
+            // higher than its back (`its_back_is_as_high_as_it_lies_on` in `item_art`).
+            let ends = joint.role == JointRole::Head || to.y > -1.0;
             assert!(
-                from.y > 0.0 && to.y > 0.0,
+                from.y > -1.0 && ends,
                 "{kind:?} {}: {from} {to}",
                 joint.name()
             );
@@ -47,5 +50,20 @@ fn it_begins_standing() {
     let (rig, places) = dead(CreatureKind::GiantAnt, 0.0);
     for (joint, [from, _]) in rig.joints.iter().zip(places) {
         assert!(from.distance(joint.from) < 0.1);
+    }
+}
+
+#[test]
+fn its_back_is_on_the_ground() {
+    for kind in [
+        CreatureKind::GiantAnt,
+        CreatureKind::GiantSpider,
+        CreatureKind::GiantScorpion,
+    ] {
+        let (rig, places) = dead(kind, 1.0);
+        let back = rig.on_its_back.expect("ends on its back");
+        // Turned over about its root joint, its back is as far under it as it was above.
+        let above = back - rig.joints[0].from.y;
+        assert!((places[0][0].y - above).abs() < 0.1, "{kind:?}");
     }
 }

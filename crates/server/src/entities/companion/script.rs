@@ -97,16 +97,17 @@ impl Mob {
         self.script_def().map_or(own, |def| def.style)
     }
 
-    /// A hireling's script moving its options (`choose`): no going after an
-    /// enemy further than its leash (`leash.rs`) from its owner (unless beside it), and
-    /// its flanking bonus for one already fighting someone else on its side.
+    /// A companion's options moved (`choose`): no going after an enemy
+    /// further than its leash (`leash.rs`) from its owner (unless beside it),
+    /// and a hireling's script's flanking bonus for one already fighting
+    /// someone else on its side.
     pub(in crate::entities) fn script_options(
         &self,
         spots: &[Spot],
         others: &[Other],
         options: &mut Vec<Scored>,
     ) {
-        let (Some(def), Some(tie)) = (self.script_def(), self.companion.as_ref()) else {
+        let Some(tie) = self.companion.as_ref() else {
             return;
         };
         let owner_at = (spots.iter())
@@ -125,7 +126,8 @@ impl Mob {
                 _ => true,
             }
         });
-        if def.flank == 0 {
+        let flank = self.script_def().map_or(0, |def| def.flank);
+        if flank == 0 {
             return;
         }
         for option in options.iter_mut() {
@@ -136,7 +138,7 @@ impl Mob {
                 .find(|other| other.id == who)
                 .and_then(|o| o.target);
             if busy.is_some_and(|them| them != self.id && tie.sides_with(them)) {
-                option.score += def.flank;
+                option.score += flank;
             }
         }
     }

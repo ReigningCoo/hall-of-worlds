@@ -20,6 +20,7 @@ use shared::dungeon::{Cell, Level, Sight};
 use shared::fruit::Fruits;
 use shared::tree::{TreeKind, TreeStage};
 
+use super::daylight::sky_over;
 use super::ground_hit::Ground;
 use super::herbs::HerbMaterials;
 use super::sight_lines::SurfaceMaterial;
@@ -33,8 +34,24 @@ use crate::plants::{TreeModel, TreeModels, tree_spread};
 #[derive(Resource)]
 pub(super) struct TreeMaterials {
     pub(super) memory: Handle<SurfaceMaterial>,
+    /// The same out in the open, as dark as the sky leaves it.
+    pub(super) memory_outside: Handle<SurfaceMaterial>,
     pub(super) outline: Handle<SurfaceMaterial>,
     pub(super) flash: Handle<SurfaceMaterial>,
+}
+
+impl TreeMaterials {
+    /// The sepia for something remembered standing on `cells`.
+    pub(super) fn memory_on(
+        &self,
+        dungeon: &CurrentDungeon,
+        cells: &[(i64, i64)],
+    ) -> &Handle<SurfaceMaterial> {
+        match sky_over(dungeon, cells) {
+            true => &self.memory_outside,
+            false => &self.memory,
+        }
+    }
 }
 
 /// On a tree's coloured copy, which flashes red when it is chopped: what
@@ -225,7 +242,7 @@ impl Looks {
             return Self {
                 fill: lit.fill.clone(),
                 outline: lit.outline.clone(),
-                memory: still.memory.clone(),
+                memory: still.memory_outside.clone(),
                 memory_outline: still.outline.clone(),
                 flash: still.flash.clone(),
             };

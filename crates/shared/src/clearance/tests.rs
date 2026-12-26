@@ -429,6 +429,30 @@ fn anyone_out_of_their_depth_gets_along_slowly() {
     }
 }
 
+/// Coming ashore is one move: a line over an islet and on into the water
+/// would leave them on the islet, where the next piece of it is refused.
+#[test]
+fn nobody_out_of_their_depth_swims_over_an_islet() {
+    let mut level = room(6);
+    for x in -4..=4 {
+        for y in -6..=6 {
+            level.set(x, y, Cell::Water);
+        }
+    }
+    level.set(2, 0, Cell::Floor);
+    let go = |from, to| segment_is_legal(&level, Size::Medium, from, to);
+    // To the shore behind the islet, and only as far as the water there.
+    assert!(!go(m(0, 0), m(5, 0)));
+    assert!(!go(m(0, 0), m(3, 0)));
+    assert!(!go(m(3, 0), m(-5, 0)));
+    // Onto the islet, past it, and along its edge.
+    assert!(go(m(0, 0), m(2, 0)));
+    assert!(go(m(0, 0), m(5, 2)));
+    assert!(go(m(1, 0), m(2, 1)));
+    // Some way on over the ground come out onto.
+    assert!(go(m(0, 3), m(6, 3)));
+}
+
 #[test]
 fn walks_pass_through_the_cells_between() {
     let passed = |from, to| {

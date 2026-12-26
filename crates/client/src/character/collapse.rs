@@ -47,21 +47,27 @@ pub(super) fn spend_holds(
             (ticks > 0).then_some((effect.source, now + ticks))
         })
     };
+    let paralysis = Source::Spell(PARALYSED);
     for (source, until) in held(now) {
         let before = seen.iter().find(|(of, _)| *of == source);
         let from = before.map_or(now, |(_, until)| now.max(*until));
-        let cost = ticks_cost(until.saturating_sub(from), speed.0);
-        if cost > 0 {
-            spent.write(SpentEnergy(cost));
+        let ticks = until.saturating_sub(from);
+        if ticks == 0 {
+            continue;
+        }
+        if source == paralysis {
+            work.write(WorkEnergy::Paralysed { ticks });
+        } else {
+            spent.write(SpentEnergy(ticks_cost(ticks, speed.0)));
         }
     }
-    let paralysis = Source::Spell(PARALYSED);
     if let Some(&(_, until)) = seen.iter().find(|(of, _)| *of == paralysis) {
         let ends = held(now).find(|(of, _)| *of == paralysis);
         let ends = ends.map_or(now, |(_, until)| until);
-        let ticks = until.saturating_sub(ends);
-        if ticks > 0 {
-            work.write(WorkEnergy::LetGo { ticks });
+        let sooner = until.saturating_sub(ends);
+        if sooner > 0 {
+            let before = until.saturating_sub(now);
+            work.write(WorkEnergy::LetGo { before, sooner });
         }
     }
     *seen = held(now).collect();

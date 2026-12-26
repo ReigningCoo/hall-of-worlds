@@ -52,7 +52,7 @@ pub(super) fn product_name(item: &Item) -> String {
 }
 
 /// What a design takes: "Cut out with the Shears and sewn with the Needle
-/// and thread; quilted in layers; a Vat after dyes it, or bathes it in a
+/// and thread; quilted; a Vat after dyes it, or bathes it in a
 /// potion last."
 pub(super) fn needs_words(draft: &Draft) -> String {
     let Some(product) = Product::of(draft.kind, draft.request.construction) else {
@@ -61,7 +61,7 @@ pub(super) fn needs_words(draft: &Draft) -> String {
     let mut words =
         "Cut out of cloth with the Shears and sewn with the Needle and thread".to_owned();
     if product.padded {
-        words.push_str("; quilted in layers");
+        words.push_str("; quilted");
     }
     if product.narrow {
         words.push_str("; a narrow band will do");

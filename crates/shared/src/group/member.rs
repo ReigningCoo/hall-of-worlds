@@ -17,4 +17,7 @@ pub struct Member {
     /// Whether they are playing now: logged out, they stay in the group,
     /// shown greyed.
     pub online: bool,
+    /// Their hirelings with them, someone escorted too: each takes a place
+    /// in the group.
+    pub hirelings: u8,
 }

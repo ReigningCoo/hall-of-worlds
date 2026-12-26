@@ -57,8 +57,8 @@ pub(super) fn changed(
     }
     let rates = terms_rates(client, terms);
     let totals = trade.totals(&terms.stock, &client.inventory, rates, terms.kind)?;
-    // Nothing bought that can't be paid for (coins + sales − buys).
-    let coins = client.inventory.coins_carried();
+    // Nothing bought that can't be paid for (unlocked coins + sales − buys).
+    let coins = client.inventory.coins_to_spend();
     if !trade.buying.is_empty() && !totals.affordable(coins, None) {
         return Err(Refusal::CantAfford);
     }

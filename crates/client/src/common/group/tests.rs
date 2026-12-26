@@ -38,6 +38,7 @@ pub(crate) fn member(n: u128, name: &str) -> Member {
         name: name.into(),
         look,
         online: true,
+        hirelings: 0,
     }
 }
 
@@ -60,6 +61,15 @@ fn invites_count_towards_the_limit() {
     group.invited.clear();
     assert!(!group.full());
     assert_eq!(group.count(), 2);
+}
+
+#[test]
+fn members_hirelings_count_towards_the_limit() {
+    let mut group = led_group();
+    group.invited.clear();
+    group.members[1].hirelings = 1;
+    assert_eq!(group.count(), 3);
+    assert!(group.full());
 }
 
 #[test]

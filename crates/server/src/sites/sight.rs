@@ -51,6 +51,9 @@ pub(crate) fn forget_level(client: &mut Client, world: &mut ServerWorld) -> bool
         if let Some(levels) = client.character.doors.get_mut(&visit.id) {
             levels.remove(&visit.index);
         }
+        if let Some(levels) = client.character.bags.get_mut(&visit.id) {
+            levels.remove(&visit.index);
+        }
         client.visit = Some(visit);
         return arrive_again(client, world);
     }
