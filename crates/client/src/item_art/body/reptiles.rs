@@ -34,6 +34,12 @@ pub(super) fn build(layout: &Layout) -> Shaped {
     let skin = Skin::whole(layout);
     let mut body = skin.surface().0;
     tail::build(&mut body, layout, &skin);
+    if skin::is_wyrm(layout) {
+        // Flat along the belly it lies on, where the neck and the tail swell it.
+        for at in body.triangles.iter_mut().flatten() {
+            at.y = at.y.max(0.0);
+        }
+    }
     leg::build(&mut body, layout, &skin);
     // Limbs of the body it is changing from or into.
     let mut others = Vec::new();

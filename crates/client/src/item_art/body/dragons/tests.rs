@@ -73,7 +73,13 @@ fn the_crest_stands_up_along_the_whole_of_them() {
         let skin = Skin::whole(&layout);
         let line = ridge::along(&layout, &skin);
         for on in [ridge::On::Neck, ridge::On::Back, ridge::On::Tail] {
-            assert!(line.iter().filter(|place| place.on == on).count() > 3);
+            // A wyrm's neck is short beside its body, which the steps go by.
+            let short = kind == CreatureKind::Wyrm && on == ridge::On::Neck;
+            let count = line.iter().filter(|place| place.on == on).count();
+            assert!(
+                count > if short { 1 } else { 3 },
+                "{kind:?} {on:?}: {count}"
+            );
         }
         assert!(line.iter().all(|place| place.up.y > 0.0), "{kind:?}");
         let tall = layout.parts.crest as f32;

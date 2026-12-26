@@ -68,9 +68,15 @@ fn its_bones_are_where_its_shape_says() {
     let placed = placed(&rig, &pose);
     let ends = shape.ends(&bones);
     for (at, bone) in bones.row.iter().enumerate().skip(1) {
-        // Each hangs from the back end of the one in front.
+        // Each hangs from the back end of the one in front, but for the tail, thinner and
+        // on the ground too, which starts below it.
+        let before = rig.joints[bones.row[at - 1].joint].to;
+        let below = match at {
+            1 => 0.0,
+            _ => rig.joints[bone.joint].from.distance(before),
+        };
         let gap = placed[bone.joint].w_axis.truncate().distance(ends[at]);
-        assert!(gap < 40.0, "{at}: {gap}");
+        assert!(gap < below + 40.0, "{at}: {gap}");
     }
 }
 

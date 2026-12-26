@@ -290,8 +290,9 @@ fn snakes_are_struck_along_their_coils_never_underneath() {
         for never in [PartKind::Belly, PartKind::Rump, PartKind::Leg] {
             assert!(!kinds.contains(&never), "{kind:?} {never:?}");
         }
-        // Everything is low, near the ground.
-        assert!(parts.iter().all(|part| part.high < 400), "{kind:?}");
+        // Everything is low, near the ground, if less so on a wyrm, thick as a barrel.
+        let low = if kind == CreatureKind::Wyrm { 900 } else { 400 };
+        assert!(parts.iter().all(|part| part.high < low), "{kind:?}");
     }
 }
 

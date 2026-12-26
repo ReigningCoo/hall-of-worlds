@@ -563,10 +563,11 @@ The rules are in [mobs](design/mobs.md). Two legs, wings for forelegs, the bite,
 - **It walks on its wrists,** with the long fingers of the wing folded back along its side, and folds its wings as it dies.
 - **Four colours:** green, brown, grey and red, with the markings every dragon may have.
 - **The sting's venom is the giant scorpion's.** It takes turns with the bite, and comes from the front, over its back.
+- **Its venom stays as strong as it is** (owner, 2026-12-26, told that a lone master never won, before the figures were corrected: see the wyrm's odds): groups and companions are there to help, and magic, potions and runes defend against venom.
 - **Where:** only in the wilds, from 600 metres up (`Place::Peaks`), as rare as drakes, alone or a mother with her young. No lairs in caves and no hoard.
 - **It hunts** deer, elk, antelope, boar, goats, sheep, cattle, horses, hares and rabbits, by day, and gives up a chase as a drake does. Its call is a screech.
 - **Its body** gives wyvern meat, a hide and 3.5 kg of dragon scales.
-- **Odds** in the arena, 30 bouts each, nobody in armour: a group of four with 40% skill wins all 30, in about 23 seconds, the worst hurt losing 52% of their Health on average (a dragon: 26 of 30, 61%). A lone swordsman with 40% or even 100% skill wins none, where they win 18 and 28 against a drake. The venom does that: without it the master wins nearly every time. So alone, bring armour that stops the sting.
+- **Odds** in the arena, 30 bouts each, nobody in armour: a group of four with 40% skill wins all 30, in about 19 seconds. A lone swordsman with 40% skill wins none; with 100%, 18 (corrected: see the wyrm's odds). They win 18 and 28 against a drake.
 
 ## 2026-12-26: The wyrm (dragons plan PR 6; Claude's first guesses, for the owner to check)
 
@@ -581,7 +582,8 @@ The rules are in [mobs](design/mobs.md). No legs, the bite and the coils, and no
 - **It hunts** deer, elk, antelope, boar, goats, sheep, cattle, water buffalo and horses, at any hour, and gives up a chase as a drake does. Its call is a hiss.
 - **Its body** gives wyrm meat, a hide and 10 kg of dragon scales, by its weight as for the others.
 - **A wingless dragon now sleeps curled round,** its trunk bent the way its neck and tail go.
-- **Odds** in the arena, ODDS
+- **Odds** in the arena, 30 bouts each, nobody in armour: a group of four with 40% skill wins all 30, in about 25 seconds, hurt 13% on average (wyvern 39%, dragon 48%). A lone swordsman with 40% skill wins none. With 100% they win 1 and lose 1, and the other 28 run out of time at 90 seconds with neither dead, their Health down 84%.
+- **The arena's figures for Huge and Giant creatures were wrong until now:** its swordsmen struck only from the next cell, which is mostly too close to stand to one that big, so they hardly ever swung. Those here were taken with that put right on a copy; the arena itself still has the fault. Taken again the same way, the group beats a dragon 29 times in 30, and a lone master beats a wyvern 18 times and a dragon once. The dragon's own entries above keep the old figures.
 
 ## 2026-12-26: The gates' new shapes (Claude's choices, for the owner to check)
 
