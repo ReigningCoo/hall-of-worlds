@@ -1,9 +1,9 @@
 //! Drakes in the wilderness (dragons plan PR 1): alone or a mother with her young, very rare, and only far from
 //! roads, towns and World Gates; dragons (PR 4) rarer still, always alone, and only high up; wyverns
-//! (PR 5) only high up too.
+//! (PR 5) only high up too; wyrms (PR 6) only by water, always alone.
 
 use super::*;
-use crate::creature::CreatureKind::{self, Dragon, Drake, Wyvern};
+use crate::creature::CreatureKind::{self, Dragon, Drake, Wyrm, Wyvern};
 use crate::dungeon::{Cell, Level};
 
 fn open_block(road: bool) -> Level {
@@ -106,4 +106,32 @@ fn dragons_are_rarer_than_drakes_alone_and_only_high_up() {
             .sum::<usize>(),
         0
     );
+}
+
+#[test]
+fn wyrms_are_alone_and_only_by_water_far_from_everyone() {
+    let wild = |wet: bool, near: Near| {
+        let mut level = open_block(false);
+        for x in (0..64).filter(|_| wet) {
+            level.set(x, 32, Cell::Water);
+        }
+        let land = Habitat::typical(Biome::TemperateRainforest);
+        (0..12_000)
+            .map(|n| {
+                let block = BlockPos { x: n, y: 7 };
+                wild_spawns(Seed::new(61), block, &level, land, Roster::EVERY, near)
+            })
+            .map(|mobs| mobs.iter().filter(|mob| mob.kind == Wyrm).count())
+            .collect::<Vec<_>>()
+    };
+    let settled = Near {
+        settled: true,
+        ..Near::default()
+    };
+    let found = wild(true, Near::default());
+    let count: usize = found.iter().sum();
+    assert!((1..=200).contains(&count), "{count}");
+    assert!(found.iter().all(|&count| count <= 1));
+    assert_eq!(wild(false, Near::default()).iter().sum::<usize>(), 0);
+    assert_eq!(wild(true, settled).iter().sum::<usize>(), 0);
 }

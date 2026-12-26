@@ -63,6 +63,8 @@ pub(super) struct Walker {
     pub raised: f32,
     /// How far it has lain down to sleep (`slumber`): 0 to 1.
     pub asleep: f32,
+    /// What a wyrm is about (`wyrm`).
+    pub wyrm: super::wyrm::State,
 }
 
 impl Walker {
@@ -83,6 +85,7 @@ impl Walker {
             afloat: 0.0,
             raised: 0.0,
             asleep: 0.0,
+            wyrm: Default::default(),
         }
     }
 

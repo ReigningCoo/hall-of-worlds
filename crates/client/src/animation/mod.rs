@@ -27,6 +27,7 @@ mod slumber;
 mod stride;
 mod swan;
 mod wobble;
+mod wyrm;
 
 use bevy::prelude::*;
 
@@ -136,6 +137,10 @@ pub(crate) fn joints_for_tests(rig: &crate::common::Rig, moment: Moment) -> Vec<
             let high = Some(shared::flight::Flight::High);
             flight::fly(&mut pose, rig, high, &mut aloft, beat);
         }
+    }
+    if let (Some(bones), false) = (wyrm::Bones::of(rig), moment == Moment::Rest) {
+        walker.wyrm.going = walker.moving;
+        wyrm::pose(&mut pose, &bones, &walker);
     }
     let free = f32::from(u8::from(moment != Moment::Sitting));
     if moment != Moment::Rest {

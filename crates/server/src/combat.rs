@@ -139,6 +139,8 @@ pub(crate) struct Fight {
     pub drink: crate::entities::DrinkMemory,
     /// The action tick a mob may next draw breath at (`entities/breath.rs`).
     pub breath_ready: u64,
+    /// Whom a mob's coils hold, and until when (`entities/grip.rs`).
+    pub gripping: Option<(Id, u64)>,
 }
 
 impl Fight {

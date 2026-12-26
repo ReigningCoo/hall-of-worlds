@@ -10,8 +10,8 @@ use shared::id::Id;
 use super::boss_look::SeenBoss;
 use super::moving::Goal;
 use crate::common::{
-    Asleep, Clickable, Fallen, Flies, HoverName, LightSource, Occupied, Other, Sneaks, StaffMark,
-    Token, TokenGlow,
+    Asleep, Clickable, Fallen, Flies, Gripping, HoverName, LightSource, Occupied, Other, Sneaks,
+    StaffMark, Token, TokenGlow,
 };
 
 /// Lets this token fall: everything it was as someone taken off, no
@@ -29,7 +29,7 @@ pub(super) fn let_fall(commands: &mut Commands, entity: Entity, id: Id, now: f32
             Sneaks,
             Flies,
         )>()
-        .remove::<(StaffMark, SeenBoss, TokenGlow, Asleep)>()
+        .remove::<(StaffMark, SeenBoss, TokenGlow, Asleep, Gripping)>()
         .insert(Fallen { id, since: now })
         .queue(|mut held: EntityWorldMut| {
             if let Some(mut token) = held.get_mut::<Token>() {

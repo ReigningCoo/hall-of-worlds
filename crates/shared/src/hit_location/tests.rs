@@ -271,7 +271,11 @@ fn at_the_edge_of_reach_only_what_sticks_out() {
 
 #[test]
 fn snakes_are_struck_along_their_coils_never_underneath() {
-    for kind in [CreatureKind::Viper, CreatureKind::Python] {
+    for kind in [
+        CreatureKind::Viper,
+        CreatureKind::Python,
+        CreatureKind::Wyrm,
+    ] {
         let parts = hit_parts(kind);
         let kinds: Vec<_> = parts.iter().map(|part| part.kind).collect();
         for wanted in [
@@ -286,8 +290,9 @@ fn snakes_are_struck_along_their_coils_never_underneath() {
         for never in [PartKind::Belly, PartKind::Rump, PartKind::Leg] {
             assert!(!kinds.contains(&never), "{kind:?} {never:?}");
         }
-        // Everything is low, near the ground.
-        assert!(parts.iter().all(|part| part.high < 400), "{kind:?}");
+        // Everything is low, near the ground, if less so on a wyrm, thick as a barrel.
+        let low = if kind == CreatureKind::Wyrm { 900 } else { 400 };
+        assert!(parts.iter().all(|part| part.high < low), "{kind:?}");
     }
 }
 

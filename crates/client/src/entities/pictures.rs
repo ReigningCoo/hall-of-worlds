@@ -73,6 +73,7 @@ pub(super) fn picture(kind: CreatureKind) -> &'static str {
         | CreatureKind::Crocodile
         | CreatureKind::Dragon
         | CreatureKind::Drake
+        | CreatureKind::Wyrm
         | CreatureKind::Wyvern
         | CreatureKind::GiantLizard
         | CreatureKind::Tortoise
@@ -141,6 +142,7 @@ pub(super) fn picture_size(kind: CreatureKind) -> TokenSize {
         | CreatureKind::Crocodile
         | CreatureKind::Dragon
         | CreatureKind::Drake
+        | CreatureKind::Wyrm
         | CreatureKind::Wyvern
         | CreatureKind::Shark => TokenSize::Large,
         _ => TokenSize::Default,

@@ -5,6 +5,7 @@
 use bevy::prelude::*;
 use shared::body::{Role, Side};
 
+use crate::animation::wyrm::{Bones, wave_length};
 use crate::common::Rig;
 use crate::common::rig::JointRole;
 
@@ -152,7 +153,10 @@ impl Body {
         };
         body.wave = (body.slither && !body.swims).then(|| {
             let tail = length_of(rig, JointRole::Tail);
-            super::slither::wave_length(trunk_length(rig) + tail)
+            match Bones::of(rig) {
+                Some(bones) => wave_length(&bones),
+                None => super::slither::wave_length(trunk_length(rig) + tail),
+            }
         });
         body
     }

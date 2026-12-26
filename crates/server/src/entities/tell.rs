@@ -47,7 +47,7 @@ pub(super) fn tell(
         })
         .map(|(look, _)| look.id)
         .collect();
-    // Only sneaking, flight or sleep changed: told on its own, so the token isn't
+    // Only sneaking, flight, sleep or its grip changed: told on its own, so the token isn't
     // drawn afresh.
     for (look, _) in &seen {
         let known = client.seen_lights.get(&look.id);
@@ -66,6 +66,10 @@ pub(super) fn tell(
                 .link
                 .send(&ServerMessage::Asleep(look.id, look.asleep));
         }
+        if known.is_some_and(|known| known.5 != look.gripping) && !fresh {
+            let told = ServerMessage::Gripping(look.id, look.gripping);
+            client.link.send(&told);
+        }
     }
     client.seen_feelings = seen.iter().map(|(l, _)| (l.id, l.feeling)).collect();
     client.seen_worn = seen.iter().map(|(l, _)| (l.id, l.worn.clone())).collect();
@@ -73,10 +77,15 @@ pub(super) fn tell(
     client.seen_stages = seen.iter().map(|(l, _)| (l.id, redrawn(l))).collect();
     client.seen_lights = (seen.iter())
         .map(|(l, _)| {
-            (
-                l.id,
-                Lights(l.light, l.never_trades, l.sneaking, l.flight, l.asleep),
-            )
+            let lights = Lights(
+                l.light,
+                l.never_trades,
+                l.sneaking,
+                l.flight,
+                l.asleep,
+                l.gripping,
+            );
+            (l.id, lights)
         })
         .collect();
     client.seen_entities.retain(|id, _| {
@@ -161,9 +170,9 @@ fn redrawn(look: &EntityLook) -> Redrawn {
     }
 }
 
-/// A look's light, never trading, sneaking, flight and sleep, as last told.
+/// A look's light, never trading, sneaking, flight, sleep and grip, as last told.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct Lights(u32, bool, bool, Option<shared::flight::Flight>, bool);
+pub(crate) struct Lights(u32, bool, bool, Option<shared::flight::Flight>, bool, bool);
 
 /// What of a look `redrawn` keeps, to send it again when it changes.
 #[derive(Clone, Debug, PartialEq, Eq)]

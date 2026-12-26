@@ -8,6 +8,7 @@
 use bevy::prelude::*;
 use shared::body::Layout;
 
+use super::super::body::is_wyrm;
 use super::bones::BodyPart;
 use crate::common::Rig;
 use crate::common::rig::{JointRole, RigJoint};
@@ -15,6 +16,8 @@ use crate::common::rig::{JointRole, RigJoint};
 /// How many bones a fish's trunk bends at, and a snake's.
 const FISH: usize = 6;
 const SNAKE: usize = 12;
+/// A wyrm's, so thick that few would pinch it.
+const WYRM: usize = 16;
 /// And a long body's on legs (`Parts::winds`).
 const WINDING: usize = 7;
 
@@ -31,6 +34,7 @@ pub(super) fn coils(
     let segments = match (layout.parts.fins, layout.parts.winds) {
         (true, _) => FISH,
         (_, true) => WINDING,
+        _ if is_wyrm(layout) => WYRM,
         _ => SNAKE,
     };
     let at = |k: usize| match k {

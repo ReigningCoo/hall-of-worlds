@@ -22,6 +22,8 @@ const ANKLE: f32 = 0.2;
 /// How far its neck and tail curl round altogether, in radians.
 const NECK_ROUND: f32 = 1.5;
 const TAIL_ROUND: f32 = 2.3;
+/// How far a long thin body's trunk does (`Rig::winds`), the same way.
+const TRUNK_ROUND: f32 = 1.1;
 /// How far its neck goes down at most from how it is held, in radians, tried a
 /// step at a time, and how high its head's middle then lies, of its hips' height.
 const NECK_DOWN: f32 = 1.4;
@@ -67,6 +69,10 @@ fn curled(rig: &Rig, body: &Body) -> Pose {
     }
     steady(&mut pose, rig);
     rest_head(&mut pose, rig, body, down);
+    let coils = body.coils.len().max(1) as f32;
+    for &coil in &body.coils {
+        pose.turns[coil] = Quat::from_rotation_y(-TRUNK_ROUND / coils);
+    }
     let bones = body.tail.len().max(1) as f32;
     for &tail in &body.tail {
         pose.turns[tail] = Quat::from_rotation_y(-TAIL_ROUND / bones);

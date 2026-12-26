@@ -3,7 +3,8 @@ use crate::bonus::Source;
 use crate::ranged::ms_ticks;
 
 #[test]
-fn only_pythons_coils_constrict() {
+fn only_pythons_and_wyrms_coils_constrict() {
+    assert!(CreatureKind::Wyrm.constricts(Natural::Coils));
     assert!(CreatureKind::Python.constricts(Natural::Coils));
     assert!(!CreatureKind::Python.constricts(Natural::Bite));
     assert!(!CreatureKind::Viper.constricts(Natural::Coils));
@@ -52,4 +53,16 @@ fn coils_hold_the_small_enough_still() {
         50,
     );
     assert!(bite.is_none());
+}
+
+#[test]
+fn a_wyrm_lets_go_soon_however_strong_it_is() {
+    let held_by = |snake: CreatureKind| {
+        let sizes = (Size::Huge, Size::Medium);
+        coiled(snake, Natural::Coils, sizes.0, 330, sizes.1, 100, 0)
+            .and_then(|held| held.end)
+            .expect("held")
+    };
+    assert_eq!(held_by(CreatureKind::Wyrm), ms_ticks(WYRM_MS));
+    assert!(held_by(CreatureKind::Python) > held_by(CreatureKind::Wyrm) * 3);
 }

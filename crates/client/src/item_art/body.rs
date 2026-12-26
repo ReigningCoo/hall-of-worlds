@@ -77,6 +77,7 @@ pub(super) use shaped::{Shaped, WingShare, mesh_of, mesh_with};
 pub(super) use shapes::{blob, limb, loft, tube};
 #[cfg(test)]
 pub(super) use skin::by_the_tail;
+pub(super) use skin::is_wyrm;
 pub(super) use skin::{Skin, is_person};
 pub(super) use smooth::smooth_all;
 pub(super) use snakes::is_snake;

@@ -31,7 +31,7 @@ pub(in crate::item_art::body) struct Kind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::item_art::body) enum Is {
     Crocodile,
-    /// A drake, a wyvern, and whatever other dragon has no head of its own yet.
+    /// A drake, a wyvern, a wyrm, and whatever other dragon has no head of its own yet.
     Dragon,
     Lizard,
     Tortoise,
@@ -144,6 +144,21 @@ const DRAGON: Kind = Kind {
     more: 0.3,
 };
 
+/// A dragon's with no legs: its tail going on from its body, and more cubes for its length.
+const WYRM: Kind = Kind {
+    neck: [0.95, 1.05],
+    tail: &[
+        [0.0, 0.62, 0.62],
+        [0.15, 0.54, 0.54],
+        [0.35, 0.42, 0.42],
+        [0.6, 0.27, 0.27],
+        [0.82, 0.13, 0.14],
+        [1.0, 0.02, 0.025],
+    ],
+    more: 1.0,
+    ..DRAGON
+};
+
 /// Blunt and rounded, its jaws a beak.
 const TORTOISE: Kind = Kind {
     is: Is::Tortoise,
@@ -170,6 +185,7 @@ impl Kind {
             Some(CreatureKind::Crocodile) => CROCODILE,
             Some(CreatureKind::Tortoise) => TORTOISE,
             Some(CreatureKind::Dragon | CreatureKind::Drake | CreatureKind::Wyvern) => DRAGON,
+            Some(CreatureKind::Wyrm) => WYRM,
             _ => LIZARD,
         }
     }

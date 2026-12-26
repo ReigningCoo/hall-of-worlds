@@ -92,7 +92,8 @@ fn place_fit(place: Place, land: Habitat, around: Around) -> u64 {
         Place::Water => u64::from(around.swim) * 500,
         Place::Sea => u64::from(around.sea) * 500,
         // More the higher the land, as `Mountains`.
-        Place::Remote | Place::Peaks if around.people || around.settled => 0,
+        Place::Remote | Place::RemoteWater | Place::Peaks if around.people || around.settled => 0,
+        Place::RemoteWater => u64::from(around.water) * 500,
         Place::Remote => 250 + 750 * high / 1000,
         Place::Peaks if land.metres < PEAKS_FROM => 0,
         Place::Peaks => high,

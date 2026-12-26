@@ -86,7 +86,7 @@ pub(super) fn den(
     (0..TRIES).find_map(|attempt| {
         let x = min_x + (roll(2 + attempt * 2) % width as u64) as i64;
         let y = min_y + (roll(3 + attempt * 2) % height as u64) as i64;
-        let suits = place != Place::ByWater || by_water(x, y);
+        let suits = !matches!(place, Place::ByWater | Place::RemoteWater) || by_water(x, y);
         (starts_on(level, kind, x, y) && suits).then_some((x, y))
     })
 }

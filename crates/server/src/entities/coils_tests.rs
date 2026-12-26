@@ -123,6 +123,43 @@ fn a_pythons_coils_hold_another_mob() {
 }
 
 #[test]
+fn it_is_seen_wound_round_whom_it_holds_until_they_are_free_or_it_turns_away() {
+    let mut test = beside(CreatureKind::Wyrm);
+    let me = test.client.entity_id();
+    let place = *test.world.populations.0.keys().next().unwrap();
+    let mob = test.world.populations.0[&place].mobs[0].id;
+    let tick = test.world.action_clock.ticks();
+    super::mob_grips(&mut test.world, place, mob, (me, tick + 40));
+    let wyrm = &mut test.world.populations.0.get_mut(&place).unwrap().mobs[0];
+    wyrm.target = Some(me);
+    assert!(wyrm.gripping(tick) && wyrm.gripping(tick + 39));
+    assert!(!wyrm.gripping(tick + 40));
+    wyrm.target = None;
+    assert!(!wyrm.gripping(tick));
+}
+
+#[test]
+fn coils_that_take_hold_are_kept_as_its_grip() {
+    let mut test = beside(CreatureKind::Python);
+    let me = test.client.entity_id();
+    let mut gripped = None;
+    for _ in 0..60 {
+        test.world.action_clock.advance(1);
+        let tick = test.world.action_clock.ticks();
+        let blow = blow(&test, me, Natural::Coils);
+        let clients = std::slice::from_mut(&mut test.client);
+        take_mob_blows(clients, &mut test.world, vec![blow], tick);
+        let snake = &test.world.populations.0.values().next().unwrap().mobs[0];
+        gripped = snake.fight.gripping;
+        assert_eq!(gripped.is_some(), constricted(&test));
+        if gripped.is_some() {
+            break;
+        }
+    }
+    assert_eq!(gripped.map(|(who, _)| who), Some(me));
+}
+
+#[test]
 fn a_blow_after_the_one_that_killed_a_player_does_nothing() {
     let mut test = beside(CreatureKind::Viper);
     let me = test.client.entity_id();

@@ -86,7 +86,7 @@ impl CreatureKind {
             // Eyes on the sides of the head; a crocodile's set high and forwards.
             Crocodile => 260,
             // A dragon's brows look ahead, a hunter's.
-            Dragon | Drake | Wyvern => 240,
+            Dragon | Drake | Wyrm | Wyvern => 240,
             GiantLizard | Tortoise => 300,
             // A snake's eyes on the sides of its head.
             Python | Viper => 280,
@@ -155,8 +155,8 @@ impl CreatureKind {
             GiantLizard => senses(Normal, DarkSight::None, Normal, Keen),
             // A dragon sees, hears and smells as well as anything alive.
             Dragon => senses(Keen, DarkSight::Dark, Keen, Keen),
-            // A drake follows its nose, and gets by in a cave's gloom.
-            Drake => senses(Normal, DarkSight::Low, Normal, Keen),
+            // A drake or a wyrm follows its nose, and gets by in a cave's gloom.
+            Drake | Wyrm => senses(Normal, DarkSight::Low, Normal, Keen),
             // A wyvern hunts by eye from the air, as an eagle does.
             Wyvern => senses(Keen, DarkSight::Low, Normal, Normal),
             Tortoise => senses(Normal, DarkSight::None, Poor, Normal),

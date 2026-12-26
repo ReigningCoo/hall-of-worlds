@@ -149,6 +149,9 @@ pub enum CreatureKind {
     /// A wild dog: running in packs across the plains.
     WildDog,
     Wolf,
+    /// A wyrm: a huge dragon with no legs or wings, living in deep caves and by wild
+    /// water, that bites and then squeezes in its coils. It never breathes.
+    Wyrm,
     /// A wyvern: a dragon's lesser kin on two legs and its folded wings, with a venomous
     /// sting at the end of its tail. It never breathes.
     Wyvern,

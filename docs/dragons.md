@@ -15,10 +15,11 @@ Dragons are the great reptiles of the far wilds: horned, crested, armoured in sc
 | Drake | A wingless dragon on four strong legs, about four metres from nose to tail and as tall as a horse's chest, with two long horns swept back, a fan of short ones behind the jaw and a crest of spines down to its tail; red, green, brown or grey, with a pale belly, dark bands or dark spots | Alone, or a mother with her young. Deep in caves, from the third level down; very rarely in wild country, mostly high up | Hunts by day, and attacks anything that comes near |
 | Wyvern | About five and a half metres long, on two legs and its own folded wings, which it walks on as a bat does; long horns, a crest, and a long tail ending in a barb; green, brown, grey or red | Alone, or a mother with her young. High ground from 600 metres up, very rarely | Hunts by day, from the air and on foot, and attacks anything that comes near |
 | Dragon | About six metres long and more than a tonne, on four legs, with horns, a crest and scales; red, green, black, white, blue, gold, bronze or copper | Always alone. At the very bottom of deep natural caves; very rarely in the open, high in the mountains | Sleeps on its hoard, day and night. Woken, it attacks |
+| Wyrm | A dragon with no legs and no wings, about ten metres long and two tonnes, its body as thick as a barrel, with a horned head and a crest; green, grey, black or gold | Always alone. Deep in caves, from the third level down; very rarely by water in rainforests and other forests | Awake at any hour, and attacks anything that comes near |
 
 Not every world has them. Males have longer horns, and females are bigger.
 
-Dragons come in three shapes: with one pair of wings, with two, or long and wingless. All the dragons of one planet are the same shape, and all of them fly, even the wingless ones, which wind through the air. Wyverns fly too. Drakes never do.
+Dragons come in three shapes: with one pair of wings, with two, or long and wingless. All the dragons of one planet are the same shape, and all of them fly, even the wingless ones, which wind through the air. Wyverns fly too. Drakes and wyrms never do, but a wyrm swims well.
 
 You never meet any of them near a town or a World Gate, beside a road, or on the first level down of a cave.
 
@@ -46,9 +47,11 @@ A dragon also swoops, and so does a wyvern. It goes up out of reach of hand weap
 
 A wyvern is stronger than a drake and far weaker than a dragon. It bites, then whips its tail up over its back and **stings**. The sting carries venom, the same as a [giant scorpion's](giant-vermin#fighting-them): it drains your Health for 10 seconds and weakens you for a while. Armour that stops the sting stops the venom too. It has no breath, and it keeps to its own ground as a drake does. Alone, the venom is what kills you: go in armour that stops the sting, or bring friends.
 
+A wyrm lies drawn up in heavy bends. Hurt, or about to strike, it rears its head high over you. It bites from there, and in turn it throws its **coils** round you. If they harm you and you are still standing, they hold you as a [python's](snakes#fighting-them) do: for up to four seconds you can do nothing, and once you are free its next squeeze can hold you again. Meanwhile it goes on biting. It has no breath and no venom, it is a little slower than you are, and it keeps to its own ground as a drake does, so walking away is a good answer to one. If you must fight it, bring friends: it holds only one of you at a time.
+
 ## Breath
 
-About half of all drakes have a breath, and every grown dragon. Wyverns have none. Each has only one of four:
+About half of all drakes have a breath, and every grown dragon. Wyverns and wyrms have none. Each has only one of four:
 
 | Breath | Its throat glows | What it does |
 | ------ | ---------------- | ------------ |
@@ -70,7 +73,7 @@ It needs about twelve seconds to draw another. The young have no breath yet.
 
 ## What they give
 
-A drake's body holds a great deal of meat, and a hide tanned into drake leather; a wyvern's and a dragon's hold more, and a dragon's hide is the finest. All three also give **dragon scales**: only a few, about two and a half kilograms from a grown drake, three and a half from a wyvern and twice a drake's from a dragon, and you need Butchery of 50% to be sure of taking them whole. Cutting up a body is on [Butchery](butchery).
+A drake's body holds a great deal of meat, and a hide tanned into drake leather; a wyvern's, a wyrm's and a dragon's hold more, and a dragon's hide is the finest. All four also give **dragon scales**: only a few, about two and a half kilograms from a grown drake, three and a half from a wyvern, twice a drake's from a dragon and about ten kilograms from a wyrm, and you need Butchery of 50% to be sure of taking them whole. Cutting up a body is on [Butchery](butchery).
 
 Dragon scales are for scale armour. A smith works them as an ingot, but only into Scales, and they need no more than a **Swage** step. They ask for a Smithing skill of 55% and tools of Uncommon quality or better. Fitted to a leather or cloth backing with rivets, they make dragonscale armour: far lighter than steel, and harder. See [Smithing](smithing).
 

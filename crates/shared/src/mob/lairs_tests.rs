@@ -173,6 +173,16 @@ fn snakes_keep_below_the_first_level_and_pythons_to_large_ruins() {
 }
 
 #[test]
+fn wyrms_lie_deep_in_caves_alone() {
+    let wyrm = CreatureKind::Wyrm;
+    for cave in [PoiKind::EarthCave, PoiKind::RockCave] {
+        assert!(!on(cave, floor(1, 4, false)).contains(&wyrm), "{cave:?}");
+        assert!(on(cave, floor(2, 4, false)).contains(&wyrm), "{cave:?}");
+    }
+    assert!(!on(PoiKind::Crypt, floor(2, 4, false)).contains(&wyrm));
+}
+
+#[test]
 fn oozes_and_slimes_keep_below_the_first_level_and_oozes_to_large_crypts() {
     let ooze = CreatureKind::Ooze;
     let slime = CreatureKind::Slime;

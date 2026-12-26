@@ -147,6 +147,14 @@ const DRAKE: &[Named] = &[
     ("Grey", GREY),
 ];
 
+/// A wyrm's.
+const WYRM: &[Named] = &[
+    ("Green", GREEN),
+    ("Grey", GREY),
+    ("Black", BLACK),
+    ("Gold", GOLD),
+];
+
 /// A wyvern's.
 const WYVERN: &[Named] = &[
     ("Green", GREEN),
@@ -178,6 +186,7 @@ const fn coats<const N: usize>(colours: &[Named]) -> [Choice; N] {
 }
 
 const DRAKE_COAT: &[Choice] = &coats::<{ DRAKE.len() }>(DRAKE);
+const WYRM_COAT: &[Choice] = &coats::<{ WYRM.len() }>(WYRM);
 const WYVERN_COAT: &[Choice] = &coats::<{ WYVERN.len() }>(WYVERN);
 const DRAGON_COAT: &[Choice] = &coats::<{ DRAGON.len() }>(DRAGON);
 
@@ -205,6 +214,7 @@ fn colours(kind: CreatureKind) -> Option<&'static [Named]> {
     match kind {
         CreatureKind::Dragon => Some(DRAGON),
         CreatureKind::Drake => Some(DRAKE),
+        CreatureKind::Wyrm => Some(WYRM),
         CreatureKind::Wyvern => Some(WYVERN),
         _ => None,
     }
@@ -215,6 +225,7 @@ pub(super) fn dragon_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
     match kind {
         CreatureKind::Dragon => Some(DRAGON_COAT),
         CreatureKind::Drake => Some(DRAKE_COAT),
+        CreatureKind::Wyrm => Some(WYRM_COAT),
         CreatureKind::Wyvern => Some(WYVERN_COAT),
         _ => None,
     }

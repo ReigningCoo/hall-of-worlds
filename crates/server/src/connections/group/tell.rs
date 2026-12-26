@@ -62,6 +62,7 @@ pub(super) fn look_of(client: &Client) -> EntityLook {
         size: None,
         flight: None,
         asleep: false,
+        gripping: false,
         companion: None,
         health: shared::mob::HealthSeen::FULL,
     }

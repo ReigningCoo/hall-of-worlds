@@ -649,6 +649,38 @@
         )),
     ),
     (
+        key: "wyrm",
+        name: "Wyrm",
+        class: Reptile,
+        kind: Wyrm,
+        stages: Some((
+            young: "wyrm hatchling",
+            juvenile: (female: "young wyrm", male: "young wyrm"),
+            adult: (female: "female wyrm", male: "male wyrm"),
+            young_until: 336,
+            juvenile_until: 1440,
+        )),
+        meat: (
+            name: "wyrm",
+            young: "young wyrm",
+            cuts: (
+                poor: ["wyrm neck"],
+                common: ["wyrm ribs"],
+                uncommon: ["wyrm steak"],
+                rare: ["wyrm tail"],
+                epic: ["wyrm loin"],
+            ),
+        ),
+        hide: Some((
+            name: "wyrm skin",
+            cure: Leather,
+            cured: "wyrm leather",
+            lowest: Uncommon,
+            highest: Legendary,
+            note: "metres of it in one piece, ridged above and smooth below",
+        )),
+    ),
+    (
         key: "tortoise",
         name: "Tortoise",
         class: Reptile,

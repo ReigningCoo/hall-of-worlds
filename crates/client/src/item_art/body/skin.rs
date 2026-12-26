@@ -39,6 +39,7 @@ pub(super) use join::taur_join;
 pub(super) use person::furthest_out;
 pub(in crate::item_art) use person::is_person;
 pub(super) use person::{cut_share, has_bones, upper_bone};
+pub(in crate::item_art) use reptile::is_wyrm;
 pub(super) use reptile::{is_reptile, is_shelled};
 pub(super) use ringed::climbs;
 #[cfg(test)]

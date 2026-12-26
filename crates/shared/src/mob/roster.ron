@@ -65,6 +65,8 @@
     (kind: Dragon, bits: [3, 22]),
     // Wyverns on the cliffs with the birdfolk and eagles (22, 23).
     (kind: Wyvern, bits: [22, 23]),
+    // Wyrms down with the driders (2), and with the crocodiles of the wet lands (15).
+    (kind: Wyrm, bits: [2, 15]),
     // Snakes: vipers with the scorpions of the desert (4) and the
     // lizardfolk (16); pythons with the crocodiles (15, 31).
     (kind: Viper, bits: [4, 16]),

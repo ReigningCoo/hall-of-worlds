@@ -36,6 +36,12 @@ pub struct Flies(pub shared::flight::Flight);
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Asleep;
 
+/// A mob seen holding someone in its coils (`EntityLook::gripping`, then
+/// `ServerMessage::Gripping`), on its `Other`: a wyrm is drawn wound round them
+/// (`animation`'s `wyrm`).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Gripping;
+
 /// How old a mob seen is (`EntityLook::stage`), on its `Other`: a mute swan
 /// raises its wings for its cygnets' sake (`animation`'s `busking`).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]

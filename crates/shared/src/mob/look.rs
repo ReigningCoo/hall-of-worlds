@@ -63,6 +63,9 @@ pub struct EntityLook {
     /// Asleep (`hoard::hoards`), drawn curled up. A change is told by
     /// `ServerMessage::Asleep`.
     pub asleep: bool,
+    /// It holds someone in its coils now (`CreatureKind::constricts`), for its model to be
+    /// drawn round them; told after a change by `ServerMessage::Gripping`.
+    pub gripping: bool,
     /// A companion (`shared::companion`): whose, what kind, and whether it is
     /// knocked out. A change is told by sending the look again. `None` for
     /// everyone else.

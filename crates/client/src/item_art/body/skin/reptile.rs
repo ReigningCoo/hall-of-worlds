@@ -15,14 +15,18 @@ use super::blend::{Blend, Solid};
 use super::ringed::{self, Ringed};
 use super::solid::Section;
 
-/// Whether a body is drawn as a sprawling reptile's: a crocodile's, a lizard's or a
-/// tortoise's.
+/// Whether a body is drawn as a sprawling reptile's: a crocodile's, a lizard's, a
+/// tortoise's or a dragon's, one with no legs too (a wyrm's).
 pub(in crate::item_art::body) fn is_reptile(layout: &Layout) -> bool {
-    layout.parts.sprawl
+    (layout.parts.sprawl && layout.limbs().any(is_leg) || is_wyrm(layout))
         && layout.spine.pitch >= 45
         && layout.upper.is_none()
         && (layout.head.shape.is_some() || layout.head.length <= 0)
-        && layout.limbs().any(is_leg)
+}
+
+/// Whether it is a dragon lying along the ground with no legs, not a snake.
+pub(in crate::item_art) fn is_wyrm(layout: &Layout) -> bool {
+    layout.parts.slither && layout.parts.crest > 0
 }
 
 /// Whether it is under a shell.
