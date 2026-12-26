@@ -14,6 +14,6 @@ impl Plugin for AppIconPlugin {
     #[cfg_attr(not(desktop), allow(unused_variables))]
     fn build(&self, app: &mut App) {
         #[cfg(desktop)]
-        app.add_systems(Update, set::set_window_icon);
+        app.add_systems(PostUpdate, set::set_window_icon);
     }
 }
