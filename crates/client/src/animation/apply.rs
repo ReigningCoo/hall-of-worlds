@@ -25,6 +25,7 @@ use super::action::{
 };
 use super::afloat::{InWater, float, out_of_depth};
 use super::flight::{Beat, fly};
+use super::folded::steady;
 use super::footfall::came_down;
 use super::gait::{Body, sneak, walk};
 use super::idle::idle;
@@ -211,6 +212,7 @@ pub(super) fn animate(
                 let water = InWater { deep, seconds, now };
                 free *= 1.0 - float(&mut pose, (rig, &body), &mut walker, water, free.max(0.0));
             }
+            steady(&mut pose, rig);
             fly(&mut pose, rig, flies.map(|f| f.0), &mut walker.aloft, beat);
             flying = flies.is_some();
             if let Some(&Flinching(since)) = flinching

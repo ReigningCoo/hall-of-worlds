@@ -3,7 +3,7 @@
 //! upper body standing on its lower one; a snake's trunk, or a long dragon's, a chain (`coils`).
 
 use bevy::prelude::*;
-use shared::body::{Feet, Layout, Role};
+use shared::body::{Feet, Layout, Role, Wings};
 
 use super::super::body::{HeadAxes, Kind, arthropods, neck_root, tail_path, wing_joints};
 use super::bones::BodyPart;
@@ -16,7 +16,10 @@ fn point(mm: [i32; 3]) -> Vec3 {
 
 /// The rig of this body, and of a taur's upper body on its trunk.
 pub(in crate::item_art) fn rig_of(layout: &Layout) -> Rig {
-    let mut rig = Rig::default();
+    let mut rig = Rig {
+        wings_walked: layout.parts.wings == Wings::Walked,
+        ..Rig::default()
+    };
     add(&mut rig, layout, None);
     if let Some(upper) = layout.upper_body() {
         add(&mut rig, &upper, Some(0));
@@ -124,19 +127,11 @@ fn add(rig: &mut Rig, layout: &Layout, on: Option<usize>) {
     }
 }
 
-/// The bones of wings (a bird's, a bat's, a dragon's), folded, the first hanging from the trunk; their part the
-/// trunk's too.
+/// The bones of wings (a bird's, a bat's, a dragon's), folded, the first hanging from the
+/// trunk (or a wyvern's from its forelegs); their part the trunk's too.
 fn feathered(rig: &mut Rig, layout: &Layout, first: u32, trunk: usize) {
-    let before = rig.joints.len();
     for joint in wing_joints(layout) {
-        let on = joint.on.and_then(|on| {
-            (rig.joints[before..].iter())
-                .position(|hung| {
-                    (hung.side, hung.nth) == (Some(joint.side), joint.pair)
-                        && hung.role == JointRole::Feathered(on)
-                })
-                .map(|at| before + at)
-        });
+        let on = (joint.on).and_then(|on| rig.wing_joint(joint.side, joint.pair, on));
         rig.joints.push(RigJoint {
             part: first + BodyPart::TRUNK,
             parent: on.or(Some(trunk)),

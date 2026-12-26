@@ -5,6 +5,7 @@
 use bevy::prelude::*;
 use shared::body::Role;
 
+use super::folded::steady;
 use super::gait::{Body, Chain};
 use super::pose::Pose;
 use crate::common::Rig;
@@ -64,6 +65,7 @@ fn curled(rig: &Rig, body: &Body) -> Pose {
     for leg in &body.legs {
         fold(&mut pose, rig, leg, down);
     }
+    steady(&mut pose, rig);
     rest_head(&mut pose, rig, body, down);
     let bones = body.tail.len().max(1) as f32;
     for &tail in &body.tail {

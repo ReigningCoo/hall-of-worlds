@@ -1,8 +1,9 @@
 //! Drakes in the wilderness (dragons plan PR 1): alone or a mother with her young, very rare, and only far from
-//! roads, towns and World Gates; dragons (PR 4) rarer still, always alone, and only high up.
+//! roads, towns and World Gates; dragons (PR 4) rarer still, always alone, and only high up; wyverns
+//! (PR 5) only high up too.
 
 use super::*;
-use crate::creature::CreatureKind::{self, Dragon, Drake};
+use crate::creature::CreatureKind::{self, Dragon, Drake, Wyvern};
 use crate::dungeon::{Cell, Level};
 
 fn open_block(road: bool) -> Level {
@@ -18,7 +19,7 @@ fn open_block(road: bool) -> Level {
 
 /// How many drakes there are in each of many blocks high on `biome`.
 fn drakes(biome: Biome, road: bool, near: Near) -> Vec<usize> {
-    of_kind(Drake, (1200, 3000), (biome, road, near))
+    of_kind(Drake, (1200, 12_000), (biome, road, near))
 }
 
 /// How many of `kind` there are in each of many blocks this high.
@@ -45,7 +46,7 @@ fn of_kind(
 fn drakes_are_alone_and_very_rare_far_from_everyone() {
     let found = drakes(Biome::BorealForest, false, Near::default());
     let blocks = found.iter().filter(|&&count| count > 0).count();
-    assert!((1..=60).contains(&blocks), "{blocks} of {}", found.len());
+    assert!((1..=240).contains(&blocks), "{blocks} of {}", found.len());
     // A mother may have a few young; most are alone.
     assert!(found.iter().all(|&count| count <= 3));
     let alone = found.iter().filter(|&&count| count == 1).count();
@@ -62,6 +63,25 @@ fn drakes_keep_away_from_roads_and_settled_land() {
         let found = drakes(Biome::BorealForest, road, near);
         assert_eq!(found.iter().sum::<usize>(), 0, "{road} {near:?}");
     }
+}
+
+#[test]
+fn wyverns_are_very_rare_and_only_high_up_far_from_everyone() {
+    let wild = |metres, road, near| {
+        let found = of_kind(Wyvern, (metres, 10_000), (Biome::BorealForest, road, near));
+        // One, or a mother and her young.
+        assert!(found.iter().all(|&count| count <= 3), "{road} {near:?}");
+        found.iter().sum::<usize>()
+    };
+    let settled = Near {
+        settled: true,
+        ..Near::default()
+    };
+    let found = wild(1500, false, Near::default());
+    assert!((1..=200).contains(&found), "{found}");
+    assert_eq!(wild(500, false, Near::default()), 0);
+    assert_eq!(wild(1500, true, Near::default()), 0);
+    assert_eq!(wild(1500, false, settled), 0);
 }
 
 #[test]

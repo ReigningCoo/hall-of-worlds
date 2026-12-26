@@ -138,6 +138,9 @@ pub struct Rig {
     /// How high its belly is as it stands, in millimetres, for what drops onto it when it
     /// dies (a drider, a scorpion man).
     pub on_its_belly: Option<f32>,
+    /// Its forelegs are its wings (a wyvern's): their first two bones are the wings' arms
+    /// and forearms, with fingers hanging from them (`Rig::wing_bone`).
+    pub wings_walked: bool,
     /// How far back a bird sweeps its open wings' ends, over the usual.
     pub swept: f32,
     /// How it carries itself, over whatever it does.
@@ -165,6 +168,31 @@ impl Rig {
             (Some(belly), Some(hips)) => (hips - belly) * 1.5,
             _ => tall,
         }
+    }
+
+    /// Which of a wing's bones a joint is, if any: a foreleg's first two are too, of a
+    /// wing that is walked on.
+    pub fn wing_bone(&self, at: usize) -> Option<WingBone> {
+        let joint = &self.joints[at];
+        match (joint.role, joint.bone) {
+            (JointRole::Feathered(bone), _) => Some(bone),
+            (JointRole::Limb(Role::Foreleg), 0) if self.wings_walked => Some(WingBone::Arm),
+            (JointRole::Limb(Role::Foreleg), 1) if self.wings_walked => Some(WingBone::Forearm),
+            _ => None,
+        }
+    }
+
+    /// Whether a joint is a finger or fold of a wing that hangs from a foreleg.
+    pub fn hangs_on_leg(&self, at: usize) -> bool {
+        self.wings_walked && matches!(self.joints[at].role, JointRole::Feathered(_))
+    }
+
+    /// The joint of this bone of the `nth` pair of wings on this side.
+    pub fn wing_joint(&self, side: Side, nth: usize, bone: WingBone) -> Option<usize> {
+        (0..self.joints.len()).find(|&at| {
+            (self.joints[at].side, self.joints[at].nth) == (Some(side), nth)
+                && self.wing_bone(at) == Some(bone)
+        })
     }
 
     /// The joint whose bone is this body part.

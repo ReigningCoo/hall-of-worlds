@@ -8,7 +8,11 @@ use super::super::reptiles;
 use super::*;
 
 /// Every kind of dragon.
-const DRAGONS: [CreatureKind; 2] = [CreatureKind::Dragon, CreatureKind::Drake];
+const DRAGONS: [CreatureKind; 3] = [
+    CreatureKind::Dragon,
+    CreatureKind::Drake,
+    CreatureKind::Wyvern,
+];
 /// The most triangles one may have, its details too.
 const MOST: usize = 12_000;
 

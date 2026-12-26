@@ -71,7 +71,7 @@ fn ends(moves: Move) -> Option<(End, End)> {
             end(0.5, 0.3, 0.0, (-0.3, 0.0, 0.0)),
             end(1.3, 0.2, 0.0, (0.3, 0.2, 0.15)),
         ),
-        Move::Kick | Move::Bite | Move::Claw => return None,
+        Move::Kick | Move::Bite | Move::Claw | Move::Sting => return None,
     })
 }
 

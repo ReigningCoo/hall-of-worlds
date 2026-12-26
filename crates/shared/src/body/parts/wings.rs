@@ -1,5 +1,5 @@
 //! Wings: arms that are wings, a bird's or a bat's in place of forelegs, or pairs of
-//! their own beside four legs, as a dragon's.
+//! their own beside four legs, as a dragon's, or the forelegs themselves, as a wyvern's.
 
 /// Wings, if any.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -15,6 +15,9 @@ pub enum Wings {
     /// This many pairs (one or two) of leather wings standing from the back of a body
     /// with all its legs, each reaching `Parts::wing`: a dragon's (dragons plan).
     Beside(u8),
+    /// The forelegs themselves, a leather wing on each, folded back from the wrist it
+    /// walks on: a wyvern's, as a bat's or a pterosaur's. `Parts::wing` is as `Beside`'s.
+    Walked,
 }
 
 impl Wings {
@@ -28,7 +31,7 @@ impl Wings {
     pub fn pairs(self) -> usize {
         match self {
             Wings::None | Wings::Arms => 0,
-            Wings::Folded | Wings::Leather => 1,
+            Wings::Folded | Wings::Leather | Wings::Walked => 1,
             Wings::Beside(pairs) => usize::from(pairs),
         }
     }
@@ -37,6 +40,15 @@ impl Wings {
     pub fn beside(self) -> usize {
         match self {
             Wings::Beside(_) => self.pairs(),
+            _ => 0,
+        }
+    }
+
+    /// How many pairs of leather wings on long fingers it has, each `Parts::wing` long: a
+    /// dragon's or a wyvern's (a bat's are drawn as a bird's).
+    pub fn fingered(self) -> usize {
+        match self {
+            Wings::Beside(_) | Wings::Walked => self.pairs(),
             _ => 0,
         }
     }

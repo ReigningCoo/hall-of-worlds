@@ -31,7 +31,7 @@ pub(in crate::item_art::body) struct Kind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::item_art::body) enum Is {
     Crocodile,
-    /// A drake, and whatever other dragon has no head of its own yet.
+    /// A drake, a wyvern, and whatever other dragon has no head of its own yet.
     Dragon,
     Lizard,
     Tortoise,
@@ -169,7 +169,7 @@ impl Kind {
         match layout.parts.animal {
             Some(CreatureKind::Crocodile) => CROCODILE,
             Some(CreatureKind::Tortoise) => TORTOISE,
-            Some(CreatureKind::Dragon | CreatureKind::Drake) => DRAGON,
+            Some(CreatureKind::Dragon | CreatureKind::Drake | CreatureKind::Wyvern) => DRAGON,
             _ => LIZARD,
         }
     }

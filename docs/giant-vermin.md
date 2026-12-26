@@ -31,4 +31,4 @@ The spider's bite, the scorpion's sting and the centipede's bite carry venom; th
 | Giant scorpion's sting | Drains Health faster over 10 seconds, and weakens you for a while: less Strength and Toughness |
 | Giant centipede's bite | Drains a little Health over 10 seconds, and swells for a short while: less Agility and Toughness |
 
-Neither drain takes your last point of Health. Another bite or sting starts it again. A drider's bite carries the same venom as a giant spider's, and a scorpion man's sting the same as a giant scorpion's.
+Neither drain takes your last point of Health. Another bite or sting starts it again. A drider's bite carries the same venom as a giant spider's, and a scorpion man's sting and a [wyvern's](dragons) the same as a giant scorpion's.

@@ -553,3 +553,17 @@ The rules are in [mobs](design/mobs.md). Their numbers and what they left open:
 - **Waking and sleeping** aren't saved: it is asleep whenever its level is made again.
 - **A swoop** is 2.5 seconds high, drawing off to 5 cells, then up to 2.5 low. High up it is several times readier to breathe.
 - **Odds** in the arena, 30 bouts each, none of the players in armour or stepping out of its breath: a group of four (two swordsmen, an archer and a caster) with 40% skill wins 26, in about 30 seconds, the worst hurt losing 61% of their Health on average; with 70% skill, 29. A lone swordsman with 100% skill wins none, as before, though in play one in legendary magical armour won in half a minute.
+
+## 2026-12-26: The wyvern (dragons plan PR 5; Claude's first guesses, for the owner to check)
+
+The rules are in [mobs](design/mobs.md). Two legs, wings for forelegs, the bite, the sting and no breath are the owner's. Claude's:
+
+- **Size:** `Size::Huge`, 700 kg, about 5.5 metres long and 1.4 at the shoulder, wings reaching 4 metres each. Females are 6% bigger, males 4% smaller with longer horns.
+- **Numbers:** speed 125, Strength 290, Toughness 260, Agility 120, Intellect 35.
+- **It walks on its wrists,** with the long fingers of the wing folded back along its side, and folds its wings as it dies.
+- **Four colours:** green, brown, grey and red, with the markings every dragon may have.
+- **The sting's venom is the giant scorpion's.** It takes turns with the bite, and comes from the front, over its back.
+- **Where:** only in the wilds, from 600 metres up (`Place::Peaks`), as rare as drakes, alone or a mother with her young. No lairs in caves and no hoard.
+- **It hunts** deer, elk, antelope, boar, goats, sheep, cattle, horses, hares and rabbits, by day, and gives up a chase as a drake does. Its call is a screech.
+- **Its body** gives wyvern meat, a hide and 3.5 kg of dragon scales.
+- **Odds** in the arena, 30 bouts each, nobody in armour: a group of four with 40% skill wins all 30, in about 23 seconds, the worst hurt losing 52% of their Health on average (a dragon: 26 of 30, 61%). A lone swordsman with 40% or even 100% skill wins none, where they win 18 and 28 against a drake. The venom does that: without it the master wins nearly every time. So alone, bring armour that stops the sting.

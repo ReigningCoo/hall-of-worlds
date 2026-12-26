@@ -52,6 +52,7 @@ mod sexes;
 mod sprawl;
 mod stage;
 mod table;
+mod walked;
 mod wild_birds;
 mod wild_heads;
 mod wild_trunks;

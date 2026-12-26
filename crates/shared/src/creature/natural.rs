@@ -98,6 +98,8 @@ impl CreatureKind {
             Tortoise => &[N::Beak],
             // A dragon's or a drake's jaws, and both its forefeet's claws.
             Dragon | Drake => &[N::Bite, N::Claws, N::Claws],
+            // A wyvern stands on its wings: its jaws, and the sting on its tail.
+            Wyvern => &[N::Bite, N::Sting],
             // A viper's fangs; a python grips with its teeth, then squeezes.
             Viper => &[N::Bite],
             // An ooze's or a slime's acid touch (`durability::acid`).
@@ -196,7 +198,9 @@ impl CreatureKind {
             GiantAnt | GiantBeetle | GiantCentipede | GiantScorpion | GiantSpider => {
                 NaturalArmour::all(Chitin)
             }
-            Crocodile | Dragon | Drake | GiantLizard | Python | Viper => NaturalArmour::all(Scales),
+            Crocodile | Dragon | Drake | GiantLizard | Python | Viper | Wyvern => {
+                NaturalArmour::all(Scales)
+            }
             Tortoise => NaturalArmour::all(Shell),
             // A fish's scales; an eel's slimy skin; a shark's rough hide.
             Fish => NaturalArmour::all(FineScales),

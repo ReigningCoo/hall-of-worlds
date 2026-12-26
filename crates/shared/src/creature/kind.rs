@@ -149,6 +149,9 @@ pub enum CreatureKind {
     /// A wild dog: running in packs across the plains.
     WildDog,
     Wolf,
+    /// A wyvern: a dragon's lesser kin on two legs and its folded wings, with a venomous
+    /// sting at the end of its tail. It never breathes.
+    Wyvern,
     Yak,
 }
 

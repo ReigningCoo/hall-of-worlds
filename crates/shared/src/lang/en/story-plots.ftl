@@ -285,6 +285,10 @@ creature-dragon = { $count ->
     [one] dragon
    *[other] dragons
 }
+creature-wyvern = { $count ->
+    [one] wyvern
+   *[other] wyverns
+}
 creature-drake = { $count ->
     [one] drake
    *[other] drakes

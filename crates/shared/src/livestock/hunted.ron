@@ -618,6 +618,37 @@
         )),
     ),
     (
+        key: "wyvern",
+        name: "Wyvern",
+        class: Reptile,
+        kind: Wyvern,
+        stages: Some((
+            young: "wyvern hatchling",
+            juvenile: (female: "young wyvern", male: "young wyvern"),
+            adult: (female: "female wyvern", male: "male wyvern"),
+            young_until: 336,
+            juvenile_until: 1440,
+        )),
+        meat: (
+            name: "wyvern",
+            young: "young wyvern",
+            cuts: (
+                common: ["wyvern ribs", "wyvern neck"],
+                uncommon: ["wyvern leg"],
+                rare: ["wyvern breast"],
+                epic: ["wyvern loin"],
+            ),
+        ),
+        hide: Some((
+            name: "wyvern skin",
+            cure: Leather,
+            cured: "wyvern leather",
+            lowest: Uncommon,
+            highest: Legendary,
+            note: "scaled over the back, thin and supple from the wings",
+        )),
+    ),
+    (
         key: "tortoise",
         name: "Tortoise",
         class: Reptile,

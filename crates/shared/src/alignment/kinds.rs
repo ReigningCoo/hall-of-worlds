@@ -22,7 +22,7 @@ impl CreatureKind {
             | Antelope | Bison | Elk | Hyena | Jackal | WildDog | Crocodile | GiantLizard
             | Tortoise | GiantScorpion | GiantSpider | GiantBeetle | GiantCentipede | Python
             | Viper | Ooze | Slime | FloatingEye | Bat | Crow | Eagle | Hawk | Owl | Raven
-            | Vulture | Fish | Eel | Shark | Dragon | Drake => None,
+            | Vulture | Fish | Eel | Shark | Dragon | Drake | Wyvern => None,
             Drider | Goblin | Kobold | Minotaur | Orc => Some(-400),
             Beggar | Halfling => Some(150),
             Birdfolk | Centaur | Dwarf | Elf | Giant | Human | Lizardfolk | ScorpionMan => Some(0),

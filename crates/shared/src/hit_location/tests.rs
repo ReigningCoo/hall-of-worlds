@@ -124,6 +124,11 @@ fn beasts_and_taurs_have_their_own_places() {
     assert_eq!(PartKind::HindUpper.location(), Location::Hindlegs);
     let chicken = hit_parts(CreatureKind::Chicken);
     one(&chicken, PartKind::Wing, Some(Side::Left));
+    // A wyvern's wings are what it stands on in front.
+    let wyvern = hit_parts(CreatureKind::Wyvern);
+    let wing = one(&wyvern, PartKind::Wing, Some(Side::Right));
+    assert_eq!(wing.low, 0);
+    assert!(!wyvern.iter().any(|part| part.kind == PartKind::ForeFoot));
     // A centaur: a person's arms and head above a horse's legs.
     let centaur = hit_parts(CreatureKind::Centaur);
     let face = one(&centaur, PartKind::Face, None);

@@ -3,7 +3,7 @@
 
 use super::part::{Facing, HitPart, PartKind};
 use super::trunk::area;
-use crate::body::{Bone, Layout, Limb, Role};
+use crate::body::{Bone, Layout, Limb, Role, Wings};
 
 pub(super) fn limbs(layout: &Layout, parts: &mut Vec<HitPart>) {
     for limb in layout.limbs() {
@@ -43,6 +43,16 @@ pub(super) fn limbs(layout: &Layout, parts: &mut Vec<HitPart>) {
                     add(PartKind::Shin, Facing::All, 1, last, 0);
                 }
                 add(PartKind::Foot, Facing::All, last.max(1), bones.len(), foot);
+            }
+            // It walks on its wings: each is one place, from the shoulder to the ground.
+            Role::Foreleg if layout.parts.wings == Wings::Walked => {
+                add(
+                    PartKind::Wing,
+                    Facing::All,
+                    0,
+                    bones.len(),
+                    super::wings::folded(layout),
+                );
             }
             Role::Foreleg | Role::Hindleg => {
                 let (kinds, facing) = if limb.role == Role::Foreleg {

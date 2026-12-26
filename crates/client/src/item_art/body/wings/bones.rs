@@ -35,16 +35,20 @@ const CLAWS: [Vec3; 2] = [Vec3::new(0.012, 0.05, 0.05), Vec3::new(0.042, 0.012, 
 
 const SIDES: usize = 6;
 
-pub(super) fn build(wings: &mut Shaped, fold: &Fold, (hide, claw): ([u8; 3], [u8; 3])) {
-    let mut rods = vec![
-        (WingBone::Arm, [fold.shoulder, fold.elbow], ARM, hide),
-        (WingBone::Forearm, [fold.elbow, fold.wrist], FOREARM, hide),
-    ];
+/// All of them, the arm, forearm and claws only if it has them (`arm`).
+pub(super) fn build(wings: &mut Shaped, fold: &Fold, arm: bool, (hide, claw): ([u8; 3], [u8; 3])) {
+    let mut rods = Vec::new();
+    if arm {
+        rods.extend([
+            (WingBone::Arm, [fold.shoulder, fold.elbow], ARM, hide),
+            (WingBone::Forearm, [fold.elbow, fold.wrist], FOREARM, hide),
+        ]);
+    }
     rods.extend(fold.fingers.iter().enumerate().map(|(nth, end)| {
         let bone = WingBone::Finger(nth as u8);
         (bone, [fold.wrist, *end], FINGER, hide)
     }));
-    rods.extend(CLAWS.map(|end| {
+    rods.extend(CLAWS.into_iter().filter(|_| arm).map(|end| {
         let ends = [fold.wrist, fold.wrist + end * fold.reach];
         (WingBone::Forearm, ends, CLAW, claw)
     }));

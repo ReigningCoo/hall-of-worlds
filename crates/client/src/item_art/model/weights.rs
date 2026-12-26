@@ -168,15 +168,10 @@ impl<'a> Weigher<'a> {
 
     /// The joints a point of a wing moves with.
     pub(super) fn on_wing(&self, share: &WingShare) -> Weights {
+        // The trunk is the first.
         let joint = |bone: Option<WingBone>| {
-            let of = |joint: &RigJoint| match bone {
-                Some(bone) => {
-                    joint.role == JointRole::Feathered(bone)
-                        && (joint.side, joint.nth) == (Some(share.side), share.pair)
-                }
-                None => joint.role == JointRole::Trunk,
-            };
-            self.rig.joints.iter().position(of).unwrap_or(0) as u16
+            let on = |bone| self.rig.wing_joint(share.side, share.pair, bone);
+            bone.and_then(on).unwrap_or(0) as u16
         };
         let joints = [joint(share.from), joint(Some(share.to)), 0, 0];
         (joints, [1.0 - share.share, share.share, 0.0, 0.0])

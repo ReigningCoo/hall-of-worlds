@@ -4,7 +4,7 @@
 //! from. That is how a wing folds down against a side, its front edge lowest.
 
 use bevy::prelude::*;
-use shared::body::{Layout, RINGS, Side};
+use shared::body::{Layout, RINGS, Side, Wings};
 
 use super::super::Skin;
 use super::super::birds::WingJoint;
@@ -16,8 +16,8 @@ pub(super) const FINGERS: usize = 4;
 /// How long its bones and its innermost fold are, in hundredths of its reach open.
 const ARM: f32 = 0.2;
 const FOREARM: f32 = 0.29;
-const FINGER: [f32; FINGERS] = [0.54, 0.52, 0.47, 0.41];
-const INNER: f32 = 0.35;
+pub(super) const FINGER: [f32; FINGERS] = [0.54, 0.52, 0.47, 0.41];
+pub(super) const INNER: f32 = 0.35;
 
 /// Which way each lies: out from the body, up and forwards.
 const ARM_LIES: Vec3 = Vec3::new(0.3, -0.04, -0.9);
@@ -71,10 +71,10 @@ pub(super) struct Fold {
     pub(super) fingers: [Vec3; FINGERS],
     pub(super) inner: Vec3,
     /// Places down the body's side from the shoulder to where the skin leaves it.
-    body: [Vec3; BODY],
+    pub(super) body: [Vec3; BODY],
 }
 
-const BODY: usize = 5;
+pub(super) const BODY: usize = 5;
 
 impl Fold {
     /// The place this share of the way down the body's side.
@@ -87,11 +87,16 @@ impl Fold {
 
 /// Every pair's, the foremost first.
 pub(super) fn folds(layout: &Layout) -> Vec<Fold> {
-    let pairs = layout.parts.wings.beside();
+    let pairs = layout.parts.wings.fingered();
     let reach = layout.parts.wing as f32;
     let Some(trunk) = Skin::of_trunk(layout).filter(|_| pairs > 0 && reach > 0.0) else {
         return Vec::new();
     };
+    if layout.parts.wings == Wings::Walked {
+        return super::walked::fold(layout, &trunk, reach)
+            .into_iter()
+            .collect();
+    }
     let stands = if pairs == 1 {
         std::slice::from_ref(&ONLY)
     } else {
@@ -102,17 +107,20 @@ pub(super) fn folds(layout: &Layout) -> Vec<Fold> {
         .collect()
 }
 
-fn folded(layout: &Layout, trunk: &Skin, (pair, stand): (usize, &Stand), reach: f32) -> Fold {
+/// Where the skin of the body is this far along it from the hips, as a share of the way to
+/// the shoulders, and this far round from the top of the back, in degrees.
+pub(super) fn on_trunk(layout: &Layout, trunk: &Skin, [along, round]: [f32; 2]) -> Vec3 {
     let (axes, rings) = (Axes::of(layout), &layout.spine.rings);
     let long = layout.spine.shoulders as f32;
-    // The skin of the body this far along it and this far round.
-    let on = |[along, round]: [f32; 2]| {
-        let last = rings[RINGS - 1].along as f32;
-        let middle = middle_of(&axes, &ring_at(rings, (along * long).min(last)));
-        let (sin, cos) = round.to_radians().sin_cos();
-        let way = Vec3::X * sin - axes.front * cos;
-        middle + way * trunk.leaves(middle, way, long)
-    };
+    let last = rings[RINGS - 1].along as f32;
+    let middle = middle_of(&axes, &ring_at(rings, (along * long).min(last)));
+    let (sin, cos) = round.to_radians().sin_cos();
+    let way = Vec3::X * sin - axes.front * cos;
+    middle + way * trunk.leaves(middle, way, long)
+}
+
+fn folded(layout: &Layout, trunk: &Skin, (pair, stand): (usize, &Stand), reach: f32) -> Fold {
+    let on = |place: [f32; 2]| on_trunk(layout, trunk, place);
     let raised = |way: Vec3| Vec3::new(way.x, way.y * stand.raised, way.z).normalize();
     let shoulder = on(stand.shoulder);
     let elbow = shoulder + raised(ARM_LIES) * reach * ARM;
@@ -139,20 +147,20 @@ fn folded(layout: &Layout, trunk: &Skin, (pair, stand): (usize, &Stand), reach: 
     }
 }
 
-/// Every folded wing's joints, each after the one it hangs from.
+/// Every folded wing's joints, each after the one it hangs from; not a walked wing's arm
+/// and forearm, which are its legs'.
 pub(in crate::item_art::body) fn wing_joints(layout: &Layout) -> Vec<WingJoint> {
     let mut joints = Vec::new();
     for fold in folds(layout) {
-        let mut bones = vec![
-            (WingBone::Arm, None, fold.shoulder, fold.elbow),
-            (
-                WingBone::Forearm,
-                Some(WingBone::Arm),
-                fold.elbow,
-                fold.wrist,
-            ),
-            (WingBone::Inner, Some(WingBone::Arm), fold.elbow, fold.inner),
-        ];
+        let arm = Some(WingBone::Arm);
+        let mut bones = match layout.parts.wings {
+            Wings::Walked => Vec::new(),
+            _ => vec![
+                (WingBone::Arm, None, fold.shoulder, fold.elbow),
+                (WingBone::Forearm, arm, fold.elbow, fold.wrist),
+            ],
+        };
+        bones.push((WingBone::Inner, arm, fold.elbow, fold.inner));
         bones.extend(fold.fingers.iter().enumerate().map(|(nth, end)| {
             let finger = WingBone::Finger(nth as u8);
             (finger, Some(WingBone::Forearm), fold.wrist, *end)
