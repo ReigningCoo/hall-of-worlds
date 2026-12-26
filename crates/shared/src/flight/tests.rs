@@ -101,7 +101,8 @@ fn pigeons_wild_birds_and_bats_fly_among_kinds() {
             K::Owl,
             K::Pigeon,
             K::Raven,
-            K::Vulture
+            K::Vulture,
+            K::Wyvern
         ]
     );
     assert_eq!(

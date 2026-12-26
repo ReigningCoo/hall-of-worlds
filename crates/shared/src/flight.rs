@@ -16,8 +16,8 @@
 //! server's mover). Chickens, ducks, geese and the other kept birds walk (a
 //! short flutter isn't worth a flight), and so do birdfolk, as players of
 //! their kind do. The wild birds (crow, raven, hawk, eagle, owl, vulture) and
-//! the bat (PR 18) always fly, and so does a dragon, with
-//! wings or without, but walks most of the time (`walker.rs`). A floating eye floats
+//! the bat (PR 18) always fly, and so do a dragon, with
+//! wings or without, and a wyvern, but they walk most of the time (`walker.rs`). A floating eye floats
 //! over water, holes and fences as a flyer does (`mob::kind_footing`) but
 //! keeps to its one height: always within reach, never landing.
 
@@ -57,6 +57,7 @@ pub fn flies(kind: CreatureKind) -> bool {
             | K::Vulture
             | K::Bat
             | K::Dragon
+            | K::Wyvern
     )
 }
 

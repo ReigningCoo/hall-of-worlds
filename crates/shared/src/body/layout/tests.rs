@@ -221,6 +221,29 @@ fn a_giant_scorpion_has_pincers_and_a_tail_to_a_sting() {
 }
 
 #[test]
+fn a_wyvern_walks_on_two_legs_and_its_wings() {
+    let layout = Layout::of(CreatureKind::Wyvern).expect("a body");
+    let parts = &layout.parts;
+    assert!(
+        parts.barb > 0 && !parts.sting && parts.wing > 0,
+        "{parts:?}"
+    );
+    assert_eq!((parts.wings.fingered(), parts.wings.beside()), (1, 0));
+    for role in [Role::Foreleg, Role::Hindleg] {
+        let limbs: Vec<_> = layout.limbs().filter(|limb| limb.role == role).collect();
+        assert_eq!(limbs.len(), 2);
+        for limb in limbs {
+            let end = layout.joints(limb).last().expect("bones")[1];
+            assert!(end.abs() <= 1, "{role:?} {end}");
+        }
+    }
+    // Its elbows stand behind its shoulders, and its wrists in front of them.
+    let wing = layout.limbs().find(|limb| limb.role == Role::Foreleg);
+    let joints = layout.joints(wing.expect("a wing"));
+    assert!(joints[1][2] < joints[0][2] - 200 && joints[2][2] > joints[0][2]);
+}
+
+#[test]
 fn a_giant_centipede_walks_on_seven_pairs_along_its_body() {
     let layout = Layout::of(CreatureKind::GiantCentipede).expect("a body");
     let legs: Vec<_> = layout

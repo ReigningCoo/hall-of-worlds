@@ -84,7 +84,8 @@ impl<'a> Places<'a> {
         let up = (at.y - middle.y) / high.max(1.0);
         let head = (self.head.as_ref()).filter(|head| {
             let from = at - head.at([0.12, 0.0, 0.0]);
-            from.dot(head.way([1.0, 0.0, 0.0])) > 0.0
+            // Near it: hands under a long neck (a wyvern's) stand as far forwards.
+            from.dot(head.way([1.0, 0.0, 0.0])) > 0.0 && from.length() < head.long * 1.5
         });
         let (up, on) = match head {
             Some(head) => {

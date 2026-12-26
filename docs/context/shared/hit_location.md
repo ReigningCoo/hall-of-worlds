@@ -16,7 +16,7 @@ Where on a body a blow can land (weapon damage and armour plan PR 3, `docs/conte
 - `hit_location/sector.rs`: `Sector` (Front, `Flank(Side)`, Rear: `of(heading, target, attacker)`, 60° each way front and back), `sees(part)`.
 - `hit_location/reach.rs`: `Approach` (`new` from `combat::Body`s, the `Weapon` and the target's `Heading`), `Reached { part, lunge, natural }`, `reachable`, `size_shares`, `LUNGE_MM`, `LUNGE_UNITS`, `EDGE_UNITS`.
 
-- `hit_location/wings.rs` (dragons plan PR 3): a `Wing` on each side for every pair beside four legs (`Wings::Beside`), folded over the flank, which stays in reach.
+- `hit_location/wings.rs` (dragons plan PR 3): a `Wing` on each side for every pair beside four legs (`Wings::Beside`), folded over the flank, which stays in reach. A wing walked on (`Wings::Walked`, a wyvern's) is one `Wing` in place of the foreleg's parts (`limbs.rs`).
 
 ## Public API
 

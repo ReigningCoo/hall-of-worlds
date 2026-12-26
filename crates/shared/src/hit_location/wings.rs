@@ -1,6 +1,7 @@
 //! Wings beside four legs, folded along the back (`body::Wings::Beside`): a place each
 //! over and beside the flank it leaves in reach. A bird's in place of forelegs cover
-//! their flanks, and are the trunk's (`trunk.rs`).
+//! their flanks, and are the trunk's (`trunk.rs`); a wyvern walks on its own, which are
+//! its forelegs' places (`limbs.rs`).
 
 use super::part::{Facing, HitPart, PartKind};
 use super::trunk::area;
@@ -11,6 +12,12 @@ use crate::body::{Layout, Side};
 const LONG: i32 = 55;
 const TALL: i32 = 20;
 const OVER: i32 = 8;
+
+/// How big one of its wings is folded, to hit.
+pub(super) fn folded(layout: &Layout) -> u32 {
+    let share = |hundredths: i32| layout.parts.wing * hundredths / 100;
+    area(share(TALL), share(LONG))
+}
 
 pub(super) fn wings(layout: &Layout, parts: &mut Vec<HitPart>) {
     let share = |hundredths: i32| layout.parts.wing * hundredths / 100;
@@ -25,7 +32,7 @@ pub(super) fn wings(layout: &Layout, parts: &mut Vec<HitPart>) {
                 facing: Facing::All,
                 low: high - share(TALL),
                 high,
-                size: area(share(TALL), share(LONG)),
+                size: folded(layout),
             });
         }
     }

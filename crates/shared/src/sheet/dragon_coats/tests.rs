@@ -4,7 +4,11 @@ use super::*;
 use crate::sheet::Trait;
 
 /// Every kind of dragon.
-const DRAGONS: [CreatureKind; 2] = [CreatureKind::Dragon, CreatureKind::Drake];
+const DRAGONS: [CreatureKind; 3] = [
+    CreatureKind::Dragon,
+    CreatureKind::Drake,
+    CreatureKind::Wyvern,
+];
 
 #[test]
 fn every_dragons_coat_is_its_colours_hide() {

@@ -14,6 +14,7 @@ mod busking;
 mod debug_api;
 mod fall;
 mod flight;
+mod folded;
 mod footfall;
 mod gait;
 #[cfg(feature = "debug-api")]
@@ -111,6 +112,7 @@ pub(crate) fn joints_for_tests(rig: &crate::common::Rig, moment: Moment) -> Vec<
         Moment::Walking(phase) => {
             walker.freeze(phase, apply::FROZEN_PACE);
             pose = gait::walk(&body, count, &walker, &mut Vec::new());
+            folded::steady(&mut pose, rig);
         }
         Moment::Sitting => {
             if let Some(seated) = action::seated(&body, rig, count) {
