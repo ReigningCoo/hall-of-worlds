@@ -8,25 +8,43 @@ fn root() -> std::path::PathBuf {
 /// Run `cargo xtask app-icon` if this fails.
 #[test]
 fn the_pictures_kept_are_made_from_the_art() {
+    let read = |folder: &str, name: &str, size| picture::read(&root().join(folder), name, size);
     for &size in PNGS {
-        let made = picture::rounded(&picture::read(&root().join(ART), size).unwrap());
-        let kept = picture::read(&root().join(OUT), size).unwrap();
-        assert!(made == kept, "icon-{size}.png");
+        let same = read(ART, "icon", size).unwrap() == read(OUT, "icon", size).unwrap();
+        assert!(same, "icon-{size}.png");
     }
-    let largest = picture::read(&root().join(ART), LARGEST).unwrap();
-    let kept = image::open(root().join(OUT).join("ios-icon-1024.png")).unwrap();
-    assert!(largest == kept.into_rgba8(), "ios-icon-1024.png");
+    let square = read(ART, SQUARE, LARGEST).unwrap();
+    assert!(square == read(OUT, "ios-icon", LARGEST).unwrap(), "iOS");
+    let round = picture::shrunk(&read(ART, ROUND, LARGEST).unwrap(), ANDROID);
+    assert!(
+        round == read(OUT, "android-icon", ANDROID).unwrap(),
+        "Android"
+    );
+}
+
+/// Windows shows a size it finds as it is, and blurs one it doesn't.
+#[test]
+fn the_programs_icon_holds_every_size_as_drawn() {
+    let art = |&size: &u32| {
+        let picture = picture::read(&root().join(ART), "icon", size).unwrap();
+        (size, picture::png(&picture).unwrap())
+    };
+    let made = ico::ico(&ICO_SIZES.iter().map(art).collect::<Vec<_>>());
+    let kept = std::fs::read(root().join(OUT).join("icon.ico")).unwrap();
+    assert!(made == kept);
 }
 
 #[test]
-fn only_the_corners_are_rounded_off() {
-    let shaped = picture::rounded(&RgbaImage::from_pixel(48, 48, Rgba([9, 8, 7, 255])));
-    for corner in [(0, 0), (47, 0), (0, 47), (47, 47)] {
-        assert_eq!(shaped.get_pixel(corner.0, corner.1).0[3], 0, "{corner:?}");
+fn the_gate_is_cut_out_but_phones_icons_are_full_squares() {
+    let clear = |name: &str, size| {
+        let picture = picture::read(&root().join(OUT), name, size).unwrap();
+        picture.pixels().filter(|pixel| pixel.0[3] == 0).count()
+    };
+    for &size in PNGS {
+        assert!(clear("icon", size) > 0, "icon-{size}.png");
     }
-    for edge in [(24, 0), (0, 24), (47, 24), (24, 47), (24, 24)] {
-        assert_eq!(shaped.get_pixel(edge.0, edge.1).0[3], 255, "{edge:?}");
-    }
+    assert_eq!(clear("ios-icon", LARGEST), 0);
+    assert_eq!(clear("android-icon", ANDROID), 0);
 }
 
 #[test]

@@ -88,7 +88,7 @@ fn build() -> Result<PathBuf, String> {
 
     let icon = project.join("app/build/icon-res/mipmap-xxxhdpi/ic_launcher.png");
     copy(
-        &root.join("crates/client/assets/app_icon/icon-256.png"),
+        &root.join("crates/client/assets/app_icon/android-icon-256.png"),
         &icon,
     )?;
 
