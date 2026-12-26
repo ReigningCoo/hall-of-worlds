@@ -63,7 +63,7 @@ Chests in the foyer, the treasury and the locked bedrooms are to look at only: t
 **The lower floor** (owner) is the staff's quarters, though none of them are ever seen there, round a room for a circle of runes:
 
 - From the north: a common room with a fire, a hall across the floor, then two bunk rooms, two stores, a wash room and a linen room off the hall.
-- The circle's room is 21 across, in the middle, with walls 3 thick and one open way in, from the north. It is empty and unlit until the circle is built. A corridor two wide runs all the way round it.
+- The circle's room is round (owner), 21 across, in the middle, with walls at least 3 thick, 2 cells to walk round where the runes will be, and one open way in, from the north. It is empty and unlit until the circle is built. A corridor two wide runs all the way round it.
 - Eleven private rooms open off the corridor: three cooks' and an empty made-up one on the west, four waiters' on the east, and Garrick's between two barkeeps' on the south. The cleaners sleep in the bunks. Garrick's bed has never been slept in, and the empty room waits for his successor.
 - Doors are shut but none is locked.
 

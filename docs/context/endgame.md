@@ -275,7 +275,7 @@ Runes must be **in** a material. Each time one works it tries to heal what is ro
 ## How it sits on what exists
 
 - **To remove, once the circle is built:** the longer address, in `shared/src/rune/beyond.rs` and `tries.rs`, `server/src/dark_gates/beyond.rs` with its part of `store.rs` and of `storage/gate_saves.rs`, `client/src/astrolabe/panel/longer.rs`, and their messages. The Astrolabe's ordinary dialling stays.
-- **To use again:** `rune::teach` and `Skills::give` (`shared/src/skill/give.rs`) for rune stones, `KnownRunes::of` for what is known, `hall::RUNE_STROKES` for drawing runes, broken gates' burnt look (`client/src/hall_view/`), and `inn::spots::CIRCLE` and `CIRCLE_ENTRANCE`, the circle's empty room.
+- **To use again:** `rune::teach` and `Skills::give` (`shared/src/skill/give.rs`) for rune stones, `KnownRunes::of` for what is known, `hall::RUNE_STROKES` for drawing runes, broken gates' burnt look (`client/src/hall_view/`), and `inn::spots::CIRCLE`, `in_circle` and `CIRCLE_ENTRANCE`, the circle's empty round room.
 - **Winning** is `EndgameSave::won`, set only by `Client::set_won`; everything that depends on it goes by `Client::past_dark_gates`, which counts the group.
 - **Per viewer** (`Mob::seen_by`, `design/way-inn.md`): already shows a personal Garrick to a new character alone. The winner's successor, and Garrick missing for them, are the same rule turned round: each instance's innkeeper seen by those who haven't won, a successor by those who have.
 - **Garrick's chain** (`shared/tutorial.md`): the endgame's own quests would be more `InnQuest`s beside the chain, as `InnQuest::BrokenGates` is, or a chain of their own.

@@ -4,13 +4,13 @@
 //! From the north (`y` 0): the common room, which the stairs from the kitchen
 //! come down into, an archway to the hall, and off the hall two bunk rooms,
 //! two stores, a wash room and one for linen. A corridor 2 wide leads on from
-//! it and all the way round the circle's room, whose walls are 3 thick. Off
-//! that corridor's outer side the staff's own rooms: cooks' and one nobody
+//! it and all the way round the circle's round room, whose walls are 3 thick
+//! or more. Off that corridor's outer side the staff's own rooms: cooks' and one nobody
 //! has down the west, waiters' down the east, Garrick's between the barkeeps'
 //! along the south. Every door is closed, none locked.
 
 use super::builder::{Built, span};
-use super::spots::{CIRCLE, CIRCLE_ENTRANCE};
+use super::spots::{CIRCLE, CIRCLE_ENTRANCE, in_circle};
 use super::{RoomKind, StaffRoom};
 use crate::site::Rect;
 
@@ -59,7 +59,7 @@ pub(super) fn build() -> Built {
     let mut built = Built::new();
     built.room(RoomKind::CommonRoom, COMMON.to_vec());
     built.room(RoomKind::Corridor, CORRIDOR.to_vec());
-    built.room(RoomKind::Circle, vec![CIRCLE, CIRCLE_ENTRANCE]);
+    built.room(RoomKind::Circle, circle());
     for (x, kind) in OFF_HALL {
         let room = built.room(kind, vec![span(x, 10, x + 4, 12)]);
         built.door((x + 2, 9), Some(room), false);
@@ -77,4 +77,14 @@ pub(super) fn build() -> Built {
         built.door(((x0 + x1) / 2, 45), Some(room), false);
     }
     built
+}
+
+/// The circle's room, a row of cells at a time, and its way in.
+fn circle() -> Vec<Rect> {
+    let rows = (CIRCLE.y..CIRCLE.y + CIRCLE.height).filter_map(|y| {
+        let mut row = (CIRCLE.x..CIRCLE.x + CIRCLE.width).filter(|&x| in_circle(x, y));
+        let first = row.next()?;
+        Some(span(first, y, row.next_back().unwrap_or(first), y))
+    });
+    rows.chain([CIRCLE_ENTRANCE]).collect()
 }

@@ -74,8 +74,19 @@ pub const TREASURY: Rect = span(8, 1, 12, 5);
 pub const TREASURY_DOOR: (i64, i64) = (10, 6);
 pub const TREASURY_WINDOWS: [(i64, i64); 2] = [(9, 6), (11, 6)];
 
-/// The lower floor's room for the circle, 21 × 21, in the middle.
+/// The square round the lower floor's room for the circle, 21 × 21, in the
+/// middle: the room itself is as round as its cells allow (`in_circle`).
 pub const CIRCLE: Rect = span(10, 19, 30, 39);
 /// The one way into it: an opening 3 wide, from the north through its walls,
 /// which are 3 cells thick all round.
 pub const CIRCLE_ENTRANCE: Rect = span(19, 16, 21, 18);
+
+/// Whether a cell is in the circle's round room (not its way in): its middle
+/// no further from the room's than the room's edge.
+pub const fn in_circle(x: i64, y: i64) -> bool {
+    let (dx, dy) = (
+        x - CIRCLE.x - CIRCLE.width / 2,
+        y - CIRCLE.y - CIRCLE.height / 2,
+    );
+    4 * (dx * dx + dy * dy) <= CIRCLE.width * CIRCLE.width
+}

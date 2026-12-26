@@ -70,7 +70,7 @@ fn golden_fingerprints() {
         [
             4413404582720888112,
             7522159497839831744,
-            12252994135185320567
+            8110240530337482271
         ],
         "{prints:?}"
     );
@@ -155,11 +155,23 @@ fn lower_floor_layout() {
                 .max(CIRCLE.y - y)
                 .max(y + 1 - y1);
             match out {
-                ..=0 => assert!(circle.contains(x, y)),
+                ..=0 if in_circle(x, y) => assert!(circle.contains(x, y)),
+                ..=0 => assert_eq!(level.cell(x, y), Cell::Wall, "{x}, {y}"),
                 1..=3 if CIRCLE_ENTRANCE.contains(x, y) => assert!(circle.contains(x, y)),
                 1..=3 => assert_eq!(level.cell(x, y), Cell::Wall, "{x}, {y}"),
                 _ => assert!(corridor.contains(x, y), "{x}, {y}"),
             }
+        }
+    }
+    // Its outer ring of runes, 7.85 cells from the middle (endgame.md), with
+    // 2 cells to walk round it: no wall is nearer than 9.85.
+    let middle = (MIDDLE_X, CIRCLE.y + CIRCLE.height / 2);
+    for y in CIRCLE.y..y1 {
+        for x in CIRCLE.x..x1 {
+            // Twice as far as the nearest corner of the cell, each way.
+            let near = |a: i64, b: i64| (2 * (a - b).abs() - 1).max(0);
+            let (dx, dy) = (near(x, middle.0), near(y, middle.1));
+            assert!(in_circle(x, y) || 100 * (dx * dx + dy * dy) >= 197 * 197);
         }
     }
     let count = |whose| room_of(LOWER, RoomKind::StaffRoom(whose)).len();
