@@ -489,6 +489,10 @@ The language and its numbers are the owner's design, in the [endgame](endgame.md
 - **Ink alone writes on parchment,** as for spell scrolls: there is no pen in the game.
 - **Metal can't be written in by hand:** the design names no tool for it, so it waits for runes on loose things.
 
+## 2026-12-26: The iOS simulator's app is for the Mac it is built on
+
+`cargo xtask package-ios` makes it for Intel on an Intel Mac and for Apple silicon on Apple silicon, never both in one app: that would double a long build for something only tried on the spot. GitHub's runners are Apple silicon, so theirs is unchanged. `--simulator` leaves out the phone's app and never reads the signing secrets (owner).
+
 ## 2026-12-26: Drakes (dragons plan PR 1; Claude's first guesses, for the owner to check)
 
 - **Colours are values:** each dragon colour is a set of values (hide, belly, bands, crest, horns, claws, eyes) in `sheet/dragon_coats.rs`, over the same model and markings (owner).
