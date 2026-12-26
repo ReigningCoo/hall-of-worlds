@@ -431,6 +431,21 @@
         keeps_lair: true,
         bands: [(key: "lone", weight: 1)],
     ),
+    // A wyvern hunts by day from the air over its own high ground, and roosts by night:
+    // alone, a little less bold than a dragon, and off after anything it sees.
+    (
+        kind: Wyvern,
+        temper: Hostile,
+        drives: (aggression: 85, courage: 80, curiosity: 45, wander: 40, cohesion: 0, guarding: 60, desire: 60),
+        defends: Nobody,
+        alarm: Some((call: "screech", loudness: 30)),
+        hunts: [Deer, Elk, Antelope, Boar, Goat, Sheep, Cattle, Horse, Hare, Rabbit],
+        desires: [Food],
+        scavenges: true,
+        active: Day,
+        keeps_lair: true,
+        bands: [(key: "lone", weight: 1)],
+    ),
     (
         kind: Tortoise,
         temper: Timid,

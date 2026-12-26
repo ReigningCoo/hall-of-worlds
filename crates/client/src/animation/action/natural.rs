@@ -1,4 +1,4 @@
-//! Moves made without arms: a kick, a beast's bite (any blow with the head) and
+//! Moves made without arms: a kick, a wyvern's sting (`sting`), a beast's bite (any blow with the head) and
 //! its claws (a foreleg raised and raked down). Angles in radians.
 
 use bevy::prelude::*;
@@ -9,6 +9,7 @@ use super::kick::kick;
 use super::layer::Action;
 use super::limb::{aim, fold, trunk};
 use super::melee::trunk_of;
+use super::sting::sting;
 use crate::animation::gait::Body;
 use crate::animation::gait::body::Chain;
 
@@ -39,6 +40,7 @@ pub(super) fn natural(chosen: Chosen, stroke: f32, body: &Body, joints: usize) -
     let reach = body.reach;
     match chosen.moves {
         Move::Kick => kick(&mut action, body, chosen.side, swing),
+        Move::Sting => sting(&mut action, body, stroke),
         // A scorpion's are the pincers on its head, struck with below.
         Move::Claw if !has_pincers(body) => {
             let roles = [Role::Foreleg];

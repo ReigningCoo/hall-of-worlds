@@ -28,6 +28,8 @@ pub(in crate::animation) enum Move {
     Bite,
     /// A foreleg raised and raked down.
     Claw,
+    /// A trailing tail whipped up over the back and its barb driven down in front.
+    Sting,
     /// The shield raised before the body (Defend).
     Guard,
     /// The shield driven forwards.
@@ -100,6 +102,7 @@ fn attack(nth: u32, held: &[Wield], body: &Body, kind: Option<CreatureKind>) -> 
     match kind.map(|kind| kind.natural_attack(u64::from(nth))) {
         Some(Natural::Claws | Natural::Hooves | Natural::Foot) if forelegs => one(Move::Claw),
         Some(Natural::Spurs | Natural::Foot) => one(Move::Kick),
+        Some(Natural::Sting) if body.trails => one(Move::Sting),
         _ => one(Move::Bite),
     }
 }

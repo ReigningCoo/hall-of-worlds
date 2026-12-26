@@ -52,6 +52,8 @@ pub(in crate::animation) struct Body {
     pub necks: Vec<usize>,
     pub heads: Vec<usize>,
     pub tail: Vec<usize>,
+    /// Its tail trails behind it, rather than curling up over its back (a scorpion's).
+    pub trails: bool,
     /// A taur's upper trunk.
     pub upper_trunk: Option<usize>,
     /// Two legs and no hands: it walks as a bird, its head bobbing.
@@ -125,6 +127,9 @@ impl Body {
                     }
                 }
             }
+        }
+        if let (Some(&root), Some(&tip)) = (body.tail.first(), body.tail.last()) {
+            body.trails = rig.joints[tip].to.z < rig.joints[root].from.z;
         }
         for chain in body.legs.iter_mut().chain(body.arms.iter_mut()) {
             measure(chain, rig);

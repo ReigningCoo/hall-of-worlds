@@ -22,6 +22,7 @@ mod shooting;
 mod shot;
 mod shot_keys;
 mod shot_timing;
+mod sting;
 mod take;
 mod timing;
 

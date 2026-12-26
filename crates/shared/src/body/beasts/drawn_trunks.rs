@@ -34,6 +34,26 @@ pub const DRAGON: Measured = Measured {
     ],
 };
 
+/// A wyvern's (dragons plan): deep in the keel for its wings and narrow behind it, its
+/// shoulders over its hips.
+pub const WYVERN: Measured = Measured {
+    source: "drawn by hand",
+    hips: 760,
+    shoulders: 1000,
+    rings: [
+        ring(-110, 110, 640, 840),
+        ring(20, 172, 545, 905),
+        ring(150, 178, 535, 930),
+        ring(290, 166, 540, 935),
+        ring(430, 176, 500, 950),
+        ring(570, 206, 430, 985),
+        ring(710, 236, 370, 1020),
+        ring(850, 244, 345, 1045),
+        ring(980, 205, 420, 1040),
+        ring(1100, 140, 570, 1010),
+    ],
+};
+
 /// A reptile's (Bestiary plan PR 9): low, wide and flat, the belly close to the
 /// ground on sprawled legs, the rump staying thick into the tail.
 pub const REPTILE: Measured = Measured {

@@ -59,10 +59,10 @@ const TAIL: usize = 5;
 /// Every feather a body has, those of wing-arms shaded, each colour a share of the
 /// feathers' own.
 ///
-/// Leather wings beside four legs come with it, in these colours outright (a dragon's
+/// Leather wings beside four legs, or walked on, come with it, in these colours outright (a dragon's
 /// feathers are `PAINTED`).
 pub(in crate::item_art) fn plumage(layout: &Layout, colours: &Colours) -> Shaped {
-    if layout.parts.wings.beside() > 0 {
+    if layout.parts.wings.fingered() > 0 {
         return wings::build(layout, colours);
     }
     if layout.parts.wings != Wings::Arms {
@@ -79,7 +79,7 @@ pub(in crate::item_art) fn plumage(layout: &Layout, colours: &Colours) -> Shaped
 
 /// The joints of every wing that opens as its body flies, each after the one it hangs from.
 pub(in crate::item_art) fn wing_joints(layout: &Layout) -> Vec<birds::WingJoint> {
-    match layout.parts.wings.beside() {
+    match layout.parts.wings.fingered() {
         0 if layout.parts.wings.folding() => birds::wing_joints(layout),
         0 => Vec::new(),
         _ => wings::wing_joints(layout),

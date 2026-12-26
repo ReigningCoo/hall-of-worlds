@@ -1,5 +1,5 @@
-//! Wings beside four legs in the air (`item_art::body::wings`): a pair or two opened bone
-//! by bone, the skin stretched between the spread fingers, beaten slowly with spells of
+//! Wings beside four legs, or that are the forelegs, in the air (`item_art::body::wings`):
+//! a pair or two opened bone by bone, the skin stretched between the spread fingers, beaten slowly with spells of
 //! gliding between; and the legs drawn up behind.
 
 use std::f32::consts::TAU;
@@ -65,26 +65,29 @@ pub(super) fn smooth(share: f32) -> f32 {
 pub(super) fn open(pose: &mut Pose, rig: &Rig, ease: f32, (beat, strength): (f32, f32)) {
     let trunk = &rig.joints[0];
     let along = (trunk.to - trunk.from).normalize_or(Vec3::Z);
-    let mut whole = vec![Quat::IDENTITY; rig.joints.len()];
+    // How far each has turned from its rest: as it is on the ground, and as it is now.
+    let mut landed = vec![Quat::IDENTITY; rig.joints.len()];
+    let mut whole = landed.clone();
     for (at, joint) in rig.joints.iter().enumerate() {
-        let JointRole::Feathered(bone) = joint.role else {
+        let Some(bone) = rig.wing_bone(at) else {
             continue;
         };
         let mut spread = spread(bone);
         spread.beaten *= strength;
         let beat = beat - BEHIND * joint.nth as f32;
         let open = opened((trunk, along), joint, &spread, beat);
-        whole[at] = Quat::IDENTITY.slerp(open, ease);
-        let on = joint.parent.map_or(Quat::IDENTITY, |parent| whole[parent]);
-        pose.turn(at, on.inverse() * whole[at]);
+        let on = |turned: &[Quat]| joint.parent.map_or(Quat::IDENTITY, |parent| turned[parent]);
+        landed[at] = on(&landed) * pose.turns[at];
+        whole[at] = landed[at].slerp(open, ease);
+        pose.turns[at] = (on(&whole).inverse() * whole[at]).normalize();
     }
 }
 
-/// Draws the legs up and back this far (0 as they walk to 1).
+/// Draws the legs up and back this far (0 as they walk to 1), but not those that are wings.
 pub(super) fn tuck(pose: &mut Pose, rig: &Rig, ease: f32) {
     for (at, joint) in rig.joints.iter().enumerate() {
         let back = match joint.role {
-            JointRole::Limb(Role::Foreleg) => FORE,
+            JointRole::Limb(Role::Foreleg) if !rig.wings_walked => FORE,
             JointRole::Limb(Role::Hindleg) => HIND,
             _ => continue,
         };

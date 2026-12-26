@@ -53,3 +53,26 @@ pub(super) const DRAGON: CreatureDef = CreatureDef {
     abilities: &[],
     looks: &[Trait::CoatColour, Trait::Markings, Trait::Form],
 };
+
+/// A wyvern (about 1.4 m at the shoulder, 5.5 m long and 700 kg): a flier on two legs
+/// and its own folded wings, between a drake and a dragon in strength, with an animal's
+/// mind.
+pub(super) const WYVERN: CreatureDef = CreatureDef {
+    name: "Wyvern",
+    weight: 700_000,
+    size: Size::Huge,
+    inventory: (4, 3),
+    body: &HORSE,
+    speed: 125,
+    uses_stairs: false,
+    playable: false,
+    attributes: medians(290, 120, 260, 35),
+    bonus_set: &[],
+    skills: &[
+        ("athletics/running", level_practice(2)),
+        ("athletics/climbing", level_practice(5)),
+        ("athletics/swimming", level_practice(1)),
+    ],
+    abilities: &[],
+    looks: &[Trait::CoatColour, Trait::Markings],
+};

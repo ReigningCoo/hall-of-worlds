@@ -1,7 +1,8 @@
 //! What every dragon has over a reptile's skin (`reptiles/`), each by the body's own
 //! measurements, so that any dragon can wear them: a crest of spines from the neck to
 //! the tail (`crest.rs`, `Parts::crest`), keeled scales beside it (`scales.rs`), and
-//! horns, with short ones at the jaw and brow (`horns.rs`, `Horns::Dragon`). Their colours
+//! horns, with short ones at the jaw and brow (`horns.rs`, `Horns::Dragon`); and a
+//! wyvern's barb (`barb.rs`, `Parts::barb`). Their colours
 //! are the kind's (`shared::sheet::DragonColours`), never the model's.
 
 use shared::body::{Horns, Layout};
@@ -10,6 +11,7 @@ use shared::sheet::DragonColours;
 use super::details::shade;
 use super::{Colours, Shaped, Skin, coat_colour, reptiles};
 
+mod barb;
 mod crest;
 mod horns;
 mod ridge;
@@ -42,6 +44,7 @@ pub(super) fn details(details: &mut Shaped, layout: &Layout, worn: &Colours, ski
     details.paint(shade(colours.hide, 0.78));
     details.add_hard(crest::build(&line, layout.parts.crest as f32));
     details.paint(colours.crest);
+    barb::build(details, layout, &colours);
     if let Some(shape) = reptiles::head_shape(layout) {
         horns::build(details, layout, &shape, colours.horns);
     }

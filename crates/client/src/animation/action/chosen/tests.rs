@@ -106,3 +106,12 @@ fn a_shield_is_raised_and_driven_on_its_own_side() {
         None
     );
 }
+
+#[test]
+fn a_wyvern_bites_then_stings() {
+    let kind = Some(CreatureKind::Wyvern);
+    let wyvern = body(CreatureKind::Wyvern);
+    let moves = [0, 1].map(|nth| choose(&acting(Ability::Attack, nth), &[], &wyvern, kind));
+    let moves = moves.map(|chosen| chosen.unwrap().moves);
+    assert_eq!(moves, [Move::Bite, Move::Sting]);
+}

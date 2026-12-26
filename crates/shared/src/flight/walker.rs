@@ -1,4 +1,4 @@
-//! Flyers that walk as well (a dragon, dragons plan): on the ground most of the time, up
+//! Flyers that walk as well (a dragon or a wyvern, dragons plan): on the ground most of the time, up
 //! for a few seconds at once, and always down again where they can stand, so nobody needs
 //! a bow to win. In a fight each time up is a swoop: high first, drawing off (and readier
 //! to breathe), then a dive low at whoever it fights (the server's `entities/swoop.rs`).
@@ -18,7 +18,7 @@ const CALM_TICKS: u64 = 400;
 
 /// Whether a flying kind walks unless it has a reason to fly.
 pub fn walks_too(kind: CreatureKind) -> bool {
-    kind == CreatureKind::Dragon
+    matches!(kind, CreatureKind::Dragon | CreatureKind::Wyvern)
 }
 
 impl Flight {

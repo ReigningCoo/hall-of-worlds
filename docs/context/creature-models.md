@@ -69,7 +69,7 @@ A drake (dragons plan PR 1) is a reptile with its legs held under it (`Parts::ra
 - **Colours are values, never shapes** (owner): `shared::sheet::DragonColours`, a named list per kind in `sheet/dragon_coats.rs`, reaches the model as `Colours::dragon`. A new colour is a new set of values there and nothing here.
 - **Forms** (owner): one Dragon kind whose body is heavy with one pair of wings or two, or long, thin and wingless (`shared::sheet::DragonForm`, a look like any other; a planet has one). `Layout::of_look` picks the body; nothing else branches on the form, only on what the body has (`Wings::Beside`, `Parts::winds`).
 - **Winding** (`Parts::winds`, `Rig::winds`): the trunk is a chain of bones as a snake's (`model/coils.rs`), the forelegs on the first and the hind legs and tail on the last. The trunk's share of every weight goes along the chain (`weights.rs`, `along_trunk`).
-- **Cost:** a drake is 6,800 triangles, built in 15 to 25 ms, and a dragon 6,600 to 10,100; a dragon may have 12,000 (a test).
+- **Cost:** a drake is 6,800 triangles, built in 15 to 25 ms, a wyvern 8,000, and a dragon 6,600 to 10,100; a dragon may have 12,000 (a test).
 
 ## Leather wings beside legs
 
@@ -79,7 +79,9 @@ A drake (dragons plan PR 1) is a reptile with its legs held under it (`Parts::ra
 - **`membrane.rs`**: columns of points between neighbouring lines, each moving with both by how near it is, so opening the bones stretches the skin flat. **`bones.rs`**: the round bones and the claws.
 - **In the rig** they are `JointRole::Feathered` with `WingBone::Finger(n)`, `RigJoint::nth` telling the pairs apart. `animation/flight/beside.rs` opens and beats them, a second pair behind the first.
 - **Colours** are the dragon's own (`DragonColours::wings`, hide on the arms, claws), or shades of the coat for a body with none.
-- A wyvern's, whose wings are its forelegs, walk as well as fold, so it needs its own way of standing on them; the skin, bones and beat can be shared. Feathered wings (griffins, pegasi) can take the fold, the joints and the beat, with feathers in the skin's place.
+- **A wyvern's are its forelegs** (`Wings::Walked`): the arm and forearm are the leg's first two bones, in the body's own skin, and only the fingers and the fold at the elbow hang from them. `Rig::wing_bone` and `wing_joint` find either sort. `wings/walked.rs` lays the fingers back along the side from the wrist; `animation/folded.rs` keeps them there as the arm strides. The skin, finger bones, opening and beat are shared.
+- **Its barb** (`Parts::barb`) is `dragons/barb.rs`: a bulb and a hooked spike at the tail's end. It is not `Parts::sting`, which is a scorpion's whole tail.
+- Feathered wings (griffins, pegasi) can take the fold, the joints and the beat, with feathers in the skin's place.
 
 ## Snakes
 

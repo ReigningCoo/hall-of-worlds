@@ -132,6 +132,8 @@ pub struct Parts {
     pub tail_shape: Tail,
     /// Whether the tail curls up over the back to a sting, as a scorpion's.
     pub sting: bool,
+    /// A venomous barb this long at the end of a tail trailing behind, as a wyvern's.
+    pub barb: i32,
     /// A separate rear body this long behind the hips, as a spider's or a scorpion's.
     pub abdomen: i32,
     pub feet: Feet,
@@ -164,7 +166,7 @@ pub struct Parts {
     pub fins: bool,
     pub wings: Wings,
     /// How far each of its wings reaches when open, from the shoulder to the tip, for
-    /// those beside its legs (`Wings::Beside`); 0 for any other.
+    /// a dragon's or a wyvern's (`Wings::fingered`); 0 for any other.
     pub wing: i32,
     /// A mane along the top of the neck, hanging this far down its sides, as a
     /// horse's.
@@ -240,6 +242,7 @@ pub const NONE: Parts = Parts {
     tail: 0,
     tail_shape: Tail::Plain,
     sting: false,
+    barb: 0,
     abdomen: 0,
     feet: Feet::Plantigrade,
     digits: 5,

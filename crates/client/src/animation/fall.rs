@@ -15,6 +15,7 @@ use bevy::prelude::*;
 use self::belly_up::belly_up;
 use self::sunk::sunk;
 use super::action::collapse_pose;
+use super::folded::hold;
 use super::gait::{Body, lie};
 use super::pose::Pose;
 use super::stride::Walker;
@@ -103,6 +104,7 @@ pub(super) fn collapse(
             sunk(&mut pose, rig, belly, fallen);
         } else if !rig.jelly {
             collapse_pose(&body, count, fallen).over(&mut pose, rig, 1.0);
+            hold(&mut pose, rig);
         }
         for &joint in anchor.joints() {
             let Ok((ModelJoint(at), mut transform)) = joints.get_mut(joint) else {

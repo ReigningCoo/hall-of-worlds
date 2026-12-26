@@ -69,7 +69,7 @@ pub(super) fn feathers(layout: &Layout) -> Shaped {
     match layout.parts.wings {
         Wings::Folded => wing::build(&mut feathers, layout),
         Wings::Leather => membrane::build(&mut feathers, layout),
-        Wings::None | Wings::Arms | Wings::Beside(_) => {}
+        Wings::None | Wings::Arms | Wings::Beside(_) | Wings::Walked => {}
     }
     if layout.parts.tail > 0 && matches!(layout.parts.tail_shape, Tail::Fan | Tail::Sickle) {
         tail::build(&mut feathers, layout);
