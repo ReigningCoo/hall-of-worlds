@@ -3,7 +3,9 @@
 use shared::brewing::drunk;
 use shared::creature::CreatureKind;
 use shared::facing::Heading;
+use shared::grimoire::Grimoire;
 use shared::herb::Stat;
+use shared::id::Id;
 use shared::item::{Inventory, Item, ItemKind, Quality, StackLimits};
 use shared::item_form::ItemForm;
 use shared::potion::{BottleForm, Contents, Dose, Liquid};
@@ -13,6 +15,7 @@ use shared::vitals::Points;
 use super::super::super::gear::record_of;
 use super::super::super::tests::{CASTLE, player, run};
 use super::super::super::{ATTACK_GAP, Doing, Mob, cells_apart};
+use super::super::heal_reserve;
 use super::carried::potions_of;
 use super::need::{DRINK_AT_LEAST, HEAL_AT, for_health, for_mana};
 use crate::connections::tests::TestClient;
@@ -72,6 +75,16 @@ fn it_drinks_no_potion_that_harms() {
 /// them, having lost `hurt` (0 to 100) of its Health; the level's other mobs
 /// gone.
 fn hurt_goblin(apart: i64, gear: Inventory, hurt: u32) -> TestClient {
+    goblin_made(apart, gear, hurt, |_, _| {})
+}
+
+/// As `hurt_goblin`, changed by `change` (given the tick) before it is hurt.
+fn goblin_made(
+    apart: i64,
+    gear: Inventory,
+    hurt: u32,
+    change: impl FnOnce(&mut Mob, u64),
+) -> TestClient {
     let mut test = TestClient::new();
     test.send(&[CASTLE]);
     let visit = test.client.visit.as_ref().unwrap();
@@ -85,6 +98,7 @@ fn hurt_goblin(apart: i64, gear: Inventory, hurt: u32) -> TestClient {
     let mob = population.remake_for_test(0, CreatureKind::Goblin, (x + apart, y));
     mob.heading = Heading::WEST;
     mob.regear(&gear, tick);
+    change(mob, tick);
     mob.doing = Doing::Going {
         after: me,
         last_seen: (x, y),
@@ -172,6 +186,45 @@ fn a_mob_unhurt_keeps_its_potions() {
     run(&mut test, 30);
     assert_eq!(drank(&test), 0);
     assert_eq!(gear(&mut test).potion_stacks().len(), 1);
+}
+
+/// Makes `mob` a caster out of Mana, its only heal one it could cast with its
+/// Mana full, or one it never could.
+fn out_of_mana(mob: &mut Mob, tick: u64, could_heal: bool) {
+    mob.attributes.will = 110;
+    let limits = mob.limits();
+    let grimoire = Grimoire::built_in();
+    mob.id = (1..100_000)
+        .map(Id::for_test)
+        .find(|&id| {
+            mob.id = id;
+            let Some(magic) = mob.magic(&grimoire) else {
+                return false;
+            };
+            let heals = heal_reserve(&magic, Points(u32::MAX)).is_some();
+            heals && heal_reserve(&magic, Points::whole(limits.mana)).is_some() == could_heal
+        })
+        .expect("such a goblin");
+    mob.vitals
+        .drain_mana(Points::whole(limits.mana), limits, tick);
+}
+
+#[test]
+fn a_caster_drinks_mana_only_for_a_heal_it_could_cast() {
+    for could_heal in [true, false] {
+        let mana = carrying([potion(&[(Stat::Mana, 1)])]);
+        let mut test = goblin_made(6, mana, 0, |mob, tick| out_of_mana(mob, tick, could_heal));
+        run(&mut test, 30);
+        assert_eq!(drank(&test), usize::from(could_heal), "{could_heal}");
+    }
+}
+
+#[test]
+fn a_caster_that_can_never_heal_itself_drinks_for_health() {
+    let health = carrying([potion(&[(Stat::Health, 8)])]);
+    let mut test = goblin_made(6, health, 70, |mob, tick| out_of_mana(mob, tick, false));
+    run(&mut test, 30);
+    assert_eq!(drank(&test), 1);
 }
 
 #[test]

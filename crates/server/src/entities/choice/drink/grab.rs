@@ -25,11 +25,11 @@ pub(in crate::entities) fn needs_potion(
     if !mob.drinks_potions() {
         return None;
     }
-    let mana = mob.vitals.at(Vital::Mana, mob.limits(), tick);
-    let (reserve, heals) = mob
-        .magic(grimoire)
-        .map_or((Points::ZERO, false), |magic| heal_reserve(&magic));
-    if heals && mana >= reserve || pick(mob, Stat::Health, tick).is_some() {
+    let limits = mob.limits();
+    let mana = mob.vitals.at(Vital::Mana, limits, tick);
+    let heal =
+        (mob.magic(grimoire)).and_then(|magic| heal_reserve(&magic, Points::whole(limits.mana)));
+    if heal.is_some_and(|cost| mana >= cost) || pick(mob, Stat::Health, tick).is_some() {
         return None;
     }
     let need = for_health(hurt(mob, tick), pressed);

@@ -10,7 +10,10 @@ use shared::vitals::Points;
 
 use super::super::Choice;
 use super::memory::CastMemory;
-use super::need::{CAST_AT_LEAST, HEAL_SELF_AT, affords, heal_friend, heal_self, reserve, score};
+use super::need::{
+    ALWAYS_SAVES, CAST_AT_LEAST, HEAL_SELF_AT, NEVER_SAVES, affords, heal_friend, heal_self,
+    reserve, saves_heal, score,
+};
 use super::options::{CastOption, GUARD_AGAIN, View, cast_options};
 
 fn me() -> Id {
@@ -58,15 +61,41 @@ fn mana_is_kept_back_for_an_emergency_heal() {
         (&harm[..], Points::whole(4)),
         (&heal[..], Points::whole(9)),
     ];
-    let kept = reserve(known);
+    let full = Points::whole(20);
+    let kept = reserve(known, full).expect("it has a heal");
     assert_eq!(kept, Points::whole(6), "the cheapest heal");
-    assert_eq!(reserve([(&harm[..], Points::whole(4))]), Points::ZERO);
+    assert_eq!(reserve([(&harm[..], Points::whole(4))], full), None);
     assert!(!affords(Points::whole(8), Points::whole(4), kept, false));
     assert!(affords(Points::whole(10), Points::whole(4), kept, false));
     assert!(
         affords(Points::whole(6), Points::whole(6), kept, true),
         "the heal itself"
     );
+}
+
+#[test]
+fn no_mana_is_kept_back_for_a_heal_dearer_than_all_it_can_have() {
+    let heal = [Role::HealSelf];
+    let known = |cost| [(&heal[..], Points::whole(cost))];
+    let full = Points::whole(20);
+    assert_eq!(reserve(known(21), full), None);
+    assert_eq!(reserve(known(20), full), Some(full), "just affordable");
+}
+
+#[test]
+fn the_cleverer_the_likelier_it_saves_its_heal() {
+    let saving = |intellect| {
+        (0..1000)
+            .filter(|&n| saves_heal(Id::for_test(n), intellect))
+            .count()
+    };
+    assert_eq!(saving(0), 0);
+    assert_eq!(saving(NEVER_SAVES), 0);
+    assert_eq!(saving(ALWAYS_SAVES), 1000);
+    assert_eq!(saving(u16::MAX), 1000);
+    let middle = saving((NEVER_SAVES + ALWAYS_SAVES) / 2);
+    assert!((400..600).contains(&middle), "{middle}");
+    assert!(saving(80) < middle && middle < saving(120));
 }
 
 /// A caster of `style` knowing these grimoire spells, every skill at 30%.
@@ -114,6 +143,8 @@ fn view(level: &Level, hurt: i32, apart: i64) -> View<'_> {
         friends: Vec::new(),
         memory: CastMemory::default(),
         mana: Points::whole(1000),
+        full: Points::whole(1000),
+        saves: true,
         tick: 1000,
     }
 }
@@ -168,6 +199,43 @@ fn without_mana_to_spare_it_keeps_its_heal() {
         best(&cast_options(&magic, &seen)),
         Some((Role::HealSelf, me()))
     );
+}
+
+#[test]
+fn one_that_doesnt_save_its_heal_spends_its_mana_on_its_enemy() {
+    let level = room();
+    let magic = magic(MagicStyle::Generalist, &["fire_bolt", "mend"]);
+    let cost = |at: usize| spell_cost(&magic.spells[at].spell, Some(&magic.skills));
+    let mut seen = view(&level, 0, 4);
+    seen.saves = false;
+    seen.mana = cost(0).max(cost(1));
+    assert_eq!(
+        best(&cast_options(&magic, &seen)),
+        Some((Role::Harm, enemy()))
+    );
+    seen.hurt = 80;
+    assert_eq!(
+        best(&cast_options(&magic, &seen)),
+        Some((Role::HealSelf, me())),
+        "badly hurt, it heals with the Mana it has"
+    );
+}
+
+#[test]
+fn a_heal_it_can_never_cast_doesnt_stop_its_other_spells() {
+    let level = room();
+    let magic = magic(MagicStyle::Striker, &["fire_bolt", "mend_band"]);
+    let cost = |at: usize| spell_cost(&magic.spells[at].spell, Some(&magic.skills));
+    let mut seen = view(&level, 0, 4);
+    seen.full = cost(0).plus(Points::whole(1));
+    seen.mana = seen.full;
+    assert!(cost(1) > seen.full, "the heal is too dear");
+    for hurt in [0, 90] {
+        seen.hurt = hurt;
+        let options = cast_options(&magic, &seen);
+        assert_eq!(best(&options), Some((Role::Harm, enemy())), "{hurt}");
+        assert!(options.iter().all(|option| option.role == Role::Harm));
+    }
 }
 
 #[test]

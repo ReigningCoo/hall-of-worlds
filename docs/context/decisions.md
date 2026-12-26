@@ -590,3 +590,11 @@ The layout and the rule of a copy for each group are the owner's, in [The Way In
 ## 2026-12-26: Broken gates in the title picture (owner)
 
 Broken gates are burnt on every face in the picture of the Hall (title screen, banner, link previews), as they are in the game. The nearest has a faint light on its front, so that it stands out from the sky.
+
+## 2026-12-26: Which casters save Mana for their heal
+
+That it goes by how clever a mob is is the owner's, in [mobs](design/mobs.md). Settled so, as first guesses:
+
+- **Its Intellect decides,** not the brains' hidden cunning, which is as low for every ordinary mob whatever its kind. None save at 70 or less, all at 130 or more, evenly between: about a fifth of giants, over half of centaurs and three quarters of the rest.
+- **Each mob is always the same sort,** rolled from its id, unless a spell or potion changes its Intellect.
+- **A heal dearer than its full Mana** is never saved for, nor are Mana potions drunk towards it. About 1 caster in 100 knew only such a heal, and never cast anything.
