@@ -540,3 +540,11 @@ One kind in three forms, one form to a planet, is the owner's; the rules are in 
 - **A wing can be struck** beside the flank under it, for as little harm as a bird's.
 - **Odds:** a dragon beats the arena's lone swordsman with 40% skill 30 times in 30, in 13 to 24 seconds: it is for a group, or someone far more skilled.
 - **None live anywhere yet:** only Create Mob makes one, so players' pages don't mention them.
+
+## 2026-12-26: The gates' new shapes (Claude's choices, for the owner to check)
+
+- **The frame is 1.38 cells wide,** 1.44 at the plinths, where it was 1.14: the runes need a band that wide to stay readable round a curve. The openings are as they were, but start a tenth of a cell higher.
+- **On a pointed arch** the gap between a code's two parts is at the point, as a rune bent over it could not be read.
+- **Stone that burns black:** gates have much less of the pale ash the Astrolabe has.
+- **A click on a jamb** counts as the gate, though it stands over the edge of the next cell.
+- **Gates more than 14 cells from the player** in the Hall are drawn without their finest mouldings.

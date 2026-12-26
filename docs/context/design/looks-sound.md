@@ -87,9 +87,16 @@ Lava is 40% covered by islands of crust. Outside, the weather changes that: up t
 
 The world map's ripples and the water in the Hall's gates are separate, on purpose (owner).
 
+### World Gates' shapes
+
+- **Each of the 8 designs has a frame that follows its arch:** round, pointed or square, in stepped mouldings, with plinths at the feet and caps where the arch springs, as in the logo and banner.
+- **Runes run round the arch** on a band of dark marble between two gold beads, on both faces, readable at any zoom, each stroke on a black outline (owner).
+- **The openings keep their shapes and width** (owner). The frame round them is 1.38 cells wide, 1.44 at the plinths.
+- **In the Hall, gates further off are drawn plainly,** without the mouldings too fine to see from there.
+
 ### Broken gates
 
-- **A dark gate burns out from its mithril outwards** (owner): the veins become black cracks and the marble chars from them. Its runes stay as readable as ever.
+- **A dark gate burns out from its mithril outwards** (owner): the veins become black cracks and the marble chars from them. The whole gate looks burnt (owner): front, back, sides, top, the inside of the opening, every moulding, and the beads scorched. Its runes stay as readable as ever.
 - **In the Hall a dark gate has no water.** On a planet what is left sputters, swelling and dying away in patches over about 4 seconds, with burn marks on the ground and less light. Nothing about it flashes or flickers quickly.
 - **As it recovers** the burn draws back into the veins and the water returns, in trickles in the Hall and in larger patches on a planet.
 - **Being restored is a moment to see,** once, for whoever is watching: over 6 seconds light climbs the gate and leaves its veins metal again. Under Reduce Motion the whole gate brightens gently instead, and the sputtering is still.

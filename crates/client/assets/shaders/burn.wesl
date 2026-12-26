@@ -28,8 +28,17 @@ struct Burnt {
 
 // Stone coloured `whole` as `burn` (0 whole, 1 burnt through) leaves it at
 // `p`, `away` from the nearest line in the field tracing them, which changes
-// by `change` over a pixel. `light` is how bright the stone is lit.
-fn burnt(whole: vec3<f32>, p: vec2<f32>, away: f32, change: f32, burn: f32, light: f32) -> Burnt {
+// by `change` over a pixel. `light` is how bright the stone is lit, `ashen` how
+// pale its patches of ash are, 0 to 1.
+fn burnt(
+    whole: vec3<f32>,
+    p: vec2<f32>,
+    away: f32,
+    change: f32,
+    burn: f32,
+    light: f32,
+    ashen: f32,
+) -> Burnt {
     var out: Burnt;
     let reach = front(burn);
     // Straighter as it closes on the lines, so the last of it lies along them.
@@ -42,7 +51,7 @@ fn burnt(whole: vec3<f32>, p: vec2<f32>, away: f32, change: f32, burn: f32, ligh
     let ash = smoothstep(0.45, 0.75, noise(p * 4.0 + vec2<f32>(7.0, 23.0)) * 0.7
         + noise(p * 17.0) * 0.3);
     let edge = smoothstep(reach - soft * 1.5 - 0.02, reach, ragged);
-    let charred = mix(mix(CHAR, ASH, ash), SCORCH, edge) * light;
+    let charred = mix(mix(CHAR, ASH, ash * ashen), SCORCH, edge) * light;
     out.colour = mix(whole, charred, out.share);
     return out;
 }

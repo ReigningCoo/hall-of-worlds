@@ -2,13 +2,14 @@
 //! with water running down in their openings (coloured by `visited`).
 
 use bevy::prelude::*;
-use shared::hall::{GatePlace, LEVEL_ROWS, LEVEL_TOP};
+use shared::hall::{GateDesign, GatePlace, LEVEL_ROWS, LEVEL_TOP};
 use shared::protocol::LevelKind;
 use std::collections::BTreeMap;
 
 use super::GateModel;
+use super::detail::FrameMeshes;
 use super::light::GATE_LIGHT_RADIUS;
-use super::stone::{GateStone, GateStoneOf, stone_coords};
+use super::stone::{GateStone, GateStoneOf};
 use super::visited::{GateWater, WaterMaterials};
 use super::water::GateWaterMaterial;
 use crate::common::{
@@ -27,17 +28,31 @@ struct Standing {
 }
 
 /// The gates standing, by their cell as the client counts it, and the plain
-/// stone their runes share (the frames' is `GateStone`).
+/// stone their runes share (the frames' is `GateStone`),
+/// and each design's frame.
 #[derive(Resource, Default)]
 pub(super) struct Gates {
     standing: BTreeMap<(i64, i64), Standing>,
     stone: Option<Handle<StandardMaterial>>,
+    frames: FrameMeshes,
 }
 
 impl Gates {
     /// Each gate's frame, by its cell.
     pub(super) fn standing(&self) -> impl Iterator<Item = ((i64, i64), Entity)> {
         self.standing.iter().map(|(&cell, gate)| (cell, gate.frame))
+    }
+
+    /// Each gate's design and frame, by its cell, and the frames' meshes.
+    pub(super) fn frames(
+        &mut self,
+    ) -> (
+        impl Iterator<Item = ((i64, i64), GateDesign, Entity)>,
+        &mut FrameMeshes,
+    ) {
+        let standing = self.standing.iter();
+        let each = standing.map(|(&cell, stood)| (cell, stood.gate.design(), stood.frame));
+        (each, &mut self.frames)
     }
 }
 
@@ -98,6 +113,8 @@ pub(super) fn place_gates(
             continue;
         }
         let design = gate.design();
+        // Far off until `detail_gates` says otherwise.
+        let mesh = gates.frames.of(design, false, &mut meshes);
         let runes = commands
             .spawn((
                 Mesh3d(meshes.add(GateModel::runes(design, gate.code()).mesh(CELL_SIZE))),
@@ -117,10 +134,7 @@ pub(super) fn place_gates(
         let at = cell_centre(heights.origin, cell.0, cell.1);
         let frame = commands
             .spawn((
-                Mesh3d(meshes.add(stone_coords(
-                    GateModel::frame(design).mesh(CELL_SIZE),
-                    CELL_SIZE,
-                ))),
+                Mesh3d(mesh),
                 MeshMaterial3d(stone_veined.unlit()),
                 GateStoneOf {
                     place: gate.number(),
