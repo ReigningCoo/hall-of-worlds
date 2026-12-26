@@ -1,5 +1,5 @@
 //! What can be told of something on the ground from afar: how full its bag looks,
-//! the cask standing there, the logs or the ammunition lying there, or the
+//! a heap of coins, the cask standing there, the logs or the ammunition lying there, or the
 //! shield standing there.
 //! What is in it is only told to someone within reach of it. See
 //! `docs/context/shared/ground.md`.
@@ -41,7 +41,13 @@ pub enum Load {
     /// A shield standing there on its own, facing its way (shields plan PR
     /// 8, `shield::PlacedShield`).
     Shield(crate::shield::PlacedShield),
+    /// Loose coins in a heap, `HEAP_COINS` or more, whatever lies among them
+    /// (a dragon's hoard, `mob::hoard`).
+    Coins,
 }
+
+/// How many coins lie in a heap rather than in a bag.
+pub const HEAP_COINS: u32 = 30;
 
 /// The most logs a pile shows: three or more look alike (owner).
 pub const MOST_LOGS: u8 = 3;
@@ -71,7 +77,8 @@ impl Load {
     }
 
     /// How full a bag holding these looks, or the biggest cask among them,
-    /// or the logs among them, or the ammunition when that is all there is;
+    /// or the logs among them, or a heap of coins, or the ammunition when that
+    /// is all there is;
     /// a shield standing there before all (it lies alone).
     pub fn of(items: &[Item]) -> Self {
         if let Some(placed) = items.iter().find_map(crate::shield::PlacedShield::of) {
@@ -93,6 +100,10 @@ impl Load {
                 wood: first.wood,
                 count: count.min(u32::from(MOST_LOGS)) as u8,
             };
+        }
+        let coins = items.iter().filter(|item| item.kind.coin_value().is_some());
+        if coins.map(Item::count).sum::<u32>() >= HEAP_COINS {
+            return Self::Coins;
         }
         if let Some(ammo) = Self::all_ammo(items) {
             return ammo;

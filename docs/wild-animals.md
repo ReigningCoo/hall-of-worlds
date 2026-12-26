@@ -6,7 +6,7 @@ parent: Gameplay
 
 # Wild animals
 
-The wilderness between places has its own animals: wolves, deer, wild boar, foxes and hares, the bears and big cats that hunt them, the plains' antelope, bison and elk with the wild dogs, jackals and hyenas that follow them, crocodiles by hot rivers, giant lizards and tortoises, the birds overhead (crows, ravens, hawks, eagles, owls and vultures) and bats, mute swans on lakes and rivers, as well as the wild and runaway forms of farm animals. Each lives in the lands that suit it, and herds and packs keep together. Fish, eels and sharks are on [Fish](fish), and drakes on [Dragons](dragons). How creatures fight is on [Creatures](creatures), and what a killed animal gives is on [Butchery](butchery). Back to [Gameplay](gameplay).
+The wilderness between places has its own animals: wolves, deer, wild boar, foxes and hares, the bears and big cats that hunt them, the plains' antelope, bison and elk with the wild dogs, jackals and hyenas that follow them, crocodiles by hot rivers, giant lizards and tortoises, the birds overhead (crows, ravens, hawks, eagles, owls and vultures) and bats, mute swans on lakes and rivers, as well as the wild and runaway forms of farm animals. Each lives in the lands that suit it, and herds and packs keep together. Fish, eels and sharks are on [Fish](fish), and drakes and dragons on [Dragons](dragons). How creatures fight is on [Creatures](creatures), and what a killed animal gives is on [Butchery](butchery). Back to [Gameplay](gameplay).
 
 ## Kinds
 

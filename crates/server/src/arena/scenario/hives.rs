@@ -53,6 +53,7 @@ fn hive_scene(name: &'static str, breed: u8, bots: Vec<Style>) -> Scenario {
         seconds: 90,
         layout: Layout::Nest,
         boss: None,
+        skill: super::super::kit::SKILL,
     }
 }
 
@@ -69,6 +70,7 @@ fn passing(name: &'static str, breed: u8) -> Scenario {
         seconds: 30,
         layout: Layout::Passing,
         boss: None,
+        skill: super::super::kit::SKILL,
     }
 }
 

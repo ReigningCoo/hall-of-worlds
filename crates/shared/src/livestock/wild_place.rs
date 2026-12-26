@@ -27,6 +27,9 @@ pub enum Place {
     /// Far from people: no road by it, and no town or World Gate anywhere near
     /// (`mob::Near::settled`): dragons.
     Remote,
+    /// Far from people as `Remote` is, and only on high ground
+    /// (`mob`'s `PEAKS_FROM`): dragons grown.
+    Peaks,
 }
 
 /// How warm it must be where it lives.

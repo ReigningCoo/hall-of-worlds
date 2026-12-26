@@ -19,7 +19,24 @@ fn it_walks_a_while_and_then_flies() {
         fighting: true,
         ..on_the_way(CHASING_TICKS)
     };
-    assert_eq!(Flight::Landed.next_walking(chasing), Flight::Low);
+    assert_eq!(Flight::Landed.next_walking(chasing), Flight::High);
+    // In a fight it needn't be moving to take off.
+    let standing = Aloft {
+        moved: false,
+        ..chasing
+    };
+    assert_eq!(Flight::Landed.next_walking(standing), Flight::High);
+}
+
+#[test]
+fn in_a_fight_it_goes_high_and_then_dives() {
+    let up = |since| Aloft {
+        fighting: true,
+        ..on_the_way(since)
+    };
+    assert_eq!(Flight::High.next_walking(up(1)), Flight::High);
+    assert_eq!(Flight::High.next_walking(up(HIGH_TICKS)), Flight::Low);
+    assert_eq!(Flight::Low.next_walking(up(UP_TICKS - 1)), Flight::Low);
 }
 
 #[test]

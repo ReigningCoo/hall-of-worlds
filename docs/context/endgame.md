@@ -287,6 +287,7 @@ Runes must be **in** a material. Each time one works it tries to heal what is ro
 - **Instancing** (`design/quests.md`, `design/social.md`): quest dungeons are one copy per character, shared by group mates inside, reset an hour after leaving; The Way Inn's instances join a mate's. The inn's lower floor and the final area follow the same pattern.
 - **Scaling with a group:** group size is `HOW_GROUP_SIZE` (6 by default); fights scale in quarters of a player (`shared::dark_gate::companion_quarters`).
 - **Stories** (`shared/story.md`): bosses get names and epithets from seeds (`Boss::new`); a void boss can be named the same way, and is made with `Spawn::make_boss`, which needs no quest. The Stewards' story is fixed lore, more like the tutorial's words than a generated `Story`.
+- **Void dragons** look right in all three forms, and as bosses. A void dragon or a boss never sleeps and has no hoard (`Spawn::has_hoard`), so one stands guard as other void creatures do.
 - **Void creatures** leave nothing to loot or butcher (owner), so anything one of their bosses should give has to come some other way.
 
 ## Open questions

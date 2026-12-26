@@ -54,6 +54,13 @@ impl Mob {
     pub(crate) fn flight(&self) -> Option<Flight> {
         self.wings.map(|wings| wings.now)
     }
+
+    #[cfg(test)]
+    pub(super) fn fly_for_test(&mut self, now: Flight) {
+        if let Some(wings) = &mut self.wings {
+            wings.now = now;
+        }
+    }
 }
 
 /// Every flyer's height this tick.
@@ -61,6 +68,10 @@ pub(super) fn fly_all(world: &mut ServerWorld, tick: u64) {
     for population in world.populations.0.values_mut() {
         let level = &population.level;
         for mob in &mut population.mobs {
+            // Breathing, it keeps to the height it drew breath at.
+            if mob.breathing().is_some() {
+                continue;
+            }
             let walks = walks_too(mob.kind);
             let (spot, position, fighting) = (mob.spot, mob.position, mob.target.is_some());
             let Some(wings) = mob.wings.as_mut() else {

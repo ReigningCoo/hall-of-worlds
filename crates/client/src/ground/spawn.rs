@@ -29,7 +29,7 @@ pub(super) fn spawn_bag(
     let hash = spot_hash(at);
     let cask = matches!(
         load,
-        Load::Cask(_) | Load::Logs { .. } | Load::Ammo { .. } | Load::Shield(_)
+        Load::Cask(_) | Load::Logs { .. } | Load::Ammo { .. } | Load::Shield(_) | Load::Coins
     );
     let variety = match cask {
         true => 0,
@@ -37,6 +37,7 @@ pub(super) fn spawn_bag(
     };
     let (lit, remembered) = match cask {
         true if matches!(load, Load::Logs { .. }) => (&assets.log_lit, &assets.cask_remembered),
+        true if load == Load::Coins => (&assets.coin_lit, &assets.cask_remembered),
         true => (&assets.cask_lit, &assets.cask_remembered),
         false => (&assets.lit, &assets.remembered),
     };

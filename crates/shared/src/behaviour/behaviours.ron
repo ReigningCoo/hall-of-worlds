@@ -417,7 +417,8 @@
         keeps_lair: true,
         bands: [(key: "lone", weight: 1)],
     ),
-    // A dragon lairs alone too, bolder and more curious, and guards harder.
+    // A dragon lairs alone too, bolder and more curious, and guards harder. It
+    // sleeps day or night, until something wakes it (`mob::hoard`).
     (
         kind: Dragon,
         temper: Hostile,
@@ -427,7 +428,6 @@
         hunts: [Deer, Elk, Antelope, Bison, Boar, Goat, Sheep, Cattle, Horse],
         desires: [Food],
         scavenges: true,
-        active: Day,
         keeps_lair: true,
         bands: [(key: "lone", weight: 1)],
     ),

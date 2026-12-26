@@ -56,6 +56,23 @@ pub(crate) fn make_noise(world: &mut ServerWorld, place: (SiteId, u32), source: 
     }
 }
 
+/// A noise a player (`by`, and whether they sneak: `sneaker`) made on `place`,
+/// as `make_noise`.
+pub(crate) fn make_noise_by(
+    world: &mut ServerWorld,
+    place: (SiteId, u32),
+    noise: Noise,
+    (by, sneaker): (Id, Option<Id>),
+) {
+    if let Some(population) = world.populations.0.get_mut(&place) {
+        population.noises.push(Made {
+            noise,
+            by: Some(by),
+            sneaker,
+        });
+    }
+}
+
 /// The blows and noisy work players have begun winding up since this was last
 /// asked, and the level each is on.
 pub(super) fn begun_by_players(clients: &mut [Client]) -> Vec<((SiteId, u32), Noise)> {
@@ -112,7 +129,7 @@ impl Mob {
             if made.by == Some(self.id) {
                 continue;
             }
-            let noise = &made.noise;
+            let noise = &self.dulled(made.noise);
             if heard(level, noise, &hearer, tick) {
                 overheard.0[index].0 = true;
                 heard_now.push(index);

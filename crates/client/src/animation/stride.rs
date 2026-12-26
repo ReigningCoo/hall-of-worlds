@@ -61,6 +61,8 @@ pub(super) struct Walker {
     /// how far a swan's wings are raised: 0 to 1, eased.
     pub afloat: f32,
     pub raised: f32,
+    /// How far it has lain down to sleep (`slumber`): 0 to 1.
+    pub asleep: f32,
 }
 
 impl Walker {
@@ -80,6 +82,7 @@ impl Walker {
             aloft: 0.0,
             afloat: 0.0,
             raised: 0.0,
+            asleep: 0.0,
         }
     }
 

@@ -536,9 +536,24 @@ One kind in three forms, one form to a planet, is the owner's; the rules are in 
 - **Size:** about 6 metres long and 1.1 tonnes, `Size::Giant`; wings reaching 4 metres each, or 3.5 with two pairs. A male is a little smaller, with longer horns.
 - **Eight colours:** red, green, black, white, blue, gold, bronze and copper, none telling its breath.
 - **Every grown dragon breathes,** 7 cells far, with each of the four breaths as likely, at 50% skill.
-- **Up for at most 5 seconds,** then on foot for at least 8 in a fight and 20 otherwise. Swooping and breathing from the air come with dragons in the world.
+- **Up for at most 5 seconds,** then on foot for at least 10 in a fight and 20 otherwise.
 - **A wing can be struck** beside the flank under it, for as little harm as a bird's.
 - **Odds:** a dragon beats the arena's lone swordsman with 40% skill 30 times in 30, in 13 to 24 seconds: it is for a group, or someone far more skilled.
+
+## 2026-12-26: Dragons in the world (dragons plan PR 4; Claude's first guesses, for the owner to check)
+
+The rules are in [mobs](design/mobs.md). Their numbers and what they left open:
+
+- **Which caves:** grassy, earth, rock and ice caves of three levels or more, on planets that have dragons. Half of those with room for one have one, about one in ten, less those a hive or a quest's boss holds. It lies at least 20 cells from any stairs, with 3 by 3 clear cells round it.
+- **In the wilds** from 600 metres up, more often the higher, and rarer than drakes. Never in a rainforest.
+- **Always one alone, and grown.** Young dragons are only seen by Create Mob so far.
+- **A hoard** is worth 9 to 24 gold in coins, in six heaps, with three to five good things, mostly Uncommon or Rare. A wild dragon that is killed and comes back has a new one.
+- **A heap of 30 coins or more** looks like one wherever it lies, not like a bag.
+- **Taking from a heap** is heard 4 cells off, 2 sneaking badly and half a cell sneaking perfectly, and half that by a sleeper. Beside it, a beginner sneaking wakes it with 59 steps in 100 and 36 handfuls in 100, a master with none.
+- **Waking and sleeping** aren't saved: it is asleep whenever its level is made again.
+- **A swoop** is 2.5 seconds high, drawing off to 5 cells, then up to 2.5 low. High up it is several times readier to breathe.
+- **Odds** in the arena, 30 bouts each, none of the players in armour or stepping out of its breath: a group of four (two swordsmen, an archer and a caster) with 40% skill wins 26, in about 30 seconds, the worst hurt losing 61% of their Health on average; with 70% skill, 29. A lone swordsman with 100% skill wins none, as before, though in play one in legendary magical armour won in half a minute.
+
 - **None live anywhere yet:** only Create Mob makes one, so players' pages don't mention them.
 
 ## 2026-12-26: The gates' new shapes (Claude's choices, for the owner to check)

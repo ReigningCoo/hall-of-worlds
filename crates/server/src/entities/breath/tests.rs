@@ -242,9 +242,10 @@ fn its_own_kind_is_spared() {
 
 #[test]
 fn more_enemies_and_ones_not_yet_beside_it_draw_a_breath_sooner() {
-    let one = chance(1, true);
+    let one = chance(1, true, false);
     assert!(one > 0 && one < 50, "blows still come first: {one}");
-    assert!(chance(1, false) > one);
-    assert!(chance(3, true) > chance(2, true));
-    assert_eq!(chance(50, false), MOST);
+    assert!(chance(1, false, false) > one);
+    assert!(chance(3, true, false) > chance(2, true, false));
+    assert_eq!(chance(50, false, false), MOST);
+    assert!(chance(1, true, true) > 50, "from the air it comes first");
 }

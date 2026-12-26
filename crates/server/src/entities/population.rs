@@ -1,10 +1,10 @@
-//! Who lives on each level: populating levels, moving mobs aside, stairs taken and saving them.
+//! Who lives on each level (`Population`): populating levels, moving mobs aside, stairs taken and saving them.
 
 use shared::clearance::{Crowding, Other};
 use shared::creature::CreatureKind;
-use shared::dungeon::line_is_clear;
+use shared::dungeon::{Level, line_is_clear};
 use shared::id::Id;
-use shared::mob::{Floor, Lair, Memory, hive_spawns, site_spawns};
+use shared::mob::{Floor, Memory};
 use shared::poi::Poi;
 use shared::protocol::CharacterId;
 use shared::relief::LevelGround;
@@ -12,12 +12,44 @@ use shared::sheet::Feeling;
 use shared::site::SiteLevel;
 use shared::spot::Spot;
 use std::collections::{BTreeMap, BTreeSet};
+use std::time::Instant;
 
-use super::scent::Went;
-use super::{Doing, Mob, Population, StairsTaken, dressed, nearest_free};
+use super::hoards::{id_for, lay_hoards};
+use super::level_plan::plan_level;
+use super::scent::{Scents, Went};
+use super::{Doing, Mob, MobDoors, StairsTaken, brain, dressed, heard, nearest_free, noise};
 use crate::ServerWorld;
-use crate::ids::new_id;
 use crate::storage::{SavedMob, SiteId};
+
+/// The mobs of one level, and how long nobody has been there.
+#[derive(Debug)]
+pub(crate) struct Population {
+    pub(crate) mobs: Vec<Mob>,
+    /// Its shape, to find ways about.
+    pub(super) level: Level,
+    /// Where its stairs are, which new mobs keep away from.
+    pub(super) stairs: Vec<(i64, i64)>,
+    /// Its ground's shape (`None` where flat), for 3D distances (`combat::Body::on`).
+    pub(super) relief: Option<shared::relief::Relief>,
+    /// For opening doors on the way, a site level's (not the wilderness's).
+    pub(super) doors: Option<MobDoors>,
+    /// Who is due to act (tick, mob); one at rest isn't here, so costs nothing.
+    pub(super) due: BTreeSet<(u64, Id)>,
+    /// How many of its mobs are on other levels, so it must stay for their return.
+    pub(super) away: u32,
+    pub(super) empty_since: Option<Instant>,
+    /// Everyone's scent marks on it.
+    pub(super) scents: Scents,
+    /// Where each player on it was last tick and how strongly they smell (scent).
+    pub(super) last_at: BTreeMap<Id, ((i64, i64), u32)>,
+    /// Noises made since its mobs last ran (doors, spells: `noise::make_noise`;
+    /// alarm calls, by whom: `curious::call_out`).
+    pub(super) noises: Vec<noise::Made>,
+    /// Sounds by key made since (`heard::make_sound`), only for players.
+    pub(super) sounds: Vec<heard::Keyed>,
+    /// Its hives' shared records (`brain`). Never saved.
+    pub(super) hives: brain::Hives,
+}
 
 impl ServerWorld {
     /// Makes sure a level about to be used has its mobs. Each keeps the id it was
@@ -32,7 +64,7 @@ impl ServerWorld {
         level: &SiteLevel,
         ground: &LevelGround,
     ) {
-        let (index, levels) = (floor.index, floor.levels);
+        let index = floor.index;
         if self.populations.0.contains_key(&(id, index)) {
             return;
         }
@@ -44,39 +76,9 @@ impl ServerWorld {
             _ => BTreeSet::new(),
         };
         let land = self.habitat_of_poi(&poi);
-        let mut plan = match id {
-            SiteId::DevArea(area) => area.spawns(level),
-            SiteId::Saved(key) => self.saved_areas.spawns(key, index, level),
-            // The inn's folk are its own (`sites::populate_folk`, below).
-            SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnRoom(_) => Vec::new(),
-            // A quest's own dungeon: its own creatures, enough for its count.
-            SiteId::Quest { quest, .. } => match crate::quests::dungeon_of(self, quest) {
-                Some(dungeon) => dungeon.spawns(index, &level.level, &stairs),
-                None => Vec::new(),
-            },
-            // A natural cave's deepest level may be a hive's, and then only its.
-            _ => match hive_spawns(
-                poi.seed,
-                (index, levels),
-                poi.kind,
-                &level.level,
-                &stairs,
-                &self.populations.1,
-            ) {
-                hive if hive.is_empty() => {
-                    site_spawns(poi.seed, Lair::of(&poi, floor), level, &stairs, land)
-                }
-                hive => hive,
-            },
-        };
-        if let SiteId::Poi(_) = id {
-            let boss =
-                super::quest_mobs::boss_spawn(self, &poi, (index, levels), (&level.level, &stairs));
-            plan.extend(boss);
-        }
+        let plan = plan_level(self, (id, &poi), floor, (level, &stairs), land);
         let self_tick = self.action_clock.ticks();
-        let made_at = self.made_now();
-        let dragons = self.pois.dragons();
+        let (made_at, minutes) = (self.made_now(), self.minutes().max(0.0) as u64);
         let saved = self.site_mut(id).levels.entry(index).or_default();
         let unsettled = std::mem::take(&mut saved.unsettled);
         let mut scents = std::mem::take(&mut saved.scents);
@@ -85,13 +87,14 @@ impl ServerWorld {
         let dead = saved.dead.clone();
         let mut due = BTreeSet::new();
         let tick = self_tick;
-        let mobs = plan
-            .into_iter()
+        let mobs = (plan.iter())
             .filter(|spawn| !dead.contains(&spawn.number) && !about.contains(&spawn.number))
             .map(|spawn| {
-                let spawn = spawn.on_planet(dragons);
                 let carried_on = unsettled.get(&spawn.number);
-                let id = *saved.mobs.entry(spawn.number).or_insert_with(new_id);
+                let id = *saved
+                    .mobs
+                    .entry(spawn.number)
+                    .or_insert_with(|| id_for(spawn.kind, minutes));
                 let carrying = saved
                     .records
                     .entry(id)
@@ -116,12 +119,13 @@ impl ServerWorld {
                     memory: records
                         .get(&id)
                         .map_or_else(Memory::default, |r| r.memory.clone()),
-                    ..Mob::new(id, &spawn, &carrying, index)
+                    ..Mob::new(id, spawn, &carrying, index)
                 };
                 if let Some(saved) = carried_on {
                     // Older saves have only the cell: its middle.
                     mob.place(saved.spot.unwrap_or(Spot::middle_of(saved.position)));
                 }
+                mob.put_to_sleep();
                 mob
             })
             .collect();
@@ -130,7 +134,7 @@ impl ServerWorld {
             level: level.level.clone(),
             stairs,
             relief,
-            doors: Some(super::MobDoors {
+            doors: Some(MobDoors {
                 poi,
                 open: level.level.with_doors_open(),
             }),
@@ -144,6 +148,7 @@ impl ServerWorld {
             hives: Default::default(),
         };
         self.populations.0.insert((id, index), population);
+        lay_hoards(self, (id, index), poi.seed, &plan);
         crate::sites::inn::populate_folk(self, (id, index));
     }
 

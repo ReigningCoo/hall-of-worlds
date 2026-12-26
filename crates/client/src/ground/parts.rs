@@ -46,6 +46,8 @@ pub(super) struct BagAssets {
     pub(super) cask_remembered: MemoryPair,
     /// Logs' bark: rougher, with no sheen.
     pub(super) log_lit: Handle<ModelMaterial>,
+    /// What heaps of coins are drawn with.
+    pub(super) coin_lit: Handle<ModelMaterial>,
     pub(super) sparkle: Handle<StandardMaterial>,
     /// Throws a bag's shadow, in sight or remembered.
     pub(super) caster: CasterMaterial,

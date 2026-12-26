@@ -197,4 +197,13 @@ fn a_drakes_scales_are_few_and_ready_for_smithing() {
     assert_eq!(metal, crate::material::Material::DragonScale);
     let piece = |piece: Piece| drake.parts.iter().any(|part| part.piece == piece);
     assert!(piece(Piece::Meat) && piece(Piece::Hide));
+    // A dragon's body gives the same, and more of it.
+    let dragon = corpse(CreatureKind::Dragon, Condition::default());
+    let grams = |body: &Corpse, piece: &Piece| {
+        let part = body.parts.iter().find(|part| part.piece == *piece);
+        part.map_or(0, |part| part.grams)
+    };
+    for piece in [&key, &Piece::Meat, &Piece::Hide] {
+        assert!(grams(&dragon, piece) > grams(&drake, piece), "{piece:?}");
+    }
 }

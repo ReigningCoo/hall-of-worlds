@@ -20,6 +20,8 @@ pub const MOST_KEY: usize = 64;
 
 /// The key noisy work is heard by (`noise::Source::Work`).
 pub const WORK_KEY: &str = "heard.work";
+/// The key coins taken from a heap are heard by (`noise::Source::Coins`).
+pub const COINS_KEY: &str = "heard.coins";
 
 /// What a sound heard was (`noise::Source`), or a key of a server's or a
 /// mod's own (`Key`, at most `MOST_KEY` characters).
@@ -53,6 +55,7 @@ impl SoundClass {
             Source::Impact => Self::Impact,
             Source::Trap => Self::Trap,
             Source::Work => Self::Key(WORK_KEY.to_owned()),
+            Source::Coins => Self::Key(COINS_KEY.to_owned()),
         }
     }
 

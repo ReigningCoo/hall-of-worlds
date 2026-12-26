@@ -47,7 +47,7 @@ pub(super) fn band(kind: CreatureKind, herd: Band, age: Age, rolled: u64) -> Ban
         return herd;
     }
     match age {
-        Age::Any => herd,
+        Age::Any | Age::Keeper => herd,
         Age::Grown => Band::placed(Seed::new(rolled), "family"),
         Age::Young => Band::placed(Seed::new(rolled), "cygnets"),
     }
