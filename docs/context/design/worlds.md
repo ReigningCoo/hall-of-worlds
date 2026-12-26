@@ -90,7 +90,7 @@ All the numbers in this section are first guesses, to be tuned by eye.
 - Only players go through (owner). A mob treats a gate as blocked, and a player's companions wait in their room at [the Way Inn](way-inn.md). A route never crosses a gate it was not sent to, so walking past one never takes anyone through by surprise.
 - A gate a character has gone through has orange water instead of blue, in the Hall and on the planet alike. Only going through counts, not seeing it. This belongs to the character for good and outlives a planet being remade.
 - **One of a planet's 8 gates is dark** (owner), the same for everyone on a server. Nobody it is dark for can go through it from either side: in the Hall it is only a floor to stand on. Relit from its planet, it recovers for an hour, quickly at first and then slower, until a clear moment when it is whole (owner); it lets everyone through meanwhile, and 24 hours after that another goes dark. Which one comes from the server's own secret seed, so nobody can work it out.
-- **Crossing back into the Hall through a recovering gate teaches a rune** (owner): the first in its code the character doesn't know, once for each relighting. Runes are knowledge, a magic signature, and not items (owner).
+- **Crossing back into the Hall through a recovering gate teaches a rune** (owner): the first in its code the character doesn't know, once for each relighting. Every other rune in that code gains 5 percentage points, up to 75%, known or not (owner), so a rune met often enough is learned that way too. Runes are knowledge, a magic signature, and not items (owner); each is a hidden skill ([characters](characters.md)).
 - **Dark gates work for whoever has won** (owner), though they look as broken, unless anyone in their group hasn't, logged out or not. How they look is in [looks and sound](looks-sound.md).
 - **A dark gate is guarded on its planet** (owner): by a void boss, mostly with a group ([mobs](mobs.md)).
 - **Anyone beside a dark gate can relight it**, for everyone, in 10 seconds of standing still unhurt. Of several at it, the first to finish does it. It gives nothing yet but the chance of a rune (Claude).
@@ -110,8 +110,8 @@ All the numbers in this section are first guesses, to be tuned by eye.
 ## Decided, not built
 
 - **What runes are for** (owner): a circle under [the Way Inn](way-inn.md) that opens the way to the end once all 32 are known there, in place of the 8-rune address beyond the Hall; and rune magic ([magic](magic.md)). The rules are in [the endgame](../endgame.md).
-- **More ways to learn them** (owner): each becomes a hidden skill, known from 50%. A relit gate also gives a little of every other rune in its address, and rune stones, quests, magical traps and writing teach them too.
-- **Rune gates** (owner): two identical addresses marked on the ground join as a pair, even between planets, as each World Gate's two ends already are.
+- **More ways to learn them** (owner): rune stones, quests, disarming magical traps, and writing, the only way past 75%.
+- **Rune gates** (owner): two identical addresses of 6 to 8 runes marked on places themselves lock together as a pair, even between planets, as each World Gate's two ends already are. Anything that steps on one goes through, creatures too. Nothing in the game or the players' pages says so. The rules are in [the endgame](../endgame.md).
 - **Tides in the wilderness:** water there should follow the clock as it does on the world map.
 - **Lakes** where a river ends in a low point, instead of the river just stopping.
 - **Each world its own hue** for living land, green the most likely. The colours can already be turned, but every world has a turn of 0.

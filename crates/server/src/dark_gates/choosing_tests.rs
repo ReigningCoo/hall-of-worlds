@@ -6,6 +6,7 @@ use shared::dark_gate::PlanetGates;
 use shared::hall::{self, GateCode, GatePlace, RUNES};
 use shared::inn::spots;
 use shared::protocol::{ClientMessage, DoorAsk, GateNews, ServerMessage};
+use shared::rune::teach;
 use shared::tutorial::InnQuest;
 
 use super::tell::tell;
@@ -38,7 +39,7 @@ fn gate_news(messages: Vec<ServerMessage>) -> Vec<GateNews> {
 
 /// Knowing every rune, an ask that leaves `code` no gate's.
 fn to_nowhere(test: &mut TestClient, code: GateCode) -> (AstrolabeAsk, GateCode) {
-    (0..RUNES.len() as u8).for_each(|rune| test.client.endgame.saved.runes.learn(rune));
+    (0..RUNES.len() as u8).for_each(|rune| teach(&mut test.client.sheet.skills, rune));
     let changed = (0..RUNES.len() as u8).map(|rune| {
         let mut changed = code;
         changed.0[0] = rune;
@@ -111,7 +112,7 @@ fn a_rune_needs_both_known() {
         to: (from + 1) % 32,
     };
     assert_eq!(ask(&mut test, change), [GateNews::Unmoved]);
-    test.client.endgame.saved.runes.learn(from);
+    teach(&mut test.client.sheet.skills, from);
     assert_eq!(ask(&mut test, change), [GateNews::Unmoved]);
     assert_eq!(test.client.astrolabe(), gate);
     let (change, code) = to_nowhere(&mut test, gate.code());

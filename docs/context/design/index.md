@@ -62,15 +62,15 @@ Each file has the details. Those marked * are waiting on an answer from the owne
 | --- | --- |
 | [Foundations](foundations.md) | Sites resetting, players changing cells (digging, breaking walls), a client cache, a stricter server |
 | [Server](server.md) | Postgres saves, fewer disk writes, following redirects, a list of public games, posts to Discord |
-| [Worlds](worlds.md) | More ways to learn runes*, rune gates*, tides in the wilderness, lakes, marshes*, each world's own hue |
-| [Places](places.md) | Castle wall walks, digging and mining, lock picking, magical traps and rune stones*, clues to trap puzzles, milling as trade |
-| [The Way Inn](way-inn.md) | A lower floor with a circle of runes*, Garrick's new words, a successor to Garrick, varied floors, reading the welcome again*, the spare rooms* |
+| [Worlds](worlds.md) | More ways to learn runes, rune gates, tides in the wilderness, lakes, marshes*, each world's own hue |
+| [Places](places.md) | Castle wall walks, digging and mining, lock picking, magical traps, rune locks and rune stones, clues to trap puzzles, milling as trade |
+| [The Way Inn](way-inn.md) | A lower floor with a circle of runes, Garrick's new words, a successor to Garrick, varied floors, reading the welcome again*, the spare rooms* |
 | [Movement and senses](movement-senses.md) | Mobs seeing by the same light as players, tracking by players, scent washed away by rain, riding |
-| [Characters](characters.md) | Specialising in skills, attributes growing through use, dodging, disguises, starting classes*, alignment's effects, real bonuses for each kind |
+| [Characters](characters.md) | Practising runes, specialising in skills, attributes growing through use, dodging, disguises, starting classes*, alignment's effects, real bonuses for each kind |
 | [Mobs](mobs.md) | Players caught off guard, gifts and opinion that matter*, smart bosses, bees, produce from animals, town guards, undead and constructs |
 | [Social](social.md) | More chat channels and muting*, riding and pack animals, dogs and cats, hiring people met in the world, players fighting each other* |
 | [Combat](combat.md) | Injuries, blows interrupting, shield walls, siege engines, throwing anything, tools used as tools |
-| [Magic](magic.md) | Rune magic*, cursing items, darkness on a place, Calm and Fear on players, more mixtures*, mobs designing spells |
+| [Magic](magic.md) | Rune magic, cursing items, darkness on a place, Calm and Fear on players, more mixtures*, mobs designing spells |
 | [Items](items.md) | Raising quality, commissions, gems in armour, tips and haggling on screen, a coin pouch, bags scaled by size*, bandoliers |
 | [Food and gathering](food-gathering.md) | Bakers and farm shops, drying and planting herbs, taking cultures, writing recipe scrolls, magical fuel, moving big casks* |
 | [Crafting](crafting.md) | Learning the crafts, masonry, charcoal, gathering dyes and fibre, mining, magical potions, knitting |

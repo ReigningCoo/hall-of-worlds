@@ -16,10 +16,10 @@ pub struct SkillRow {
     pub branch: bool,
 }
 
-/// The rows for the skills known, in the tree's order (practice flows up, so
+/// The rows for the skills known but the hidden ones, in the tree's order (practice flows up, so
 /// each is under its parent once that is known).
 pub fn known_rows(skills: &Skills) -> Vec<SkillRow> {
-    let known: Vec<SkillId> = skills.known().map(|(id, _)| id).collect();
+    let known: Vec<SkillId> = skills.known_shown().collect();
     let mut rows: Vec<SkillRow> = Vec::with_capacity(known.len());
     for &id in &known {
         let under = id.upwards().skip(1).find(|up| skills.knows(*up));
@@ -40,9 +40,9 @@ pub fn known_rows(skills: &Skills) -> Vec<SkillRow> {
     rows
 }
 
-/// A row for every skill of the tree, in its order.
+/// A row for every skill of the tree but the hidden ones, in its order.
 pub fn all_rows() -> Vec<SkillRow> {
-    SkillId::all()
+    SkillId::shown()
         .map(|id| SkillRow {
             id,
             under: id.parent(),

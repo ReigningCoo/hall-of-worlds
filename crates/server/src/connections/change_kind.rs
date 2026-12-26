@@ -42,7 +42,9 @@ pub(super) fn change_kind(
         KindChange::Permanent => {
             let vitals = std::mem::take(&mut client.sheet.vitals);
             let alignment = client.sheet.alignment;
-            client.sheet = Sheet::new(kind);
+            let was = std::mem::replace(&mut client.sheet, Sheet::new(kind));
+            // Runes are knowledge, not its body's.
+            client.sheet.skills.take_hidden(&was.skills);
             client.sheet.vitals = vitals;
             client.sheet.alignment = alignment;
         }

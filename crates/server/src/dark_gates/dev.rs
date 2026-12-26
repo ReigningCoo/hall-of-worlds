@@ -26,7 +26,7 @@ pub(crate) fn dev_gates(client: &mut Client, world: &ServerWorld, ask: DevGates)
             true
         }
         DevGates::Won(won) => client.set_won(won),
-        DevGates::Runes(all) => client.know_runes(all),
+        DevGates::Runes(all) => client.know_runes(all, world.action_clock.ticks()),
         DevGates::DialKey => client.key_dialled(),
     }
 }

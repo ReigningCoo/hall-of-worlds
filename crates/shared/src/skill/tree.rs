@@ -24,6 +24,8 @@ pub(super) struct Node {
     pub leans: &'static [Attribute],
     /// Its own, or else its parent's (`Rust::STEADY` at the top).
     pub rust: Rust,
+    /// Whether it or any node above it is hidden.
+    pub hidden: bool,
     /// 1 for a top level.
     pub depth: u8,
 }
@@ -70,7 +72,7 @@ impl Tree {
         parent: Option<SkillId>,
     ) -> SkillId {
         let id = SkillId::from_index(self.nodes.len());
-        let (path, depth, inherited, rusts) = match parent {
+        let (path, depth, inherited, rusts, hidden) = match parent {
             Some(parent) => {
                 let up = &self.nodes[parent.index()];
                 (
@@ -78,9 +80,10 @@ impl Tree {
                     up.depth + 1,
                     up.leans,
                     up.rust,
+                    up.hidden,
                 )
             }
-            None => (key.clone(), 1, &[][..], Rust::STEADY),
+            None => (key.clone(), 1, &[][..], Rust::STEADY, false),
         };
         let leans = if leans.is_empty() { inherited } else { leans };
         let rust = rust.unwrap_or(rusts);
@@ -93,6 +96,7 @@ impl Tree {
             children: Vec::new(),
             leans,
             rust,
+            hidden,
             depth,
         });
         if let Some(parent) = parent {
@@ -109,6 +113,7 @@ impl Tree {
             draft.rust,
             parent,
         );
+        self.nodes[id.index()].hidden |= draft.hidden;
         for child in draft.children {
             self.add_draft(child, Some(id));
         }

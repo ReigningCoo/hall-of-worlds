@@ -130,8 +130,8 @@ Unless marked (owner), every number here is a first guess, for the owner to chec
 - **Other floors seen better:** pitched roofs, dark rooms behind set-back walls, and windows that aren't black.
 - **Digging, building and mining** by players, and with digging, setting pits of their own (owner). Cave rock is already sorted by kind of stone, so mining can ask what a wall is.
 - **Lock picking**, and doors of other qualities, materials and styles.
-- **Magical traps**, a different sort from built ones: written in runes, by the rules of rune magic. Disarming one may teach a little of each rune in it (owner). See the [endgame](../endgame.md).
-- **Rune stones** in deep places, each teaching a rune to whoever studies it (owner). How common they are isn't decided.
+- **Magical traps**, a different sort from built ones: written in runes, by the rules of rune magic, and so are rune locks on doors and chests. Disarming a trap has a 50% chance for each rune in it of giving some practice (owner). Working old sentences stand in towers, ruins and tombs, for players to learn by reading. See the [endgame](../endgame.md).
+- **Rune stones** (owner): ancient standing stones in deep places and hidden in the wilderness, one rune each. Studying one gives 25 points of that rune, never past 50%, once for each character and stone, so two stones teach it. Its rune works round it, as a hint. Taking or carving one destroys it, and it comes back in time. How common they are is a first guess for when they are built.
 - **Clues to trap puzzles:** each part already keeps what it should be, and a seed for its clue.
 - **More from traps:** mobs falling through trapdoors, mobs with trap skills of their own, creatures outside minding traps at a site's edge, burning shots lighting oil in the wilderness, gas that lingers, finds shared with group members who are offline, an alarm shown on screen, and traps wearing with use, to be looked at once traps have been played with (owner).
 - **Marshes and murky pools:** Mud (slow to wade) and Murky Water (deep, its bed hidden) work in every rule, but no generator places them.

@@ -47,14 +47,14 @@ impl Skills {
         }
     }
 
-    /// Forgets everything.
+    /// Forgets everything but hidden nodes.
     pub fn clear(&mut self) {
-        self.0.clear();
+        self.0.retain(|id, _| id.is_hidden());
     }
 
-    /// Sets every node of the tree to `percent` (0 forgets them all).
+    /// Sets every node that isn't hidden to `percent` (0 forgets them all).
     pub fn set_all(&mut self, percent: u32) {
-        for id in SkillId::all() {
+        for id in SkillId::shown() {
             self.set_percent(id, percent);
         }
     }

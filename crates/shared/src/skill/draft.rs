@@ -14,6 +14,8 @@ pub(super) struct Draft {
     pub filled: Filled,
     /// How it rusts; none to rust as its parent does.
     pub rust: Option<Rust>,
+    /// Whether it and what is under it are never shown to players.
+    pub hidden: bool,
 }
 
 /// Children filled in from other tables, after any written ones.
@@ -43,6 +45,7 @@ pub(super) const fn branch(
         children,
         filled: Filled::Nothing,
         rust: None,
+        hidden: false,
     }
 }
 
@@ -69,6 +72,7 @@ pub(super) const fn filled(
         children: &[],
         filled,
         rust: None,
+        hidden: false,
     }
 }
 
@@ -77,6 +81,14 @@ pub(super) const fn filled(
 pub(super) const fn rusting(draft: Draft, rust: Rust) -> Draft {
     Draft {
         rust: Some(rust),
+        ..draft
+    }
+}
+
+/// The same node, never shown to players, nor anything under it.
+pub(super) const fn hidden(draft: Draft) -> Draft {
+    Draft {
+        hidden: true,
         ..draft
     }
 }

@@ -1,4 +1,4 @@
-//! The runes a character knows.
+//! The runes a character knows, worked out from their skills (`learning.rs`).
 
 use serde::{Deserialize, Serialize};
 

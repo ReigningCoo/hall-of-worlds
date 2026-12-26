@@ -3,7 +3,8 @@
 
 use serde::{Deserialize, Serialize};
 use shared::dark_gate::Relit;
-use shared::rune::KnownRunes;
+use shared::rune::{KnownRunes, teach};
+use shared::skill::Skills;
 use std::collections::BTreeMap;
 
 use super::{DeathsSave, GuardsSave, Storage};
@@ -43,10 +44,12 @@ pub struct EndgameSave {
     /// They have finished the main story: dark gates work for them.
     #[serde(default)]
     pub won: bool,
-    #[serde(default)]
-    pub runes: KnownRunes,
-    /// The relighting (`Relit::at`) each planet last taught them a rune at,
-    /// by its seed: a rune each time, so never more of these than runes.
+    /// The runes known in a save from before each was a skill: only read, and
+    /// moved to the skills as it is (`move_runes`).
+    #[serde(default, rename = "runes", skip_serializing)]
+    old_runes: KnownRunes,
+    /// The relighting (`Relit::at`) each planet last taught them at, by its
+    /// seed. Those whose hour is over are dropped at the next.
     #[serde(default)]
     pub learnt: BTreeMap<u32, u64>,
     /// The Hall gate their Astrolabe is set to (`GatePlace::number`), which
@@ -66,6 +69,14 @@ impl EndgameSave {
     /// As a new character's: nothing worth writing.
     pub fn is_default(&self) -> bool {
         *self == Self::default()
+    }
+
+    /// Teaches the runes an old save knew to the character's skills, where
+    /// they are kept now.
+    pub fn move_runes(&mut self, skills: &mut Skills) {
+        for rune in std::mem::take(&mut self.old_runes).iter() {
+            teach(skills, rune);
+        }
     }
 }
 

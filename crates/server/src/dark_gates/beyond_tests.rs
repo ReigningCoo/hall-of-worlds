@@ -6,7 +6,7 @@ use shared::hall::{self, GatePlace};
 use shared::inn::spots;
 use shared::protocol::{BeyondNews, ClientMessage, DevGates, GateNews, ServerMessage};
 use shared::rng::Seed;
-use shared::rune::{BeyondKey, TRIES, TRY_EVERY, TriedKey};
+use shared::rune::{BeyondKey, TRIES, TRY_EVERY, TriedKey, skill_of, teach};
 
 use crate::connections::tests::TestClient;
 
@@ -69,15 +69,10 @@ fn the_key_is_answered_and_they_leave_the_inn_as_ever() {
 fn a_try_that_cannot_be_made_is_refused_the_same_for_the_key_and_uses_none() {
     let mut test = at_it();
     let missing = key()[5];
-    let mut known = shared::rune::KnownRunes::default();
-    (0..32)
-        .filter(|&rune| rune != missing)
-        .for_each(|rune| known.learn(rune));
-    test.client.endgame.saved.runes = known;
+    (test.client.sheet.skills).forget(skill_of(missing).unwrap());
     assert_eq!(dial(&mut test, key()), [GateNews::Unmoved], "one not known");
     assert_eq!(dial(&mut test, nearly()), [GateNews::Unmoved]);
-    known.learn(missing);
-    test.client.endgame.saved.runes = known;
+    teach(&mut test.client.sheet.skills, missing);
     let (x, y) = spots::START;
     test.send(&[ClientMessage::DevTeleport { x, y }]);
     assert_eq!(dial(&mut test, key()), [GateNews::Unmoved], "not at it");

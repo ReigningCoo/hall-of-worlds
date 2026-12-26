@@ -465,3 +465,11 @@ All Common, in the wearer's size, and theirs to keep. What isn't said (the cut, 
 - **One sound a group of spells:** elements have their own, harmful effects share one, helpful ones another, strange ones (teleport, void, illusion) a third. How a spell is sent has none, as it would play over its effect.
 - **Every creature dies and calls with the same few voices,** as there is one key for all.
 - **The wind is evened out,** so that it never fades to nothing for long.
+
+## 2026-12-26: Learning runes as hidden skills (Claude's choices, for the owner to check)
+
+The rules are the owner's, in [characters](design/characters.md) and [worlds](design/worlds.md). What they left open:
+
+- **A gate whose runes are all known still gives its points**, to each of them, with no notice, as nothing new is learned.
+- **A rune twice in an address** gains its 5 points once.
+- **Learn Skills in the debug menu leaves runes alone**, Clear Skills included: Know Every Rune is their tool.

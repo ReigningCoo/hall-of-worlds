@@ -38,7 +38,13 @@ fn dev_tools_set_learn_forget_and_clear_skills() {
     let skills = change(&mut test, DevSkills::Learn(leaf));
     assert!(skills.knows(leaf.parent().expect("a parent")));
     let skills = change(&mut test, DevSkills::SetAll(7));
-    assert!(SkillId::all().all(|id| skills.percent(id) == 7));
+    assert!(SkillId::shown().all(|id| skills.percent(id) == 7));
+    let rune = SkillId::find("runes/feoh").unwrap();
+    let set = DevSkills::Set {
+        skill: rune,
+        percent: 50,
+    };
+    assert!(!change(&mut test, set).knows(rune), "hidden");
     assert!(change(&mut test, DevSkills::Clear).is_empty());
     assert!(change(&mut test, DevSkills::Ask).is_empty());
 }
