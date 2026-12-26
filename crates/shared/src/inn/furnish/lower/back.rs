@@ -58,7 +58,7 @@ pub(super) fn pieces(kind: RoomKind, (x, y): (i64, i64)) -> Vec<Piece> {
                 single(barrel, 0, 2),
                 piece(table, (x + 1, y + 2), (3, 1), Side::East, PINE),
                 single(barrel, 4, 2),
-                piece(bench, (x + 4, y), (2, 1), Side::West, PINE),
+                piece(bench, (x + 3, y), (2, 1), Side::South, PINE),
             ]
         }
         RoomKind::Linen => {

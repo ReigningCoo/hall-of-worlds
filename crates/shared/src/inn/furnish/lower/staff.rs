@@ -55,7 +55,7 @@ fn desk(frame: &Frame, across: i64) -> [Piece; 3] {
     let (at, wall) = (frame.cell((across, BACK)), frame.wall(Wall::Far));
     let seat = chair(ChairStyle::LadderBack, false);
     [
-        piece(table, at, (1, 1), wall.opposite(), OAK),
+        piece(table, at, (1, 1), Side::East, OAK),
         piece(seat, frame.cell((across, BEFORE)), (1, 1), wall, OAK),
         candles(Candles::Candlestick, at),
     ]
