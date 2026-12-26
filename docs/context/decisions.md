@@ -586,3 +586,7 @@ The layout and the rule of a copy for each group are the owner's, in [The Way In
 - **A group formed below** comes together on the copy with the most of them, each where they stand.
 - **Removed while logged out,** someone comes back where they were on that floor, on a copy of their own.
 - **It counts as a basement,** so the maps' floor buttons show it as "B".
+
+## 2026-12-26: Broken gates in the title picture (owner)
+
+Broken gates are burnt on every face in the picture of the Hall (title screen, banner, link previews), as they are in the game. The nearest has a faint light on its front, so that it stands out from the sky.
