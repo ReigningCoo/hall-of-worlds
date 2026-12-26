@@ -87,6 +87,7 @@ pub(crate) fn handle_messages(
     chat::deliver_chat(clients, chat_items, groups);
     let tick = worlds.action_clock().ticks();
     super::group::do_groups(clients, groups, tick, options.group_size());
+    sites::inn::keep_groups_apart(clients, &mut worlds);
     crate::quests::note_copies(clients, &mut worlds);
     look_up::answer_look_ups(clients, &mut worlds, chat_items);
     crate::quests::answer_from_inn(clients, &mut worlds);

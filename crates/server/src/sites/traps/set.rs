@@ -225,7 +225,7 @@ fn coatable(piece: TrapPiece) -> bool {
 fn may_set_on(visit: &Visit, piece: TrapPiece) -> bool {
     let inn = matches!(
         visit.id(),
-        SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnRoom(_)
+        SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnLower(_) | SiteId::InnRoom(_)
     );
     let town = visit.poi().is_some_and(|poi| poi.kind.is_town());
     !inn && !town && (!visit.is_wilderness() || hunts(piece))

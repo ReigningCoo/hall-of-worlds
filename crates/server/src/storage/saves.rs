@@ -51,20 +51,24 @@ pub enum SiteId {
     /// A character's own rooms in The Way Inn (`sites/inn/own_room.rs`),
     /// saved with them (`CharacterSave::inn_room`), never as a site.
     InnRoom(CharacterId),
+    /// A copy of The Way Inn's lower floor (`sites/inn/lower.rs`), one for
+    /// each group that has someone down there: kept as its instances are.
+    InnLower(u32),
 }
 
 impl SiteId {
-    /// The Way Inn, an instance of it or (older saves) the one per world.
+    /// The Way Inn: an instance of it, a copy of its lower floor or (older
+    /// saves) the one per world.
     pub(crate) fn is_inn(self) -> bool {
-        matches!(self, Self::Inn | Self::InnInstance(_))
+        matches!(self, Self::Inn | Self::InnInstance(_) | Self::InnLower(_))
     }
 
-    /// Never kept in a site's file: the inn's instances, own rooms (kept with
-    /// their character) and Saved Areas (kept in their own files).
+    /// Never kept in a site's file: the inn's instances and lower floors, own
+    /// rooms (kept with their character) and Saved Areas (kept in their own files).
     pub(crate) fn never_saved(self) -> bool {
         matches!(
             self,
-            Self::InnInstance(_) | Self::InnRoom(_) | Self::Saved(_)
+            Self::InnInstance(_) | Self::InnLower(_) | Self::InnRoom(_) | Self::Saved(_)
         )
     }
 

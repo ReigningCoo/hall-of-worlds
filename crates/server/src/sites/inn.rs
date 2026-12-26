@@ -9,7 +9,7 @@
 //! after a while (`litter.rs`); players' own rooms upstairs each their own
 //! copy (`own_room.rs`); its racks, fires, hearths and treasury stocked as
 //! each instance's floors are made, the racks refilling (`stock.rs`); its
-//! patrons (`folk`). Going in and out are asked for here and done
+//! patrons (`folk`); its lower floor a copy for each group (`lower.rs`). Going in and out are asked for here and done
 //! once a client's messages have been read (`move_inn`), as they need every
 //! world and everyone else in the inn.
 
@@ -33,6 +33,7 @@ mod folk;
 mod gather;
 mod keep_safe;
 mod litter;
+mod lower;
 mod moving;
 mod own_furniture;
 mod own_room;
@@ -50,6 +51,8 @@ pub(crate) use folk::{
 pub(crate) use gather::moved_in;
 pub(crate) use keep_safe::keep_in_own_room;
 pub(crate) use litter::{Litter, clear_litter};
+pub(crate) use lower::keep_groups_apart;
+pub(in crate::sites) use lower::take_lower_stairs;
 pub(crate) use moving::{close_empty_inns, move_inn, out_of_inn, wake_killed};
 pub(crate) use own_furniture::own_furniture;
 pub(in crate::sites) use own_furniture::put_own_furniture;
@@ -71,6 +74,9 @@ pub(crate) struct InnState {
     /// While in it, kept by the home world (`Client::world` then): the world
     /// they came into the Hall from, where they are saved and go back to.
     pub(crate) from: Option<WorldId>,
+    /// While on the lower floor: the instance they went down from, which
+    /// keeps their place (`lower.rs`).
+    pub(crate) above: Option<u32>,
     /// A dev tool asked for in it, answered once they are out in their own
     /// world (`answer_dev`).
     pub(crate) after: Option<ClientMessage>,
@@ -103,6 +109,10 @@ pub(crate) enum InnMove {
     Out,
     /// Killed: into an instance, waking by the bed in their own room.
     Wake,
+    /// Down the kitchen's stairs, into their group's lower floor.
+    Down,
+    /// Back up them.
+    Up,
 }
 
 /// The made-up poi standing for the inn, which is behind none: where the

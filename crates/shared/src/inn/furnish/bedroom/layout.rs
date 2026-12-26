@@ -27,7 +27,7 @@ use crate::furniture::{Bed, Furniture};
 
 /// One of a room's walls, seen from its door.
 #[derive(Clone, Copy, Debug)]
-pub(super) enum Wall {
+pub(in crate::inn::furnish) enum Wall {
     /// Across from the door.
     Far,
     /// At the start of `across` (the north or west end of the door's wall).
@@ -38,11 +38,11 @@ pub(super) enum Wall {
 
 /// One piece of a layout: what it is, its first and last cells, and the
 /// wall its back is to.
-pub(super) struct Placed {
-    pub(super) furniture: Furniture,
-    pub(super) from: (i64, i64),
-    pub(super) to: (i64, i64),
-    pub(super) wall: Wall,
+pub(in crate::inn::furnish) struct Placed {
+    pub(in crate::inn::furnish) furniture: Furniture,
+    pub(in crate::inn::furnish) from: (i64, i64),
+    pub(in crate::inn::furnish) to: (i64, i64),
+    pub(in crate::inn::furnish) wall: Wall,
 }
 
 impl Placed {
@@ -57,7 +57,12 @@ impl Placed {
     }
 }
 
-const fn bed(bed: Bed, from: (i64, i64), to: (i64, i64), wall: Wall) -> Placed {
+pub(in crate::inn::furnish) const fn bed(
+    bed: Bed,
+    from: (i64, i64),
+    to: (i64, i64),
+    wall: Wall,
+) -> Placed {
     Placed {
         furniture: Furniture::Bed { bed },
         from,
@@ -66,7 +71,12 @@ const fn bed(bed: Bed, from: (i64, i64), to: (i64, i64), wall: Wall) -> Placed {
     }
 }
 
-const fn chest(chest: Chest, from: (i64, i64), to: (i64, i64), wall: Wall) -> Placed {
+pub(in crate::inn::furnish) const fn chest(
+    chest: Chest,
+    from: (i64, i64),
+    to: (i64, i64),
+    wall: Wall,
+) -> Placed {
     Placed {
         furniture: Furniture::Chest { chest },
         from,
@@ -75,7 +85,12 @@ const fn chest(chest: Chest, from: (i64, i64), to: (i64, i64), wall: Wall) -> Pl
     }
 }
 
-const fn wardrobe(wardrobe: Wardrobe, from: (i64, i64), to: (i64, i64), wall: Wall) -> Placed {
+pub(in crate::inn::furnish) const fn wardrobe(
+    wardrobe: Wardrobe,
+    from: (i64, i64),
+    to: (i64, i64),
+    wall: Wall,
+) -> Placed {
     Placed {
         furniture: Furniture::Wardrobe { wardrobe },
         from,

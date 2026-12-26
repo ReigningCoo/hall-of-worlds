@@ -62,10 +62,31 @@ pub const TABLES: Rect = span(9, 16, 31, 43);
 pub const KITCHEN_ARCH: Rect = span(7, 12, 7, 13);
 pub const BREWING_DOOR: (i64, i64) = (33, 12);
 pub const AGEING_DOOR: (i64, i64) = (30, 5);
-/// The kitchen's back-left corner, kept empty for a stair down later.
+/// The kitchen's back-left corner, kept clear round the stairs down.
+/// The same cells of the lower floor's common room are too.
 pub const STAIR_DOWN_CORNER: Rect = span(1, 1, 3, 3);
+/// The stairs between the kitchen and the lower floor: the same cell on both,
+/// in the middle of that corner.
+pub const STAIR_DOWN: (i64, i64) = (2, 2);
 /// The treasury, 5 × 5 behind the kitchen: its locked door, and a window
 /// either side of it for the kitchen to see in.
 pub const TREASURY: Rect = span(8, 1, 12, 5);
 pub const TREASURY_DOOR: (i64, i64) = (10, 6);
 pub const TREASURY_WINDOWS: [(i64, i64); 2] = [(9, 6), (11, 6)];
+
+/// The square round the lower floor's room for the circle, 21 × 21, in the
+/// middle: the room itself is as round as its cells allow (`in_circle`).
+pub const CIRCLE: Rect = span(10, 19, 30, 39);
+/// The one way into it: an opening 3 wide, from the north through its walls,
+/// which are 3 cells thick all round.
+pub const CIRCLE_ENTRANCE: Rect = span(19, 16, 21, 18);
+
+/// Whether a cell is in the circle's round room (not its way in): its middle
+/// no further from the room's than the room's edge.
+pub const fn in_circle(x: i64, y: i64) -> bool {
+    let (dx, dy) = (
+        x - CIRCLE.x - CIRCLE.width / 2,
+        y - CIRCLE.y - CIRCLE.height / 2,
+    );
+    4 * (dx * dx + dy * dy) <= CIRCLE.width * CIRCLE.width
+}
