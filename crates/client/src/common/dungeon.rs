@@ -258,6 +258,9 @@ impl CurrentDungeon {
             LevelKind::Poi(kind) => kind,
             LevelKind::Hall { .. } => return "Hall of Worlds".into(),
             LevelKind::Wilderness => return "Wilderness".into(),
+            LevelKind::Inn if info.index == shared::inn::LOWER => {
+                return "The Way Inn, lower floor".into();
+            }
             LevelKind::Inn => return format!("The Way Inn, floor {}", info.index + first.0),
         };
         if kind.is_town() {

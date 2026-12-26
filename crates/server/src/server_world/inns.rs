@@ -15,10 +15,16 @@ impl ServerWorld {
             .collect()
     }
 
-    /// Closes an instance of the inn: everything about it goes, what was left
-    /// lying in it too.
-    pub(crate) fn close_inn(&mut self, number: u32) {
-        let id = SiteId::InnInstance(number);
+    /// The copies of its lower floor open here.
+    pub(crate) fn open_lowers(&self) -> Vec<SiteId> {
+        (self.sites.keys().copied())
+            .filter(|id| matches!(id, SiteId::InnLower(_)))
+            .collect()
+    }
+
+    /// Closes an instance of the inn, or a copy of its lower floor:
+    /// everything about it goes, what was left lying in it too.
+    pub(crate) fn close_inn(&mut self, id: SiteId) {
         self.sites.remove(&id);
         self.unreachable_sites.remove(&id);
         self.unsaved_sites.unmark(&id);

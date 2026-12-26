@@ -129,10 +129,10 @@ pub(crate) fn resume(client: &mut Client, world: &mut ServerWorld, saved: VisitS
         SiteId::Dev { kind, seed, .. } => Some(dev_poi(client, kind, seed)),
         SiteId::Quest { .. } => crate::quests::dungeon_poi(world, id),
         // Into an instance kept by the home world first (`inn::move_inn`).
-        SiteId::Inn | SiteId::InnInstance(_) if client.inn.from.is_none() => {
+        SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnLower(_) if client.inn.from.is_none() => {
             return super::inn::back_into_inn(client, saved);
         }
-        SiteId::Inn | SiteId::InnInstance(_) => Some(super::inn_poi(client)),
+        SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnLower(_) => Some(super::inn_poi(client)),
         // Never a visit's: only where an own room's things are kept.
         SiteId::InnRoom(_) => None,
         SiteId::Wilderness => return super::wild::enter_wilderness(client, world, saved.position),
@@ -186,7 +186,9 @@ pub(super) fn make_site(world: &mut ServerWorld, poi: &Poi, id: SiteId) -> Optio
     let generator = match id {
         SiteId::Dev { ruin, .. } => Generator::for_poi(poi.kind).with_ruin(ruin),
         SiteId::DevArea(area) => Generator::DevArea(area),
-        SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnRoom(_) => Generator::Inn,
+        SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnLower(_) | SiteId::InnRoom(_) => {
+            Generator::Inn
+        }
         SiteId::Quest { quest, .. } => crate::quests::dungeon_of(world, quest)?.generator(),
         SiteId::Poi(_) | SiteId::Wilderness => super::site_generator(world, poi),
         SiteId::Saved(_) => unreachable!("loaded above"),

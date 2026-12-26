@@ -48,6 +48,33 @@ pub enum RoomKind {
     /// crossbar included: always locked and empty, kept for later use. Not
     /// public, so nothing in it is cleared; nobody's own room.
     Spare,
+    /// The lower floor's common room, which its stairs come down into, with
+    /// its archway into the corridor.
+    CommonRoom,
+    /// Beds for the cleaners, on the lower floor.
+    Bunkroom,
+    /// Crates, sacks and barrels, on the lower floor.
+    Store,
+    WashRoom,
+    Linen,
+    /// A room of one of the staff's own, on the lower floor. None of them is
+    /// ever seen in it.
+    StaffRoom(StaffRoom),
+    /// The large room in the middle of the lower floor, where the circle of
+    /// runes is to be, its way in through the thick wall included. Bare, and
+    /// with no light of its own.
+    Circle,
+}
+
+/// Whose a staff room is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum StaffRoom {
+    Cook,
+    Waiter,
+    Barkeep,
+    Garrick,
+    /// Nobody's yet: made up and empty.
+    Nobody,
 }
 
 impl RoomKind {

@@ -592,3 +592,18 @@ The rules are in [mobs](design/mobs.md). No legs, the bite and the coils, and no
 - **Stone that burns black:** gates have much less of the pale ash the Astrolabe has.
 - **A click on a jamb** counts as the gate, though it stands over the edge of the next cell.
 - **Gates more than 14 cells from the player** in the Hall are drawn without their finest mouldings.
+
+## 2026-12-26: The inn's lower floor (Claude's choices, for the owner to check)
+
+The layout and the rule of a copy for each group are the owner's, in [The Way Inn](design/way-inn.md). Left open and settled so:
+
+- **The circle's room** has an open way in 3 cells wide, with no door, and no light of its own until the circle lights it.
+- **Every room there is open to look round:** doors are shut, none locked.
+- **The common room's fire** is always lit, as the inn's others are.
+- **A group formed below** comes together on the copy with the most of them, each where they stand.
+- **Removed while logged out,** someone comes back where they were on that floor, on a copy of their own.
+- **It counts as a basement,** so the maps' floor buttons show it as "B".
+
+## 2026-12-26: Broken gates in the title picture (owner)
+
+Broken gates are burnt on every face in the picture of the Hall (title screen, banner, link previews), as they are in the game. The nearest has a faint light on its front, so that it stands out from the sky.

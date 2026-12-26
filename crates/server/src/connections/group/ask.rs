@@ -188,7 +188,12 @@ fn answer_invite(
 }
 
 /// Removes member `id` from the group client `i` leads.
-fn remove(clients: &[Client], groups: &mut Groups, i: usize, id: Id) -> Result<(), GroupRefusal> {
+fn remove(
+    clients: &mut [Client],
+    groups: &mut Groups,
+    i: usize,
+    id: Id,
+) -> Result<(), GroupRefusal> {
     let g = led_by(clients, groups, i)?;
     if id == clients[i].entity_id() {
         return Err(GroupRefusal::Yourself);
@@ -199,6 +204,7 @@ fn remove(clients: &[Client], groups: &mut Groups, i: usize, id: Id) -> Result<(
     group.changed = true;
     if let Some(j) = find(clients, id) {
         tell(&clients[j], GroupNews::Ended);
+        clients[j].note_left();
         info!("{} was removed from group {}", clients[j].in_log(), g.0);
     }
     Ok(())
@@ -222,13 +228,14 @@ fn promote(clients: &[Client], groups: &mut Groups, i: usize, id: Id) -> Result<
 }
 
 /// Client `i` leaves its group; a leader leaving hands it on (`keep.rs`).
-fn leave(clients: &[Client], groups: &mut Groups, i: usize) -> Result<(), GroupRefusal> {
+fn leave(clients: &mut [Client], groups: &mut Groups, i: usize) -> Result<(), GroupRefusal> {
     let me = clients[i].entity_id();
     let g = groups.of(me).ok_or(GroupRefusal::NoGroup)?;
     let group = groups.all.get_mut(&g).expect("found above");
     group.seats.retain(|seat| seat.id != me);
     group.changed = true;
     tell(&clients[i], GroupNews::Ended);
+    clients[i].note_left();
     info!("{} left group {}", clients[i].in_log(), g.0);
     Ok(())
 }

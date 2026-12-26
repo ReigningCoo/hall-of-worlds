@@ -178,6 +178,8 @@ impl Site {
             Plan::Farm(plan) => plan.has_basement(),
             Plan::Herbalist(plan) => plan.house().has_basement(),
             Plan::Saved(area) => area.basement,
+            // The lower floor.
+            Plan::Inn => true,
             _ => false,
         }
     }

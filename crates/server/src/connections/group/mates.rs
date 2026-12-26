@@ -41,6 +41,11 @@ impl Client {
         self.group.mates.contains(&id)
     }
 
+    /// Notes that this client has left its group, if anyone else was in it.
+    pub(super) fn note_left(&mut self) {
+        self.group.left = !self.group.mates.is_empty();
+    }
+
     /// The other members of this client's group (none outside one).
     pub(crate) fn mates(&self) -> &[Id] {
         &self.group.mates
@@ -63,5 +68,12 @@ impl Client {
     pub(crate) fn set_mates_for_test(&mut self, mates: Vec<Id>) {
         self.group.others.players = mates.len() as u8;
         self.group.mates = mates;
+    }
+
+    /// Out of its group by its own doing, for tests elsewhere.
+    #[cfg(test)]
+    pub(crate) fn leave_group_for_test(&mut self) {
+        self.note_left();
+        self.group.mates.clear();
     }
 }

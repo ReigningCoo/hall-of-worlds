@@ -7,7 +7,7 @@
 //! front of the door, every bed has a free cell beside it of its own for a
 //! kept hireling, and the floor left keeps a way to every piece.
 
-mod layout;
+pub(super) mod layout;
 
 use super::super::{InnRoom, RoomKind};
 use super::OAK;
@@ -15,7 +15,7 @@ use crate::door::Side;
 use crate::furnishings::against_wall;
 use crate::furniture::Piece;
 use crate::site::Rect;
-use layout::{Wall, layout};
+use layout::{Placed, Wall, layout};
 
 /// Every bedroom's and own room's pieces among `rooms`.
 pub(super) fn pieces(rooms: &[InnRoom]) -> Vec<Piece> {
@@ -35,13 +35,13 @@ pub(super) fn pieces(rooms: &[InnRoom]) -> Vec<Piece> {
 /// The room seen from its door: where a cell `across` along the door's wall
 /// (from its north or west end) and `deep` in from it is, and which wall
 /// each of its own walls is.
-struct Frame {
+pub(super) struct Frame {
     rect: Rect,
     door: Side,
 }
 
 impl Frame {
-    fn of(rect: Rect, door: (i64, i64)) -> Self {
+    pub(super) fn of(rect: Rect, door: (i64, i64)) -> Self {
         let (x1, y1) = (rect.x + rect.width - 1, rect.y + rect.height - 1);
         let door = match door {
             (_, y) if y < rect.y => Side::North,
@@ -53,7 +53,7 @@ impl Frame {
         Self { rect, door }
     }
 
-    fn cell(&self, (across, deep): (i64, i64)) -> (i64, i64) {
+    pub(super) fn cell(&self, (across, deep): (i64, i64)) -> (i64, i64) {
         let Rect {
             x,
             y,
@@ -69,7 +69,7 @@ impl Frame {
         }
     }
 
-    fn wall(&self, wall: Wall) -> Side {
+    pub(super) fn wall(&self, wall: Wall) -> Side {
         let crosswise = matches!(self.door, Side::North | Side::South);
         match wall {
             Wall::Far => self.door.opposite(),
@@ -79,19 +79,20 @@ impl Frame {
             Wall::End => Side::South,
         }
     }
+
+    /// The piece of a layout, against its wall.
+    pub(super) fn piece(&self, one: &Placed) -> Piece {
+        let (a, b) = (self.cell(one.from), self.cell(one.to));
+        let at = (a.0.min(b.0), a.1.min(b.1));
+        against_wall(one.furniture, at, one.size(), self.wall(one.wall), OAK)
+    }
 }
 
 /// A tier `tier` bedroom's pieces, beds first: its floor `rect`, its door
 /// `door`.
 pub(in crate::inn) fn bedroom(tier: u8, rect: Rect, door: (i64, i64)) -> Vec<Piece> {
     let frame = Frame::of(rect, door);
-    (layout(tier).iter())
-        .map(|one| {
-            let (a, b) = (frame.cell(one.from), frame.cell(one.to));
-            let at = (a.0.min(b.0), a.1.min(b.1));
-            against_wall(one.furniture, at, one.size(), frame.wall(one.wall), OAK)
-        })
-        .collect()
+    (layout(tier).iter()).map(|one| frame.piece(one)).collect()
 }
 
 #[cfg(test)]

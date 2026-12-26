@@ -30,9 +30,11 @@ It needs Blender 5.3 (its program in `BLENDER`, unless `blender` starts it), an 
    ```bash
    bash run.sh grade.py
    bash run.sh logos.py close=1 low=-.38 across=-.33 tag=-final w=1024 s=128
-   LIMIT=900 bash run.sh banner.py comp=far w=3000 h=2250 top=1000 s=72 gates=100 orange=1,8 broken=L3,R8,L20,R34 ev=.25 out=../out/hall-final.png
+   LIMIT=900 bash run.sh banner.py comp=far w=3000 h=2250 top=1000 s=72 gates=100 orange=1,8 broken=L3,R8,L20,R34 front=L3 fill=7 ev=.25 out=../out/hall-final.png
    for n in stacked line; do bash run.sh chisel.py mask=../names/$n-mask.png fine=3 power=.36 light=#fff3c4 gold=#f0c552 out=../out/names/name-$n.png; done
    ```
+
+   For `banner.py`, `front` puts a faint light, as strong as `fill`, on the fronts of the broken gates it names: they have no glow of their own, and the nearest was lost against the sky. `box=<left>,<top>,<right>,<bottom>`, in shares of the picture from 0 to 1, renders only that part, to try something quickly.
 
    `gates.py` renders all eight designs side by side.
 

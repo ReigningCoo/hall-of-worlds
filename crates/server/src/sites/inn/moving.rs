@@ -42,6 +42,9 @@ pub(crate) fn move_inn(clients: &mut [Client], i: usize, worlds: &mut ServerWorl
         InnMove::In { at } => {
             let to = match at {
                 None => Into::Entrance,
+                Some((inn::LOWER, spot)) if !in_a_fire(inn::LOWER, spot) => {
+                    return super::lower::come_back(clients, i, worlds, spot);
+                }
                 // The inn's fires are always lit: nobody comes to in one.
                 Some((level, spot)) if in_a_fire(level, spot) => Into::Bed,
                 Some((level, spot)) => Into::Place(level, spot),
@@ -55,6 +58,8 @@ pub(crate) fn move_inn(clients: &mut [Client], i: usize, worlds: &mut ServerWorl
             go_in(&mut clients[i], worlds, instance, Into::Bed)
                 && super::folk::greet_in_room(&mut clients[i], worlds.home_mut())
         }
+        InnMove::Down => super::lower::go_down(clients, i, worlds),
+        InnMove::Up => super::lower::go_up(clients, i, worlds),
         InnMove::Out => out_of_inn(&mut clients[i], worlds),
     }
 }
@@ -78,10 +83,12 @@ pub(crate) fn wake_killed(clients: &mut [Client], worlds: &mut ServerWorlds) {
     }
 }
 
-/// The instance someone is in, if any.
+/// The instance someone is in, if any: on the lower floor, the one they went
+/// down from.
 pub(super) fn instance_of(client: &Client) -> Option<u32> {
     match client.visit.as_ref()?.id {
         SiteId::InnInstance(number) => Some(number),
+        SiteId::InnLower(_) => client.inn.above,
         _ => None,
     }
 }
@@ -89,7 +96,7 @@ pub(super) fn instance_of(client: &Client) -> Option<u32> {
 /// The instance client `i` goes into: the one they are in already, else
 /// one a group mate is in with room (the fullest of those), else `choose`'s
 /// from how many everyone else's has; and whether it is new.
-fn instance_for(clients: &[Client], i: usize) -> (u32, bool) {
+pub(super) fn instance_for(clients: &[Client], i: usize) -> (u32, bool) {
     if let Some(number) = instance_of(&clients[i]) {
         return (number, false);
     }
@@ -132,16 +139,14 @@ pub(super) fn choose(counts: &BTreeMap<u32, usize>) -> u32 {
     }
 }
 
-/// Into instance `number` of the inn, kept by the home world: inside its
-/// entrance, or elsewhere in it (`to`). A `fresh` one starts as made, whatever an instance of that number
-/// left.
-fn go_in(
+/// Off the level the client is on, into the home world, which keeps the inn,
+/// with their own rooms open there. A `fresh` instance `number` starts as
+/// made, whatever one of that number left.
+pub(super) fn come_in(
     client: &mut Client,
     worlds: &mut ServerWorlds,
     (number, fresh): (u32, bool),
-    to: Into,
-) -> bool {
-    let id = SiteId::InnInstance(number);
+) {
     leave(client, worlds.of(client.world));
     client.visit = None;
     client.unsaved = true;
@@ -149,10 +154,24 @@ fn go_in(
     client.world = Some(worlds.home_id());
     let world = worlds.home_mut();
     if fresh {
-        world.close_inn(number);
+        world.close_inn(SiteId::InnInstance(number));
     }
     super::own_room::open_own_room(client, world);
-    carry_knowledge(&mut client.character, id);
+}
+
+/// Into instance `number` of the inn (`come_in`): inside its entrance, or
+/// elsewhere in it (`to`).
+fn go_in(
+    client: &mut Client,
+    worlds: &mut ServerWorlds,
+    (number, fresh): (u32, bool),
+    to: Into,
+) -> bool {
+    let id = SiteId::InnInstance(number);
+    come_in(client, worlds, (number, fresh));
+    client.inn.above = None;
+    let world = worlds.home_mut();
+    carry_knowledge(&mut client.character, id, None);
     let poi = inn_poi(client);
     match to {
         Into::Place(level, position) => {
@@ -182,8 +201,13 @@ fn go_in(
 }
 
 /// What they remember of the inn's layout goes with them into another
-/// instance; what they remember of its doors and bags doesn't.
-fn carry_knowledge(character: &mut CharacterWorldSave, id: SiteId) {
+/// instance; what they remember of its doors and bags doesn't, but for those
+/// of `same`: the instance they are still in, going to its lower floor or back.
+pub(super) fn carry_knowledge(
+    character: &mut CharacterWorldSave,
+    id: SiteId,
+    same: Option<SiteId>,
+) {
     let others: Vec<SiteId> = (character.memory.keys().copied())
         .filter(|other| other.is_inn() && *other != id)
         .collect();
@@ -194,8 +218,9 @@ fn carry_knowledge(character: &mut CharacterWorldSave, id: SiteId) {
         character.site_versions.remove(&other);
         character.left_at.remove(&other);
     }
-    character.bags.retain(|other, _| !other.is_inn());
-    character.doors.retain(|other, _| !other.is_inn());
+    let kept = |other: &SiteId| !other.is_inn() || Some(*other) == same;
+    character.bags.retain(|other, _| kept(other));
+    character.doors.retain(|other, _| kept(other));
 }
 
 /// The entrance door shut behind whoever comes in, so walking on doesn't take
@@ -228,6 +253,7 @@ pub(crate) fn out_of_inn(client: &mut Client, worlds: &mut ServerWorlds) -> bool
         return false;
     }
     client.visit = None;
+    client.inn.above = None;
     if let Some(from) = client.inn.from.take() {
         client.world = Some(from);
     }
@@ -240,7 +266,8 @@ pub(crate) fn out_of_inn(client: &mut Client, worlds: &mut ServerWorlds) -> bool
         && server_hall::enter(client, world, out)
 }
 
-/// Closes the instances nobody is in any more: what was left in them goes.
+/// Closes the instances, and the copies of the lower floor, nobody is in any
+/// more: what was left in them goes.
 pub(crate) fn close_empty_inns(clients: &[Client], worlds: &mut ServerWorlds) {
     let in_use: BTreeSet<u32> = (clients.iter())
         .filter(|client| !client.is_gone())
@@ -249,7 +276,16 @@ pub(crate) fn close_empty_inns(clients: &[Client], worlds: &mut ServerWorlds) {
     let world = worlds.home_mut();
     for number in world.open_inns() {
         if !in_use.contains(&number) {
-            world.close_inn(number);
+            world.close_inn(SiteId::InnInstance(number));
+        }
+    }
+    let here = |id| {
+        let visit = |client: &Client| client.visit.as_ref().map(|visit| visit.id);
+        (clients.iter()).any(|client| !client.is_gone() && visit(client) == Some(id))
+    };
+    for id in world.open_lowers() {
+        if !here(id) {
+            world.close_inn(id);
         }
     }
 }

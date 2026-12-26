@@ -211,8 +211,11 @@ def marble(name='marble', light='#efece6', cool='#c9ccd0', burnt=False):
         soot = n.m('EXPONENT', n.m('MULTIPLY', n.m('POWER', n.m('DIVIDE', away, wide), 1.5), -1.))
         by_hair = n.m('MULTIPLY', n.ramp(n.m('ABSOLUTE', n.m('SUBTRACT', h, .5)), .0, .03, 1., 0.), n.ramp(torn, .4, .7, 0., .6))
         soot = n.m('MAXIMUM', soot, by_hair)
-        base = n.mix(n.ramp(soot, .04, .45), base, rgb('#6b513a')); base = n.mix(n.ramp(soot, .28, .8), base, rgb('#0b0a0b'))
-        rough = n.ramp(soot, .1, .7, .4, .85); metal = n.m('MULTIPLY', metal, .5)
+        # No face is left clean: charred right through between the veins, with ash lying in patches.
+        ash = n.m('MULTIPLY', n.ramp(n.n('TexNoise', None, Vector=p, Scale=2.3, Detail=6., Roughness=.6).outputs[0], .42, .64), n.ramp(torn, .3, .7, .35, 1.))
+        char = n.mix(ash, rgb('#3b3636'), rgb('#8d8782')); base = n.mix(.93, base, char)
+        base = n.mix(n.ramp(soot, .04, .45), base, rgb('#2a1e17')); base = n.mix(n.ramp(soot, .28, .8), base, rgb('#080708'))
+        rough = n.ramp(soot, .1, .7, .68, .9); metal = n.m('MULTIPLY', metal, .5)
         hot = n.ramp(n.n('TexNoise', None, Vector=p, Scale=3.1, Detail=2.).outputs[0], .5, .66)
         ember = n.m('MULTIPLY', n.ramp(away, .001, .006, 1., 0.), hot)
     b = n.n('BsdfPrincipled', None, Base_Color=base, Metallic=metal, Roughness=rough)

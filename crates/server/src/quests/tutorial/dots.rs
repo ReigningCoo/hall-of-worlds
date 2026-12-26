@@ -1,11 +1,11 @@
 //! Where the maps point in The Way Inn (`InnNews::Dots`): to each of its folk
 //! who wants the player now, as Garrick is always wandering off. Those with a
 //! marker that isn't the grey "?" of a quest under way (`follow.rs`), where
-//! they stand, in sight or not; or the stairs down when they are on the
-//! ground floor and the player isn't.
+//! they stand, in sight or not; or the stairs to the ground floor
+//! when they are on it and the player isn't.
 
 use shared::id::Id;
-use shared::inn::{UPSTAIRS, spots};
+use shared::inn::{LOWER, UPSTAIRS, spots};
 use shared::protocol::Marker;
 use shared::tutorial::{TutorialBook, TutorialStage};
 
@@ -32,11 +32,13 @@ pub(super) fn dots(
         .map(|mob| mob.position)
         .collect();
     // (The ground floor may not be in use, so its folk aren't looked for.)
-    if cells.is_empty()
-        && visit.index() == UPSTAIRS
-        && someone_wants_them(&client.inn.tutorial.saved.book)
-    {
-        cells.push(spots::STAIRS);
+    let stairs = match visit.index() {
+        UPSTAIRS => Some(spots::STAIRS),
+        LOWER => Some(spots::STAIR_DOWN),
+        _ => None,
+    };
+    if cells.is_empty() && someone_wants_them(&client.inn.tutorial.saved.book) {
+        cells.extend(stairs);
     }
     cells.sort_unstable();
     cells
