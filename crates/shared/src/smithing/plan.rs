@@ -7,8 +7,8 @@
 //! step's general sub-skills and tools, 10% more at a Forge.
 
 use super::{
-    ENDURANCE, Hardening, OPTIONS, SMITHING, SmithStep, Step, hardening, metal_needs, quench_steps,
-    work_hardened,
+    ENDURANCE, Hardening, OPTIONS, SMITHING, SmithStep, Step, hardening, quench_steps,
+    work_hardened, work_needs,
 };
 use crate::craft::{Draft, Planned, Quench, WorkHistory, chance, least_quality, moved, sub_root};
 use crate::herb::{skill_percent, skill_value};
@@ -55,7 +55,7 @@ pub fn fold_halvings(folds: u8, skills: &Skills) -> u32 {
 /// level, one for `draft` beyond its product sub-skill (`product`).
 pub fn skill_halvings(metal: Material, draft: Option<(&Draft, &str)>, skills: &Skills) -> u32 {
     let smithing = skill_percent(skill_value(skills, SMITHING));
-    let below = metal_needs(metal).is_some_and(|needs| smithing < u32::from(needs.skill));
+    let below = work_needs(metal).is_some_and(|needs| smithing < u32::from(needs.skill));
     let beyond = draft.is_some_and(|(draft, product)| {
         draft.beyond_skill(&OPTIONS, skill_percent(skill_value(skills, product)))
     });

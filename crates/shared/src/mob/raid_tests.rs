@@ -36,7 +36,17 @@ fn blocks(raid: Option<Raid>) -> Vec<Vec<Spawn>> {
     (0..400)
         .map(|n| {
             let at = BlockPos { x: n, y: 9 };
-            wild_spawns(Seed::new(3), at, &level, land, Roster::EVERY, raid)
+            wild_spawns(
+                Seed::new(3),
+                at,
+                &level,
+                land,
+                Roster::EVERY,
+                Near {
+                    raid,
+                    ..Near::default()
+                },
+            )
         })
         .collect()
 }
@@ -88,4 +98,34 @@ fn a_cleared_camp_raids_no_more() {
     // Only another camp still standing could raid there now.
     let after = raid_near(&pois, beside, cleared);
     assert!(after.is_none_or(|raid| raid.camp != camp.seed));
+}
+
+#[test]
+fn land_by_a_town_or_a_world_gate_is_settled() {
+    let (pois, _) = a_camp();
+    let town = (0..128)
+        .flat_map(|y| (0..128).map(move |x| ChunkPos { x, y }))
+        .filter_map(|chunk| pois.in_chunk(chunk))
+        .find(|poi| poi.kind.is_town())
+        .expect("a town");
+    let gate = pois.world_gates().gates[0].chunk;
+    for middle in [town.chunk, gate] {
+        for (dx, dy) in [(0, 0), (SETTLED_REACH, 0), (-SETTLED_REACH, SETTLED_REACH)] {
+            let at = ChunkPos {
+                x: middle.x + dx,
+                y: middle.y + dy,
+            };
+            assert!(Near::of(&pois, at, |_| false).settled, "{at:?}");
+        }
+    }
+    // Most of the land is not.
+    let wild = (0..400).filter(|&n| {
+        let at = ChunkPos {
+            x: n % 20 * 6,
+            y: n / 20 * 6,
+        };
+        !settled_near(&pois, at)
+    });
+    let wild = wild.count();
+    assert!(wild > 100, "{wild} of 400");
 }

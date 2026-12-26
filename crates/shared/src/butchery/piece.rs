@@ -22,7 +22,7 @@ pub enum Piece {
 /// The Butchery percent each other part asks (first guesses): the big and
 /// rough easiest, the fine and fiddly hardest. Any not listed asks
 /// `OTHER_REQUIREMENT`.
-const OTHER_REQUIREMENTS: [(&str, u8); 11] = [
+const OTHER_REQUIREMENTS: [(&str, u8); 12] = [
     ("bones", 0),
     ("feathers", 5),
     ("hair", 10),
@@ -34,6 +34,7 @@ const OTHER_REQUIREMENTS: [(&str, u8); 11] = [
     ("fangs", 20),
     ("down", 25),
     ("sinew", 30),
+    ("dragon_scales", 50),
 ];
 const OTHER_REQUIREMENT: u8 = 20;
 

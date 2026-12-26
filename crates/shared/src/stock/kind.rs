@@ -32,6 +32,9 @@ pub enum Stock {
     /// A lump of clay of the body it fires into (glass and pottery plan PR 1:
     /// Earthenware, Stoneware or Porcelain, `clay::BODIES`).
     Clay,
+    /// A dragon's sound scales, taken whole from its body (dragons plan PR 1), for
+    /// scale armour in Smithing.
+    DragonScales,
 }
 
 /// The tannages leather comes in (owner): fur keeps its hair on; parchment
@@ -61,7 +64,7 @@ pub const FIBRES: [Material; 7] = [
 ];
 
 impl Stock {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::Ingot,
         Self::Leather,
         Self::Cloth,
@@ -71,6 +74,7 @@ impl Stock {
         Self::Abrasive,
         Self::Glass,
         Self::Clay,
+        Self::DragonScales,
     ];
 
     /// Its kind of item.
@@ -85,6 +89,7 @@ impl Stock {
             Self::Abrasive => ItemKind::Abrasive,
             Self::Glass => ItemKind::Glass,
             Self::Clay => ItemKind::Clay,
+            Self::DragonScales => ItemKind::DragonScales,
         }
     }
 
@@ -108,6 +113,7 @@ impl Stock {
             Self::Abrasive => ABRASIVES.to_vec(),
             Self::Glass => vec![Material::Glass],
             Self::Clay => crate::clay::BODIES.to_vec(),
+            Self::DragonScales => vec![Material::DragonScale],
         }
     }
 
@@ -118,7 +124,8 @@ impl Stock {
 
     /// What a piece usually weighs, as shops sell and Give Item gives it: a
     /// kilogram bar, a side of leather, a bolt, a skein, a plank, a bundle of
-    /// fibre, a pouch of abrasive, a cake of glass, a lump of clay.
+    /// fibre, a pouch of abrasive, a cake of glass, a lump of clay, a
+    /// drake's scales.
     pub const fn usual_grams(self) -> u32 {
         match self {
             Self::Ingot => 1000,
@@ -130,6 +137,7 @@ impl Stock {
             Self::Abrasive => 100,
             Self::Glass => 1000,
             Self::Clay => 2000,
+            Self::DragonScales => 2500,
         }
     }
 
@@ -137,9 +145,8 @@ impl Stock {
     pub const fn most_grams(self) -> u32 {
         match self {
             Self::Ingot | Self::Leather | Self::Cloth | Self::Fibre | Self::Glass => 10_000,
-            Self::Clay => 20_000,
             Self::Thread | Self::Abrasive => 1000,
-            Self::Plank => 20_000,
+            Self::Clay | Self::DragonScales | Self::Plank => 20_000,
         }
     }
 
@@ -151,7 +158,7 @@ impl Stock {
                 2001..=5000 => (2, 1),
                 _ => (2, 2),
             },
-            Self::Leather | Self::Cloth => match grams {
+            Self::Leather | Self::Cloth | Self::DragonScales => match grams {
                 ..=1000 => (1, 1),
                 1001..=3000 => (2, 1),
                 3001..=6000 => (2, 2),

@@ -71,6 +71,7 @@ fn smith_words(why: SmithRefused) -> String {
         SmithRefused::NotMade => "Smithing can't make that yet.".to_owned(),
         SmithRefused::DraftUnfit => "The pattern asks for what can't be made.".to_owned(),
         SmithRefused::NotIngot => "That isn't a plain ingot of a metal.".to_owned(),
+        SmithRefused::OnlyScales => "Dragon scales only make scale armour.".to_owned(),
         SmithRefused::WrongMetal => "It isn't made of that metal.".to_owned(),
         SmithRefused::WrongPiece => "The blank isn't one this pattern finishes.".to_owned(),
         SmithRefused::BlankTooSmall => {

@@ -2,16 +2,35 @@
 //! tortoise's, out at the sides of a low trunk. The upper bone reaches out
 //! nearly level to the elbow or knee, the lower one comes down to the foot,
 //! and the foot turns forwards on the ground, set wide. A tortoise's stand closer in,
-//! under the edge of its shell.
+//! under the edge of its shell; a drake's hold it half upright, well off the ground.
 
-use super::super::Side;
 use super::super::layout::{Bone, Girdle, Limb, MAX_BONES, Role};
+use super::super::{Coat, Parts, Side};
 
-/// How far out the upper bone reaches, in hundredths of the height the leg
-/// hangs from, and how much it drops on its way, in thousandths of that.
-const OUT: [i32; 2] = [70, 250];
-/// The same under a shell, dropping as far as the others.
-const SHELLED: [i32; 2] = [38, 460];
+/// How sprawling legs are held: how far out the upper bone reaches, in hundredths of
+/// the height the leg hangs from, and how much it drops on its way, in thousandths of
+/// that.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Stance([i32; 2]);
+
+/// Out nearly level.
+const OUT: Stance = Stance([70, 250]);
+/// Under a shell, dropping as far as the others.
+const SHELLED: Stance = Stance([38, 460]);
+/// Half upright: down as steeply as out.
+const RAISED: Stance = Stance([19, 1500]);
+
+impl Stance {
+    /// How a body with these parts holds its legs.
+    pub(super) fn of(parts: &Parts) -> Self {
+        match parts.coat_shape {
+            Coat::Shell => SHELLED,
+            _ if parts.raised => RAISED,
+            _ => OUT,
+        }
+    }
+}
+
 /// How much of what is left the lower bone takes down to the ankle; the foot
 /// takes the rest.
 const DOWN: i32 = 80;
@@ -26,9 +45,8 @@ pub(super) fn sprawled(
     radii: [i32; 4],
     forward: i32,
     foot: i32,
-    shelled: bool,
+    Stance([reach, slope]): Stance,
 ) -> Limb {
-    let [reach, slope] = if shelled { SHELLED } else { OUT };
     let out = height * reach / 100;
     let drop = out * slope / 1000;
     let down = (height - drop) * DOWN / 100;

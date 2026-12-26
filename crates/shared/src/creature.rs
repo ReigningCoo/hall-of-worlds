@@ -13,6 +13,7 @@ mod blobs;
 mod bodies;
 mod constrict;
 mod def;
+mod dragons;
 mod fishes;
 mod floaters;
 mod guesses;
@@ -48,7 +49,7 @@ pub use size::Size;
 
 impl CreatureKind {
     /// Every kind, alphabetically.
-    pub const ALL: [Self; 79] = [
+    pub const ALL: [Self; 80] = [
         Self::Alpaca,
         Self::Antelope,
         Self::BactrianCamel,
@@ -66,6 +67,7 @@ impl CreatureKind {
         Self::Crow,
         Self::Deer,
         Self::Donkey,
+        Self::Drake,
         Self::Drider,
         Self::Dromedary,
         Self::Duck,

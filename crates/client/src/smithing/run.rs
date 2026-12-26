@@ -11,7 +11,7 @@ use shared::ability::Ability;
 use shared::item::Item;
 use shared::protocol::{Landed, Smithed};
 use shared::skill::Skills;
-use shared::smithing::{SmithChecked, SmithInputs, Step, ingot_of};
+use shared::smithing::{SmithChecked, SmithInputs, Step, workable};
 
 use super::bench::Bench;
 use super::tools::FORM;
@@ -71,7 +71,7 @@ pub(super) fn step_seconds(checked: &SmithChecked, skills: &Skills) -> Vec<u32> 
 
 /// About how much metal a run works, for its steps' times.
 fn worked_grams(inputs: &SmithInputs) -> u32 {
-    let ingot = |item: &Item| ingot_of(item).map_or(0, |(_, grams)| grams);
+    let ingot = |item: &Item| workable(item).map_or(0, |(_, grams)| grams);
     match inputs {
         SmithInputs::Shape { ingot: item, .. } => ingot(item),
         SmithInputs::Finish { piece, .. } => piece.work().map_or(0, |work| work.grams),

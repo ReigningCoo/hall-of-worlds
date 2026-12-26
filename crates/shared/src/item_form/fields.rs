@@ -59,6 +59,7 @@ pub fn fields(kind: ItemKind) -> &'static [Field] {
         | ItemKind::Abrasive
         | ItemKind::Glass
         | ItemKind::Clay
+        | ItemKind::DragonScales
         | ItemKind::WorkPiece => &[Material],
         ItemKind::Vessel => &[Vessel, Liquid, Material],
         // Their own options too (jewellery plan PR 2).

@@ -2,6 +2,7 @@
 //! standing between them and it, and turn on anyone who comes in (what they
 //! choose to do is `choice`'s; here their ground, trespasses and where to stand).
 
+use shared::behaviour::Behaviours;
 use shared::creature::Temper;
 use shared::dungeon::{Level, line_is_clear};
 use shared::movement::mob_can_stand_by;
@@ -16,6 +17,20 @@ pub(super) const TERRITORY: i64 = 6;
 /// chasing them and goes back to guarding, in cells. From home rather than from
 /// the mob, as someone no faster than it could never get further from it.
 pub(super) const LEASH: i64 = 8;
+
+/// How far from its home a mob that keeps its lair (`BehaviourDef::keeps_lair`)
+/// chases anyone, in cells: past it, it gives up and goes back.
+pub(super) const LAIR_LEASH: i64 = 16;
+
+/// How far from its home a mob chases those who aren't its prey, if there is a
+/// limit.
+pub(super) fn chase_leash(mob: &Mob) -> Option<i64> {
+    if is_territorial(mob) {
+        return Some(LEASH);
+    }
+    let keeps = Behaviours::built_in_ref().of(mob.kind).keeps_lair;
+    (keeps && !mob.is_guard() && !mob.peaceful() && mob.companion.is_none()).then_some(LAIR_LEASH)
+}
 
 pub(super) fn is_territorial(mob: &Mob) -> bool {
     // Someone escorted keeps no territory: it follows its quester; nor do

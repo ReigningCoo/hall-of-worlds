@@ -15,6 +15,7 @@ mod attributes;
 mod bird_looks;
 mod bonuses;
 mod build;
+mod dragon_coats;
 mod fits;
 mod foes;
 mod from_build;
@@ -40,6 +41,7 @@ pub use crate::ability::Ability;
 pub use attributes::{Attribute, Attributes, Row};
 pub use bonuses::Situation;
 pub use build::{Build, Dot, POINTS_TOTAL, TURN_STEPS, WEIGHT_TOTAL};
+pub use dragon_coats::DragonColours;
 pub use foes::{Foe, Foes};
 pub use from_build::{POINT_WEIGHT, SPREAD};
 pub use from_inn::{BeforeTaking, FromInn};
@@ -93,7 +95,11 @@ impl Appearance {
             return Some(Marks::brindle(stripes));
         }
         match self.choice(kind, Trait::Markings)?.pattern {
-            Pattern::Marked(marks) => Some(marks),
+            // A dragon's in the colours it has.
+            Pattern::Marked(marks) => Some(match self.dragon(kind) {
+                Some(colours) => colours.worn(marks),
+                None => marks,
+            }),
             _ => None,
         }
     }

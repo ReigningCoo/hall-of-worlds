@@ -4,7 +4,7 @@
 
 use super::lairs::{Floor, Lair, who_lives_in};
 use super::roster::Roster;
-use super::{Habitat, Spawn, spawns, wild_spawns};
+use super::{Habitat, Near, Spawn, spawns, wild_spawns};
 use crate::behaviour::Member;
 use crate::climate::Biome;
 use crate::creature::CreatureKind;
@@ -41,7 +41,14 @@ fn wild(road: bool) -> Vec<Spawn> {
     (0..400)
         .flat_map(|n| {
             let at = BlockPos { x: n, y: 9 };
-            wild_spawns(Seed::new(3), at, &level, land, Roster::EVERY, None)
+            wild_spawns(
+                Seed::new(3),
+                at,
+                &level,
+                land,
+                Roster::EVERY,
+                Near::default(),
+            )
         })
         .collect()
 }

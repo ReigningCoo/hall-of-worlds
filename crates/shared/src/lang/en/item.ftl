@@ -25,6 +25,7 @@ about-plank = A sawn plank, to be worked into something. A piece can be cut down
 about-abrasive = Emery or diamond dust, fed to a Lapidary Wheel to cut gems. A piece can be cut down, and pieces alike join into one.
 about-glass = A cake of glass of one colour, to be melted and blown, or remelted as cullet. A piece can be cut down, and pieces alike join into one.
 about-clay = A lump of potter's clay, named for what it fires into. A piece can be cut down, and pieces alike join into one.
+about-dragon-scales = The few sound scales from a dragon's back, harder than steel and a quarter of its weight, for scale armour in Smithing. A piece can be cut down, and pieces alike join into one.
 about-sand = A sack of clean sand: the body of glass, and temper for clay.
 about-soda = A lump of soda ash, the flux that melts sand into clear glass.
 about-lime = Burnt lime, which makes glass hard and lasting.

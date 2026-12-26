@@ -16,7 +16,7 @@ mod beast_people;
 mod ears;
 mod eyes;
 mod face;
-mod horny;
+pub(super) mod horny;
 mod nose;
 mod person;
 mod snout;

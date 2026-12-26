@@ -15,7 +15,7 @@
 use shared::craft::Quench;
 use shared::id::Id;
 use shared::item::{Inventory, Item, ItemKind};
-use shared::smithing::{ingot_of, key_lock};
+use shared::smithing::{key_lock, workable};
 use shared::stock::Stock;
 
 use super::bench::{Kind, Station};
@@ -52,7 +52,7 @@ fn most(kind: Kind) -> usize {
 
 /// What a box takes, and how to empty or move a filled one.
 pub(super) fn tip(filled: bool) -> String {
-    let takes = "An ingot (two to weld or alloy), a blank to finish, kindling to make \
+    let takes = "An ingot (two to weld or alloy), dragon scales, a blank to finish, kindling to make \
         steel, a bottle of brine, water, oil or a potion to quench in, a key to copy, a \
         plank and leather for a weapon's handle at Fit, straps and rivets for plate, \
         leather or cloth for scales' backing and rivets, or leather for lamellae's \
@@ -74,7 +74,7 @@ pub(super) fn kind_of(carried: &Inventory, id: Id) -> Result<Kind, Refusal> {
         return Err("Take it off first");
     }
     let item = to_hand(carried, id).ok_or("Pick it up first")?;
-    if ingot_of(item).is_some() {
+    if workable(item).is_some() {
         return Ok(Kind::Ingot);
     }
     if item.work().is_some() {
@@ -102,7 +102,7 @@ pub(super) fn kind_of(carried: &Inventory, id: Id) -> Result<Kind, Refusal> {
     match Quench::of(item) {
         Some(_) => Ok(Kind::Quench),
         None => Err(
-            "Only ingots, blanks, kindling, a bottle to quench in, a key to copy, a \
+            "Only ingots, dragon scales, blanks, kindling, a bottle to quench in, a key to copy, a \
             plank, leather or cloth, straps and rivets",
         ),
     }

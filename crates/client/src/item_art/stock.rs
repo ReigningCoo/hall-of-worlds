@@ -144,6 +144,32 @@ pub(super) fn stock_parts(
                 ]
             })
             .collect(),
+        // A few big scales a cell, overlapping, each a flattened dome.
+        Stock::DragonScales => cells
+            .flat_map(|at| {
+                [
+                    (-0.2, -0.22),
+                    (0.2, -0.2),
+                    (0.0, 0.02),
+                    (-0.19, 0.24),
+                    (0.21, 0.26),
+                ]
+                .into_iter()
+                .enumerate()
+                .map(move |(n, (x, z))| {
+                    let at = at + Vec3::new(x, 0.04 * n as f32, z) * cell;
+                    (
+                        n,
+                        Transform::from_translation(at)
+                            .with_scale(Vec3::new(0.2, 0.05, 0.27) * cell),
+                    )
+                })
+            })
+            .map(|(n, scale)| {
+                let material = if n % 2 == 0 { &material } else { &darker };
+                part(meshes.add(Sphere::new(1.0)), material, scale)
+            })
+            .collect(),
         // Drawn by `stock_glass.rs`, above.
         Stock::Glass | Stock::Clay => Vec::new(),
         // Abrasive (jewellery plan PR 1): a low heap of grit a cell.

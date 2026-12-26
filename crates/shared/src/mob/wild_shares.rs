@@ -22,6 +22,8 @@ pub(super) struct Around {
     pub swim: bool,
     /// The open sea: much of it deep water (`Place::Sea`).
     pub sea: bool,
+    /// A town or a World Gate not far off (`mob::Near`).
+    pub settled: bool,
     /// Nothing in it but water to start on: only swimmers live there.
     pub all_water: bool,
 }
@@ -86,6 +88,9 @@ fn place_fit(place: Place, land: Habitat, around: Around) -> u64 {
         }
         Place::Water => u64::from(around.swim) * 500,
         Place::Sea => u64::from(around.sea) * 500,
+        // More the higher the land, as `Mountains`.
+        Place::Remote if around.people || around.settled => 0,
+        Place::Remote => 250 + 750 * high / 1000,
     }
 }
 

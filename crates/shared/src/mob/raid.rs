@@ -113,6 +113,49 @@ pub(super) fn ambush_den(level: &Level, roll: &impl Fn(i64) -> u64) -> Option<(i
     })
 }
 
+/// How far from a town or a World Gate what keeps away from people lives, in chunks
+/// each way (`Place::Remote`).
+pub const SETTLED_REACH: i64 = 3;
+
+/// What is not far off from a wilderness block, for who lives there.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Near {
+    /// The bandit camp raiding round it, if any.
+    pub raid: Option<Raid>,
+    /// Whether a town or a World Gate is within `SETTLED_REACH`.
+    pub settled: bool,
+}
+
+impl Near {
+    /// What is near a block in `chunk`, camps `cleared` left out (`raid_near`).
+    pub fn of(pois: &PoiMap, chunk: ChunkPos, cleared: impl Fn(ChunkPos) -> bool) -> Self {
+        Self {
+            raid: raid_near(pois, chunk, cleared),
+            settled: settled_near(pois, chunk),
+        }
+    }
+}
+
+/// Whether a town or a World Gate is within `SETTLED_REACH` chunks of `chunk`.
+fn settled_near(pois: &PoiMap, chunk: ChunkPos) -> bool {
+    let columns = pois.columns();
+    let gate = pois.world_gates().gates.iter().any(|gate| {
+        let across = (gate.chunk.x - chunk.x).rem_euclid(columns);
+        let across = across.min(columns - across);
+        across.max((gate.chunk.y - chunk.y).abs()) <= SETTLED_REACH
+    });
+    let reach = -SETTLED_REACH..=SETTLED_REACH;
+    gate || reach.clone().any(|dy| {
+        reach.clone().any(|dx| {
+            let at = ChunkPos {
+                x: chunk.x + dx,
+                y: chunk.y + dy,
+            };
+            pois.in_chunk(at).is_some_and(|poi| poi.kind.is_town())
+        })
+    })
+}
+
 #[cfg(test)]
 #[path = "raid_tests.rs"]
 mod tests;

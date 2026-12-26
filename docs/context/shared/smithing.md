@@ -26,6 +26,7 @@ Smithing (smithing plan, owner 2026-12-01; plan in `docs/context/design/crafting
 - `smithing/make.rs`: `product_grams`, `blank_grams`, `ingot_use`, `shaped`, `patterned`, `completed`.
 - `smithing/weigh.rs`: `grams_to_shape`, `finishing_draft`, `holds_enough`: an item weighed alike at shaping and finishing. Tests in `weigh_tests.rs`.
 - `smithing/ingots.rs`: `ingot_of`, `plain_ingot`, `check_weld`, `weld_ingot`, `alloy_of`, `alloy_ingot`.
+- `smithing/scales.rs` (dragons plan PR 1): dragon scales worked as an ingot is: `workable` (what can be shaped: an ingot or dragon scales), `work_needs` (`metal_needs` and theirs), `check_shaping_of` (Swage alone, only into `Blank::Scale`, else `SmithRefused::OnlyScales`). `ingot_of`, `plain_ingot` and `metal_needs` still know only metals.
 - `smithing/order.rs`: `SmithingOrder`, `SmithWork`.
 - `smithing/smithy.rs`: `Smithy`, `Inventory::{smith_tool, smith_step, has_smiths_hammer, has_tongs}`. The smith's hammer may be in a hand.
 - `smithing/order_check.rs`: `OrderRefused`, `SmithInputs`, `SmithChecked`, `Inventory::check_smithing`; `order_make.rs` (shaping and finishing checked), `order_ingots.rs` (welding and alloying checked).

@@ -488,3 +488,13 @@ The language and its numbers are the owner's design, in the [endgame](endgame.md
 - **A hammer for the chisel** is a Hammer or a Mallet, not a Sledgehammer.
 - **Ink alone writes on parchment,** as for spell scrolls: there is no pen in the game.
 - **Metal can't be written in by hand:** the design names no tool for it, so it waits for runes on loose things.
+
+## 2026-12-26: Drakes (dragons plan PR 1; Claude's first guesses, for the owner to check)
+
+- **Colours are values:** each dragon colour is a set of values (hide, belly, bands, crest, horns, claws, eyes) in `sheet/dragon_coats.rs`, over the same model and markings (owner).
+- **Lairs:** rock and natural caves from the third level down, a few in a hundred of who lives there. In the wilderness very rare, alone or a mother with her young, mostly high up, and only where no road is in the block and no town or World Gate within 3 chunks (`Place::Remote`).
+- **The chase ends 16 cells from its home** (`keeps_lair`): twice a territorial mob's 8. Past it the drake stands guard rather than going to sleep.
+- **Dragon scales are stock, by weight,** not a butchered part: they don't rot, join and divide as ingots do, and go straight to Smithing. A drake gives 2.5 kg, Butchery 50%.
+- **Smithing dragon scales** asks 55% and Uncommon tools, one Swage step, and only for scale armour. They can't be welded, alloyed or quenched, and no shop sells them.
+- **Numbers:** 500 kg, speed 130, Strength and Toughness 300, Agility 110, Intellect 30; females 6% bigger, males 4% smaller.
+- **Odds:** in the arena a lone swordsman with 40% skill beats one 30 times in 30 in about 24 s, losing 64% of their Health (the worst moment, on average); against a bear about 20%.

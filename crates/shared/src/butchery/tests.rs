@@ -173,3 +173,28 @@ fn parts_become_items_cooking_and_values_know() {
         assert!(crate::value::each(item) > 0, "{}", item.name());
     }
 }
+
+#[test]
+fn a_drakes_scales_are_few_and_ready_for_smithing() {
+    let drake = corpse(CreatureKind::Drake, Condition::default());
+    let key = Piece::Other("dragon_scales".into());
+    let part = (drake.parts.iter())
+        .find(|part| part.piece == key)
+        .expect("scales");
+    assert_eq!(key.requirement(false), 50);
+    let item = new_part_item(
+        (&drake.animal, None),
+        part,
+        ("Dragon Scales".into(), Quality::Rare),
+        Id::for_test(1),
+        None,
+    );
+    assert_eq!(item.kind, ItemKind::DragonScales);
+    assert_eq!(item.name(), "Dragon Scales");
+    assert_eq!(item.own_weight(), part.grams);
+    assert!((1_000..=5_000).contains(&part.grams), "{}", part.grams);
+    let (metal, _) = crate::smithing::workable(&item).expect("workable");
+    assert_eq!(metal, crate::material::Material::DragonScale);
+    let piece = |piece: Piece| drake.parts.iter().any(|part| part.piece == piece);
+    assert!(piece(Piece::Meat) && piece(Piece::Hide));
+}

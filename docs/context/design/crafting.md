@@ -207,7 +207,7 @@ An ingot is shaped into a blank, which a second process finishes:
 - **Blade** (Forge, Swage), then at least Sharpen and Fit: knives and swords.
 - **Sheet** (Forge), then Raise and Fit: plate armour of every kind.
 - **Rings** (Draw), then Weave mail: mail, with ring mail sewn at Fit.
-- **Scales** (Forge, Swage), then Fit: scale and lamellar.
+- **Scales** (Forge, Swage), then Fit: scale and lamellar. Dragon scales, from a dragon's body, need only Swage and make only scale.
 - **Head** (Forge or Found): weapon heads, metal blunt weapons, arrowheads.
 - **Bar** (Forge or Found): tools, hardware and other parts.
 

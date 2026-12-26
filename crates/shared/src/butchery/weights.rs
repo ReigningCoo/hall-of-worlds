@@ -3,6 +3,7 @@
 //! organ, fat and other part.
 
 use super::Piece;
+use super::item::DRAGON_SCALES;
 use crate::livestock::{Class, YOUNG_YIELD_PERCENT};
 
 /// A carcass's meat, in percent of the live weight: a mammal's dressed
@@ -52,6 +53,8 @@ pub(super) fn grams(piece: &Piece, body: u32, stone: bool) -> u32 {
         Piece::Organ(_) => body / 200,
         Piece::Fat(_) => body / 50,
         Piece::Other(key) if key == "bones" => share(BONES_PERCENT),
+        // Few are sound enough: a drake's 2.5 kg.
+        Piece::Other(key) if key == DRAGON_SCALES => body / 200,
         Piece::Other(_) => body / 100,
     };
     grams.max(5)

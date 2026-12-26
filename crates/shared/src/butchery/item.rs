@@ -1,7 +1,8 @@
 //! Parts taken as items: `ItemKind::Meat` for cuts, `ItemKind::AnimalPart`
 //! for the rest, each with a `ButcheredForm` saying the animal, the piece,
 //! its name as taken and its weight. Each its own item, with quality; hides
-//! rotting and curing come with production later.
+//! rotting and curing come with production later. A dragon's scales are taken
+//! as stock (`shared::stock`), ready for Smithing.
 
 use serde::{Deserialize, Serialize};
 
@@ -9,6 +10,8 @@ use super::{CorpsePart, Piece};
 use crate::id::Id;
 use crate::item::{Item, ItemKind, MadeAt, Quality, Shape};
 use crate::item_form::ItemForm;
+use crate::material::Material;
+use crate::stock::{self, Stock, StockForm};
 
 /// What a part taken from a corpse is.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -50,6 +53,9 @@ pub fn new_part_item(
     id: Id,
     made_at: Option<MadeAt>,
 ) -> Item {
+    if part.piece == Piece::Other(DRAGON_SCALES.to_owned()) {
+        return dragon_scales(part.grams, quality, id, made_at);
+    }
     let kind = if part.piece.is_meat() {
         ItemKind::Meat
     } else {
@@ -66,6 +72,24 @@ pub fn new_part_item(
         coat,
     }));
     item
+}
+
+/// The key of dragons' scales in the table of parts (`livestock/parts.ron`).
+pub(super) const DRAGON_SCALES: &str = "dragon_scales";
+
+/// Dragon scales as stock, no more than one piece of it holds.
+fn dragon_scales(grams: u32, quality: Quality, id: Id, made_at: Option<MadeAt>) -> Item {
+    let form = StockForm {
+        stock: Stock::DragonScales,
+        material: Material::DragonScale,
+        source: None,
+        weave: None,
+        grams: grams.min(Stock::DragonScales.most_grams()),
+        wood: None,
+        pattern: None,
+        textile: None,
+    };
+    stock::new_item(form, quality, id, made_at)
 }
 
 impl Item {

@@ -204,6 +204,9 @@ pub const CROCODILE_HEAD: MeasuredHead = stretched(REPTILE_HEAD, 520, 380);
 /// A monitor's: the reptile's, longer and slimmer.
 pub const LIZARD_HEAD: MeasuredHead = stretched(REPTILE_HEAD, 680, 560);
 
+/// A drake's: the reptile's, longer and flatter, still heavy in the jaw.
+pub const DRAKE_HEAD: MeasuredHead = stretched(REPTILE_HEAD, 760, 640);
+
 /// A tortoise's: the reptile's a little drawn out, blunt and rounded.
 pub const TORTOISE_HEAD: MeasuredHead = stretched(REPTILE_HEAD, 850, 760);
 

@@ -35,6 +35,7 @@ fn thickness(horns: Horns, horn: f32) -> f32 {
         Horns::Forward => 0.17,
         Horns::Spiral => 0.11,
         Horns::Sweep => 0.1,
+        Horns::Dragon => 0.125,
         Horns::None | Horns::Back | Horns::Bull | Horns::Beetle => 0.12,
     };
     (horn * share).max(8.0)
@@ -54,6 +55,10 @@ fn bends(horns: Horns) -> Option<[(Vec3, f32); 2]> {
         Horns::Back => [
             (Vec3::new(0.15, 0.4, -0.5), 0.6),
             (Vec3::new(0.25, 0.45, -0.95), 0.0),
+        ],
+        Horns::Dragon => [
+            (Vec3::new(0.2, 0.22, -0.52), 0.72),
+            (Vec3::new(0.24, 0.62, -0.95), 0.0),
         ],
         Horns::Upturned => [
             (Vec3::new(0.6, 0.08, 0.1), 0.65),
@@ -90,7 +95,9 @@ pub(super) fn paths(layout: &Layout, shape: &HeadShape, axes: &HeadAxes) -> Vec<
         .into_iter()
         .map(|side| {
             let out = Vec3::new(side.sign() as f32, 1.0, 1.0);
-            let base = axes.at(along, top * 0.85, out.x * half * 0.7);
+            // A dragon's grow from the back of its skull, clear of its eyes.
+            let back = f32::from(u8::from(parts.horns == Horns::Dragon)) * half * 0.75;
+            let base = axes.at(along - back, top * 0.85, out.x * half * 0.7);
             let at = |(bend, _): (Vec3, f32)| base + bend * out * horn;
             vec![
                 (base, thick),

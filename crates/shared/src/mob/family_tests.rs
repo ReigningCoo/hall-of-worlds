@@ -1,9 +1,9 @@
 //! Mute swans in the wilderness: a pen and a cob on the water near the bank,
 //! sometimes with cygnets they guard.
 
-use super::super::Spawn;
 use super::super::roster::Roster;
 use super::super::wild::{Habitat, wild_mob_id, wild_spawns};
+use super::super::{Near, Spawn};
 use crate::behaviour::{Behaviours, Member, Relation, Temper};
 use crate::clearance::swims_in;
 use crate::climate::Biome;
@@ -32,7 +32,14 @@ fn herds() -> Vec<Vec<Spawn>> {
     (0..3000)
         .map(|x| {
             let block = BlockPos { x, y: 0 };
-            wild_spawns(Seed::new(5), block, &level, land, Roster::EVERY, None)
+            wild_spawns(
+                Seed::new(5),
+                block,
+                &level,
+                land,
+                Roster::EVERY,
+                Near::default(),
+            )
         })
         .filter(|mobs| mobs.first().is_some_and(|mob| mob.kind == MuteSwan))
         .collect()

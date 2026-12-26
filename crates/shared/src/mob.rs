@@ -70,7 +70,9 @@ pub use potion_gear::give_mob_potion;
 #[cfg(test)]
 use purse::roll_coins;
 use purse::roll_member_coins;
-pub use raid::{AMBUSH_BY_ROAD_PERCENT, AMBUSH_OFF_ROAD_PERCENT, RAID_REACH, Raid, raid_near};
+pub use raid::{
+    AMBUSH_BY_ROAD_PERCENT, AMBUSH_OFF_ROAD_PERCENT, Near, RAID_REACH, Raid, raid_near,
+};
 pub use ranged_gear::mob_ammo;
 pub use roster::{ROSTER_MIN, Roster};
 pub use scent::{BASE_SCENT, MOST_SCENT, SCENT_KEPT_FOR, can_smell, scent_strength, smells_for};

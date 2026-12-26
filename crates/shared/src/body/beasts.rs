@@ -22,6 +22,7 @@ mod bird_sexes;
 mod build;
 mod castrates;
 mod chicken_head;
+mod dragons;
 mod drawn_heads;
 mod drawn_trunks;
 mod fish;
