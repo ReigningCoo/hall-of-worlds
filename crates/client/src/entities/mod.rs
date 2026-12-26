@@ -144,6 +144,14 @@ fn read_server(
                     };
                 }
             }
+            ServerMessage::Gripping(id, gripping) => {
+                if let Some(&entity) = others.0.get(id) {
+                    match gripping {
+                        true => commands.entity(entity).insert(crate::common::Gripping),
+                        false => commands.entity(entity).remove::<crate::common::Gripping>(),
+                    };
+                }
+            }
             // Dying: it falls, for `butcher` to keep as a body.
             ServerMessage::EntityGone { id, died: true } => {
                 if let Some(entity) = others.0.remove(id) {

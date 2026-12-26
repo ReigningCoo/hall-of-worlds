@@ -1,4 +1,4 @@
-//! A snake's or a fish's bones lie in one row from its tail to its nose: a point goes by how far
+//! A snake's, a wyrm's or a fish's bones lie in one row from its tail to its nose: a point goes by how far
 //! along the row it is alone, passing evenly from each bone to the next over about the
 //! length of one, so its body bends in smooth curves, never pinched at a joint.
 
@@ -8,7 +8,7 @@ use shared::body::Layout;
 use super::{MOST, Weights};
 use crate::common::Rig;
 use crate::common::rig::JointRole;
-use crate::item_art::body::{is_fish, is_snake};
+use crate::item_art::body::{is_fish, is_snake, is_wyrm};
 
 /// How much of the shorter bone either side of a joint it passes over.
 const PASSES: f32 = 0.95;
@@ -21,11 +21,11 @@ pub(super) struct Line {
 }
 
 impl Line {
-    /// `None` for a body that isn't a snake's or a fish's, or one changing into or out of one.
+    /// `None` for a body that isn't a snake's, a wyrm's or a fish's, or one changing into or out of one.
     pub(super) fn of(rig: &Rig, layout: &Layout) -> Option<Self> {
         let in_row = (rig.joints.iter())
             .all(|joint| !matches!(joint.role, JointRole::Limb(_) | JointRole::Feathered(_)));
-        if !(is_snake(layout) || is_fish(layout)) || !in_row {
+        if !(is_snake(layout) || is_wyrm(layout) || is_fish(layout)) || !in_row {
             return None;
         }
         Some(Self::over(rig, (0..rig.joints.len()).collect()))

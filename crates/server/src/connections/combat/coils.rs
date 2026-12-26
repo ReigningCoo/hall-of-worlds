@@ -12,27 +12,25 @@ use crate::connections::Client;
 
 /// After a blow by a mob of `kind` and `strength` with `swing` landed on
 /// `client` (on a place of their body: `struck`), leaving them `left` per
-/// mille: whether its coils took hold.
+/// mille: until when its coils hold them, if they took hold.
 pub(super) fn coils_in(
     client: &mut Client,
     (kind, strength, swing): (CreatureKind, u16, &Swing),
     (struck, left): (bool, u16),
     tick: u64,
-) -> bool {
-    let Some(natural) = swing.weapon.natural else {
-        return false;
-    };
+) -> Option<u64> {
+    let natural = swing.weapon.natural?;
     if !struck || left == 0 || !kind.constricts(natural) {
-        return false;
+        return None;
     }
     let held = Source::Entangled(Tangle::Constricted);
     let effects = &client.sheet.effects.0;
     if effects.iter().any(|e| e.source == held && e.lasts(tick)) {
-        return false;
+        return None;
     }
     let own = client.sheet.attributes_with(&client.inventory.worn, tick);
     let size = kind.def().size;
-    let Some(effect) = coiled(
+    let effect = coiled(
         kind,
         natural,
         size,
@@ -40,10 +38,9 @@ pub(super) fn coils_in(
         client.size(),
         own.strength,
         tick,
-    ) else {
-        return false;
-    };
+    )?;
+    let until = effect.end;
     client.lay_effect(effect, tick);
     client.send_sheet(tick);
-    true
+    until
 }

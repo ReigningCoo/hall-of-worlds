@@ -22,7 +22,7 @@ fn tempers_are_as_they_were_before_they_became_data() {
         | GiantScorpion | Goose | Lizardfolk | ScorpionMan | Slime | Viper | Wolf | FloatingEye
         | Eel => Temper::Territorial,
         Dragon | Drake | Drider | GiantCentipede | GiantSpider | Goblin | Hyena | Kobold
-        | Leopard | Lion | Minotaur | Ooze | Orc | Python | Tiger | Shark | Wyvern => {
+        | Leopard | Lion | Minotaur | Ooze | Orc | Python | Tiger | Shark | Wyrm | Wyvern => {
             Temper::Hostile
         }
         _ => Temper::Neutral,

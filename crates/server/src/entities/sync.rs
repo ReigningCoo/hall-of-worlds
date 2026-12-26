@@ -122,6 +122,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                     size: None,
                     flight: None,
                     asleep: false,
+                    gripping: false,
                     companion: None,
                     health: someone.health,
                 };
@@ -175,6 +176,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
                         size: mob.own_size(),
                         flight: mob.flight(),
                         asleep: mob.asleep(),
+                        gripping: mob.gripping(tick),
                         companion: mob.companion().map(super::companion::Tie::look),
                         health: HealthSeen::of(&mob.vitals, mob.limits(), tick),
                     };

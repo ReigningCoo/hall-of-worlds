@@ -66,7 +66,7 @@ pub(crate) fn is_people(kind: CreatureKind) -> bool {
         | Hyena | Jackal | WildDog | Crocodile | GiantLizard | Tortoise | GiantScorpion
         | GiantSpider | GiantBeetle | GiantCentipede | Python | Viper | Ooze | Slime
         | FloatingEye | Bat | Crow | Eagle | Hawk | Owl | Raven | Vulture | Fish | Eel | Shark
-        | Dragon | Drake | Wyvern => false,
+        | Dragon | Drake | Wyrm | Wyvern => false,
         Beggar | Birdfolk | Centaur | Drider | Dwarf | Elf | Giant | Goblin | Halfling | Human
         | Kobold | Lizardfolk | Minotaur | Orc | ScorpionMan => true,
     }

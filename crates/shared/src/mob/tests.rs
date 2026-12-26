@@ -174,6 +174,7 @@ fn a_look_reads_back_from_a_message() {
         size: None,
         flight: None,
         asleep: false,
+        gripping: false,
         companion: None,
         health: HealthSeen {
             left: 420,

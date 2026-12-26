@@ -41,6 +41,7 @@ impl Selector for CreatureKind {
             Donkey => "donkey",
             Dragon => "dragon",
             Drake => "drake",
+            Wyrm => "wyrm",
             Wyvern => "wyvern",
             Drider => "drider",
             Dromedary => "dromedary",

@@ -13,7 +13,7 @@ use super::reptiles::Head;
 use super::reptiles::eye::{self, Eye};
 use super::tail::tail_path;
 use super::trunk::{Axes, middle_of, ring_at};
-use super::{Colours, Shaped, Triangle, coat_colour, limb_of};
+use super::{Colours, Shaped, Triangle, coat_colour, limb_of, skin};
 
 mod kinds;
 pub(super) mod marks;
@@ -30,10 +30,14 @@ const FLAT: f32 = 0.6;
 const DARK: [u8; 3] = [24, 19, 16];
 const TONGUE: [u8; 3] = [120, 26, 34];
 
-/// Whether a body is drawn as a snake's.
+/// Whether a body is drawn as a snake's (a wyrm's is a dragon's, `skin::is_wyrm`).
 pub(in crate::item_art) fn is_snake(layout: &Layout) -> bool {
     let parts = &layout.parts;
-    parts.slither && !parts.fins && layout.upper.is_none() && layout.frame().is_none()
+    parts.slither
+        && !parts.fins
+        && !skin::is_wyrm(layout)
+        && layout.upper.is_none()
+        && layout.frame().is_none()
 }
 
 /// Its ovals from the tip of the tail to the nose.

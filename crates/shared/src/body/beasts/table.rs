@@ -21,13 +21,14 @@ use super::reptiles::{CROCODILE, GIANT_LIZARD, TORTOISE};
 use super::serpents::{PYTHON, VIPER};
 use super::wild_birds::{BAT, CROW, EAGLE, HAWK, MUTE_SWAN, OWL, RAVEN, VULTURE};
 use super::woodland::{BOAR, DEER, FOX, HARE};
+use super::wyrm::WYRM;
 use super::{Beast, Bird, CHICKEN_HEAD, Fourfoot, Plan, bird_sexes, livestock_sexes, sexes};
 use super::{kept_trunks, wild_trunks};
 
 /// The animals drawn, measured from the research's heights and lengths (the
 /// middle of each range); the kept animals after the first five are in
 /// `livestock.rs`, `livestock_more.rs` and `livestock_birds.rs`.
-pub static BEASTS: [Beast; 67] = [
+pub static BEASTS: [Beast; 68] = [
     Beast {
         name: "Horse",
         plan: Plan::Fourfoot(Fourfoot {
@@ -232,4 +233,5 @@ pub static BEASTS: [Beast; 67] = [
     DRAGON,
     DRAKE,
     WYVERN,
+    WYRM,
 ];

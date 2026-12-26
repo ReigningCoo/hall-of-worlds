@@ -531,7 +531,7 @@ The rules are in [mobs](design/mobs.md). Their numbers and what they left open:
 
 One kind in three forms, one form to a planet, is the owner's; the rules are in [mobs](design/mobs.md). Claude's:
 
-- **Only the Dragon kind has forms:** not drakes, nor the wyverns, wyrms and others to come. **Each form is as likely** (`DragonForm::WEIGHTS`). **Wingless dragons fly,** winding through the air. The owner is asked about all three.
+- **Only the Dragon kind has forms:** not drakes, wyverns, wyrms and others to come. **Each form is as likely** (`DragonForm::WEIGHTS`). **Wingless dragons fly,** winding through the air. (owner, 2026-12-26: "Keep them", all three)
 - **The debug menu's dragons keep the form their seed rolls,** whatever the planet's, so that all three can be looked at; those the world makes take the planet's.
 - **Size:** about 6 metres long and 1.1 tonnes, `Size::Giant`; wings reaching 4 metres each, or 3.5 with two pairs. A male is a little smaller, with longer horns.
 - **Eight colours:** red, green, black, white, blue, gold, bronze and copper, none telling its breath.
@@ -567,6 +567,21 @@ The rules are in [mobs](design/mobs.md). Two legs, wings for forelegs, the bite,
 - **It hunts** deer, elk, antelope, boar, goats, sheep, cattle, horses, hares and rabbits, by day, and gives up a chase as a drake does. Its call is a screech.
 - **Its body** gives wyvern meat, a hide and 3.5 kg of dragon scales.
 - **Odds** in the arena, 30 bouts each, nobody in armour: a group of four with 40% skill wins all 30, in about 23 seconds, the worst hurt losing 52% of their Health on average (a dragon: 26 of 30, 61%). A lone swordsman with 40% or even 100% skill wins none, where they win 18 and 28 against a drake. The venom does that: without it the master wins nearly every time. So alone, bring armour that stops the sting.
+
+## 2026-12-26: The wyrm (dragons plan PR 6; Claude's first guesses, for the owner to check)
+
+The rules are in [mobs](design/mobs.md). No legs, the bite and the coils, and no breath, flight or hoard are the owner's. Claude's:
+
+- **Size:** `Size::Huge`, 2 tonnes, about 10 metres long and 0.7 thick. Females are 6% bigger, males 4% smaller with longer horns.
+- **Numbers:** speed 90, Strength 330, Toughness 330, Agility 90, Intellect 30.
+- **Four colours:** green, grey, black and gold, with the markings every dragon may have.
+- **Its coils let go after 4 seconds** at most. By Strength alone they would hold a person for 20, and someone alone could then do almost nothing all fight.
+- **How it moves:** slow, deep bends; drawn up close as it lies; its forebody reared for 6 seconds after any blow given or taken; wound round whoever it holds, its head over them. Dying it rears once more and comes down on its side. Clients are told that it holds someone (`EntityLook::gripping`), only to draw that.
+- **Where:** natural caves and rock caves from the third level down; and by water in tropical and temperate rainforest, seasonal and boreal forest (`Place::RemoteWater`), as rare as drakes. The climate has no wetlands, so these are the nearest wet ground there is. Always alone: wyrms leave their young as they hatch, as snakes do.
+- **It hunts** deer, elk, antelope, boar, goats, sheep, cattle, water buffalo and horses, at any hour, and gives up a chase as a drake does. Its call is a hiss.
+- **Its body** gives wyrm meat, a hide and 10 kg of dragon scales, by its weight as for the others.
+- **A wingless dragon now sleeps curled round,** its trunk bent the way its neck and tail go.
+- **Odds** in the arena, ODDS
 
 ## 2026-12-26: The gates' new shapes (Claude's choices, for the owner to check)
 

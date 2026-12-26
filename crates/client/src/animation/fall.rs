@@ -4,9 +4,9 @@
 //! no more (`LiesStill`).
 //! `apply::animate` leaves every lying model alone; one that never fell
 //! (a body first seen lying) keeps its rest pose. A snake turns over onto its back in
-//! the bends it lies in (`gait::lie`), seen to die or not; an insect, a spider
-//! or a scorpion rolls onto its back, its legs drawn in (`belly_up`); a drider or
-//! a scorpion man drops onto its belly (`sunk`).
+//! the bends it lies in (`gait::lie`), seen to die or not; a wyrm comes down on its
+//! side (`wyrm`); an insect, a spider or a scorpion rolls onto its back, its legs drawn
+//! in (`belly_up`); a drider or a scorpion man drops onto its belly (`sunk`).
 
 use std::f32::consts::PI;
 
@@ -19,6 +19,7 @@ use super::folded::hold;
 use super::gait::{Body, lie};
 use super::pose::Pose;
 use super::stride::Walker;
+use super::wyrm;
 use crate::common::Lying;
 use crate::view3d::{ModelAnchor, ModelJoint, TokenView};
 
@@ -93,16 +94,19 @@ pub(super) fn collapse(
         let body = Body::of(rig);
         let count = rig.joints.len();
         let mut pose = Pose::rest(count);
-        if rig.slither && rig.lies_flat() {
+        let wyrm = wyrm::Bones::of(rig);
+        let standing = Walker::new(0.0);
+        if let Some(bones) = &wyrm {
+            wyrm::dying(&mut pose, bones, walker.unwrap_or(&standing), fallen);
+        } else if rig.slither && rig.lies_flat() {
             let over = PI * fallen * fallen * (3.0 - 2.0 * fallen);
-            let standing = Walker::new(0.0);
             lie(&mut pose, &body, walker.unwrap_or(&standing), over);
         }
         if let Some(back) = rig.on_its_back {
             belly_up(&mut pose, rig, back, fallen);
         } else if let Some(belly) = rig.on_its_belly {
             sunk(&mut pose, rig, belly, fallen);
-        } else if !rig.jelly {
+        } else if !rig.jelly && wyrm.is_none() {
             collapse_pose(&body, count, fallen).over(&mut pose, rig, 1.0);
             hold(&mut pose, rig);
         }

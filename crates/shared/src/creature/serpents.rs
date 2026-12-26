@@ -10,8 +10,8 @@ use super::{BodyPart, CreatureDef, Location, Size};
 use crate::sheet::{Ability, Trait};
 use crate::skill::level_practice;
 
-/// A head and a long body with its tail, wearing nothing.
-const SERPENT_BODY: [BodyPart; 3] = [
+/// A head and a long body with its tail, wearing nothing: a wyrm's too.
+pub(super) const SERPENT_BODY: [BodyPart; 3] = [
     part(Location::Head, SKIN),
     part(Location::Torso, SKIN),
     part(Location::Tail, SKIN),

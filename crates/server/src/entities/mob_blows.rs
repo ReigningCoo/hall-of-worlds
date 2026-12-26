@@ -90,13 +90,10 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
         .natural
         .filter(|_| alive && hit.struck.is_some())
     {
-        coil_mob(
-            world,
-            place,
-            target,
-            (kind, attributes.strength, natural),
-            tick,
-        );
+        let coils = (kind, attributes.strength, natural);
+        if let Some(until) = coil_mob(world, place, target, coils, tick) {
+            super::grip::mob_grips(world, place, mob, (target, until));
+        }
     }
     // A venomous bite or sting gets in as a coating's poison does (Bestiary
     // plan PR 10).
@@ -117,25 +114,22 @@ pub(super) fn strike_mob(world: &mut ServerWorld, place: (SiteId, u32), blow: Mo
 }
 
 /// Wraps mob `target` on `place` in the coils of a mob of `kind` and
-/// `strength` that struck it with `natural`, unless it is entangled already.
+/// `strength` that struck it with `natural`, unless it is entangled already: until when.
 fn coil_mob(
     world: &mut ServerWorld,
     place: (SiteId, u32),
     target: Id,
     (kind, strength, natural): (CreatureKind, u16, Natural),
     tick: u64,
-) -> bool {
+) -> Option<u64> {
     if !kind.constricts(natural) || super::entangled_mob(world, place, target) {
-        return false;
+        return None;
     }
-    let Some((_, held, size)) = super::held_mob(world, place, target) else {
-        return false;
-    };
+    let (_, held, size) = super::held_mob(world, place, target)?;
     let snake = kind.def().size;
-    match coiled(kind, natural, snake, strength, size, held, tick) {
-        Some(effect) => super::entangle_mob(world, place, target, vec![effect], tick),
-        None => false,
-    }
+    let effect = coiled(kind, natural, snake, strength, size, held, tick)?;
+    let until = effect.end;
+    super::entangle_mob(world, place, target, vec![effect], tick).then_some(until)?
 }
 
 /// Moves the blows struck on `place` this tick (`blows` from `first`) at

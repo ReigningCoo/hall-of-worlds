@@ -122,6 +122,9 @@ pub struct Rig {
     /// No legs, its trunk a chain of bones lying along the ground (a snake's):
     /// it slithers, a wave running back along it.
     pub slither: bool,
+    /// A dragon with no legs, which slithers too, but is far too heavy to move as a
+    /// snake does (`animation`'s `wyrm`).
+    pub wyrm: bool,
     /// A long body on legs (`Parts::winds`), its trunk a chain of bones as a snake's: it
     /// winds as it goes, and through the air.
     pub winds: bool,

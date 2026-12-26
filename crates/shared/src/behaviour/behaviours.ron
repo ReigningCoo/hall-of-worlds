@@ -446,6 +446,20 @@
         keeps_lair: true,
         bands: [(key: "lone", weight: 1)],
     ),
+    // A wyrm lies in wait in the dark or by the water, whatever the hour, alone: anything
+    // that comes near is prey, but it never follows far from where it lies.
+    (
+        kind: Wyrm,
+        temper: Hostile,
+        drives: (aggression: 80, courage: 90, curiosity: 25, wander: 15, cohesion: 0, guarding: 80, desire: 60),
+        defends: Nobody,
+        alarm: Some((call: "hiss", loudness: 25)),
+        hunts: [Deer, Elk, Antelope, Boar, Goat, Sheep, Cattle, WaterBuffalo, Horse],
+        desires: [Food],
+        scavenges: true,
+        keeps_lair: true,
+        bands: [(key: "lone", weight: 1)],
+    ),
     (
         kind: Tortoise,
         temper: Timid,

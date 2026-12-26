@@ -115,6 +115,15 @@
         rarity: VeryRare,
         pack: (1, 1),
     ),
+    // Wyrms: as rare as drakes, always alone, and only by water in the wet forests (there
+    // are no marshes yet).
+    (
+        kind: Wyrm,
+        biomes: [TropicalRainforest, TemperateRainforest, SeasonalForest, BorealForest],
+        place: RemoteWater,
+        rarity: VeryRare,
+        pack: (1, 1),
+    ),
     (kind: Tortoise, biomes: [Savanna, Desert, Grassland], warmth: Hot, rarity: Uncommon, pack: (1, 3)),
     // Giant arachnids (Bestiary plan PR 11): spiders alone in the dark,
     // damp forests, scorpions alone or in pairs in hot desert and scrub.

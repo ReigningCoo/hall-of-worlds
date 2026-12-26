@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 use shared::body::{Feet, Layout, Role, Wings};
 
-use super::super::body::{HeadAxes, Kind, arthropods, neck_root, tail_path, wing_joints};
+use super::super::body::{HeadAxes, Kind, arthropods, is_wyrm, neck_root, tail_path, wing_joints};
 use super::bones::BodyPart;
 use crate::common::Rig;
 use crate::common::rig::{JointRole, RigJoint};
@@ -26,6 +26,7 @@ pub(in crate::item_art) fn rig_of(layout: &Layout) -> Rig {
     }
     rig.sprawl = layout.parts.sprawl;
     rig.slither = layout.parts.slither;
+    rig.wyrm = is_wyrm(layout);
     rig.winds = layout.parts.winds;
     rig.swims = layout.parts.fins;
     rig.jelly = layout.parts.jelly != shared::body::Jelly::None;

@@ -13,7 +13,7 @@ use super::super::Client;
 use super::struck;
 use crate::ServerWorld;
 use crate::combat::luck;
-use crate::entities::{MobBlow, mob_out_of_position};
+use crate::entities::{MobBlow, mob_grips, mob_out_of_position};
 
 #[path = "coils.rs"]
 mod coils;
@@ -114,7 +114,10 @@ pub(crate) fn take_mob_blows(
                 super::venom::venom_in(client, (kind, &swing), (damage, harm, left), tick);
                 // A constrictor's coils (PR 13).
                 let snake = (kind, attributes.strength, &swing);
-                coils::coils_in(client, snake, (hit.struck.is_some(), left), tick);
+                let held = coils::coils_in(client, snake, (hit.struck.is_some(), left), tick);
+                if let (Some(until), Some(visit)) = (held, client.visit.as_ref()) {
+                    mob_grips(world, visit.population(), mob, (target, until));
+                }
                 debug!("{mob:?} did {harm:?} to a player, {left} per mille left");
                 ServerMessage::AbilityLanded {
                     who: Some(mob),

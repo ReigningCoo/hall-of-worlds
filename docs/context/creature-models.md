@@ -69,7 +69,8 @@ A drake (dragons plan PR 1) is a reptile with its legs held under it (`Parts::ra
 - **Colours are values, never shapes** (owner): `shared::sheet::DragonColours`, a named list per kind in `sheet/dragon_coats.rs`, reaches the model as `Colours::dragon`. A new colour is a new set of values there and nothing here.
 - **Forms** (owner): one Dragon kind whose body is heavy with one pair of wings or two, or long, thin and wingless (`shared::sheet::DragonForm`, a look like any other; a planet has one). `Layout::of_look` picks the body; nothing else branches on the form, only on what the body has (`Wings::Beside`, `Parts::winds`).
 - **Winding** (`Parts::winds`, `Rig::winds`): the trunk is a chain of bones as a snake's (`model/coils.rs`), the forelegs on the first and the hind legs and tail on the last. The trunk's share of every weight goes along the chain (`weights.rs`, `along_trunk`).
-- **Cost:** a drake is 6,800 triangles, built in 15 to 25 ms, a wyvern 8,000, and a dragon 6,600 to 10,100; a dragon may have 12,000 (a test).
+- **A wyrm** (`body::is_wyrm`: `slither` with a crest) has the same skin, head and parts on a snake's chain of bones, 16 in the trunk, and no legs. `reptiles/kinds.rs`'s `WYRM` differs from `DRAGON` only in its neck, its tail and finer cubes. It isn't a snake to `is_snake`, and moves by `animation/wyrm.rs`.
+- **Cost:** a drake is 6,800 triangles, built in 15 to 25 ms, a wyvern and a wyrm 8,000, and a dragon 6,600 to 10,100; a dragon may have 12,000 (a test).
 
 ## Leather wings beside legs
 

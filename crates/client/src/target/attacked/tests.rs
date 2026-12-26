@@ -33,6 +33,7 @@ fn seen(number: u128, feeling: Feeling) -> ServerMessage {
         size: None,
         flight: None,
         asleep: false,
+        gripping: false,
         companion: None,
         health: shared::mob::HealthSeen::FULL,
     })

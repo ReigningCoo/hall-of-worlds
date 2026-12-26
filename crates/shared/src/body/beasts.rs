@@ -58,6 +58,7 @@ mod wild_heads;
 mod wild_trunks;
 mod woodland;
 mod woodland_sexes;
+mod wyrm;
 mod young;
 
 /// A beast standing on four legs, level-backed.

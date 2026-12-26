@@ -31,6 +31,7 @@ pub(crate) fn member(n: u128, name: &str) -> Member {
         size: None,
         flight: None,
         asleep: false,
+        gripping: false,
         companion: None,
         health: shared::mob::HealthSeen::FULL,
     };

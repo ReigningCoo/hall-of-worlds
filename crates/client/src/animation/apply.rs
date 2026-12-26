@@ -6,7 +6,7 @@
 //! `common::Sneaking`, others' `common::Sneaks`), idle motion on top of it (an ooze's or a slime's wobble, `wobble`), sitting when still on a seat (`Sitting`), then an
 //! action (`action`, from the owner's `common::Acting`) taking the arms and
 //! trunk while the legs keep walking, what the server says they are busy at
-//! (`Doing`), breathing (`common::Breathing`), swimming in deep water (`afloat`), a swan's own poses (`swan`), a flyer's
+//! (`Doing`), breathing (`common::Breathing`), swimming in deep water (`afloat`), a swan's or a wyrm's own poses (`swan`, `wyrm`), a flyer's
 //! height and wing beats (`flight`), a flinch when harmed, and instead of all of
 //! them sleeping curled up (`slumber`) or lying in bed and getting up from it (`abed`). What nothing draws isn't
 //! written into its joints (`off_screen`).
@@ -35,9 +35,10 @@ use super::slumber::slumber;
 use super::stride::Walker;
 use super::swan::{Swan, swan, wing_beating};
 use super::wobble::wobble;
+use super::wyrm;
 use crate::common::{Footfall, GameView, Lying, Preferences};
-use crate::view3d::{MODEL_SCALE, ModelAnchor, ModelJoint, TokenView};
-use queries::{Anchors, Joints, Owners, Seats, Sneakers};
+use crate::view3d::{MODEL_SCALE, ModelJoint};
+use queries::{Anchors, Joints, Owners, Seats, Sneakers, Views, alive};
 use shared::ability::Ability;
 use shared::clearance::swims_in;
 use shared::creature::CreatureKind;
@@ -54,7 +55,7 @@ pub(super) fn animate(
     (dungeon, view_state): Seats,
     (sneaking, players, sneakers): Sneakers,
     off_screen: OffScreen,
-    views: Query<(&TokenView, &Transform), Without<ModelAnchor>>,
+    views: Views,
     lying: Query<(), With<Lying>>,
     owners: Owners,
     mut anchors: Anchors,
@@ -133,7 +134,7 @@ pub(super) fn animate(
             acting,
             cast,
             other,
-            (flinching, shaking, flies, busking, _, _),
+            (flinching, shaking, flies, busking, _, _, gripping),
             (busy, breathing),
             at,
         )) = owners.get(view.owner)
@@ -188,6 +189,23 @@ pub(super) fn animate(
                 action.over(&mut pose, rig, weight);
                 free *= 1.0 - weight;
             }
+            if let Some(bones) = wyrm::Bones::of(rig) {
+                let about = wyrm::About {
+                    acting,
+                    harmed: flinching.is_some_and(|flinch| now - flinch.0 < seconds * 2.0),
+                    gripping,
+                    prey: wyrm::before(
+                        (placed.translation, angle),
+                        alive(&views, &owners, &lying, &players),
+                    ),
+                    seconds,
+                    now,
+                    act: frozen.act,
+                    still,
+                };
+                wyrm::takes(&mut walker, &about);
+                wyrm::pose(&mut pose, &bones, &walker);
+            }
             let seed = walker.seed;
             let beat = Beat {
                 seconds,
@@ -208,7 +226,13 @@ pub(super) fn animate(
             } else if !body.swims && !body.floating {
                 let deep = inside
                     && flies.is_none()
-                    && at.is_some_and(|at| out_of_depth(&dungeon.level, at.x, at.y));
+                    && at.is_some_and(|at| {
+                        let deep = |[x, y]: [i64; 2]| out_of_depth(&dungeon.level, x, y);
+                        match rig.wyrm {
+                            true => wyrm::along([at.x, at.y], angle).into_iter().all(deep),
+                            false => deep([at.x, at.y]),
+                        }
+                    });
                 let water = InWater { deep, seconds, now };
                 free *= 1.0 - float(&mut pose, (rig, &body), &mut walker, water, free.max(0.0));
             }
@@ -234,11 +258,11 @@ pub(super) fn animate(
             continue;
         }
         carry(&mut pose, &body, rig, free.clamp(0.0, 1.0));
-        if let Ok((.., (.., asleep), _, _)) = owners.get(view.owner) {
+        if let Ok((.., (.., asleep, _), _, _)) = owners.get(view.owner) {
             let clock = (seconds, now, still);
             slumber(&mut pose, (rig, &body), &mut walker.asleep, asleep, clock);
         }
-        if let Ok((.., (.., Some(bed), _), _, Some(at))) = owners.get(view.owner)
+        if let Ok((.., (.., Some(bed), _, _), _, Some(at))) = owners.get(view.owner)
             && let Some(lying) = abed(&pose, (rig, &body), bed, (angle, (at.x, at.y)))
         {
             pose = lying;

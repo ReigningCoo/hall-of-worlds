@@ -107,7 +107,7 @@ impl CreatureKind {
             // A floating eye's small toothed mouth under its eye; its gaze is
             // not a blow (`spell::gaze`).
             FloatingEye => &[N::Bite],
-            Python => &[N::Bite, N::Coils],
+            Python | Wyrm => &[N::Bite, N::Coils],
             // The plains' dogs bite; a hyena's jaws crack bone.
             Hyena | Jackal | WildDog => &[N::Bite],
             // A bear swipes before it bites; the cats rake and bite.
@@ -198,7 +198,7 @@ impl CreatureKind {
             GiantAnt | GiantBeetle | GiantCentipede | GiantScorpion | GiantSpider => {
                 NaturalArmour::all(Chitin)
             }
-            Crocodile | Dragon | Drake | GiantLizard | Python | Viper | Wyvern => {
+            Crocodile | Dragon | Drake | GiantLizard | Python | Viper | Wyrm | Wyvern => {
                 NaturalArmour::all(Scales)
             }
             Tortoise => NaturalArmour::all(Shell),

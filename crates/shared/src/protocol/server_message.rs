@@ -1,6 +1,5 @@
 //! What the server sends a client.
 
-use super::characters::ListedCharacter;
 use super::level::{LevelChunk, LevelInfo, RememberedLevel};
 use super::login::{EmailAddress, LoginMethod, SessionToken};
 use super::{Keeper, Landed, OnlineState, Strike, TradeNews, WorldChunk, WorldInfo};
@@ -21,7 +20,7 @@ pub enum ServerMessage {
     },
     /// The account's characters, to choose from, delete or add to (if `can_create`), and the difficulties a new one may have: on logging in, and again after one is deleted.
     Characters {
-        list: Vec<ListedCharacter>,
+        list: Vec<super::characters::ListedCharacter>,
         can_create: bool,
         difficulties: Difficulties,
     },
@@ -242,6 +241,8 @@ pub enum ServerMessage {
     Flight(Id, Option<crate::flight::Flight>),
     /// Whether a mob seen is asleep now (`EntityLook::asleep`), after a change.
     Asleep(Id, bool),
+    /// Whether a mob seen holds someone in its coils now (`EntityLook::gripping`), after a change.
+    Gripping(Id, bool),
     /// Whether a mob on the level is Alert to or Aware of the player (`shared::alertness`), on a change.
     MobAlert(bool),
     /// A door asked to open (`DoorAsk::Open`) stays shut, `locked` if locked without its key.

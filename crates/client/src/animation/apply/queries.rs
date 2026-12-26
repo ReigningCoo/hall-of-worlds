@@ -7,8 +7,8 @@ use super::super::action::{Doing, Flinching, Shaking, Sitting, SpellCast};
 use super::super::busking::Busking;
 use super::super::stride::Walker;
 use crate::common::{
-    Abed, Acting, Asleep, Breathing, CurrentDungeon, Flies, GameView, MapPosition, Other, Sneaking,
-    Sneaks,
+    Abed, Acting, Asleep, Breathing, CurrentDungeon, Flies, GameView, Gripping, Lying, MapPosition,
+    Other, Sneaking, Sneaks,
 };
 use crate::player::Player;
 use crate::view3d::{ModelAnchor, ModelJoint, TokenView};
@@ -36,6 +36,7 @@ pub(super) type Owners<'w, 's> = Query<
             Has<Busking>,
             Option<&'static Abed>,
             Has<Asleep>,
+            Has<Gripping>,
         ),
         (Option<&'static Doing>, Option<&'static Breathing>),
         Option<&'static MapPosition>,
@@ -55,6 +56,28 @@ pub(super) type Anchors<'w, 's> = Query<
         Option<&'static mut Sitting>,
     ),
 >;
+
+/// Every token, and where it is.
+pub(super) type Views<'w, 's> =
+    Query<'w, 's, (&'static TokenView, &'static Transform), Without<ModelAnchor>>;
+
+/// Where everyone up and about stands.
+pub(super) fn alive(
+    views: &Views,
+    owners: &Owners,
+    lying: &Query<(), With<Lying>>,
+    players: &Query<(), With<Player>>,
+) -> impl Iterator<Item = Vec3> {
+    (views.iter())
+        .filter(|(view, _)| !lying.contains(view.owner))
+        .filter(|(view, _)| {
+            let someone = owners
+                .get(view.owner)
+                .is_ok_and(|(_, _, other, ..)| other.is_some());
+            someone || players.contains(view.owner)
+        })
+        .map(|(_, placed)| placed.translation)
+}
 
 /// The level seats are looked for on, while inside a site.
 pub(super) type Seats<'w> = (Res<'w, CurrentDungeon>, Res<'w, State<GameView>>);

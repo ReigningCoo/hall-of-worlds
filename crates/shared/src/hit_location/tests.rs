@@ -271,7 +271,11 @@ fn at_the_edge_of_reach_only_what_sticks_out() {
 
 #[test]
 fn snakes_are_struck_along_their_coils_never_underneath() {
-    for kind in [CreatureKind::Viper, CreatureKind::Python] {
+    for kind in [
+        CreatureKind::Viper,
+        CreatureKind::Python,
+        CreatureKind::Wyrm,
+    ] {
         let parts = hit_parts(kind);
         let kinds: Vec<_> = parts.iter().map(|part| part.kind).collect();
         for wanted in [

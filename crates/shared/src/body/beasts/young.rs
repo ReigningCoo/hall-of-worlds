@@ -191,16 +191,15 @@ impl Young {
             },
             // Hatchlings: small copies of the grown, big-headed and short in
             // the back; a tortoise's shell already whole; snakes long already.
-            Crocodile | Dragon | Drake | GiantLizard | Tortoise | Python | Viper | Wyvern => {
-                Young {
-                    size: 250,
-                    legs: 1000,
-                    girth: 900,
-                    back: 900,
-                    head: 1300,
-                    ..base
-                }
-            }
+            Crocodile | Dragon | Drake | GiantLizard | Tortoise | Python | Viper | Wyrm
+            | Wyvern => Young {
+                size: 250,
+                legs: 1000,
+                girth: 900,
+                back: 900,
+                head: 1300,
+                ..base
+            },
             // Fry: small copies of the grown, big-headed.
             Fish | Eel | Shark => Young {
                 size: 250,

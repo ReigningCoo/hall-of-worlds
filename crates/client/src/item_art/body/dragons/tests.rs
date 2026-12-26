@@ -8,9 +8,10 @@ use super::super::reptiles;
 use super::*;
 
 /// Every kind of dragon.
-const DRAGONS: [CreatureKind; 3] = [
+const DRAGONS: [CreatureKind; 4] = [
     CreatureKind::Dragon,
     CreatureKind::Drake,
+    CreatureKind::Wyrm,
     CreatureKind::Wyvern,
 ];
 /// The most triangles one may have, its details too.
