@@ -12,7 +12,6 @@ const ICON: &str = "assets/app_icon/icon.ico";
 fn main() {
     println!("cargo:rerun-if-changed={ICON}");
     platform_cfgs();
-    #[cfg(windows)]
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         let mut resource = winresource::WindowsResource::new();
         resource
