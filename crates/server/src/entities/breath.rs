@@ -14,6 +14,7 @@ use shared::breath::{
 };
 use shared::dungeon::Level;
 use shared::energy::ticks_cost;
+use shared::flight::Flight;
 use shared::hit_location::Sector;
 use shared::id::Id;
 use shared::livestock::Stage;
@@ -44,17 +45,20 @@ const ONE_ENEMY: u64 = 25;
 const EACH_MORE: u64 = 20;
 const NOT_BESIDE: u64 = 15;
 const MOST: u64 = 90;
+/// The same, up over them (`swoop.rs`).
+const FROM_THE_AIR: u64 = 45;
 
 /// How far short of its reach whoever it aims at must be, in units, so a step
 /// back is not all it takes.
 const INSIDE: u64 = CELL_SPAN as u64;
 
 /// The chance, in 100, of drawing breath with `caught` enemies in the way, one
-/// of them the one it fights, `beside` it or not.
-fn chance(caught: usize, beside: bool) -> u64 {
+/// of them the one it fights, `beside` it or not, itself up `high` or not.
+fn chance(caught: usize, beside: bool, high: bool) -> u64 {
     let more = caught.saturating_sub(1) as u64 * EACH_MORE;
     let nearing = if beside { 0 } else { NOT_BESIDE };
-    (ONE_ENEMY + more + nearing).min(MOST)
+    let over = if high { FROM_THE_AIR } else { 0 };
+    (ONE_ENEMY + more + nearing + over).min(MOST)
 }
 
 impl Mob {
@@ -119,8 +123,9 @@ pub(super) fn breath_turn(
         return None;
     }
     let beside = apart <= CELL_SPAN as u64;
+    let high = mob.flight() == Some(Flight::High);
     let roll = luck(tick, target, mob.id).range_u64(0, 100);
-    if roll >= chance(caught.len(), beside) {
+    if roll >= chance(caught.len(), beside, high) {
         return None;
     }
     // Whatever a player does to it now is self-defence.

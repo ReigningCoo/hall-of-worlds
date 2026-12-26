@@ -57,7 +57,10 @@ pub(super) fn reset_if_due(world: &mut ServerWorld, seed: Seed, block: BlockPos,
     }
     let level = saved(world);
     for spawn in plan {
-        level.dead.remove(&spawn.number);
+        // One killed comes back with a new hoard; one robbed doesn't.
+        if level.dead.remove(&spawn.number) {
+            level.hoards.remove(&spawn.number);
+        }
         level.records.remove(&wild_mob_id(seed, spawn.number));
     }
     level.wild_blocks.remove(&key);

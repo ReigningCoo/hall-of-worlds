@@ -16,6 +16,7 @@ use crate::connections::stack_parts::lift_now;
 use crate::ids::new_id;
 
 mod bags;
+mod clink;
 mod eat;
 mod loot;
 mod pour;
@@ -162,6 +163,7 @@ fn act_now(
     let coins_before = client.inventory.coins_carried();
     let find = (taking.zip(bags::standing_at(client)))
         .and_then(|(item, (.., at))| bags::own_find(client, world, item, at));
+    let heap = taking.and_then(|item| clink::heap_of(client, world, item));
     // A knocked-out hireling's gear, lifted onto the ground for this.
     let looted = taking.and_then(|item| Some((item, loot::lift(client, world, item)?)));
     let from_loot = looted.is_some();
@@ -222,6 +224,9 @@ fn act_now(
     let cost = match done {
         Ok(cost) => {
             client.unsaved = true;
+            if let Some(heap) = heap {
+                clink::clinked(client, world, heap);
+            }
             if let Some(find) = find {
                 crate::quests::picked_up(client, world, find.quest);
             }

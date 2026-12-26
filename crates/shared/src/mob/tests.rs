@@ -1,6 +1,8 @@
 use super::*;
+use crate::id::Id;
 use crate::item::{Inventory, Item, Made};
 use crate::poi::PoiKind;
+use crate::sheet::Feeling;
 
 /// A room big enough for some mobs.
 fn room() -> Level {
@@ -171,6 +173,7 @@ fn a_look_reads_back_from_a_message() {
         title: None,
         size: None,
         flight: None,
+        asleep: false,
         companion: None,
         health: HealthSeen {
             left: 420,

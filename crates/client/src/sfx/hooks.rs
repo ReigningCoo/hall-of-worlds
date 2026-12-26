@@ -11,7 +11,7 @@ use shared::breath::BreathKind;
 use shared::door::{Side, Swing};
 use shared::noise::Loudness;
 use shared::protocol::Busy;
-use shared::sound::{SoundClass, WORK_KEY};
+use shared::sound::{COINS_KEY, SoundClass, WORK_KEY};
 use shared::spell::{Effect, Part, Where};
 use shared::trap::Device;
 
@@ -255,6 +255,7 @@ fn heard_keys() -> Vec<String> {
         SoundClass::Impact,
         SoundClass::Trap,
         SoundClass::Key(WORK_KEY.to_owned()),
+        SoundClass::Key(COINS_KEY.to_owned()),
     ];
     (classes.into_iter().chain(loudness.map(SoundClass::Blow)))
         .map(|class| heard_key(&class))

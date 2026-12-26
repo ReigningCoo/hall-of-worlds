@@ -55,7 +55,7 @@ pub(in super::super) fn choose(
     if let Some(urgent) = urgent_option(mob, level, lying, (def, grimoire), fight, tick) {
         return grab(mob, urgent, tick);
     }
-    let take = (!roosting)
+    let take = (!roosting && !mob.asleep())
         .then(|| take_option(mob, level, (lying, fires), (def, grimoire), tick))
         .flatten();
     if seen.is_empty() && take.is_none() {

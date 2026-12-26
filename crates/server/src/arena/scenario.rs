@@ -62,6 +62,8 @@ pub(super) struct Scenario {
     pub layout: Layout,
     /// The tier of the boss the first tested mob is (`play`'s `boss=`).
     pub boss: Option<Quality>,
+    /// How skilled the bots are, in percent (`play`'s `skill=`).
+    pub skill: u32,
 }
 
 fn group(kind: CreatureKind, count: usize, casts: Option<bool>, tested: bool) -> Group {
@@ -99,6 +101,7 @@ fn scene(
         seconds: 90,
         layout: Layout::Lines,
         boss: None,
+        skill: super::kit::SKILL,
     }
 }
 

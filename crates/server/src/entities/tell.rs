@@ -47,7 +47,7 @@ pub(super) fn tell(
         })
         .map(|(look, _)| look.id)
         .collect();
-    // Only sneaking or flight changed: told on its own, so the token isn't
+    // Only sneaking, flight or sleep changed: told on its own, so the token isn't
     // drawn afresh.
     for (look, _) in &seen {
         let known = client.seen_lights.get(&look.id);
@@ -61,13 +61,23 @@ pub(super) fn tell(
                 .link
                 .send(&ServerMessage::Flight(look.id, look.flight));
         }
+        if known.is_some_and(|known| known.4 != look.asleep) && !fresh {
+            client
+                .link
+                .send(&ServerMessage::Asleep(look.id, look.asleep));
+        }
     }
     client.seen_feelings = seen.iter().map(|(l, _)| (l.id, l.feeling)).collect();
     client.seen_worn = seen.iter().map(|(l, _)| (l.id, l.worn.clone())).collect();
     client.seen_marks = seen.iter().map(|(l, _)| (l.id, l.mark.clone())).collect();
     client.seen_stages = seen.iter().map(|(l, _)| (l.id, redrawn(l))).collect();
     client.seen_lights = (seen.iter())
-        .map(|(l, _)| (l.id, (l.light, l.never_trades, l.sneaking, l.flight)))
+        .map(|(l, _)| {
+            (
+                l.id,
+                Lights(l.light, l.never_trades, l.sneaking, l.flight, l.asleep),
+            )
+        })
         .collect();
     client.seen_entities.retain(|id, _| {
         let stays = now_seen.contains(id);
@@ -150,6 +160,10 @@ fn redrawn(look: &EntityLook) -> Redrawn {
         companion: look.companion.clone(),
     }
 }
+
+/// A look's light, never trading, sneaking, flight and sleep, as last told.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Lights(u32, bool, bool, Option<shared::flight::Flight>, bool);
 
 /// What of a look `redrawn` keeps, to send it again when it changes.
 #[derive(Clone, Debug, PartialEq, Eq)]

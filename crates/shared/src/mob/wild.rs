@@ -5,6 +5,7 @@
 
 use super::family;
 use super::herd::{Age, Herd};
+use super::hoard::hoards;
 use super::raid::{AMBUSH_MEMBERS, AMBUSH_ROLL, Near, Raid, ambush_den};
 use super::roster::Roster;
 use super::wild_den::{SPREAD, around, den, starts_on};
@@ -167,7 +168,9 @@ impl Block<'_> {
         let stages = stages_of(kind).filter(|_| !kind.leaves_young());
         let (fewest, most) = resident.pack;
         let grown = fewest + roll(100 + first) % (most - fewest + 1);
-        let young = if stages.is_some() && roll(101 + first) % 100 < YOUNG_PERCENT {
+        // One with a hoard shares it with nobody.
+        let keeper = hoards(kind);
+        let young = if stages.is_some() && !keeper && roll(101 + first) % 100 < YOUNG_PERCENT {
             family::young_with(kind, roll(102 + first))
         } else {
             0
@@ -184,6 +187,7 @@ impl Block<'_> {
             let member = first + index;
             let own = |what: i64| roll(1000 + member * 100 + what);
             let age = match young {
+                0 if keeper => Age::Keeper,
                 0 => Age::Any,
                 _ if index < grown as i64 => Age::Grown,
                 _ => Age::Young,

@@ -126,6 +126,18 @@ fn holding(client: &Client, bags: &Bags, item: Id) -> Option<Spot> {
         .find(|bag| bags[bag].iter().any(|one| one.id == item))
 }
 
+/// The bag in the player's reach this is in, and all that is in it.
+pub(super) fn bag_of<'a>(
+    client: &Client,
+    world: &'a ServerWorld,
+    item: Id,
+) -> Option<(Spot, &'a [Item])> {
+    let (site, index, _) = standing_at(client)?;
+    let bags = &world.sites.get(&site)?.levels.get(&index)?.ground;
+    let bag = holding(client, bags, item)?;
+    Some((bag, bags[&bag].as_slice()))
+}
+
 /// Takes this out of its bag in the player's reach. A bag left empty goes.
 pub(super) fn take_up(client: &Client, world: &mut ServerWorld, item: Id) -> Option<Item> {
     let level = level_mut(world, client)?;

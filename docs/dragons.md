@@ -6,17 +6,30 @@ parent: Gameplay
 
 # Dragons
 
-Dragons are the great reptiles of the far wilds: horned, crested, armoured in scales from the jaw to the tail, and strong beyond anything of their size. They live a long way from people, and you go looking for one rather than stumble over it. Other reptiles are on [Wild animals](wild-animals) and [Snakes](snakes), and how creatures fight is on [Creatures](creatures). Back to [Gameplay](gameplay).
+Dragons are the great reptiles of the far wilds: horned, crested, armoured in scales from the jaw to the tail, and strong beyond anything of their size. They live a long way from people, and you go looking for one rather than stumble over it. The greatest of them sleep on [hoards](#hoards) of gold. Other reptiles are on [Wild animals](wild-animals) and [Snakes](snakes), and how creatures fight is on [Creatures](creatures). Back to [Gameplay](gameplay).
 
 ## Kinds
 
 | Kind | Looks | Where it lives | How it behaves |
 | ---- | ----- | -------------- | -------------- |
 | Drake | A wingless dragon on four strong legs, about four metres from nose to tail and as tall as a horse's chest, with two long horns swept back, a fan of short ones behind the jaw and a crest of spines down to its tail; red, green, brown or grey, with a pale belly, dark bands or dark spots | Alone, or a mother with her young. Deep in caves, from the third level down; very rarely in wild country, mostly high up | Hunts by day, and attacks anything that comes near |
+| Dragon | About six metres long and more than a tonne, on four legs, with horns, a crest and scales; red, green, black, white, blue, gold, bronze or copper | Always alone. At the very bottom of deep natural caves; very rarely in the open, high in the mountains | Sleeps on its hoard, day and night. Woken, it attacks |
 
 Not every world has them. Males have longer horns, and females are bigger.
 
+Dragons come in three shapes: with one pair of wings, with two, or long and wingless. All the dragons of one planet are the same shape, and all of them fly, even the wingless ones, which wind through the air. Drakes never fly.
+
 You never meet a dragon near a town or a World Gate, beside a road, or on the first level down of a cave.
+
+## Hoards
+
+A dragon sleeps on heaps of gold, silver and copper, with a few good things among them. None of it is on the dragon: it all lies on the ground, and it is yours if you can carry it off.
+
+You don't have to kill the dragon for that. Asleep, it sees nobody, even someone standing in front of it, but it still hears. Walking wakes it from a few cells off, and so does a blow, a spell or a door. Taking something from a heap clinks too. [Sneak](weather#sneaking-in-fog-and-snow) all the way, and practise Sneaking first: a beginner will nearly always wake it, while an expert can empty the hoard and leave. Heavy armour makes every step louder.
+
+A dragon that wakes roars. If it finds nobody, it settles down on its bed and is asleep again half a minute later.
+
+A hoard taken from a cave is gone for good: nobody lays another.
 
 ## Fighting them
 
@@ -26,9 +39,13 @@ It keeps to its lair, though. A drake gives up the chase about 16 cells from its
 
 It finds you mostly by smell, sees a little in the dark, and roars when it notices you.
 
+A dragon does all of this too, but it is far stronger. Bring a group, or be a master of your weapon in the finest armour you can find: in plain clothes even a master falls to it.
+
+It also swoops. It goes up out of reach of hand weapons and draws away, often breathing down at you from there, then dives and strikes. It never stays up more than a few seconds before it is on the ground again, where anyone can hit it. Arrows and spells reach it at any height.
+
 ## Breath
 
-About half of all drakes have a breath, and each has only one of four:
+About half of all drakes have a breath, and every grown dragon. Each has only one of four:
 
 | Breath | Its throat glows | What it does |
 | ------ | ---------------- | ------------ |
@@ -37,20 +54,20 @@ About half of all drakes have a breath, and each has only one of four:
 | Steam | White | Scalds, puts out fires, and leaves a cloud nobody can see through |
 | Poison | Green | Poisons you: no harm at once, but it goes on hurting |
 
-Nothing about a drake tells you whether it has a breath, or which: not its colour, its size or its horns. The first you know of it is its throat. A drake about to breathe stops, draws its head back and roars, and its neck glows brighter and brighter in the colour of what is coming.
+Nothing about one tells you which, or whether a drake has any: not its colour, its size or its horns. The first you know of it is its throat. One about to breathe stops, draws its head back and roars, and its neck glows brighter and brighter in the colour of what is coming.
 
-You then have a second and a half. The breath goes the way the drake was facing when it began, and it doesn't turn to follow you, so walk sideways, or past its shoulder. It fills a cone about five cells long and as wide at its end, and walls and closed doors stop it.
+You then have a second and a half. The breath goes the way it was facing when it began, and it doesn't turn to follow you, so walk sideways, or past its shoulder. It fills a cone about five cells long and as wide at its end, or seven from a dragon, and walls and closed doors stop it.
 
 If you can't get out of it:
 
 - Hold a shield towards it, and raise it with Defend. The bigger the shield, the less gets past.
 - Whatever helps you resist spells helps against breath, such as Warding.
 
-It needs about twelve seconds to draw another. Young drakes have no breath yet.
+It needs about twelve seconds to draw another. The young have no breath yet.
 
 ## What they give
 
-A drake's body holds a great deal of meat, and a hide tanned into drake leather. It also gives **dragon scales**: only a few, about two and a half kilograms from a grown one, and you need Butchery of 50% to be sure of taking them whole. Cutting up a body is on [Butchery](butchery).
+A drake's body holds a great deal of meat, and a hide tanned into drake leather; a dragon's holds more, and its hide is finer. Both also give **dragon scales**: only a few, about two and a half kilograms from a grown drake and twice that from a dragon, and you need Butchery of 50% to be sure of taking them whole. Cutting up a body is on [Butchery](butchery).
 
 Dragon scales are for scale armour. A smith works them as an ingot, but only into Scales, and they need no more than a **Swage** step. They ask for a Smithing skill of 55% and tools of Uncommon quality or better. Fitted to a leather or cloth backing with rivets, they make dragonscale armour: far lighter than steel, and harder. See [Smithing](smithing).
 

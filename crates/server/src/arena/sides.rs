@@ -4,7 +4,8 @@
 use shared::behaviour::{Band, Family, Member};
 use shared::grimoire::{Grimoire, MobMagic};
 use shared::id::Id;
-use shared::mob::InHive;
+use shared::livestock::{Stage, stage_of};
+use shared::mob::{InHive, hoards};
 use shared::poi::PoiKind;
 use shared::protocol::{CharacterId, ClientMessage};
 use shared::rng::Seed;
@@ -50,7 +51,11 @@ pub(super) fn set_out(scenario: &Scenario, seed: Seed, brains: Brains) -> Result
         let (cell, walk_to) = bot_cells(scenario, field, n, scenario.bots.len());
         let Spot { x, y } = Spot::middle_of(cell);
         server.say(n, &ClientMessage::DevTeleport { x, y });
-        let kit = kit(style, seed.derive("kit").derive(&n.to_string()));
+        let kit = kit(
+            style,
+            seed.derive("kit").derive(&n.to_string()),
+            scenario.skill,
+        );
         let client = &mut server.clients_mut()[n];
         client.arm(kit.items, &kit.held, &kit.skills);
         client.god_mode = style == Style::Watcher;
@@ -152,7 +157,9 @@ fn mob_id(
         .map(|n| Id::for_test(u128::from(seed.derive(&n.to_string()).value()) << 32 | 1))
         .find(|&id| {
             let casts = MobMagic::of_member(member, id, grimoire).is_some();
-            group.casts.is_none_or(|want| want == casts)
+            // One that keeps a hoard in the world is always grown.
+            let grown = !hoards(group.kind) || stage_of(group.kind, id, 0) == Stage::Adult;
+            grown && group.casts.is_none_or(|want| want == casts)
         })
         .ok_or_else(|| format!("no {:?} id that casts: {:?}", group.kind, group.casts))
 }

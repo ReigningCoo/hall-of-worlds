@@ -4,7 +4,7 @@ Sounds the server tells players of (sound effects plan PR 3, owner's decisions 2
 
 ## Files
 
-- `crates/shared/src/sound.rs`: `SoundClass` (Footsteps, `Blow(Loudness)`, Spell, Door, DoorKicked, Call, Shot, Impact, Trap, `Key(String)` for servers and mods; `of(noise)`: a blow's loudness from how far it carries; noisy work is `Key(WORK_KEY)`, "heard.work"; `key(text)`: none if empty or past `MOST_KEY` (64) characters; `is_fit`, which a client checks), `SoundNews { class, at: Spot, loudness }` (`loudness`: how loud it was heard, per mille), sent as `ServerMessage::Sound`.
+- `crates/shared/src/sound.rs`: `SoundClass` (Footsteps, `Blow(Loudness)`, Spell, Door, DoorKicked, Call, Shot, Impact, Trap, `Key(String)` for servers and mods; `of(noise)`: a blow's loudness from how far it carries; noisy work is `Key(WORK_KEY)`, "heard.work", and a coin heap `Key(COINS_KEY)`, "heard.coins"; `key(text)`: none if empty or past `MOST_KEY` (64) characters; `is_fit`, which a client checks), `SoundNews { class, at: Spot, loudness }` (`loudness`: how loud it was heard, per mille), sent as `ServerMessage::Sound`.
 - `sound/listen.rs`: `LISTEN_CELLS` (20), `Listener { at, hearing }`, `best_share` (the loudest any listener hears a noise, per mille, by `noise::heard_share`, no roll), `gather` (the player, and others within `LISTEN_CELLS` of them). Moved here from the client's `sfx/hearing.rs` so both sides use one rule.
 
 ## Public API

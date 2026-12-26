@@ -437,6 +437,7 @@ Sounds heard but not seen, as the server tells them, by what made them.
 | `heard.blow.quiet` | `heard.blow`'s |
 | `heard.blow.silent` | `heard.blow`'s |
 | `heard.call` | Its own |
+| `heard.coins` | Its own |
 | `heard.door` | Its own |
 | `heard.door.kicked` | Its own |
 | `heard.impact` | Its own |

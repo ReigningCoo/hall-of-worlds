@@ -17,7 +17,7 @@ mod winding;
 
 use super::pose::Pose;
 use super::stride::Walker;
-pub(super) use body::Body;
+pub(super) use body::{Body, Chain};
 pub(super) use slither::lie;
 pub(super) use sneak::sneak;
 

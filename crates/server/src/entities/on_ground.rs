@@ -6,13 +6,32 @@ use shared::dungeon::Level;
 use shared::movement::{Gait, LevelWay};
 use shared::relief::Relief;
 use shared::spot::Spot;
-use shared::swim::in_water;
+use shared::swim::{in_water, paddles};
+
+use super::Mob;
+use super::swoop::dived;
+
+/// What `mob`'s move from `was`, costing `cost` on flat dry ground, takes: by
+/// this level's ground (`on_ground`), or less diving at someone (`swoop`).
+pub(super) fn move_cost(
+    mob: &Mob,
+    (level, relief): (&Level, Option<&Relief>),
+    was: Spot,
+    cost: u32,
+) -> u32 {
+    let moved = (was, mob.spot);
+    let cost = on_ground(level, relief, moved, (cost, paddles(mob.kind)));
+    match was == mob.spot {
+        true => cost,
+        false => dived(mob, cost),
+    }
+}
 
 /// What a mob's move from `from` to `to`, costing `cost` on flat dry ground
 /// (squeezes and all), takes on this level's ground: `cost` in proportion to
 /// what the ground makes of its length. A move two cells or more across is a
 /// jump. Mobs have no movement skills yet.
-pub(super) fn on_ground(
+fn on_ground(
     level: &Level,
     relief: Option<&Relief>,
     (from, to): (Spot, Spot),

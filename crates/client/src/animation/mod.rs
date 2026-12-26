@@ -22,6 +22,7 @@ mod idle;
 mod off_screen;
 mod pose;
 mod posture;
+mod slumber;
 mod stride;
 mod swan;
 mod wobble;

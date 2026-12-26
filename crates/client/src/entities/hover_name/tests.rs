@@ -29,6 +29,7 @@ fn look(title: Option<MobTitle>) -> EntityLook {
         title,
         size: None,
         flight: None,
+        asleep: false,
         companion: None,
         health: shared::mob::HealthSeen::FULL,
     }

@@ -1001,6 +1001,7 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             title: None,
             size: Some(crate::creature::Size::Small),
             flight: None,
+            asleep: false,
             companion: None,
             health: crate::mob::HealthSeen {
                 left: 250,

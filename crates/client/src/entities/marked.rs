@@ -9,8 +9,8 @@ use shared::mob::EntityLook;
 use super::boss_look::SeenBoss;
 use super::health_bars::Ranked;
 use crate::common::{
-    AtStage, Clickable, Flies, LANTERN_COLOUR, LightSource, Occupied, Sneaks, StaffMark, TokenGlow,
-    VoidSkin,
+    Asleep, AtStage, Clickable, Flies, LANTERN_COLOUR, LightSource, Occupied, Sneaks, StaffMark,
+    TokenGlow, VoidSkin,
 };
 
 pub(super) fn mark(commands: &mut Commands, token: Entity, look: &EntityLook) {
@@ -30,6 +30,7 @@ pub(super) fn mark(commands: &mut Commands, token: Entity, look: &EntityLook) {
     );
     set(token, look.sneaking.then_some(Sneaks));
     set(token, look.flight.map(Flies));
+    set(token, look.asleep.then_some(Asleep));
     // The inn's folk: a click or tap talks to them (`talk`).
     let title = look.title.as_ref();
     set(token, title.map(|title| Occupied(title.occupation)));

@@ -1,9 +1,10 @@
 //! The predators' scenes (Bestiary plan PR 7): a lion pride after a deer herd,
-//! and a tiger, a leopard and a bear each against a lone player.
+//! a tiger, a leopard and a bear each against a lone player, and a dragon
+//! against a group.
 
-use shared::creature::CreatureKind::{Bear, Deer, Leopard, Lion, Tiger};
+use shared::creature::CreatureKind::{Bear, Deer, Dragon, Leopard, Lion, Tiger};
 
-use super::super::bot::Style::{Archer, Rusher, Watcher};
+use super::super::bot::Style::{Archer, Caster, Rusher, Watcher};
 use super::super::brain::Brain::Predator;
 use super::{Scenario, group, scene};
 
@@ -35,6 +36,14 @@ pub(in crate::arena) fn scenes() -> Vec<Scenario> {
             Predator,
             vec![group(Bear, 1, None, true)],
             vec![Rusher],
+            true,
+        ),
+        // Dragons plan PR 4: one is for a group, not for someone alone.
+        scene(
+            "dragon-and-group",
+            Predator,
+            vec![group(Dragon, 1, None, true)],
+            vec![Rusher, Rusher, Archer, Caster],
             true,
         ),
     ]

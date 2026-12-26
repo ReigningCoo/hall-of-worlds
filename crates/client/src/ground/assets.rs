@@ -94,8 +94,8 @@ fn meshes_of(
     }
 }
 
-/// Makes a log pile's, ammunition's or a shield's meshes the first time one
-/// is seen: there are too many woods, makes and shields to make them all at
+/// Makes a log pile's, ammunition's, a shield's or a heap of coins' meshes the
+/// first time one is seen: there are too many woods, makes and shields to make them all at
 /// the start. Shields facing every way share theirs (`shield::mesh_key`).
 pub(super) fn ensure_meshes(assets: &mut BagAssets, meshes: &mut Assets<Mesh>, load: Load) {
     let load = super::shield::mesh_key(load);
@@ -104,6 +104,7 @@ pub(super) fn ensure_meshes(assets: &mut BagAssets, meshes: &mut Assets<Mesh>, l
         Load::Logs { wood, count } => super::logs::log_models(wood, count),
         Load::Ammo { .. } => super::ammo::ammo_models(load),
         Load::Shield(_) => super::shield::shield_models(load),
+        Load::Coins => super::coins::heap_models(),
         _ => return,
     };
     let made = meshes_of(load, lit, &for_outline, meshes);
@@ -171,6 +172,11 @@ pub(super) fn make_assets(
         log_lit: lit_materials.add(lit_material(StandardMaterial {
             perceptual_roughness: 0.95,
             reflectance: 0.1,
+            ..default()
+        })),
+        coin_lit: lit_materials.add(lit_material(StandardMaterial {
+            perceptual_roughness: 0.35,
+            metallic: 0.3,
             ..default()
         })),
         cask_remembered: memory_pair(None, &mut materials),

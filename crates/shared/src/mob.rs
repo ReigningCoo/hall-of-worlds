@@ -9,25 +9,26 @@ use crate::behaviour::{Band, Member};
 use crate::creature::CreatureKind;
 use crate::dungeon::{Cell, Level};
 use crate::gender::Gender;
-use crate::id::Id;
 use crate::item::{ItemKind, Quality};
 use crate::rng::Seed;
-use crate::sheet::{Appearance, Attributes, Build, Feeling};
-use crate::wear::WornLook;
+use crate::sheet::{Appearance, Attributes, Build};
 
 mod blobs;
 mod boss;
 mod camp;
 mod caught;
 mod chosen;
+mod dragon_lair;
 mod family;
 mod gear;
 mod hands;
 mod health_seen;
 mod herd;
 mod hive;
+mod hoard;
 mod kept;
 mod lairs;
+mod look;
 mod looks;
 mod memory;
 mod natives;
@@ -52,6 +53,7 @@ pub use boss::{BOSS_ATTRIBUTES, BossRank, TIER_ATTRIBUTES, boss_attributes};
 pub use camp::{CAMP_BANDITS, CAMP_MAGES, camp_band, camp_bandits};
 pub use caught::{small_game, wild_body};
 pub use chosen::{chosen_spawns, spawn_at, spawn_in_band};
+pub use dragon_lair::{LAIR_NUMBER, dragon_spawn};
 #[cfg(test)]
 use gear::gear_of;
 #[cfg(test)]
@@ -60,8 +62,10 @@ use gear::roll_member_gear;
 pub use hands::{GearHands, gear_hands, suits_hands};
 pub use health_seen::HealthSeen;
 pub use hive::{HIVE_NUMBERS, InHive, hive_spawns};
+pub use hoard::{Heap, heap_spots, hoard, hoards};
 pub use kept::site_spawns;
 pub use lairs::{Floor, Lair, who_lives_in};
+pub use look::{BossLook, EntityLook};
 use looks::looks;
 pub use memory::{
     Event, FIRST_HARM_OPINION, GIFT_OPINION, Memory, Regard, TRESPASS_FORGOTTEN_AFTER,
@@ -226,74 +230,6 @@ pub fn spawns(seed: Seed, lair: Lair, level: &Level, stairs: &[(i64, i64)]) -> V
         });
     }
     mobs
-}
-
-/// What a player is told about something on the map they can see: never stats.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct EntityLook {
-    pub id: Id,
-    pub kind: CreatureKind,
-    /// Its gender, for words about it (pronouns, later).
-    pub gender: Gender,
-    /// Another player's character's name; `None` for a mob, which goes by
-    /// its kind.
-    pub name: Option<String>,
-    pub appearance: Appearance,
-    /// How it feels about the player being told.
-    pub feeling: Feeling,
-    /// Where it is, in the map's measure (`protocol::moves`).
-    pub x: i64,
-    pub y: i64,
-    /// What can be seen of what it wears, innermost first, for its picture.
-    pub worn: Vec<WornLook>,
-    /// Another player's character shown as a marked role
-    /// (`role::is_marked`): its badge, for the mark before its name.
-    pub mark: Option<crate::role::RoleBadge>,
-    /// The way it faces (`facing`).
-    pub heading: crate::facing::Heading,
-    /// A quest boss: who it is (its name, worded as "Grukk the Foul") and its
-    /// tier, a quality, which it glows in (owner). `None` for anyone else.
-    pub boss: Option<BossLook>,
-    /// Any boss, a quest's or not: its health bar's edge (owner). `None` for
-    /// everyone else.
-    pub rank: Option<BossRank>,
-    /// A void creature (`Spawn::void`), drawn jet black with a skin of stars.
-    pub void: bool,
-    /// Its stage of life (`livestock::stage_of`), for its body: grown for
-    /// players and anyone not in the livestock table.
-    pub stage: crate::livestock::Stage,
-    /// How far its light reaches, in cells: a player's `Inventory::light_reach`
-    /// (`shared::lantern`); 0 for mobs, which carry none (no darkness rule yet).
-    pub light: u32,
-    /// A player set never to trade (`trade::TradingSetting::Never`), shown
-    /// greyed out in the trade window's list; `false` for everyone else.
-    pub never_trades: bool,
-    /// A player sneaking (`Ability::Sneak`), shown crouching; mobs never sneak.
-    /// A change is told by `ServerMessage::Sneaking`.
-    pub sneaking: bool,
-    /// A named mob's name and occupation ("Mara Tull, cook": the inn's
-    /// staff); `None` for players and every other mob.
-    pub title: Option<MobTitle>,
-    /// A size of its own, drawn and standing at it, instead of its kind's: a
-    /// half of a split ooze or slime (`split_size`). `None` for everyone else.
-    pub size: Option<crate::creature::Size>,
-    /// How high it flies (`flight`); `None` for anyone who doesn't. A change
-    /// is told by `ServerMessage::Flight`.
-    pub flight: Option<crate::flight::Flight>,
-    /// A companion (`shared::companion`): whose, what kind, and whether it is
-    /// knocked out. A change is told by sending the look again. `None` for
-    /// everyone else.
-    pub companion: Option<crate::companion::CompanionLook>,
-    /// How hurt it is as it is told, for its health bar; what harms and heals
-    /// it from then on is told as it happens.
-    pub health: HealthSeen,
-}
-
-/// What everyone sees of a quest boss (`quest::boss_of`, `quest::boss_tier`).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct BossLook {
-    pub boss: crate::story::Boss,
-    pub tier: crate::item::Quality,
 }
 
 #[cfg(test)]

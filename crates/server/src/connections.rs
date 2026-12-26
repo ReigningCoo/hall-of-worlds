@@ -210,8 +210,8 @@ pub struct Client {
     pub(crate) seen_marks: BTreeMap<Id, Option<shared::role::RoleBadge>>,
     /// Kind, gender, appearance, stage of life, own size, name and companion look, as last told.
     pub(crate) seen_stages: BTreeMap<Id, crate::entities::Redrawn>,
-    /// Each one's light, never trading, sneaking and flight when told (`EntityLook::light`, `never_trades`, `sneaking`, `flight`).
-    pub(crate) seen_lights: BTreeMap<Id, (u32, bool, bool, Option<shared::flight::Flight>)>,
+    /// Each one's light, never trading, sneaking, flight and sleep when told.
+    pub(crate) seen_lights: BTreeMap<Id, crate::entities::Lights>,
     /// What the character is like.
     pub(crate) sheet: Sheet,
     /// Its action bar and the World Gates it has gone through (`CharacterSave::action_bar`, `gates`).

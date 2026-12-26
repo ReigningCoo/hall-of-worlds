@@ -7,6 +7,7 @@ use shared::wilderness::BlockPos;
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
+use super::super::hoards::lay_hoards;
 use super::super::let_go::leave_carried;
 use super::super::{Doing, Mob, Population, dressed};
 use super::core::Core;
@@ -219,6 +220,8 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
             (spawn, id, record)
         })
         .collect();
+    let laid: Vec<_> = plan.iter().map(|(spawn, ..)| spawn.clone()).collect();
+    lay_hoards(world, (SiteId::Wilderness, 0), seed, &laid);
     // Into the frame of the player the area is round.
     let shift = shift_of(block, at.0, world.wilderness.wild.width());
     let mut mobs: Vec<Mob> = plan
@@ -243,11 +246,13 @@ fn spawned(world: &mut ServerWorld, seed: Seed, block: BlockPos, at: (i64, i64))
             }
             let position = (spawn.position.0 + shift, spawn.position.1);
             let spawn = shared::mob::Spawn { position, ..spawn };
-            Mob {
+            let mut mob = Mob {
                 memory: record.map_or_else(Memory::default, |r| r.memory.clone()),
                 wild: true,
                 ..Mob::new(id, &spawn, &carrying, 0)
-            }
+            };
+            mob.put_to_sleep();
+            mob
         })
         .collect();
     mobs.extend(site_mobs::site_mobs(world, block, shift));

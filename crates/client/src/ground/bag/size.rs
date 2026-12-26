@@ -59,14 +59,24 @@ pub(in crate::ground) fn size_of(load: Load) -> Size {
             scale,
         };
     }
+    // And a heap of coins.
+    if load == Load::Coins {
+        let (height, radius) = crate::ground::coins::heap_units();
+        return Size {
+            radius,
+            height,
+            lean: 0.0,
+            scale: 0.75,
+        };
+    }
     let (radius, height, lean, scale) = match load {
         Load::Flat => (8.5, 3.6, 4.0, 0.5),
         Load::Slack => (7.5, 6.5, 2.0, 0.625),
         Load::Half => (7.0, 10.5, 1.0, 0.75),
         Load::Full => (8.0, 13.5, 0.6, 0.875),
         Load::Bulging => (9.5, BULGING_HEIGHT, 0.3, 1.0),
-        Load::Cask(_) | Load::Logs { .. } | Load::Ammo { .. } | Load::Shield(_) => {
-            unreachable!("casks, logs, ammunition and shields are sized above")
+        Load::Cask(_) | Load::Logs { .. } | Load::Ammo { .. } | Load::Shield(_) | Load::Coins => {
+            unreachable!("casks, logs, ammunition, shields and coins are sized above")
         }
     };
     Size {
@@ -85,10 +95,8 @@ pub(super) fn profile(load: Load) -> [(f32, f32); 10] {
         Load::Flat | Load::Slack => (0.2, 0.42),
         Load::Half => (0.26, 0.5),
         Load::Full => (0.33, 0.56),
-        // Casks aren't bags: drawn by `cask.rs`.
-        Load::Bulging | Load::Cask(_) | Load::Logs { .. } | Load::Ammo { .. } | Load::Shield(_) => {
-            (0.38, 0.6)
-        }
+        // Casks and the rest aren't bags: drawn by `cask.rs` and theirs.
+        _ => (0.38, 0.6),
     };
     [
         (0.0, 0.0),

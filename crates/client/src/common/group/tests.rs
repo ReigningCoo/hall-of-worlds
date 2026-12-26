@@ -30,6 +30,7 @@ pub(crate) fn member(n: u128, name: &str) -> Member {
         title: None,
         size: None,
         flight: None,
+        asleep: false,
         companion: None,
         health: shared::mob::HealthSeen::FULL,
     };

@@ -71,6 +71,9 @@ fn rarity_weight(rarity: Rarity) -> u64 {
 /// feral herds are fewer than wild ones away from people.
 const WILD_TIMES_FERAL: u64 = 4;
 
+/// The lowest ground `Place::Peaks` is, in metres above the sea.
+const PEAKS_FROM: i32 = 600;
+
 /// How well a place in a block suits, in thousandths: by height for
 /// mountain animals, none without water for water birds, and so on.
 fn place_fit(place: Place, land: Habitat, around: Around) -> u64 {
@@ -89,8 +92,10 @@ fn place_fit(place: Place, land: Habitat, around: Around) -> u64 {
         Place::Water => u64::from(around.swim) * 500,
         Place::Sea => u64::from(around.sea) * 500,
         // More the higher the land, as `Mountains`.
-        Place::Remote if around.people || around.settled => 0,
+        Place::Remote | Place::Peaks if around.people || around.settled => 0,
         Place::Remote => 250 + 750 * high / 1000,
+        Place::Peaks if land.metres < PEAKS_FROM => 0,
+        Place::Peaks => high,
     }
 }
 

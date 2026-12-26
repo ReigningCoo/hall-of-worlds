@@ -14,10 +14,11 @@ use super::{Mob, Spot, cells_apart};
 use crate::ServerWorld;
 use crate::connections::Client;
 
-/// Whether `mob` sees `spot` now: within its kind's sight, in its cone (so
-/// sneaking up behind works) and a clear line.
+/// Whether `mob` sees `spot` now: awake, within its kind's sight, in its cone
+/// (so sneaking up behind works) and a clear line.
 pub(super) fn in_view(mob: &Mob, level: &Level, spot: &Spot) -> bool {
     spot.id != mob.id
+        && !mob.asleep()
         && cells_apart(spot.position, mob.position) <= mob.kind.senses().sight_range()
         && mob.cone().sees(spot.at)
         && line_is_clear(level, mob.position, spot.position)

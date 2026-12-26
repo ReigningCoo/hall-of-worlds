@@ -7,8 +7,8 @@
 //! action (`action`, from the owner's `common::Acting`) taking the arms and
 //! trunk while the legs keep walking, what the server says they are busy at
 //! (`Doing`), breathing (`common::Breathing`), swimming in deep water (`afloat`), a swan's own poses (`swan`), a flyer's
-//! height and wing beats (`flight`), a flinch when harmed, and lying in bed or
-//! getting up from it instead of all of them (`abed`). What nothing draws isn't
+//! height and wing beats (`flight`), a flinch when harmed, and instead of all of
+//! them sleeping curled up (`slumber`) or lying in bed and getting up from it (`abed`). What nothing draws isn't
 //! written into its joints (`off_screen`).
 
 mod queries;
@@ -30,6 +30,7 @@ use super::gait::{Body, sneak, walk};
 use super::idle::idle;
 use super::off_screen::OffScreen;
 use super::posture::carry;
+use super::slumber::slumber;
 use super::stride::Walker;
 use super::swan::{Swan, swan, wing_beating};
 use super::wobble::wobble;
@@ -131,7 +132,7 @@ pub(super) fn animate(
             acting,
             cast,
             other,
-            (flinching, shaking, flies, busking, _),
+            (flinching, shaking, flies, busking, _, _),
             (busy, breathing),
             at,
         )) = owners.get(view.owner)
@@ -231,7 +232,11 @@ pub(super) fn animate(
             continue;
         }
         carry(&mut pose, &body, rig, free.clamp(0.0, 1.0));
-        if let Ok((.., (.., Some(bed)), _, Some(at))) = owners.get(view.owner)
+        if let Ok((.., (.., asleep), _, _)) = owners.get(view.owner) {
+            let clock = (seconds, now, still);
+            slumber(&mut pose, (rig, &body), &mut walker.asleep, asleep, clock);
+        }
+        if let Ok((.., (.., Some(bed), _), _, Some(at))) = owners.get(view.owner)
             && let Some(lying) = abed(&pose, (rig, &body), bed, (angle, (at.x, at.y)))
         {
             pose = lying;

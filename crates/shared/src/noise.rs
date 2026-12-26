@@ -42,6 +42,8 @@ pub enum Source {
     Trap,
     /// Noisy work begun: a tree chopped at, kindling split, hammering.
     Work,
+    /// Something taken from a heap of coins (`Noise::coins`).
+    Coins,
 }
 
 impl Source {
@@ -59,6 +61,7 @@ impl Source {
             Self::Impact => 6,
             Self::Trap => 16,
             Self::Work => 8,
+            Self::Coins => 4,
         }
     }
 }
@@ -100,6 +103,16 @@ impl Noise {
             source: Source::Footsteps,
             at,
             loudness: steps.loudness(),
+        }
+    }
+
+    /// Something taken from a heap of coins at `at` by someone whose footsteps
+    /// are `hands`: as much quieter sneaking, and by the skill, as those are.
+    pub fn coins(at: Spot, hands: Footsteps) -> Self {
+        let noise = Self::new(Source::Coins, at);
+        Self {
+            loudness: noise.loudness * hands.kept_per_mille() / 1000,
+            ..noise
         }
     }
 

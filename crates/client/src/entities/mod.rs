@@ -136,6 +136,14 @@ fn read_server(
                     };
                 }
             }
+            ServerMessage::Asleep(id, asleep) => {
+                if let Some(&entity) = others.0.get(id) {
+                    match asleep {
+                        true => commands.entity(entity).insert(crate::common::Asleep),
+                        false => commands.entity(entity).remove::<crate::common::Asleep>(),
+                    };
+                }
+            }
             // Dying: it falls, for `butcher` to keep as a body.
             ServerMessage::EntityGone { id, died: true } => {
                 if let Some(entity) = others.0.remove(id) {

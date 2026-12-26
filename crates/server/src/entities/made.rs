@@ -99,6 +99,7 @@ impl Mob {
             archery: geared.archery,
             hive: spawn.hive,
             own_size: spawn.size,
+            slumber: super::slumber::Slumber::of(spawn),
             wings: super::flight::Wings::of(
                 spawn.kind,
                 spawn.penned,

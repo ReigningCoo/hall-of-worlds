@@ -7,7 +7,7 @@
 use super::wild::TRIES;
 use super::wild_shares::Around;
 use crate::clearance::swims_in;
-use crate::creature::CreatureKind;
+use crate::creature::{CreatureKind, Size};
 use crate::dungeon::{Cell, Level};
 use crate::livestock::Place;
 use crate::swim::{paddles, swims};
@@ -29,11 +29,15 @@ pub(super) fn open(level: &Level, x: i64, y: i64) -> bool {
 }
 
 /// Whether one of `kind` may start on this cell: water for a swimmer (deep
-/// water for one of the open sea), else open ground.
+/// water for one of the open sea), else open ground, with more all round for
+/// the biggest.
 pub(super) fn starts_on(level: &Level, kind: CreatureKind, x: i64, y: i64) -> bool {
     level.contains(x, y)
         && match swims(kind) || paddles(kind) {
             true => swims_in(level, x, y),
+            false if kind.def().size == Size::Giant => {
+                (-1..=1).all(|dy| (-1..=1).all(|dx| open(level, x + dx, y + dy)))
+            }
             false => open(level, x, y),
         }
 }

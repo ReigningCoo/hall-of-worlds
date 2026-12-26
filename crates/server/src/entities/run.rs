@@ -13,7 +13,7 @@ use super::foes::with_mobs;
 use super::heard::{Here, tell_heard};
 use super::mob_blows::{sort_blows, strike_mob};
 use super::noise::{Overheard, begun_by_players, made_here};
-use super::on_ground::on_ground;
+use super::on_ground::move_cost;
 use super::think::{Around, Before, mind_mobs};
 use super::tracking::track;
 use super::{Doing, Maps, Population, Spot, Taken, act, cross, everyone_playing};
@@ -213,13 +213,9 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
             if mob.companion().is_some() {
                 crossing = None;
             }
-            // Slower up and down hills and through shallows.
+            // Slower up and down hills and through shallows, quicker diving.
             let cost = match crossing {
-                None => {
-                    let paddles = shared::swim::paddles(mob.kind);
-                    let moved = (was_spot, mob.spot);
-                    on_ground(level, relief.as_ref(), moved, (cost, paddles))
-                }
+                None => move_cost(mob, ground, was_spot, cost),
                 Some(_) => cost,
             };
             // One with hands that came to a closed door opens it instead.
@@ -290,6 +286,8 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     // Flyers rise, swoop and land (Bestiary plan PR 17).
     super::flight::roost_all(world);
     super::flight::fly_all(world, tick);
+    // Those on a hoard wake or fall asleep (dragons plan PR 4).
+    super::slumber::slumber_all(world, tick);
     // Floating eyes' gazes hold whoever they look at (Bestiary plan PR 16).
     super::gaze::gaze_all(clients, world, tick);
     super::tell_alerts(clients, world);

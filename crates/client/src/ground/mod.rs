@@ -16,6 +16,7 @@ mod ammo;
 mod assets;
 mod cask;
 mod clicks;
+mod coins;
 #[cfg(not(target_arch = "wasm32"))]
 mod debug;
 mod fab;
