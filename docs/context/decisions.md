@@ -517,3 +517,11 @@ The rules are in [mobs](design/mobs.md). Their numbers and what they left open:
 - **With Reduce Motion** a breath is still pictures filling its cone, which fade, instead of puffs flying; the throat glows as ever, as it is the warning.
 - **Heard as a loud call** as it comes out. Its sounds are the game's roar and the spells' own.
 - **Odds:** the arena's lone swordsman with 40% skill, who never steps aside, beats a drake 18 times in 30, against 30 in 30 before breath. The arena used to count a bot killed as the mob getting away.
+
+## 2026-12-26: The logo, the name's font and link previews
+
+- **The logo is the marble gate with a planet inside** (owner), with rounded corners except where a phone rounds them itself. Small sizes use simple drawings of it.
+- **The name is in Almendra Bold, always as a picture** (owner): the font file stays out of the repository, its licence and credit go in.
+- **Art and fonts must allow commercial use** (owner).
+- **A link to anyone's server shows the public game's picture**, as a preview's address must be whole and the page doesn't know where it is served.
+- **The preview is beside the page (`web/`), not in the game's assets,** so that native copies don't carry it.

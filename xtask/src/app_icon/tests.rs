@@ -1,30 +1,40 @@
 use super::*;
+use image::{Rgba, RgbaImage};
 
-fn font() -> Vec<u8> {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    fs::read(root.join(FONT)).unwrap()
+fn root() -> std::path::PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
+}
+
+/// Run `cargo xtask app-icon` if this fails.
+#[test]
+fn the_pictures_kept_are_made_from_the_art() {
+    for &size in PNGS {
+        let made = picture::rounded(&picture::read(&root().join(ART), size).unwrap());
+        let kept = picture::read(&root().join(OUT), size).unwrap();
+        assert!(made == kept, "icon-{size}.png");
+    }
+    let largest = picture::read(&root().join(ART), LARGEST).unwrap();
+    let kept = image::open(root().join(OUT).join("ios-icon-1024.png")).unwrap();
+    assert!(largest == kept.into_rgba8(), "ios-icon-1024.png");
 }
 
 #[test]
-fn every_style_draws() {
-    for style in [Style::Framed, Style::Small, Style::Square] {
-        let png = render(&svg::icon(&font(), style).unwrap(), 32).unwrap();
-        assert!(png.starts_with(b"\x89PNG"), "{style:?}");
+fn only_the_corners_are_rounded_off() {
+    let shaped = picture::rounded(&RgbaImage::from_pixel(48, 48, Rgba([9, 8, 7, 255])));
+    for corner in [(0, 0), (47, 0), (0, 47), (47, 47)] {
+        assert_eq!(shaped.get_pixel(corner.0, corner.1).0[3], 0, "{corner:?}");
+    }
+    for edge in [(24, 0), (0, 24), (47, 24), (24, 47), (24, 24)] {
+        assert_eq!(shaped.get_pixel(edge.0, edge.1).0[3], 255, "{edge:?}");
     }
 }
 
 #[test]
-fn the_square_is_filled_to_its_corners() {
-    let svg = svg::icon(&font(), Style::Square).unwrap();
-    let tree = resvg::usvg::Tree::from_str(&svg, &Default::default()).unwrap();
-    let mut pixmap = resvg::tiny_skia::Pixmap::new(16, 16).unwrap();
-    let scale = 16.0 / tree.size().width();
-    resvg::render(
-        &tree,
-        resvg::tiny_skia::Transform::from_scale(scale, scale),
-        &mut pixmap.as_mut(),
-    );
-    assert_eq!(pixmap.pixel(0, 0).unwrap().alpha(), 255);
+fn a_full_square_has_no_alpha_channel() {
+    let square = RgbaImage::from_pixel(4, 4, Rgba([9, 8, 7, 255]));
+    let file = picture::png(&square).unwrap();
+    let read = image::load_from_memory(&file).unwrap();
+    assert_eq!(read.color(), image::ColorType::Rgb8);
 }
 
 #[test]

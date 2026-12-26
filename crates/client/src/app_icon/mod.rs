@@ -1,4 +1,4 @@
-//! The game's icon on its window (desktop): the stylised HW drawn by
+//! The game's icon on its window (desktop): a gate with a planet inside, made by
 //! `cargo xtask app-icon`. The program file gets the same icon from
 //! `build.rs`, the web page from `index.html`'s favicons, and the Android app
 //! from its launcher icons (`mobile/android/`).

@@ -10,6 +10,19 @@ plugins:
   - jekyll-remote-theme
 color_scheme: dark
 search_enabled: true
+# The icon in the browser's tab; the one beside the site's name is in
+# _includes/title.html. Both are made by `cargo xtask app-icon`.
+favicon_ico: /assets/art/favicon.ico
+# What a link to any page shows in chats and searches.
+defaults:
+  - scope:
+      path: ""
+    values:
+      image:
+        path: /assets/art/link-preview.jpg
+        width: 1280
+        height: 640
+        alt: A hall of marble gates among the stars, each with a planet inside, under the name Hall of Worlds
 # The top bar's links to the three sections work like tabs.
 aux_links:
   Gameplay: /gameplay

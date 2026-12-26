@@ -6,6 +6,8 @@ permalink: /
 
 # Hall of Worlds
 
+![A hall of marble gates among the stars, each with a planet inside, under the name Hall of Worlds](assets/art/banner.jpg)
+
 Hall of Worlds is a multiplayer roguelike set in an infinite, procedurally generated world. Each world comes from a seed, with its own land, climate, weather, suns and moons, and places to explore: towns, farms, caves, buildings and more.
 
 You can play alone on your own computer, or join a server with other people.

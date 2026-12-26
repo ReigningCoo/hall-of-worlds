@@ -26,7 +26,7 @@ Signed off by the owner on 2026-11-04.
 - [x] Questions, decisions, who decided what, and research notes: those live in `docs/context/`.
 - [x] Evidence marks, sources and article names, Ngram figures.
 - [x] ~~Pictures and screenshots, while the game changes quickly.~~ Replaced by the next rule (owner, 2026-11-17).
-- [ ] Screenshots of play stay out. Pictures of items are allowed when made by `cargo xtask wiki --pictures` (the game's own item pictures, on a clear background, in `docs/assets/<subject>/`), never drawn or taken by hand, so they change with the game.
+- [ ] Screenshots of play stay out. Pictures of items are allowed when made by `cargo xtask wiki --pictures` (the game's own item pictures, on a clear background, in `docs/assets/<subject>/`), never drawn or taken by hand, so they change with the game. The banner on the Introduction, the logo and the link preview are the game's own art, from `tools/art/`.
 - [x] Code names (`TorsoForm`, `Construction::PlatesInCloth`), file paths and numbers only code needs (roll weights, millimetres on the body frame).
 - [x] Plans and things not made yet, except one line where a player would otherwise wonder ("Gem sockets are planned").
 

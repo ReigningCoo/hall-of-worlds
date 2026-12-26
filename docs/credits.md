@@ -22,6 +22,7 @@ Artwork, fonts and models by other people keep their own licences. The [attribut
 
 ## Fonts
 
+- **Almendra:** Ana Sanfelippo (SIL Open Font License 1.1), for the name in the banner and link previews, which are pictures: the font itself isn't included.
 - **Cinzel Decorative:** Natanael Gama (SIL Open Font License 1.1).
 - **Lexend:** Bonnie Shaver-Troup, Thomas Jockin, Santiago Orozco, Héctor Gómez and Superunion (SIL Open Font License 1.1).
 - **Noto Emoji:** Google (SIL Open Font License 1.1).

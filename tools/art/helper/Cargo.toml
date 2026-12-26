@@ -1,0 +1,22 @@
+# Writes the game's gates, runes and planets out for Blender (see ../README.md).
+# A workspace of its own, so the game's builds never touch it.
+[workspace]
+
+[package]
+name = "art"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+shared = { path = "../../../crates/shared" }
+# Only for the types the client's `surface_style` is written with.
+bevy = { version = "0.20", default-features = false }
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+# `surface_style`'s tests are the client's, and need the client.
+[[bin]]
+name = "art"
+path = "src/main.rs"
+test = false

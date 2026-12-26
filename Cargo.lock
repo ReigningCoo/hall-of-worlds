@@ -8099,7 +8099,6 @@ dependencies = [
  "serde",
  "serde_json",
  "shared",
- "ttf-parser",
  "web_delta",
 ]
 

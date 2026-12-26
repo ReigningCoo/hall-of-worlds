@@ -16,6 +16,7 @@ How the repository is laid out, built, tested, packaged and published, and why. 
 | `docs/` | The players' and hosts' wiki; `docs/context/` is left out of it |
 | `spare_assets/` | Art kept but never shipped: whole icon and tile sets, MakeHuman's meshes. Its `README.md` lists sources |
 | `tools/` | Python scripts run by hand: the town atlas and the music's SoundFont |
+| `tools/art/` | The logo, banner and link preview: the icon's finished pictures and what made them in Blender (its `README.md`) |
 | `scenarios/` | Files of debug API calls for `cargo xtask scenario` |
 
 - **Bevy's default features are off for the workspace.** The client turns them on; the server stays headless. `bevy_remote` is pinned to Bevy's exact version (`=0.20.0`): raise them together.
@@ -49,7 +50,7 @@ How the repository is laid out, built, tested, packaged and published, and why. 
 | `package-android`, `package-ios` | The phone apps; `package-ios --simulator` makes only the simulator's, with no signing secrets |
 | `notarize-macos`, `upload-ios` | Apple's notary, and TestFlight |
 | `compress-web`, `web-deltas` | Brotli copies and deltas of a browser build |
-| `icons`, `textures`, `app-icon` | Draw or download the shipped art from its lists and sources |
+| `icons`, `textures`, `app-icon` | Draw or download the shipped art from its lists and sources; `app-icon` makes the wiki's logo and favicon too |
 | `shapes` | Measures creature shapes from the MakeHuman meshes, for copying into `shared::body` |
 | `wiki [--pictures]` | Writes the wiki pages made from the game's data |
 | `fight`, `arena` | Balance: how long fights last, and training mobs' brains |
