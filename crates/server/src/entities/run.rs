@@ -5,7 +5,7 @@ use shared::dungeon::line_is_clear;
 use super::archer::MobShot;
 use super::brain::{Brains, wellbeing_of};
 use super::choice::{CastTurn, kept_of, others_of, start_casts, with_fire};
-use super::doors::{Opened, close_behind, open_doors, way_level};
+use super::doors::{Opened, close_behind, heard_opening, open_doors, swing_open, way_level};
 use super::entangle::own_traps::keeping_off;
 use super::fight::{MobBlow, mob_turn};
 use super::flounder::{out_of_depth, to_the_side};
@@ -45,6 +45,8 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     let trying = world.populations.6.clone();
     let brains = trying.as_deref().unwrap_or(Brains::built_in());
     let mut casts = Vec::new();
+    let mut breaths = Vec::new();
+    let minutes = world.minutes().max(0.0) as u64;
     let mut crossings = Vec::new();
     let mut blows: Vec<MobBlow> = Vec::new();
     let mut shots: Vec<((SiteId, u32), MobShot)> = Vec::new();
@@ -129,10 +131,12 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         let first_blow = blows.len();
         let mut shot_here = Vec::new();
         let (kept, mut asks) = (kept_of(mobs, tick), Vec::new());
+        let mut breaths_here = Vec::new();
         let mut cast = CastTurn::new(
             (&grimoire, &behaviours),
             (&casting, &kept, &players_hurt),
-            &mut asks,
+            (&mut asks, &mut breaths_here),
+            minutes,
         );
         while let Some(&(when, id)) = due.first() {
             if when > tick {
@@ -251,14 +255,11 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
         }
         shots.extend(shot_here.into_iter().map(|shot| (place, shot)));
         casts.extend(asks.into_iter().map(|ask| (place, ask)));
+        breaths.extend(breaths_here.into_iter().map(|breath| (place, breath)));
         // Blows on other mobs land once every level has had its turn.
         sort_blows(place, &creatures, (&mut blows, first_blow), &mut on_mobs);
     }
-    // Mobs opening doors are heard next tick.
-    for door in &opened {
-        let at = shared::spot::Spot::middle_of(door.at);
-        super::make_noise(world, door.place, shared::noise::Source::Door, at);
-    }
+    heard_opening(world, &opened);
     // Sneaking past a mob that could have heard practises Sneaking.
     for client in clients.iter_mut() {
         if unheard.contains(&client.entity_id()) {
@@ -279,17 +280,13 @@ pub(crate) fn run_mobs(clients: &mut [Client], world: &mut ServerWorld) {
     for crossing in crossings {
         cross(&mut world.populations, crossing, tick, &everyone);
     }
-    for door in opened {
-        // A stranger opening a trapped door sets it off (traps plan PR 9).
-        let stranger = door.stranger.map(|mob| (door.place, door.at, mob));
-        crate::sites::mob_opened(world, door);
-        if let Some(opened) = stranger {
-            crate::sites::traps::opened_by_mob(world, clients, opened);
-        }
-    }
+    swing_open(clients, world, opened);
     crate::connections::loose_mob_shots(world, shots);
     start_casts(world, casts);
     crate::connections::take_mob_blows(clients, world, blows, tick);
+    for (place, breath) in breaths {
+        crate::connections::cast::breathe_out(clients, world, place, breath);
+    }
     // Flyers rise, swoop and land (Bestiary plan PR 17).
     super::flight::roost_all(world);
     super::flight::fly_all(world, tick);

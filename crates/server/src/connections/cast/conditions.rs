@@ -51,6 +51,7 @@ pub(super) fn chill_targets(
     for &index in targets {
         let id = at.present.ids[index];
         let mut rng = luck(at.tick, caster_id, id);
+        let power = power * at.past_shield(index) / 1000;
         if !takes_hold(power, at.present.resistances[index], &mut rng) {
             continue;
         }

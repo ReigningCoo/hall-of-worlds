@@ -55,6 +55,9 @@ pub(super) fn describe(
         None => "Alignment: none".into(),
     });
     lines.extend(scores(mob, character));
+    if let Some(breath) = shared::breath::breath_of(mob.kind, mob.id, 0) {
+        lines.push(format!("Breath: {}", breath.name()));
+    }
     lines.push(format!("Speed: {}; scent {}%", mob.speed, mob.scent));
     lines.push(format!("Wields: {:?}", mob.wielded));
     lines.push(format!("Wears: {} things", mob.shown.len()));

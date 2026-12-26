@@ -7,7 +7,7 @@ use shared::{creature::CreatureKind, energy::TimeOwed, gender::Gender, id::Id, i
 use shared::{poi::ChunkPos, wear::WornLook, world::WorldId};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use crate::accounts::{AccountId, Accounts};
+use crate::accounts::AccountId;
 use crate::storage::CharacterWorldSave;
 use crate::{ground::GroundTold, sites::Visit};
 
@@ -127,6 +127,7 @@ pub(crate) mod woodwork;
 use action::Action;
 pub(super) use answer::answer;
 pub(crate) use combat::{MobShots, fly_mob_shots, loose_mob_shots, take_mob_blows, trapped};
+pub use connections_impl::Connections;
 pub(super) use keys_found::note_found as note_found_keys;
 pub(super) use lightning::tell_of_lightning;
 pub(crate) use login::{check_discord, tell_turned_down};
@@ -145,15 +146,6 @@ pub(super) use systems::{
 pub(crate) use trade::{hand_to_receive_box, trade_opened};
 pub(super) use welcome::made_for;
 use welcome::welcome;
-
-/// The clients connected to this server, the accounts they log in to, items shown in chat, groups.
-#[derive(Resource, Default)]
-pub struct Connections {
-    clients: Vec<Client>,
-    accounts: Accounts,
-    chat_items: chat::ChatItems,
-    groups: group::Groups,
-}
 
 /// One connected client: its character, where it is and what it has been sent.
 pub struct Client {
@@ -205,6 +197,9 @@ pub struct Client {
     pub(crate) heading: shared::facing::Heading,
     /// Who the client has been told is in sight, and where.
     pub(crate) seen_entities: BTreeMap<Id, (i64, i64)>,
+    /// The breaths being drawn it was told of: whose, and the action tick each
+    /// comes out at (`entities/breath/tell.rs`).
+    pub(crate) seen_breaths: BTreeMap<Id, u64>,
     /// The way each was last told facing (`EntityLook::heading`, `Turned`), and feeling; its level's weather (`sites::tell_weather`).
     pub(crate) seen_headings: BTreeMap<Id, shared::facing::Heading>,
     pub(crate) seen_feelings: BTreeMap<Id, Feeling>,

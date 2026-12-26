@@ -10,8 +10,8 @@ use crate::storage::SiteId;
 pub(crate) struct BotView {
     /// Its character's id, the id mobs know it by.
     pub id: Id,
-    /// The level it is on and where, if on one (a killed player is put out
-    /// onto the world map).
+    /// The level it is on and where, if on one; `None` once it has been killed,
+    /// wherever it woke.
     pub on: Option<((SiteId, u32), (i64, i64))>,
     /// Health and Mana left, per mille.
     pub health: u16,

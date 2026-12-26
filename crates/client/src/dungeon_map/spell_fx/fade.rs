@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 
 use super::super::CELL_SIZE;
+use super::breath::Blown;
 use crate::common::{DrawOrigin, DrawnGround};
 
 /// A piece of a spell drawn for a while.
@@ -28,6 +29,13 @@ pub(super) enum Fades {
     /// A cloud, thinning only towards the end: what it warns of (fire, gas)
     /// lasts as long as it does.
     Mist(LinearRgba),
+    /// Breath, going from its colour at the mouth to its colour at its
+    /// furthest and thinning towards the end; a mist by its alpha, or a glow.
+    Breath {
+        near: LinearRgba,
+        far: LinearRgba,
+        mist: bool,
+    },
 }
 
 impl Fades {
@@ -36,6 +44,13 @@ impl Fades {
         match self {
             Self::Glow(colour) => colour * ((1.0 - age) * (1.0 - age)),
             Self::Mist(colour) => colour.with_alpha(colour.alpha * (1.0 - age.powi(4))),
+            Self::Breath { near, far, mist } => {
+                let (colour, left) = (near.mix(&far, age), 1.0 - age.powi(3));
+                match mist {
+                    true => colour.with_alpha(colour.alpha * left),
+                    false => (colour * left).with_alpha(1.0),
+                }
+            }
         }
     }
 }
@@ -47,6 +62,8 @@ pub(super) enum Grow {
     Steady,
     /// Quickly from a fifth to full in its first third.
     Spread,
+    /// Steadily from a seventh to full.
+    Swell,
     /// From full to nothing.
     Shrink,
 }
@@ -73,6 +90,7 @@ pub(crate) fn fade_fx(
         let scale = match fx.grow {
             Grow::Steady => 1.0,
             Grow::Spread => 0.2 + 0.8 * (age * 3.0).min(1.0),
+            Grow::Swell => 0.15 + 0.85 * age,
             Grow::Shrink => 1.0 - age,
         };
         transform.scale = fx.size * scale;
@@ -90,15 +108,20 @@ pub(crate) fn fade_fx(
 pub(crate) fn follow_origin(
     ground: Res<DrawnGround>,
     mut last: Local<Option<DrawOrigin>>,
-    mut pieces: Query<&mut Transform, With<Fx>>,
+    mut pieces: Query<(&mut Transform, Option<&mut Blown>), With<Fx>>,
 ) {
     let now = ground.origin;
     let Some(was) = last.replace(now).filter(|&was| was != now) else {
         return;
     };
     let moved = now.cell(was.x, was.y) * CELL_SIZE;
-    for mut transform in &mut pieces {
-        transform.translation += Vec3::new(moved.x, 0.0, moved.y);
+    let moved = Vec3::new(moved.x, 0.0, moved.y);
+    for (mut transform, blown) in &mut pieces {
+        transform.translation += moved;
+        if let Some(mut blown) = blown {
+            blown.from += moved;
+            blown.to += moved;
+        }
     }
 }
 

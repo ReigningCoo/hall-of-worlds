@@ -38,6 +38,7 @@ fn land_two(test: &mut TestClient, gives: bool) -> [u32; 2] {
         away: Vec::new(),
         pull: Vec::new(),
         item: None,
+        breath: None,
     };
     [(); 2].map(|()| {
         mana_targets(clients, &caster, &mut test.world, &mut at, &[0], (gives, 1));

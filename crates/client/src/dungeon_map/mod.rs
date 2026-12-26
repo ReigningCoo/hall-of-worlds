@@ -250,8 +250,11 @@ impl Plugin for DungeonMapPlugin {
                     (
                         spell_fx::spawn_fx,
                         spell_fx::draw_bolts,
+                        (spell_fx::glow_throats, spell_fx::hang_glows).chain(),
+                        spell_fx::breathe_out,
+                        spell_fx::blow_puffs,
                         spell_fx::drift_sparkles,
-                        spell_fx::fade_fx,
+                        (spell_fx::fade_fx, spell_fx::face_camera).chain(),
                         shots::draw_shots,
                         shots::draw_lines,
                         mess::draw_mess,

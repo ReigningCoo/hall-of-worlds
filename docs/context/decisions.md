@@ -498,3 +498,18 @@ The language and its numbers are the owner's design, in the [endgame](endgame.md
 - **Smithing dragon scales** asks 55% and Uncommon tools, one Swage step, and only for scale armour. They can't be welded, alloyed or quenched, and no shop sells them.
 - **Numbers:** 500 kg, speed 130, Strength and Toughness 300, Agility 110, Intellect 30; females 6% bigger, males 4% smaller.
 - **Odds:** in the arena a lone swordsman with 40% skill beats one 30 times in 30 in about 24 s, losing 64% of their Health (the worst moment, on average); against a bear about 20%.
+
+## 2026-12-26: Breath (dragons plan PR 2; Claude's first guesses, for the owner to check)
+
+The rules are in [mobs](design/mobs.md). Their numbers and what they left open:
+
+- **Half of drakes have a breath,** each of the four as likely.
+- **Times:** 1.5 seconds to draw it, whatever the creature's speed, 0.8 to recover, and 12 from one to the next.
+- **The cone:** 5 cells from the mouth and 25° each side of its way.
+- **Harm:** fire and poison a quarter of what the spells' effects would do at 30% skill with the creature's Toughness, cold 22%, steam 17%, as steam's own harm is more and cold may chill too.
+- **A shield keeps off a share,** as much as it covers of its bearer from the side it guards, more with Defend. Shield and resistance together never take off more than 75%, unless resistance alone does.
+- **Friends of the breather are spared,** and it won't breathe with any of its kind or friends in the cone. Neutral creatures in the way are caught.
+- **Fire lights what a fire spell lights,** through the same code, and steam leaves the same cloud.
+- **With Reduce Motion** a breath is still pictures filling its cone, which fade, instead of puffs flying; the throat glows as ever, as it is the warning.
+- **Heard as a loud call** as it comes out. Its sounds are the game's roar and the spells' own.
+- **Odds:** the arena's lone swordsman with 40% skill, who never steps aside, beats a drake 18 times in 30, against 30 in 30 before breath. The arena used to count a bot killed as the mob getting away.

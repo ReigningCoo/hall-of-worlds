@@ -5,6 +5,9 @@ use shared::spot::Spot;
 
 use super::{Act, Fight};
 
+/// How far a breath being drawn is heard, in cells: as an alarm call.
+const BREATH_CELLS: u16 = 12;
+
 impl Act {
     /// The noise beginning this makes at `at`: a strike by its weapon's
     /// loudness, a kick or a bash a fight's usual, noisy work its own. None
@@ -19,6 +22,7 @@ impl Act {
             | Self::Woodwork
             | Self::Smith
             | Self::Repair(_) => Some(Noise::new(Source::Work, at)),
+            Self::Breathe { .. } => Some(Noise::call(at, BREATH_CELLS)),
             _ => None,
         }
     }

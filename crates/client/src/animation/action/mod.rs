@@ -7,6 +7,7 @@
 
 mod act;
 mod activity;
+mod breath;
 mod cast;
 mod chosen;
 mod collapse;
@@ -28,6 +29,7 @@ pub(super) use act::act;
 pub(super) use activity::{
     Activity, Doing, Sitting, doing, on_seat, pick_up_at_once, seated, take_busy,
 };
+pub(super) use breath::{breath_pose, take_breaths};
 pub(super) use cast::{SpellCast, casting, take_casts};
 use chosen::choose;
 pub(super) use collapse::collapse_pose;

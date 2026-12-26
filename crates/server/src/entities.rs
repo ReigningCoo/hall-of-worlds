@@ -4,10 +4,10 @@
 
 use crate::combat::Fight;
 use crate::storage::SiteId;
-use shared::energy::{Energy, SITE_SCALE};
+use shared::energy::Energy;
 use shared::sheet::{Appearance, Attributes};
 use shared::{combat::Wielded, creature::CreatureKind, dungeon::Level, id::Id, mob::Memory};
-use shared::{movement::STRAIGHT_COST, vitals::Vitals, wear::WornLook};
+use shared::{vitals::Vitals, wear::WornLook};
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 
@@ -17,6 +17,7 @@ mod archer;
 mod bleed;
 mod brain;
 mod breakout;
+mod breath;
 mod chill;
 mod choice;
 mod close_in;
@@ -116,6 +117,7 @@ pub(crate) use bleed::is_bleeding;
 pub(crate) use bleed::{bleed_mob, bleed_mobs};
 #[cfg(feature = "debug-api")]
 pub(crate) use brain::brain_report;
+pub(crate) use breath::{Breathing, breath_past_mob};
 pub(crate) use chill::chill_mob;
 pub(crate) use choice::{CastMemory, DrinkMemory, Scores, Ways};
 use crossing::{Crossing, Hop, cross};
@@ -145,7 +147,7 @@ pub(crate) use mob_blows::mob_out_of_position;
 pub(crate) use mob_caster::{
     mob_caster, mob_unfriendly_to, restore_mob_mana, spend_mob_mana, turn_mob_to,
 };
-use moves::{Taken, act, take_step};
+use moves::{THINKING_COST, Taken, act, take_step};
 use nearest_free::nearest_free;
 pub(crate) use noise::make_noise;
 use notice::{Maps, Someone, Spot, cells_apart, everyone_playing};
@@ -178,10 +180,6 @@ const FRIENDLY_GAP: i64 = 2;
 const ATTACK_GAP: i64 = 1;
 /// How many steps a mob wanders after losing someone, before going home.
 const SETTLING_STEPS: u8 = 6;
-/// Ticks going home may take: past this it just gets there, once nobody can see it.
-const HOME_WITHIN: u64 = 1200;
-/// What thinking with nothing to do costs: a straight step's worth.
-const THINKING_COST: u32 = STRAIGHT_COST * SITE_SCALE;
 
 /// Something on a level that isn't a player.
 #[derive(Clone, Debug)]
@@ -318,6 +316,8 @@ pub(crate) struct Population {
     hives: brain::Hives,
 }
 
+#[cfg(test)]
+use moves::HOME_WITHIN;
 #[cfg(test)]
 mod alert_tests;
 #[cfg(test)]

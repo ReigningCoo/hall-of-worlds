@@ -145,6 +145,7 @@ A module's source is `crates/<crate>/src/<module>.rs`, a folder of that name, or
 - `hit_location`: where on a body a blow lands
 - `coating`: poison on weapons
 - `blood`: blood on the ground
+- `breath`: dragons' breath, its cone and what shelters from it
 - `spell`: designed spells
 - `spell_scroll`: scrolls and scribing
 - `magic`: Heal's numbers

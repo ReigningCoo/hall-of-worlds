@@ -15,6 +15,7 @@ use shared::spell::{CAST_COST, Spell, Where};
 use shared::vitals::Vital;
 
 use super::super::super::archer::{TOO_NEAR, keep_range, step_back};
+use super::super::super::breath::Breathing;
 use super::super::super::think::{IN_FIGHT, Intention};
 use super::super::super::{ATTACK_GAP, Doing, Mob, Spot, Taken, cells_apart};
 use super::super::hurt;
@@ -39,13 +40,18 @@ pub(in crate::entities) struct CastTurn<'a> {
     pub players: &'a [(Id, i32)],
     /// The casts begun this turn, for the server to start.
     pub asks: &'a mut Vec<CastAsk>,
+    /// The breaths coming out this turn (`breath`).
+    pub breaths: &'a mut Vec<Breathing>,
+    /// Whole game minutes, for mobs' ages (`Mob::stage`).
+    pub minutes: u64,
 }
 
 impl<'a> CastTurn<'a> {
     pub(in crate::entities) fn new(
         (grimoire, behaviours): (&'a Grimoire, &'a Behaviours),
         (casting, kept, players): (&'a BTreeSet<Id>, &'a [Kept], &'a [(Id, i32)]),
-        asks: &'a mut Vec<CastAsk>,
+        (asks, breaths): (&'a mut Vec<CastAsk>, &'a mut Vec<Breathing>),
+        minutes: u64,
     ) -> Self {
         Self {
             grimoire,
@@ -54,6 +60,8 @@ impl<'a> CastTurn<'a> {
             kept,
             players,
             asks,
+            breaths,
+            minutes,
         }
     }
 }

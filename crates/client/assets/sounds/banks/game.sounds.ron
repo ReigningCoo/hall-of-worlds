@@ -185,6 +185,13 @@
         "spell.illusion": (files: ["sounds/fantasy/spell_03.ogg"], gain: 0.44, pitch: 0.05, channel: Effects),
         "spell.conceal": (files: ["sounds/fantasy/spell_03.ogg"], gain: 0.44, pitch: 0.05, channel: Effects),
 
+        // Creatures' breath: a roar as it is drawn, then what comes out.
+        "breath.drawn": (files: ["sounds/creatures/roar_02.ogg"], gain: 0.62, pitch: 0.05, channel: Effects),
+        "breath.fire": (files: ["sounds/magic/fire.ogg"], gain: 0.74, pitch: 0.05, channel: Effects),
+        "breath.cold": (files: ["sounds/magic/ice.ogg"], gain: 0.70, pitch: 0.05, channel: Effects),
+        "breath.steam": (files: ["sounds/magic/wind.ogg"], gain: 0.70, pitch: 0.05, channel: Effects),
+        "breath.poison": (files: ["sounds/magic/poison.ogg"], gain: 0.66, pitch: 0.05, channel: Effects),
+
         // More of the world: water, traps, and what is heard but not seen.
         "step.water": (files: ["sounds/fantasy/footstep_water_00.ogg", "sounds/fantasy/footstep_water_01.ogg", "sounds/fantasy/footstep_water_02.ogg", "sounds/fantasy/footstep_water_03.ogg", "sounds/fantasy/footstep_water_04.ogg", "sounds/fantasy/footstep_water_05.ogg", "sounds/fantasy/footstep_water_06.ogg", "sounds/fantasy/footstep_water_07.ogg"], gain: 0.34, pitch: 0.06, channel: Effects),
         "item.pour": (files: ["sounds/water/pour.ogg"], gain: 0.26, pitch: 0.05, channel: Effects),

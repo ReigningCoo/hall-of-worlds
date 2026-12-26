@@ -11,6 +11,7 @@
 //! Mobs cast by the same steps (`caster.rs`, `mobs.rs`).
 
 mod at_item;
+mod breath;
 mod caster;
 mod conditions;
 mod creatures;
@@ -51,6 +52,7 @@ use crate::combat::{Act, Pending, ticks_for};
 use crate::storage::SiteId;
 
 pub(super) use at_item::ask_cast_at_item;
+pub(crate) use breath::breathe_out;
 pub(crate) use mobs::MobCasts;
 pub(crate) use mobs::start_mob_cast;
 #[cfg(test)]

@@ -11,6 +11,7 @@
 //! but themselves counts as fighting for a player caster (owner).
 
 use shared::bonus::Cancel;
+use shared::breath::sheltered;
 use shared::combat::HarmKind;
 use shared::id::Id;
 use shared::protocol::{Landed, ServerMessage};
@@ -32,6 +33,12 @@ use crate::entities::harm_mob;
 /// two (first guess, for the owner to try in play).
 pub(crate) const MOB_HARM_PERCENT: u32 = 25;
 
+/// `percent` of `points`.
+pub(super) fn share(points: Points, percent: u32) -> Points {
+    let share = u64::from(points.milli()) * u64::from(percent) / 100;
+    Points(share.min(u64::from(u32::MAX)) as u32)
+}
+
 /// `count` of `outcome` harm each target. Whether any lost Health or was
 /// dried.
 pub(super) fn harm_targets(
@@ -44,10 +51,12 @@ pub(super) fn harm_targets(
 ) -> bool {
     let skills = caster.skills();
     let before = harm_before_resisting(outcome, count, skills);
-    let before = match caster.player() {
-        Some(_) => before,
-        None => Points(before.milli() * MOB_HARM_PERCENT / 100),
+    let percent = match (&at.breath, caster.player()) {
+        (Some(breath), _) => breath.percent,
+        (None, Some(_)) => 100,
+        (None, None) => MOB_HARM_PERCENT,
     };
+    let before = share(before, percent);
     let power = spell_power(outcome, &caster.attributes, skills);
     let fire = outcome == Outcome::Part(Part::plain(Effect::Fire));
     let caster_id = caster.id;
@@ -55,6 +64,8 @@ pub(super) fn harm_targets(
     for &index in targets {
         let id = at.present.ids[index];
         let harm = resisted(before, power, at.present.resistances[index]);
+        // Behind a shield, less of a breath.
+        let harm = sheltered(before, harm, at.past_shield(index));
         let victim = at.present.players[index];
         let done = match victim {
             Some(player) => {

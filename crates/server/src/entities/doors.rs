@@ -8,10 +8,13 @@
 use shared::body::has_hands;
 use shared::door::{Side, Swing};
 use shared::dungeon::{Cell, Level};
+use shared::noise::Source;
 use shared::poi::Poi;
 use shared::spot::Spot;
 
 use super::{Mob, Population};
+use crate::ServerWorld;
+use crate::connections::Client;
 
 /// What a site level's mobs need to open doors.
 #[derive(Debug)]
@@ -170,4 +173,23 @@ pub(super) fn close_behind(
         swing: Swing::Closed,
         stranger: None,
     });
+}
+
+/// Mobs opening doors are heard next tick.
+pub(super) fn heard_opening(world: &mut ServerWorld, opened: &[Opened]) {
+    for door in opened {
+        super::make_noise(world, door.place, Source::Door, Spot::middle_of(door.at));
+    }
+}
+
+/// Doors mobs opened stand open for everyone, setting off any trap on them.
+pub(super) fn swing_open(clients: &mut [Client], world: &mut ServerWorld, opened: Vec<Opened>) {
+    for door in opened {
+        // A stranger opening a trapped door sets it off (traps plan PR 9).
+        let stranger = door.stranger.map(|mob| (door.place, door.at, mob));
+        crate::sites::mob_opened(world, door);
+        if let Some(opened) = stranger {
+            crate::sites::traps::opened_by_mob(world, clients, opened);
+        }
+    }
 }
