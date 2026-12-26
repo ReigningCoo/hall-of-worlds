@@ -5,7 +5,8 @@
 //! about), harming or weakening its enemy in reach while keeping it at a
 //! range as an archer does, warding or blessing its side as a fight begins,
 //! and taking an enemy's spell off a friend or itself. Mana is a budget:
-//! enough is kept back for an emergency heal. The best cast scoring at least
+//! enough is kept back for an emergency heal it could cast, by those clever
+//! enough to (`need::saves_heal`). The best cast scoring at least
 //! `CAST_AT_LEAST` is begun (`CastAsk`, started once every level has had its
 //! turn); otherwise it fights as any mob. Hand-written first guesses, a
 //! baseline for the brains to come.

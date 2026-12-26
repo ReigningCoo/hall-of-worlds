@@ -69,13 +69,13 @@ pub(in crate::entities) fn enemy_of(doing: &Doing) -> Option<Id> {
 /// The potions it would drink now, each by its place among those it carries
 /// and scored: the best for Health, and for Mana.
 fn wants(mob: &Mob, cast: &CastTurn, pressed: bool, tick: u64) -> Vec<(usize, Scored)> {
-    let mana = mob.vitals.at(Vital::Mana, mob.limits(), tick);
-    let (reserve, heals) = mob
-        .magic(cast.grimoire)
-        .map_or((Points::ZERO, false), |magic| heal_reserve(&magic));
-    let by_spell = heals && mana >= reserve;
+    let limits = mob.limits();
+    let mana = mob.vitals.at(Vital::Mana, limits, tick);
+    let heal = (mob.magic(cast.grimoire))
+        .and_then(|magic| heal_reserve(&magic, Points::whole(limits.mana)));
+    let by_spell = heal.is_some_and(|cost| mana >= cost);
     let health = (!by_spell).then(|| (Stat::Health, for_health(hurt(mob, tick), pressed)));
-    let short = for_mana(heals && mana < reserve, pressed);
+    let short = for_mana(heal.is_some_and(|cost| mana < cost), pressed);
     let needs = health.into_iter().chain([(Stat::Mana, short)]);
     (needs.filter(|&(_, need)| need > 0))
         .filter_map(|(stat, need)| {

@@ -12,7 +12,7 @@ use shared::grimoire::{Grimoire, Role};
 use shared::id::Id;
 use shared::relief::Relief;
 use shared::spell::{CAST_COST, Spell, Where};
-use shared::vitals::Vital;
+use shared::vitals::{Points, Vital};
 
 use super::super::super::archer::{TOO_NEAR, keep_range, step_back};
 use super::super::super::breath::Breathing;
@@ -21,6 +21,7 @@ use super::super::super::{ATTACK_GAP, Doing, Mob, Spot, Taken, cells_apart};
 use super::super::hurt;
 use super::ask::CastAsk;
 use super::kept::{Kept, cursed};
+use super::need::saves_heal;
 use super::options::{CastOption, View, cast_options};
 
 /// How often a caster mob thinks of casting, in ticks: twice a second.
@@ -151,6 +152,8 @@ fn view<'a>(
         })
         .chain(side_players(mob, relief, spots, cast))
         .collect();
+    let limits = mob.limits();
+    let attributes = mob.spells.attributes().unwrap_or(&mob.attributes);
     View {
         level,
         id: mob.id,
@@ -161,7 +164,9 @@ fn view<'a>(
         enemy,
         friends,
         memory: mob.fight.cast,
-        mana: mob.vitals.at(Vital::Mana, mob.limits(), tick),
+        mana: mob.vitals.at(Vital::Mana, limits, tick),
+        full: Points::whole(limits.mana),
+        saves: saves_heal(mob.id, attributes.intellect),
         tick,
     }
 }

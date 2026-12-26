@@ -42,7 +42,7 @@ Some kobolds, goblins, orcs, giants, lizardfolk, driders and centaurs cast spell
 
 Drider casters are always Hexers, and centaur casters always Warders, looking after their herd.
 
-A caster heals itself once it has lost half its Health, and heals hurt friends it can see. It harms or weakens you from a distance, keeping back as archers do. It wards and blesses its friends when it first sees you, and takes your spells off them. It always keeps enough Mana back to heal itself once. Its friends are its own kind and their allies.
+A caster heals itself once it has lost half its Health, and heals hurt friends it can see. It harms or weakens you from a distance, keeping back as archers do. It wards and blesses its friends when it first sees you, and takes your spells off them. The cleverer a caster is, the likelier it keeps enough Mana back to heal itself once; the rest spend it all on you. Its friends are its own kind and their allies.
 
 A creature's spells are weaker than yours would be, but unlike yours they can kill you.
 
