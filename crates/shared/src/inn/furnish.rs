@@ -3,7 +3,8 @@
 //! floor the bar and its storage, three fireplaces, booths and private rooms,
 //! about 30 scattered table groups (`tables.rs`, from a fixed seed), the
 //! kitchen, brewing and ageing rooms, the treasury and the foyer; upstairs
-//! every bedroom by its tier (`bedroom.rs`; own rooms too). Then decor:
+//! every bedroom by its tier (`bedroom.rs`; own rooms too); below, the
+//! staff's rooms (`lower.rs`). Then decor:
 //! hangings on most walls, sconces, chandeliers and rugs (`decor.rs`).
 //!
 //! What the racks hold, the hearths' tools and the fires are the server's
@@ -13,12 +14,13 @@ mod back_rooms;
 mod bar;
 pub(super) mod bedroom;
 mod decor;
+mod lower;
 mod rows;
 mod tables;
 
 pub use bar::astrolabe;
 
-use super::{GROUND, InnRoom, UPSTAIRS};
+use super::{GROUND, InnRoom, LOWER, UPSTAIRS};
 use crate::door::Side;
 use crate::dungeon::Level;
 use crate::furniture::{Furniture, Material, Piece, Stone, Wood, footprint};
@@ -58,6 +60,7 @@ pub(super) fn pieces(index: u32, rooms: &[InnRoom]) -> Vec<Piece> {
             pieces
         }
         UPSTAIRS => bedroom::pieces(rooms),
+        LOWER => lower::pieces(rooms),
         _ => Vec::new(),
     };
     pieces.sort_by_key(|piece| piece.furniture.stands_on_furniture());

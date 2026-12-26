@@ -49,7 +49,7 @@ One PR each. 3 to 11 go in order, though 6 may go beside 3 to 5; 12 to 16 go in 
 | PR | What |
 | --- | --- |
 | 2 | Learning runes as hidden skills (built), and this design |
-| 3 | The inn's lower floor |
+| 3 | The inn's lower floor (built) |
 | 4 | The circle and its portal |
 | 5 | Garrick's rumours; the eight-rune address removed |
 | 6 | Rules of inscriptions, in shared code (built: [inscription](shared/inscription.md)) |
@@ -89,11 +89,7 @@ Told apart by shape as well as colour (Claude).
 
 ### The lower floor
 
-- 41 × 50 cells, exactly the inn's outline. Stairs go down from the empty corner of the kitchen (`STAIR_DOWN_CORNER`), always open.
-- From the north: common room, hall, 2 bunk rooms, 2 stores, wash room and linen.
-- **The circle's room** is 21 across, in the middle, with walls 3 cells thick and one entrance, from the north. A corridor 2 wide runs all the way round it.
-- **11 private rooms** off the corridor's outer side. West: three cooks', and one made-up empty room (for Garrick's successor). East: four waiters'. South: a barkeep's, Garrick's (his bed has never been slept in), a barkeep's. Cleaners sleep in the bunks. No staff are ever seen there.
-- **One copy per group**, like the inn's own instances: only members of the same group share one. Leaving the group puts you at the top of the stairs. No fighting. Things left behind go when the last person leaves.
+Built: its rooms, the stairs and a copy for each group ([The Way Inn](design/way-inn.md), "The layout" and "Instances"). The circle's room is there, empty.
 
 ### The circle and the portal
 
@@ -279,12 +275,12 @@ Runes must be **in** a material. Each time one works it tries to heal what is ro
 ## How it sits on what exists
 
 - **To remove, once the circle is built:** the longer address, in `shared/src/rune/beyond.rs` and `tries.rs`, `server/src/dark_gates/beyond.rs` with its part of `store.rs` and of `storage/gate_saves.rs`, `client/src/astrolabe/panel/longer.rs`, and their messages. The Astrolabe's ordinary dialling stays.
-- **To use again:** `rune::teach` and `Skills::give` (`shared/src/skill/give.rs`) for rune stones, `KnownRunes::of` for what is known, `hall::RUNE_STROKES` for drawing runes, broken gates' burnt look (`client/src/hall_view/`), and `inn::spots::STAIR_DOWN_CORNER`, kept clear for the stairs.
+- **To use again:** `rune::teach` and `Skills::give` (`shared/src/skill/give.rs`) for rune stones, `KnownRunes::of` for what is known, `hall::RUNE_STROKES` for drawing runes, broken gates' burnt look (`client/src/hall_view/`), and `inn::spots::CIRCLE` and `CIRCLE_ENTRANCE`, the circle's empty room.
 - **Winning** is `EndgameSave::won`, set only by `Client::set_won`; everything that depends on it goes by `Client::past_dark_gates`, which counts the group.
 - **Per viewer** (`Mob::seen_by`, `design/way-inn.md`): already shows a personal Garrick to a new character alone. The winner's successor, and Garrick missing for them, are the same rule turned round: each instance's innkeeper seen by those who haven't won, a successor by those who have.
 - **Garrick's chain** (`shared/tutorial.md`): the endgame's own quests would be more `InnQuest`s beside the chain, as `InnQuest::BrokenGates` is, or a chain of their own.
 - **Death** (server `sites/killed.rs`, `sites/inn/waking.rs`): in the final battle, Hard's drop goes into the own room's chest, as it does already for a death on the world map, in the Hall or in the inn.
-- **Instancing** (`design/quests.md`, `design/social.md`): quest dungeons are one copy per character, shared by group mates inside, reset an hour after leaving; The Way Inn's instances join a mate's. The inn's lower floor and the final area follow the same pattern.
+- **Instancing** (`design/quests.md`, `design/social.md`): quest dungeons are one copy per character, shared by group mates inside, reset an hour after leaving; The Way Inn's instances join a mate's. The inn's lower floor has a copy for each group (`server/src/sites/inn/lower.rs`), and the final area follows the same pattern.
 - **Scaling with a group:** group size is `HOW_GROUP_SIZE` (6 by default); fights scale in quarters of a player (`shared::dark_gate::companion_quarters`).
 - **Stories** (`shared/story.md`): bosses get names and epithets from seeds (`Boss::new`); a void boss can be named the same way, and is made with `Spawn::make_boss`, which needs no quest. The Stewards' story is fixed lore, more like the tutorial's words than a generated `Story`.
 - **Void dragons** look right in all three forms, and as bosses. A void dragon or a boss never sleeps and has no hoard (`Spawn::has_hoard`), so one stands guard as other void creatures do.

@@ -38,6 +38,8 @@ pub(crate) struct GroupState {
     vitals_sent: bool,
     /// The other members of its group, online or not (`mates.rs`).
     mates: Vec<shared::id::Id>,
+    /// They have just left it, or been removed (`take_left`).
+    left: bool,
     /// The places they, their hirelings and pending invites take
     /// (`mates.rs`).
     others: shared::companion::GroupSlots,
@@ -58,6 +60,12 @@ impl super::Client {
             self.group.asked.push(ask);
         }
         true
+    }
+
+    /// Whether it has left a group, or been removed from one, since last
+    /// asked.
+    pub(crate) fn take_left_group(&mut self) -> bool {
+        std::mem::take(&mut self.group.left)
     }
 
     /// Its Health and Mana were sent to it: its group is told too.

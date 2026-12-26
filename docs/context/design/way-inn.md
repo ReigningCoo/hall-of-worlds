@@ -36,14 +36,14 @@ It is one fixed place written in code, as the Hall is, with no generator and no 
 
 ## The layout
 
-Both floors are 41 × 50 cells.
+All three floors are 41 × 50 cells.
 
 **Downstairs:**
 
 - A 3 × 3 foyer with an archway into the main room. It is kept free of anything to take, and holds the Astrolabe.
 - The main room: seven small private rooms with doors along the left, seven booths along the right, the stairs in the middle, two fireplaces with armchairs at the front and one at the back, and up to 30 groups of tables and chairs scattered from a fixed seed. A clear cell is kept between groups, and tests check that everywhere can be reached.
 - The bar runs across the back, open for three cells at each end so anyone may walk behind it (owner), with no flap. Behind it are racks of casks, bottles and spirits.
-- The kitchen is behind the bar through a wide arch with no door. Its back left corner is kept empty for a stair down one day.
+- The kitchen is behind the bar through a wide arch with no door. Stairs go down from its back left corner to the lower floor, always open.
 - A brewing room and an ageing room are on the right.
 - The treasury is a locked 5 × 5 room in the middle of the kitchen, seen through windows. Its 500 gold is to look at only.
 
@@ -60,11 +60,25 @@ The four rooms nearest the stairs on the west side, one of each tier, are the on
 
 Chests in the foyer, the treasury and the locked bedrooms are to look at only: they can't be opened.
 
+**The lower floor** (owner) is the staff's quarters, though none of them are ever seen there, round a room for a circle of runes:
+
+- From the north: a common room with a fire, a hall across the floor, then two bunk rooms, two stores, a wash room and a linen room off the hall.
+- The circle's room is 21 across, in the middle, with walls 3 thick and one open way in, from the north. It is empty and unlit until the circle is built. A corridor two wide runs all the way round it.
+- Eleven private rooms open off the corridor: three cooks' and an empty made-up one on the west, four waiters' on the east, and Garrick's between two barkeeps' on the south. The cleaners sleep in the bunks. Garrick's bed has never been slept in, and the empty room waits for his successor.
+- Doors are shut but none is locked.
+
 ## Instances
 
 - At most 30 players share an instance. Someone coming in joins a group mate's instance if it has room, else the fullest one with room, else a new one. The fullest is chosen so the inn feels busy.
 - Instances are kept by the server's home world and never saved. An empty one closes.
 - A player in the inn stays saved with the world they came from and keeps that world's clock, so nothing about their planet is lost or skipped. This is why the inn is a site kept beside worlds and not a planet of its own.
+
+**The lower floor has a copy for each group** (owner), and one for each player in no group; only members of one group ever share one.
+
+- Someone down there keeps their place in the instance above, which stays open for them, and goes back up into it.
+- Leaving a group, or being removed from it, puts them at the top of the stairs. Whoever is left stays.
+- Joining a group while down there puts members together on one copy, where they stand; the last to leave a copy takes along what lay on its floor, so nothing is lost by it.
+- What is left lying stays until the last person leaves, and then goes with the copy. It isn't cleared after two minutes as upstairs, since only the group can see it.
 
 ## Peace
 
@@ -162,7 +176,7 @@ A fixed chain teaches the game a step at a time. It is always optional, and it i
 
 ## Decided, not built
 
-- **A lower floor** (owner), down stairs in the kitchen's empty corner and always open: staff quarters, never with staff in them, and a large room with a circle of all 32 runes in two rings, burnt and cracked until the character has won. Each group has its own. A rune is lit while someone there knows it, or someone who has gone through does, and with all of them lit a portal opens to the endgame's final area; until that exists, nobody can go in. It replaces the longer address dialled on the Astrolabe. The rules are in the [endgame](../endgame.md).
+- **The circle of runes** (owner) in the lower floor's empty room: all 32 runes in two rings, burnt and cracked until the character has won. A rune is lit while someone there knows it, or someone who has gone through does, and with all of them lit a portal opens to the endgame's final area; until that exists, nobody can go in. It replaces the longer address dialled on the Astrolabe. The rules are in the [endgame](../endgame.md).
 - **Garrick's words about broken gates** (owner): rumours, and no longer a plain promise of a rune, with more to ask him after the first one. See the [endgame](../endgame.md).
 - **No rune magic in the inn** (owner) but the circle, own rooms included, once players can write runes ([magic](magic.md)). A runed thing carried in sleeps there.
 - **A successor to Garrick**, seen only by characters who have finished the main story: see the [endgame](../endgame.md).

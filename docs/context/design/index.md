@@ -64,7 +64,7 @@ Each file has the details. Those marked * are waiting on an answer from the owne
 | [Server](server.md) | Postgres saves, fewer disk writes, following redirects, a list of public games, posts to Discord |
 | [Worlds](worlds.md) | More ways to learn runes, rune gates, tides in the wilderness, lakes, marshes*, each world's own hue |
 | [Places](places.md) | Castle wall walks, digging and mining, lock picking, magical traps, rune locks and rune stones, clues to trap puzzles, milling as trade |
-| [The Way Inn](way-inn.md) | A lower floor with a circle of runes, Garrick's new words, a successor to Garrick, varied floors, reading the welcome again*, the spare rooms* |
+| [The Way Inn](way-inn.md) | The circle of runes on the lower floor, Garrick's new words, a successor to Garrick, varied floors, reading the welcome again*, the spare rooms* |
 | [Movement and senses](movement-senses.md) | Mobs seeing by the same light as players, tracking by players, scent washed away by rain, riding |
 | [Characters](characters.md) | Practising runes, specialising in skills, attributes growing through use, dodging, disguises, starting classes*, alignment's effects, real bonuses for each kind |
 | [Mobs](mobs.md) | Players caught off guard, gifts and opinion that matter*, smart bosses, bees, produce from animals, town guards, undead and constructs |

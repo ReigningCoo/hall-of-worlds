@@ -25,7 +25,9 @@ pub(super) fn plan_level(
         SiteId::DevArea(area) => area.spawns(level),
         SiteId::Saved(key) => world.saved_areas.spawns(key, index, level),
         // The inn's folk are its own (`sites::populate_folk`).
-        SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnRoom(_) => Vec::new(),
+        SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnLower(_) | SiteId::InnRoom(_) => {
+            Vec::new()
+        }
         // A quest's own dungeon: its own creatures, enough for its count.
         SiteId::Quest { quest, .. } => match crate::quests::dungeon_of(world, quest) {
             Some(dungeon) => dungeon.spawns(index, &level.level, stairs),

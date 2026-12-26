@@ -100,6 +100,7 @@ pub(in crate::sites) fn ensure_traps(
     let trap_site = match id {
         SiteId::Inn
         | SiteId::InnInstance(_)
+        | SiteId::InnLower(_)
         | SiteId::InnRoom(_)
         | SiteId::DevArea(_)
         | SiteId::Saved(_) => {
