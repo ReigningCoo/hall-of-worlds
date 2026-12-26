@@ -91,7 +91,7 @@ for s, side in places:
 order.sort(key=lambda o: o[0]); burnt = Burnt() if BROKEN else None
 seen = {-1: 0, 1: 0}; names = []
 for o in order: seen[o[2]] += 1; names.append(f"{'L' if o[2] < 0 else 'R'}{seen[o[2]]}")
-BROKEN = {names.index(x) for x in BROKEN if x in names}
+BROKEN = {names.index(x) for x in BROKEN if x in names}; FRONT = {names.index(x) for x in A.get('front', '').split(',') if x in names}
 for i, (dist, s, side, base, t, r, u, mid) in enumerate(order[:int(A.get('gates', 60))]):
     # Tall arches where a gate has to show over its neighbour.
     w = ([8, 1, 0, 3, 9, 5, 6, 7, 2, 4, 10, 11, 12, 13, 14, 15] if comp == 'far' else range(16))[i % 16] if i < 16 or comp != 'far' else 16+(i-16) % (len(gates)-16)
@@ -111,6 +111,12 @@ for i, (dist, s, side, base, t, r, u, mid) in enumerate(order[:int(A.get('gates'
         lightning(f'b{i}', g['design'], e, i+int(A.get('bolts', 1)))
         lt = bpy.data.lights.new('l', 'POINT'); lt.energy = 1.3; lt.color = rgb('#a9a0ff')[:3]; lt.shadow_soft_size = .1
         lo = bpy.data.objects.new('l', lt); bpy.context.collection.objects.link(lo); lo.parent = e; lo.location = (0, -.2, .8); lo.visible_camera = False; lo.visible_glossy = False
+        if i in FRONT:      # a dark gate has no glow of its own: a faint light on its front alone, so it stands out from the sky
+            lt = bpy.data.lights.new('front', 'AREA'); lt.shape = 'RECTANGLE'; lt.size = 1.2; lt.size_y = 1.6; lt.energy = float(A.get('fill', 3)); lt.color = rgb('#dcdcec')[:3]
+            lo = bpy.data.objects.new('front', lt); bpy.context.collection.objects.link(lo); lo.parent = e; lo.location = (0, -1.6, 1.25); lo.rotation_euler = (PI/2, 0, 0); lo.visible_camera = lo.visible_glossy = False
+            only = bpy.data.collections.new('front'); lo.light_linking.receiver_collection = only
+            for o in e.children_recursive:
+                if o is not lo: only.objects.link(o)
         shown.append((i, 'broken', round(dist, 1))); continue
     args = dict(planet=False)
     if pl:
@@ -144,6 +150,9 @@ q.put(q.out.inputs[0], q.n('Background', None, Color=(.86, .92, 1, 1), Strength=
 distance_fade(*C['fade'])
 if 'list' in A: sys.exit()
 s = setup(W, H, samples, out, exposure=float(A.get('ev', 0))); s.camera = co
+if 'box' in A:      # only part of it, as shares across and down
+    x0, y0, x1, y1 = map(float, A['box'].split(',')); r = s.render; r.use_border = r.use_crop_to_border = True
+    r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0, x1, 1-y1, 1-y0
 if 'blend' in A: bpy.ops.wm.save_as_mainfile(filepath=A['blend'])
 if 'tries' in A:
     for k, tr in enumerate(A['tries'].split(';')):

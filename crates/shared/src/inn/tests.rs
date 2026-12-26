@@ -64,10 +64,14 @@ fn room_of(index: u32, kind: RoomKind) -> Vec<InnRoom> {
 /// Changing the inn's shape changes this: only on purpose.
 #[test]
 fn golden_fingerprints() {
-    let prints = [fingerprint(&floor(GROUND)), fingerprint(&floor(UPSTAIRS))];
+    let prints = [GROUND, UPSTAIRS, LOWER].map(|index| fingerprint(&floor(index)));
     assert_eq!(
         prints,
-        [3634585738582127780, 7522159497839831744],
+        [
+            4413404582720888112,
+            7522159497839831744,
+            8110240530337482271
+        ],
         "{prints:?}"
     );
     assert!(level(FLOORS).is_none());
@@ -102,7 +106,7 @@ fn everything_reached_but_the_treasury() {
 #[test]
 fn stairs_join_the_floors_on_one_cell() {
     let (ground, up) = (floor(GROUND), floor(UPSTAIRS));
-    assert_eq!(ground.stairs.len(), 1);
+    assert_eq!(ground.stairs.len(), 2);
     assert_eq!(up.stairs.len(), 1);
     assert_eq!((ground.stairs[0].x, ground.stairs[0].y), STAIRS);
     assert_eq!((up.stairs[0].x, up.stairs[0].y), STAIRS);
@@ -114,6 +118,77 @@ fn stairs_join_the_floors_on_one_cell() {
 }
 
 #[test]
+fn stairs_join_the_kitchen_and_the_lower_floor_on_one_cell() {
+    let (ground, below) = (floor(GROUND), floor(LOWER));
+    let (down, up) = (ground.stairs[1], below.stairs[0]);
+    assert_eq!(below.stairs.len(), 1);
+    assert_eq!(((down.x, down.y), (up.x, up.y)), (STAIR_DOWN, STAIR_DOWN));
+    assert_eq!(down.direction, StairsDirection::Down);
+    assert_eq!(up.direction, StairsDirection::Up);
+    assert_eq!(down.to, Exit::Level(LOWER));
+    assert_eq!(up.to, Exit::Level(GROUND));
+    assert!(STAIR_DOWN_CORNER.contains(STAIR_DOWN.0, STAIR_DOWN.1));
+    assert!(below.entrance.is_none());
+    // The client and server know the last level for one below the ground.
+    let site = site();
+    assert_eq!(site.levels(), FLOORS);
+    assert!(site.has_basement() && site.is_underground(LOWER));
+    assert!(!site.is_underground(UPSTAIRS));
+}
+
+/// The lower floor as the owner laid it out: the circle's room 21 across in
+/// the middle, its walls 3 thick with one way in from the north, a corridor
+/// 2 wide all round it, and 11 rooms of the staff's.
+#[test]
+fn lower_floor_layout() {
+    let below = floor(LOWER);
+    let level = &below.level;
+    let circle = &room_of(LOWER, RoomKind::Circle)[0];
+    assert_eq!((CIRCLE.width, CIRCLE.height), (21, 21));
+    assert_eq!(CIRCLE.x + CIRCLE.width / 2, MIDDLE_X);
+    let (x1, y1) = (CIRCLE.x + CIRCLE.width, CIRCLE.y + CIRCLE.height);
+    let corridor = &room_of(LOWER, RoomKind::Corridor)[0];
+    for y in CIRCLE.y - 5..y1 + 5 {
+        for x in CIRCLE.x - 5..x1 + 5 {
+            let out = (CIRCLE.x - x)
+                .max(x + 1 - x1)
+                .max(CIRCLE.y - y)
+                .max(y + 1 - y1);
+            match out {
+                ..=0 if in_circle(x, y) => assert!(circle.contains(x, y)),
+                ..=0 => assert_eq!(level.cell(x, y), Cell::Wall, "{x}, {y}"),
+                1..=3 if CIRCLE_ENTRANCE.contains(x, y) => assert!(circle.contains(x, y)),
+                1..=3 => assert_eq!(level.cell(x, y), Cell::Wall, "{x}, {y}"),
+                _ => assert!(corridor.contains(x, y), "{x}, {y}"),
+            }
+        }
+    }
+    // Its outer ring of runes, 7.85 cells from the middle (endgame.md), with
+    // 2 cells to walk round it: no wall is nearer than 9.85.
+    let middle = (MIDDLE_X, CIRCLE.y + CIRCLE.height / 2);
+    for y in CIRCLE.y..y1 {
+        for x in CIRCLE.x..x1 {
+            // Twice as far as the nearest corner of the cell, each way.
+            let near = |a: i64, b: i64| (2 * (a - b).abs() - 1).max(0);
+            let (dx, dy) = (near(x, middle.0), near(y, middle.1));
+            assert!(in_circle(x, y) || 100 * (dx * dx + dy * dy) >= 197 * 197);
+        }
+    }
+    let count = |whose| room_of(LOWER, RoomKind::StaffRoom(whose)).len();
+    use StaffRoom::*;
+    assert_eq!(
+        [Cook, Waiter, Barkeep, Garrick, Nobody].map(count),
+        [3, 4, 2, 1, 1]
+    );
+    let count = |kind| room_of(LOWER, kind).len();
+    use RoomKind::{Bunkroom, CommonRoom, Linen, Store, WashRoom};
+    let others = [CommonRoom, Bunkroom, Store, WashRoom, Linen];
+    assert_eq!(others.map(count), [1, 2, 2, 1, 1]);
+    // Nothing is locked: everywhere can be got to from the stairs.
+    assert_eq!(reached(level, STAIR_DOWN), walkable(level));
+}
+
+#[test]
 fn new_characters_start_in_the_main_room() {
     let main = room_of(GROUND, RoomKind::Main);
     assert!(main.iter().any(|room| room.contains(START.0, START.1)));
@@ -122,7 +197,7 @@ fn new_characters_start_in_the_main_room() {
 
 #[test]
 fn rooms_are_marked_on_their_cells() {
-    for index in [GROUND, UPSTAIRS] {
+    for index in [GROUND, UPSTAIRS, LOWER] {
         let site_level = floor(index);
         let level = &site_level.level;
         let all = rooms(index);
@@ -309,20 +384,20 @@ fn the_astrolabe_stops_steps_but_leaves_room_to_pass() {
     assert!(past(Size::Huge).is_some());
 }
 
-/// Prints both floors (run with `cargo test -p shared print_inn --
+/// Prints every floor (run with `cargo test -p shared print_inn --
 /// --ignored --nocapture`): `#` wall, `+` door (`L` locked), `=` window,
 /// `<` the stairs, `.` floor, rooms by a letter each.
 #[test]
 #[ignore]
 fn print_inn() {
-    for index in [GROUND, UPSTAIRS] {
+    for index in [GROUND, UPSTAIRS, LOWER] {
         let site_level = floor(index);
         let level = &site_level.level;
         println!("Floor {index}:");
         for y in 0..DEPTH {
             let row: String = (0..WIDTH)
                 .map(|x| match level.cell(x, y) {
-                    _ if (x, y) == STAIRS => '<',
+                    _ if site_level.stairs.iter().any(|s| (s.x, s.y) == (x, y)) => '<',
                     Cell::Wall => '#',
                     Cell::Door if level.is_locked(x, y) => 'L',
                     Cell::Door => '+',

@@ -5,7 +5,8 @@
 //! along upstairs' corridors).
 
 use super::super::spots::*;
-use super::super::{GROUND, InnRoom, RoomKind, UPSTAIRS};
+use super::super::{GROUND, InnRoom, LOWER, RoomKind, UPSTAIRS};
+use super::lower;
 use crate::decor::{ChandelierStyle, Decor, Hanging, Rug, RugColour, RugPattern};
 use crate::door::Side;
 use crate::dungeon::{Cell, Level};
@@ -28,6 +29,7 @@ pub(super) fn decor(level: &Level, index: u32, rooms: &[InnRoom]) -> Vec<Decor> 
             decor.extend(ground_rugs());
         }
         UPSTAIRS => decor.extend(runners()),
+        LOWER => decor.extend(lower::decor()),
         _ => {}
     }
     decor
@@ -40,7 +42,11 @@ fn hangings_for(kind: RoomKind) -> &'static [Hanging] {
         RoomKind::Kitchen => &[Hams, Onions, HerbBundles],
         RoomKind::Brewing | RoomKind::Ageing => &[HerbBundles, Hams, Onions, Shield],
         RoomKind::Treasury => &[Shield, CrossedWeapons, Tapestry],
-        RoomKind::Bedroom { .. } | RoomKind::OwnRoom { .. } => &[Tapestry, CoatPegs],
+        RoomKind::Bedroom { .. } | RoomKind::OwnRoom { .. } | RoomKind::StaffRoom(_) => {
+            &[Tapestry, CoatPegs]
+        }
+        RoomKind::Bunkroom | RoomKind::WashRoom | RoomKind::Linen => &[CoatPegs],
+        RoomKind::Store => &[Hams, Onions, HerbBundles],
         RoomKind::Corridor => &[Tapestry, Shield, Antlers],
         _ => &[
             Antlers,
@@ -75,8 +81,9 @@ fn hangings(level: &Level, rooms: &[InnRoom]) -> Vec<Decor> {
     let seed = Seed::new(0x1A_4E_57).derive("inn hangings");
     let mut seen = BTreeSet::new();
     let mut decor = Vec::new();
-    // The spare rooms are bare: nothing hangs in them.
-    for room in rooms.iter().filter(|room| room.kind != RoomKind::Spare) {
+    // The spare rooms and the circle's are bare: nothing hangs in them.
+    let bare = |kind| matches!(kind, RoomKind::Spare | RoomKind::Circle);
+    for room in rooms.iter().filter(|room| !bare(room.kind)) {
         let choices = hangings_for(room.kind);
         for rect in &room.rects {
             for x in rect.x..rect.x + rect.width {
@@ -156,7 +163,7 @@ fn ground_chandeliers() -> Vec<Decor> {
     .collect()
 }
 
-fn rug(at: (i64, i64), size: (u8, u8), pattern: RugPattern, colour: RugColour) -> Decor {
+pub(super) fn rug(at: (i64, i64), size: (u8, u8), pattern: RugPattern, colour: RugColour) -> Decor {
     Decor::Rug {
         at,
         size,

@@ -116,6 +116,9 @@ pub(crate) fn leave_site(client: &mut Client, world: &mut ServerWorld) -> bool {
 
 /// Takes `exit` from the cell the player stands on in a site.
 fn take_exit(client: &mut Client, world: &mut ServerWorld, exit: Exit) -> bool {
+    if super::in_inn(client) && super::inn::take_lower_stairs(client, exit) {
+        return true;
+    }
     let Some(visit) = &client.visit else {
         return true;
     };

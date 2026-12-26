@@ -1,11 +1,21 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::super::spots::*;
-use super::super::{DEPTH, GROUND, InnRoom, RoomKind, UPSTAIRS, WIDTH, level, rooms};
+use super::super::{
+    DEPTH, GROUND, InnRoom, LOWER, RoomKind, StaffRoom, UPSTAIRS, WIDTH, level, rooms,
+};
 use super::pieces;
 use crate::bar::BarKind;
 use crate::dungeon::{Cell, Level};
-use crate::furniture::{Furniture, Piece};
+use crate::furniture::{Bed, Furniture, Piece};
+
+/// The cells of floor `index` nothing may stand on.
+fn kept(index: u32) -> Vec<(i64, i64)> {
+    match index {
+        LOWER => vec![STAIR_DOWN],
+        _ => vec![STAIRS, ARRIVAL, START],
+    }
+}
 
 fn floor(index: u32) -> Level {
     level(index).expect("a floor").level
@@ -48,7 +58,7 @@ fn room_kind(rooms: &[InnRoom], (x, y): (i64, i64)) -> Option<RoomKind> {
 
 #[test]
 fn nothing_overlaps_and_everything_is_placed() {
-    for index in [GROUND, UPSTAIRS] {
+    for index in [GROUND, UPSTAIRS, LOWER] {
         let rooms = rooms(index);
         let pieces = pieces(index, &rooms);
         let level = floor(index);
@@ -58,7 +68,7 @@ fn nothing_overlaps_and_everything_is_placed() {
             for cell in piece.cells() {
                 assert_eq!(level.cell(cell.0, cell.1), Cell::Floor, "{piece:?}");
                 assert!(room_kind(&rooms, cell).is_some(), "{piece:?} outside");
-                assert!(![STAIRS, ARRIVAL, START].contains(&cell), "{piece:?}");
+                assert!(!kept(index).contains(&cell), "{piece:?}");
                 let other = floor_cells.insert(cell, piece.at);
                 assert!(other.is_none(), "{piece:?} over {other:?}");
             }
@@ -70,14 +80,14 @@ fn nothing_overlaps_and_everything_is_placed() {
 
 #[test]
 fn decor_fits_once_a_place() {
-    for index in [GROUND, UPSTAIRS] {
+    for index in [GROUND, UPSTAIRS, LOWER] {
         let level = floor(index);
         let mut slots = BTreeSet::new();
         for decor in level.decor() {
             assert!(decor.fits(&level), "{decor:?}");
             assert!(slots.insert(format!("{:?}", decor.slot())), "{decor:?}");
             assert!(
-                !decor.cells().contains(&STAIRS)
+                !(decor.cells().iter()).any(|cell| kept(index)[0] == *cell)
                     || matches!(decor, crate::decor::Decor::Wall { .. })
             );
         }
@@ -234,6 +244,41 @@ fn paths_to_everything_upstairs() {
             .iter()
             .all(|&(x, y)| (0..WIDTH).contains(&x) && (0..DEPTH).contains(&y))
     );
+}
+
+/// Below: the stairs' corner and the circle's room bare, nothing before a
+/// door, and beside every piece somewhere that can be walked to.
+#[test]
+fn paths_to_everything_below() {
+    let level = floor(LOWER);
+    let rooms = rooms(LOWER);
+    let reached = reached(&level, STAIR_DOWN);
+    for piece in level.furniture() {
+        for (x, y) in piece.cells() {
+            assert!(!STAIR_DOWN_CORNER.contains(x, y), "{piece:?}");
+            assert_ne!(room_kind(&rooms, (x, y)), Some(RoomKind::Circle));
+        }
+        let mut near = piece.cells().flat_map(neighbours);
+        let sat_at = piece.furniture.is_table();
+        assert!(sat_at || near.any(|c| reached.contains(&c)), "{piece:?}");
+    }
+    for room in &rooms {
+        let Some(door) = room.door else {
+            continue;
+        };
+        for (x, y) in neighbours(door) {
+            if level.cell(x, y) == Cell::Floor {
+                assert!(level.furniture_at(x, y).is_none(), "before {door:?}");
+                assert!(reached.contains(&(x, y)));
+            }
+        }
+    }
+    // Garrick's bed is the one double.
+    let doubles: Vec<_> = (level.furniture())
+        .filter(|piece| piece.furniture == Furniture::Bed { bed: Bed::Double })
+        .map(|piece| room_kind(&rooms, piece.at))
+        .collect();
+    assert_eq!(doubles, [Some(RoomKind::StaffRoom(StaffRoom::Garrick))]);
 }
 
 #[test]

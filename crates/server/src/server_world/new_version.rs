@@ -16,7 +16,7 @@ impl ServerWorld {
             SiteId::Wilderness => return shared::wilderness::WILDERNESS_VERSION,
             SiteId::DevArea(_) => return shared::site::DEV_AREA_VERSION,
             SiteId::Saved(_) => return shared::saved_area::SAVED_AREA_VERSION,
-            SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnRoom(_) => {
+            SiteId::Inn | SiteId::InnInstance(_) | SiteId::InnLower(_) | SiteId::InnRoom(_) => {
                 return shared::site::INN_VERSION;
             }
         };

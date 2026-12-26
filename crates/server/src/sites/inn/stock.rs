@@ -70,14 +70,21 @@ fn room_of(index: u32, piece: &Piece) -> Option<RoomKind> {
         .map(|room| room.kind)
 }
 
-/// Stocks floor `index` of an inn instance (`level` as made), once.
+/// Stocks floor `index` of an inn instance, or a copy of the lower floor
+/// (`level` as made), once.
 pub(in crate::sites) fn stock_inn(
     world: &mut ServerWorld,
     id: SiteId,
     index: u32,
     level: &SiteLevel,
 ) {
-    if !matches!(id, SiteId::InnInstance(_)) {
+    // (Remembered floors are made too: only those walked on are stocked.)
+    let walked = match id {
+        SiteId::InnInstance(_) => index != inn::LOWER,
+        SiteId::InnLower(_) => index == inn::LOWER,
+        _ => false,
+    };
+    if !walked {
         return;
     }
     let saved = world.site(id).levels.get(&index);
