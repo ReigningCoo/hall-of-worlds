@@ -29,10 +29,10 @@ mod spawn;
 mod state;
 
 use input::{take_input, takes_input};
-use show::{ask_for_pause, show_buttons, show_ended_page, show_menu};
+use show::{ask_for_pause, darken_behind, show_buttons, show_ended_page, show_menu};
 use spawn::spawn_menu;
 pub use state::SystemMenu;
-use state::{Action, GearButton, Layer, MenuButton, PausedText};
+use state::{Action, GearButton, Layer, MainPanel, MenuButton, PausedText};
 
 // Server Options', which only desktops have (`common::CAN_HOST`).
 #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
@@ -84,7 +84,7 @@ impl Plugin for SystemMenuPlugin {
                         connect::bind_connect,
                         settings::bind_settings,
                     ),
-                    show_menu,
+                    (show_menu, darken_behind),
                     show_buttons,
                     credits::start_credits,
                     refusal::show_refusal,

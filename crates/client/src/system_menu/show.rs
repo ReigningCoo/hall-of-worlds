@@ -4,12 +4,31 @@ use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use shared::protocol::ClientMessage;
 
-use super::{GearButton, Layer, MenuButton, PausedText, SystemMenu};
+use super::{GearButton, Layer, MainPanel, MenuButton, PausedText, SystemMenu};
 use crate::common::{
     GameView, InBackground, LoadingStep, Preferences, ServerClock, ServerStatus, Session,
 };
 use crate::connection::ToServer;
 use crate::dom::Dom;
+use crate::widgets::DARKENING;
+
+/// The startup menu doesn't darken what is behind it: that is the title screen,
+/// there to be seen. In play it does, and so do the layers over the menu.
+pub(super) fn darken_behind(
+    session: Res<Session>,
+    new: Query<(), Added<MainPanel>>,
+    mut layer: Query<&mut BackgroundColor, With<MainPanel>>,
+) {
+    if !session.is_changed() && new.is_empty() {
+        return;
+    }
+    for mut darkening in &mut layer {
+        darkening.0 = match session.is_playing() {
+            true => DARKENING,
+            false => Color::NONE,
+        };
+    }
+}
 
 /// Native: nothing, the window just goes. In a browser the page stays, so it
 /// shows its own screen in `index.html`, with a button to load the game again.

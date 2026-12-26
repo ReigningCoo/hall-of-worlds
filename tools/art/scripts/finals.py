@@ -45,6 +45,7 @@ os.makedirs('../../../docs/assets/art', exist_ok=True)
 small('banner-3000x1000-name', '../../../docs/assets/art/banner.jpg', (1800, 600), 250_000)
 small('link-preview-1280x640-name', '../../../web/link-preview.jpg', (1280, 640), 250_000)
 small('link-preview-1280x640-name', '../../../docs/assets/art/link-preview.jpg', (1280, 640), 250_000)
+import title_pictures      # the game's own title screen pictures
 
 # How the title screen fits real windows: pinned to the top, filling the width, never wider than 3:1.
 def screen(w, h):
