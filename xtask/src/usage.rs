@@ -25,9 +25,9 @@ Tasks:
           client's assets (downloaded once into polyhaven/ in cargo's target
           folder), removing those no longer listed, and credit their authors.
   app-icon
-          Draw the game's own icon (the stylised HW, from the title font)
-          into the client's assets: PNGs, the favicons, the Windows .ico
-          and the Mac's .icns.
+          Make the game's own icon (a gate with a planet inside, from
+          tools/art/icon/) into the client's assets: PNGs, the favicons,
+          the Windows .ico and the Mac's .icns.
   hooks   Turn on the pre-commit hook for this checkout (once per clone).
   package Release build of the native client and server, put together
           with the game assets in package/ in cargo's target folder

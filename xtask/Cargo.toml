@@ -16,9 +16,6 @@ web_delta.workspace = true
 # Draws the game-icons.net SVGs as PNGs (`icons`), in pure Rust (Apache-2.0 OR
 # MIT); without fonts or images, as the icons are plain shapes.
 resvg = { version = "0.49", default-features = false }
-# The title font's letter outlines, for the app icon (`app-icon`), in pure
-# Rust (MIT OR Apache-2.0); already used by resvg.
-ttf-parser = "0.25"
 # Reads the game's sources without their comments, for the key that says
 # whether tests need running (`test`) (MIT OR Apache-2.0; already in the build
 # through every derive macro).
@@ -30,8 +27,8 @@ serde_json.workspace = true
 base64 = "0.22"
 # Poly Haven's textures (`textures`): reads their JPEGs, shrinks them and
 # writes them again, in pure Rust (MIT OR Apache-2.0; already in the build
-# through Bevy). Also writes the iOS icon without its alpha channel
-# (`package-ios`), which App Store Connect refuses.
+# through Bevy). Also makes the app icon (`app-icon`), and writes the iOS one
+# without its alpha channel (`package-ios`), which App Store Connect refuses.
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 # The texture list (`textures`).
 ron.workspace = true

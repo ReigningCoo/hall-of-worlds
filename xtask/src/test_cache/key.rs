@@ -50,7 +50,9 @@ const RUN_TIME_DATA: &[(&str, &[&str])] = &[
             "docs/assets/shields",
             "docs/ranged-weapons",
             "docs/assets/ranged-weapons",
-            "crates/client/assets/fonts/HallOfWorldsTitle.ttf",
+            // app_icon/tests.rs compares the icon with the art it is made from.
+            "tools/art/icon",
+            "crates/client/assets/app_icon",
         ],
     ),
 ];

@@ -1,0 +1,776 @@
+[
+ {
+  "number": 1788458157,
+  "design": "SteppedCorbel",
+  "sea": [
+   "#0c2340",
+   "#3f7f96"
+  ],
+  "air": "#a9d4ff",
+  "light": [
+   1,
+   0.97,
+   0.92
+  ],
+  "at": 250,
+  "sun": 60
+ },
+ {
+  "number": 1161830848,
+  "design": "Ogee",
+  "sea": [
+   "#062a3a",
+   "#1f8a8f"
+  ],
+  "air": "#7fd0ff",
+  "light": [
+   1,
+   0.98,
+   0.94
+  ],
+  "at": 215,
+  "sun": 35
+ },
+ {
+  "number": 4020695792,
+  "design": "Ogee",
+  "sea": [
+   "#5a2a10",
+   "#a0602c"
+  ],
+  "air": "#ffb070",
+  "light": [
+   1,
+   0.86,
+   0.7
+  ],
+  "at": 300,
+  "sun": 110,
+  "clouds": 0.12
+ },
+ {
+  "number": 2027808549,
+  "design": "Trefoil",
+  "sea": [
+   "#10243c",
+   "#4d8aa8"
+  ],
+  "air": "#c4e2ff",
+  "light": [
+   0.93,
+   0.97,
+   1
+  ],
+  "at": 235,
+  "sun": 60
+ },
+ {
+  "number": 3668340084,
+  "design": "SquareLintel",
+  "sea": [
+   "#0a2c4c",
+   "#2aa0a4"
+  ],
+  "air": "#8cc4ff",
+  "light": [
+   1,
+   0.95,
+   0.86
+  ],
+  "at": 320,
+  "sun": 135
+ },
+ {
+  "number": 1070406981,
+  "design": "Keyhole",
+  "sea": [
+   "#1c1f4a",
+   "#5a62b8"
+  ],
+  "air": "#c3a6ff",
+  "light": [
+   1,
+   0.84,
+   0.8
+  ],
+  "at": 245,
+  "sun": 75
+ },
+ {
+  "number": 1549107765,
+  "design": "HorseshoeArch",
+  "sea": [
+   "#06303a",
+   "#29a08c"
+  ],
+  "air": "#8fe6d8",
+  "light": [
+   1,
+   0.97,
+   0.9
+  ],
+  "at": 290,
+  "sun": 120
+ },
+ {
+  "number": 1605610423,
+  "design": "SteppedCorbel",
+  "sea": [
+   "#0a2030",
+   "#27707a"
+  ],
+  "air": "#a0e0b8",
+  "light": [
+   1,
+   0.96,
+   0.85
+  ],
+  "at": 225,
+  "sun": 50
+ },
+ {
+  "number": 3485492350,
+  "design": "RoundArch",
+  "sea": [
+   "#0b2a50",
+   "#3c8cc0"
+  ],
+  "air": "#86baff",
+  "light": [
+   1,
+   1,
+   1
+  ],
+  "at": 250,
+  "sun": 60
+ },
+ {
+  "number": 591706197,
+  "design": "PointedArch",
+  "sea": [
+   "#2a1a3a",
+   "#8a5a86"
+  ],
+  "air": "#ffb0a0",
+  "light": [
+   1,
+   0.8,
+   0.66
+  ],
+  "at": 305,
+  "sun": 120
+ },
+ {
+  "number": 2323661599,
+  "design": "Keyhole",
+  "sea": [
+   "#14283c",
+   "#6aa0b8"
+  ],
+  "air": "#dcecff",
+  "light": [
+   0.95,
+   0.98,
+   1
+  ],
+  "at": 230,
+  "sun": 45
+ },
+ {
+  "number": 774553931,
+  "design": "SquareLintel",
+  "sea": [
+   "#0c2846",
+   "#2f92b0"
+  ],
+  "air": "#ffd49a",
+  "light": [
+   1,
+   0.9,
+   0.76
+  ],
+  "at": 260,
+  "sun": 80,
+  "clouds": 0.35
+ },
+ {
+  "number": 1844960815,
+  "design": "Ogee",
+  "sea": [
+   "#0a2a44",
+   "#2f9ab0"
+  ],
+  "air": "#90c8ff",
+  "light": [
+   1,
+   0.97,
+   0.92
+  ],
+  "at": 215,
+  "sun": 40
+ },
+ {
+  "number": 831056589,
+  "design": "SteppedCorbel",
+  "sea": [
+   "#0a3040",
+   "#2ea0a0"
+  ],
+  "air": "#8fd8ff",
+  "light": [
+   1,
+   0.97,
+   0.9
+  ],
+  "at": 310,
+  "sun": 120
+ },
+ {
+  "number": 2619514649,
+  "design": "SquareLintel",
+  "sea": [
+   "#1a2c44",
+   "#7fb0c8"
+  ],
+  "air": "#e0ecff",
+  "light": [
+   1,
+   1,
+   1
+  ],
+  "at": 240,
+  "sun": 70
+ },
+ {
+  "number": 443779672,
+  "design": "Trefoil",
+  "sea": [
+   "#0c2440",
+   "#3a8cb0"
+  ],
+  "air": "#ffc890",
+  "light": [
+   1,
+   0.9,
+   0.78
+  ],
+  "at": 235,
+  "sun": 55
+ },
+ {
+  "number": 97,
+  "design": "PointedArch",
+  "sea": [
+   "#062a3a",
+   "#1f8a8f"
+  ],
+  "air": "#7fd0ff",
+  "light": [
+   1,
+   0.98,
+   0.94
+  ],
+  "at": 215,
+  "sun": 35
+ },
+ {
+  "number": 2654435858,
+  "design": "HorseshoeArch",
+  "sea": [
+   "#06303a",
+   "#29a08c"
+  ],
+  "air": "#8fe6d8",
+  "light": [
+   1,
+   0.97,
+   0.9
+  ],
+  "at": 290,
+  "sun": 120
+ },
+ {
+  "number": 1013904323,
+  "design": "Trefoil",
+  "sea": [
+   "#0c2846",
+   "#2f92b0"
+  ],
+  "air": "#ffd49a",
+  "light": [
+   1,
+   0.9,
+   0.76
+  ],
+  "at": 260,
+  "sun": 80,
+  "clouds": 0.35
+ },
+ {
+  "number": 387277014,
+  "design": "PointedArch",
+  "sea": [
+   "#0c2340",
+   "#3f7f96"
+  ],
+  "air": "#a9d4ff",
+  "light": [
+   1,
+   0.97,
+   0.92
+  ],
+  "at": 250,
+  "sun": 60
+ },
+ {
+  "number": 3041712775,
+  "design": "Trefoil",
+  "sea": [
+   "#1c1f4a",
+   "#5a62b8"
+  ],
+  "air": "#c3a6ff",
+  "light": [
+   1,
+   0.84,
+   0.8
+  ],
+  "at": 245,
+  "sun": 75
+ },
+ {
+  "number": 1401181240,
+  "design": "HorseshoeArch",
+  "sea": [
+   "#14283c",
+   "#6aa0b8"
+  ],
+  "air": "#dcecff",
+  "light": [
+   0.95,
+   0.98,
+   1
+  ],
+  "at": 230,
+  "sun": 45
+ },
+ {
+  "number": 4055617001,
+  "design": "RoundArch",
+  "sea": [
+   "#0c2440",
+   "#3a8cb0"
+  ],
+  "air": "#ffc890",
+  "light": [
+   1,
+   0.9,
+   0.78
+  ],
+  "at": 235,
+  "sun": 55
+ },
+ {
+  "number": 2415085466,
+  "design": "SquareLintel",
+  "sea": [
+   "#0a2c4c",
+   "#2aa0a4"
+  ],
+  "air": "#8cc4ff",
+  "light": [
+   1,
+   0.95,
+   0.86
+  ],
+  "at": 320,
+  "sun": 135
+ },
+ {
+  "number": 3428989692,
+  "design": "PointedArch",
+  "sea": [
+   "#2a1a3a",
+   "#8a5a86"
+  ],
+  "air": "#ffb0a0",
+  "light": [
+   1,
+   0.8,
+   0.66
+  ],
+  "at": 305,
+  "sun": 120
+ },
+ {
+  "number": 147926622,
+  "design": "Keyhole",
+  "sea": [
+   "#1a2c44",
+   "#7fb0c8"
+  ],
+  "air": "#e0ecff",
+  "light": [
+   1,
+   1,
+   1
+  ],
+  "at": 240,
+  "sun": 70
+ },
+ {
+  "number": 2802362383,
+  "design": "SquareLintel",
+  "sea": [
+   "#10243c",
+   "#4d8aa8"
+  ],
+  "air": "#c4e2ff",
+  "light": [
+   0.93,
+   0.97,
+   1
+  ],
+  "at": 235,
+  "sun": 60
+ },
+ {
+  "number": 3816266609,
+  "design": "Keyhole",
+  "sea": [
+   "#0b2a50",
+   "#3c8cc0"
+  ],
+  "air": "#86baff",
+  "light": [
+   1,
+   1,
+   1
+  ],
+  "at": 250,
+  "sun": 60
+ },
+ {
+  "number": 2175735074,
+  "design": "PointedArch",
+  "sea": [
+   "#0a3040",
+   "#2ea0a0"
+  ],
+  "air": "#8fd8ff",
+  "light": [
+   1,
+   0.97,
+   0.9
+  ],
+  "at": 310,
+  "sun": 120
+ },
+ {
+  "number": 535203539,
+  "design": "HorseshoeArch",
+  "sea": [
+   "#5a2a10",
+   "#a0602c"
+  ],
+  "air": "#ffb070",
+  "light": [
+   1,
+   0.86,
+   0.7
+  ],
+  "at": 300,
+  "sun": 110,
+  "clouds": 0.12
+ },
+ {
+  "number": 3189639300,
+  "design": "SteppedCorbel",
+  "sea": [
+   "#0a2030",
+   "#27707a"
+  ],
+  "air": "#a0e0b8",
+  "light": [
+   1,
+   0.96,
+   0.85
+  ],
+  "at": 225,
+  "sun": 50
+ },
+ {
+  "number": 4203543526,
+  "design": "SteppedCorbel",
+  "sea": [
+   "#0a2a44",
+   "#2f9ab0"
+  ],
+  "air": "#90c8ff",
+  "light": [
+   1,
+   0.97,
+   0.92
+  ],
+  "at": 215,
+  "sun": 40
+ },
+ {
+  "number": 2563011991,
+  "design": "SquareLintel",
+  "sea": [
+   "#062a3a",
+   "#1f8a8f"
+  ],
+  "air": "#7fd0ff",
+  "light": [
+   1,
+   0.98,
+   0.94
+  ],
+  "at": 215,
+  "sun": 35
+ },
+ {
+  "number": 922480456,
+  "design": "SquareLintel",
+  "sea": [
+   "#06303a",
+   "#29a08c"
+  ],
+  "air": "#8fe6d8",
+  "light": [
+   1,
+   0.97,
+   0.9
+  ],
+  "at": 290,
+  "sun": 120
+ },
+ {
+  "number": 3576916217,
+  "design": "SquareLintel",
+  "sea": [
+   "#0c2846",
+   "#2f92b0"
+  ],
+  "air": "#ffd49a",
+  "light": [
+   1,
+   0.9,
+   0.76
+  ],
+  "at": 260,
+  "sun": 80,
+  "clouds": 0.35
+ },
+ {
+  "number": 1936384682,
+  "design": "PointedArch",
+  "sea": [
+   "#0c2340",
+   "#3f7f96"
+  ],
+  "air": "#a9d4ff",
+  "light": [
+   1,
+   0.97,
+   0.92
+  ],
+  "at": 250,
+  "sun": 60
+ },
+ {
+  "number": 295853147,
+  "design": "PointedArch",
+  "sea": [
+   "#1c1f4a",
+   "#5a62b8"
+  ],
+  "air": "#c3a6ff",
+  "light": [
+   1,
+   0.84,
+   0.8
+  ],
+  "at": 245,
+  "sun": 75
+ },
+ {
+  "number": 2950288908,
+  "design": "RoundArch",
+  "sea": [
+   "#14283c",
+   "#6aa0b8"
+  ],
+  "air": "#dcecff",
+  "light": [
+   0.95,
+   0.98,
+   1
+  ],
+  "at": 230,
+  "sun": 45
+ },
+ {
+  "number": 1309757373,
+  "design": "SquareLintel",
+  "sea": [
+   "#0c2440",
+   "#3a8cb0"
+  ],
+  "air": "#ffc890",
+  "light": [
+   1,
+   0.9,
+   0.78
+  ],
+  "at": 235,
+  "sun": 55
+ },
+ {
+  "number": 3964193134,
+  "design": "HorseshoeArch",
+  "sea": [
+   "#0a2c4c",
+   "#2aa0a4"
+  ],
+  "air": "#8cc4ff",
+  "light": [
+   1,
+   0.95,
+   0.86
+  ],
+  "at": 320,
+  "sun": 135
+ },
+ {
+  "number": 683130064,
+  "design": "Trefoil",
+  "sea": [
+   "#2a1a3a",
+   "#8a5a86"
+  ],
+  "air": "#ffb0a0",
+  "light": [
+   1,
+   0.8,
+   0.66
+  ],
+  "at": 305,
+  "sun": 120
+ },
+ {
+  "number": 3337565825,
+  "design": "SquareLintel",
+  "sea": [
+   "#1a2c44",
+   "#7fb0c8"
+  ],
+  "air": "#e0ecff",
+  "light": [
+   1,
+   1,
+   1
+  ],
+  "at": 240,
+  "sun": 70
+ },
+ {
+  "number": 1697034290,
+  "design": "SteppedCorbel",
+  "sea": [
+   "#10243c",
+   "#4d8aa8"
+  ],
+  "air": "#c4e2ff",
+  "light": [
+   0.93,
+   0.97,
+   1
+  ],
+  "at": 235,
+  "sun": 60
+ },
+ {
+  "number": 56502755,
+  "design": "PointedArch",
+  "sea": [
+   "#0b2a50",
+   "#3c8cc0"
+  ],
+  "air": "#86baff",
+  "light": [
+   1,
+   1,
+   1
+  ],
+  "at": 250,
+  "sun": 60
+ },
+ {
+  "number": 2710938516,
+  "design": "SquareLintel",
+  "sea": [
+   "#0a3040",
+   "#2ea0a0"
+  ],
+  "air": "#8fd8ff",
+  "light": [
+   1,
+   0.97,
+   0.9
+  ],
+  "at": 310,
+  "sun": 120
+ },
+ {
+  "number": 3724842742,
+  "design": "HorseshoeArch",
+  "sea": [
+   "#5a2a10",
+   "#a0602c"
+  ],
+  "air": "#ffb070",
+  "light": [
+   1,
+   0.86,
+   0.7
+  ],
+  "at": 300,
+  "sun": 110,
+  "clouds": 0.12
+ },
+ {
+  "number": 2084311207,
+  "design": "SteppedCorbel",
+  "sea": [
+   "#0a2030",
+   "#27707a"
+  ],
+  "air": "#a0e0b8",
+  "light": [
+   1,
+   0.96,
+   0.85
+  ],
+  "at": 225,
+  "sun": 50
+ },
+ {
+  "number": 3098215433,
+  "design": "HorseshoeArch",
+  "sea": [
+   "#0a2a44",
+   "#2f9ab0"
+  ],
+  "air": "#90c8ff",
+  "light": [
+   1,
+   0.97,
+   0.92
+  ],
+  "at": 215,
+  "sun": 40
+ }
+]

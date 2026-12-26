@@ -1,6 +1,6 @@
 # client: app_icon
 
-The game window's icon (desktops, `cfg(desktop)`; Android's launcher icon is put in by `cargo xtask package-android`, the iOS app's by `cargo xtask package-ios` from `ios-icon-1024.png`, a full opaque square as iOS asks): the stylised HW, a large bronze W behind a smaller gold H, from the title font. The pictures are drawn by `cargo xtask app-icon` (`xtask/src/app_icon.rs`, design in `app_icon/svg.rs`) into `crates/client/assets/app_icon/` and kept in git. The program file's icon comes from `crates/client/build.rs` (`icon.ico`), the Mac app's from `icon.icns` (PNGs from 16 to 1024 pixels, put in the app by `cargo xtask package` on macOS), and the web page's from `index.html` (`icon-<size>.png`, `apple-touch-icon.png`), not from this module.
+The game window's icon (desktops, `cfg(desktop)`; Android's launcher icon is put in by `cargo xtask package-android`, the iOS app's by `cargo xtask package-ios` from `ios-icon-1024.png`, a full opaque square as iOS asks): a marble gate with gold runes and a planet inside. The pictures are made by `cargo xtask app-icon` (`xtask/src/app_icon.rs`, rounding their corners in `app_icon/picture.rs`) from the finished art in `tools/art/icon/` into `crates/client/assets/app_icon/` and kept in git, with the wiki's favicon and logo (`docs/assets/art/`). The program file's icon comes from `crates/client/build.rs` (`icon.ico`), the Mac app's from `icon.icns` (PNGs from 16 to 1024 pixels, put in the app by `cargo xtask package` on macOS), and the web page's from `index.html` (`icon-<size>.png`, `apple-touch-icon.png`), not from this module.
 
 ## Files
 
@@ -18,4 +18,5 @@ The game window's icon (desktops, `cfg(desktop)`; Android's launcher icon is put
 ## Notes
 
 - macOS ignores window icons: the app's icon is `icon.icns`, which `cargo xtask package` puts in `Hall of Worlds.app` on macOS.
-- To change the design, edit `xtask/src/app_icon/svg.rs` (colours, the H's size and place, the ring round it, the shadow), then run `cargo xtask app-icon` and commit the pictures.
+- Up to 64 pixels the art is drawn simply (`tools/art/scripts/icons.py`), and from 128 it is the Blender render: never shrink the render for a small size.
+- To change the design, change the pictures in `tools/art/icon/` (its `README.md` says how they were made), then run `cargo xtask app-icon` and commit both. A test checks that they match.
