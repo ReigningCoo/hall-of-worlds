@@ -147,8 +147,9 @@ web-sys = { version = "0.3", features = [
 ] }
 
 # The Windows program's name and version, for the taskbar and its Details
-# (MIT), built in by `build.rs`. Only on Windows hosts, where it can.
-[target.'cfg(windows)'.build-dependencies]
+# (MIT), built in by `build.rs`. Also when built on Linux for Windows, with
+# LLVM's `llvm-rc`.
+[build-dependencies]
 winresource = "0.1"
 
 [features]
