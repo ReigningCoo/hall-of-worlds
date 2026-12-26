@@ -5,7 +5,7 @@
 //! - a blowing takes the glass with its moil (the rest kept) and gives the
 //!   piece and the moil back as cullet.
 //!
-//! A failure uses up what it took.
+//! A failure uses up half of each (`take::spent`).
 
 use bevy::prelude::*;
 use shared::glassblowing::{GlassChecked, blow, melted, rolled};
@@ -13,7 +13,7 @@ use shared::item::ItemKind;
 use shared::protocol::Crafted;
 
 use super::given;
-use super::take::{take_amount, take_count, take_grams, take_kind};
+use super::take::{spent, take_amount, take_count, take_grams, take_kind};
 use crate::ServerWorld;
 use crate::connections::hands::Hands;
 use crate::ids::new_id;
@@ -27,19 +27,26 @@ pub(super) fn land_checked(
     (chance_roll, luck_roll): (u32, u32),
 ) -> Option<Crafted> {
     let quality = rolled(checked.planned(), chance_roll, luck_roll);
+    let failed = quality.is_none();
     let made_at = Some(world.made_now());
     match checked {
         GlassChecked::Melt { parts, checked, .. } => {
-            let mut took = take_kind(hands, ItemKind::Sand, parts.sand)
-                && take_kind(hands, ItemKind::Lime, checked.lime);
+            let mut took = take_kind(hands, ItemKind::Sand, spent(parts.sand, failed))
+                && take_kind(hands, ItemKind::Lime, spent(checked.lime, failed));
             if let Some(flux) = &parts.flux {
-                took &= take_amount(hands, flux, checked.flux);
+                took &= take_amount(hands, flux, spent(checked.flux, failed));
             }
             if let Some(colourant) = &parts.colourant {
-                took &= take_amount(hands, colourant, checked.colourant);
+                took &= take_amount(hands, colourant, spent(checked.colourant, failed));
             }
             for cullet in &parts.cullet {
-                took &= take_count(hands, cullet.id, cullet.count());
+                took &= match (failed, cullet.count(), cullet.stock()) {
+                    // A single piece of cullet is halved by its grams.
+                    (true, 1, Some(stock)) => {
+                        take_amount(hands, cullet, spent(stock.grams, failed))
+                    }
+                    (_, count, _) => take_count(hands, cullet.id, spent(count, failed)),
+                };
             }
             if !took {
                 return None;
@@ -55,7 +62,7 @@ pub(super) fn land_checked(
             used,
             planned,
         } => {
-            if !take_grams(hands, &parts.glass, *used) {
+            if !take_grams(hands, &parts.glass, *used, failed) {
                 return None;
             }
             let Some(quality) = quality else {

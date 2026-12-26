@@ -9,6 +9,7 @@ use std::collections::{HashMap, HashSet};
 
 use bevy::prelude::*;
 use shared::crafting_bench::BenchTools;
+use shared::dungeon::Level;
 use shared::furniture::{Held, Piece};
 use shared::id::Id;
 use shared::protocol::SeenBench;
@@ -41,6 +42,13 @@ impl Benches {
     /// The tools of the bench at `at`, if told and it is a bench.
     pub fn tools(&self, at: (i64, i64)) -> Option<&BenchTools> {
         self.0.get(&at).and_then(Held::bench)
+    }
+
+    /// The cells of `level` on fire, by the hearths told lit
+    /// (`Piece::fire_cells`): who stands in one is harmed.
+    pub fn burning(&self, level: &Level) -> HashSet<(i64, i64)> {
+        let lit = self.1.iter().filter_map(|&(x, y)| level.furniture_at(x, y));
+        lit.flat_map(Piece::fire_cells).collect()
     }
 
     /// What lies on `piece`, if told.

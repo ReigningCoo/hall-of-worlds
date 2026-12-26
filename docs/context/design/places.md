@@ -93,6 +93,7 @@ See also: [worlds](worlds.md), [the Way Inn](way-inn.md), [mobs](mobs.md), [move
 - A campfire is made with kindling on open ground and burns it a piece at a time, 5 to 10 real minutes each by the wood, with at most 5 pieces waiting. Each piece leaves Ash.
 - A fire can be put out by hand (owner), so it stops using its fuel, light and sound. The burning piece is lost and the rest come back as kindling. Hearths and fires that are always lit can't be put out, nor can a bandit camp's until the camp is cleared.
 - Campfires hurt nobody and don't spread. A burning oil or pitch trap does both.
+- **Standing on a lit hearth, forge, furnace, kiln or fireplace burns** (owner), players and mobs alike: 1 Health on stepping there and each second after, as a flaming trap (first guess). A bench burns over all its cells, a fireplace only where its fire is. They can still be walked over, but found routes go round lit ones, and nobody wakes at the inn on one. The inn's folk and those floating or flying aren't burned. Campfires don't burn yet.
 - A fireplace is lit and fed from its own log basket. It cooks as a poor hearth: no oven, no tools of its own and no bonus. Cooking and hearths are in [food and gathering](food-gathering.md).
 
 ## Traps
@@ -116,7 +117,7 @@ Unless marked (owner), every number here is a first guess, for the owner to chec
 - A character can have 10 traps set on a planet at once, each lasting 2 real days. In the wilderness only snares and jaw traps can be set. None can be set in towns or the inn.
 - A player's trap catches only mobs and animals, never another player (owner).
 - Setting an Arrow Trap takes up to 12 arrows the player carries, and it can't be set with none. The player is told how many it took, or that they have none (owner). It shoots those very arrows, and disarming gives back what is left of them.
-- Snares and jaw traps in the wilderness catch small game by world time, even with nobody near: a snare up to 12 kg, a jaw trap up to 30 kg. The odds each game hour go by Trapping and the trap's quality, at most 25%.
+- Snares and jaw traps in the wilderness catch small game by world time, even with nobody near: a snare up to 12 kg, a jaw trap up to 30 kg. The odds each game hour go by Trapping and the trap's quality, at most 25%. The catch stays as long as its trap, alive for the first real day and then dead and spoiling by the usual clock (owner). Butchering a live one kills it.
 - Smithing, Woodwork and Leatherwork make traps ([crafting](crafting.md)). Nets, gas and alarms can only be found.
 
 ## Saved Areas

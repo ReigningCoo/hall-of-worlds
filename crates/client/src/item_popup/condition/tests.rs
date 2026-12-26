@@ -11,7 +11,11 @@ fn sword(now: u16, ceiling: u16) -> Item {
 }
 
 fn line(item: &Item) -> Option<String> {
-    condition_line(item, &Lang::new(Language::English)).map(|(words, _)| words)
+    line_kept(item, 1)
+}
+
+fn line_kept(item: &Item, kept: u64) -> Option<String> {
+    condition_line(item, kept, &Lang::new(Language::English)).map(|(words, _)| words)
 }
 
 #[test]
@@ -57,6 +61,11 @@ fn what_decays_says_how_fresh_it_is_and_how_long_it_has() {
     assert_eq!(
         line(&meat(FULL, false)).as_deref(),
         Some("Fresh 100%, spoils in about 48 hours")
+    );
+    assert_eq!(
+        line_kept(&meat(FULL, false), 4).as_deref(),
+        Some("Fresh 100%, spoils in about 192 hours"),
+        "kept four times longer"
     );
     assert_eq!(
         line(&meat(5_000, false)).as_deref(),

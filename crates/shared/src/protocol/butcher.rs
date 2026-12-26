@@ -35,6 +35,9 @@ pub struct CorpseLook {
     /// It has parts left to butcher.
     #[serde(default)]
     pub parts: bool,
+    /// Caught in a snare and not dead yet: taking a part kills it.
+    #[serde(default)]
+    pub alive: bool,
 }
 
 /// About corpses (`ClientMessage::Butcher`).

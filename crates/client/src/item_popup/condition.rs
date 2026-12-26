@@ -3,7 +3,8 @@
 //! the colour of how well it works (`common::condition_colour`). Nothing for
 //! an item as good as new. What decays (PR 2) says how fresh it is and
 //! about how long it has left carried instead ("Fresh 87.4%, spoils in
-//! about 12 hours"), even when fresh; a salted hide that it keeps. Kept
+//! about 12 hours"), even when fresh, longer for herbs in a Herb Pouch
+//! (`durability::kept_times`); a salted hide that it keeps. Kept
 //! apart from maturing clocks (a cask's ageing, seasoning, resting), which
 //! say their own lines, and nothing while one still runs.
 
@@ -16,13 +17,13 @@ use crate::common::{condition_colour, written};
 
 const HOUR: u64 = 3600;
 
-/// The line for `item`'s top and its colour, or nothing if it is perfect
-/// and doesn't decay.
-pub(super) fn condition_line(item: &Item, lang: &Lang) -> Option<(String, Color)> {
+/// The line for `item`'s top, lasting `kept` times longer for where it is
+/// carried, and its colour, or nothing if it is perfect and doesn't decay.
+pub(super) fn condition_line(item: &Item, kept: u64, lang: &Lang) -> Option<(String, Color)> {
     let top = item.top();
     let condition = top.condition;
     let colour = condition_colour(condition.effectiveness());
-    if let Some(words) = freshness(top, lang) {
+    if let Some(words) = freshness(top, kept, lang) {
         return Some((words, colour));
     }
     if condition.is_perfect() {
@@ -35,7 +36,7 @@ pub(super) fn condition_line(item: &Item, lang: &Lang) -> Option<(String, Color)
 }
 
 /// How fresh something that decays is, if it does and is not maturing.
-fn freshness(item: &Item, lang: &Lang) -> Option<String> {
+fn freshness(item: &Item, kept: u64, lang: &Lang) -> Option<String> {
     rules(item).decay?;
     if maturing(item) {
         return None;
@@ -46,7 +47,7 @@ fn freshness(item: &Item, lang: &Lang) -> Option<String> {
         let kept = item.decay.salted && is_hide(item);
         return kept.then(|| written(lang.render("item-salted-kept", &Args::new())));
     };
-    let hours = u64::from(item.condition.now) * life.seconds / u64::from(FULL) / HOUR;
+    let hours = u64::from(item.condition.now) * life.seconds * kept / u64::from(FULL) / HOUR;
     let key = match (hours, item.decay.salted) {
         (0, _) => "item-fresh-soon",
         (_, true) => "item-fresh-salted",

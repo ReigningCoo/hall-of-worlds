@@ -32,15 +32,20 @@ pub fn own_bed_by(index: u32, cell: (i64, i64)) -> Option<Piece> {
 
 /// The cell upstairs someone with these rooms wakes at, beside their bed: at
 /// its side rather than its foot, with nothing of the room's or of theirs
-/// (`placed`) on it, where there is one. They can stand among furniture, so a
+/// (`placed`) on it, where there is one, and never in a fire if any other is
+/// left. They can stand among furniture, so a
 /// room full of it still has a cell.
 pub fn waking_cell(tiers: RoomTiers, placed: &[PlacedPiece]) -> Option<(i64, i64)> {
     let bed = bed_in(tiers.current())?;
     let up = level(UPSTAIRS)?.level;
     let free = |cell| free_for_bench(&up, cell) && !placed.iter().any(|one| one.piece.covers(cell));
+    let fire = |(x, y): (i64, i64)| {
+        let mut theirs = placed.iter().flat_map(|one| one.piece.fire_cells());
+        up.has_fireplace_at(x, y) || theirs.any(|cell| cell == (x, y))
+    };
     beside(&bed)
         .filter(|&(x, y)| own_room_at(UPSTAIRS, (x, y)).is_some() && up.is_walkable(x, y))
-        .min_by_key(|&(x, y)| (!free((x, y)), at_an_end(&bed, (x, y)), y, x))
+        .min_by_key(|&(x, y)| (fire((x, y)), !free((x, y)), at_an_end(&bed, (x, y)), y, x))
 }
 
 /// The cells next to a bed, not diagonally.

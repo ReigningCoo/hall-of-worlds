@@ -451,6 +451,15 @@ All Common, in the wearer's size, and theirs to keep. What isn't said (the cut, 
 - **A mail, scale or plate coat's own choices wait** until how it is made is chosen.
 - **Patterns, Templates and Designs offer only what their craft makes:** its constructions of armour, and in the first two its metals or leathers, and no felted boots. Before, they offered some that could never be made.
 
+## 2026-12-25: Pouches, lit hearths, snares and failed runs (Claude's choices, for the owner to check)
+
+- **Whole fired benches burn, fireplaces only at their fire.** A lit hearth, forge, furnace or kiln burns over all its cells. Campfires don't burn whoever stands on them yet.
+- **A burn is 1 Health on arriving and each second after**, as a flaming trap. The inn's folk and anyone floating or flying are spared.
+- **A lit hearth can still be walked onto on purpose:** only found routes keep off it.
+- **Jaw traps keep their catch as snares do:** alive for a day, then dead, going when the trap does.
+- **A live catch is butchered as a dead one is**, taking the first part killing it. Scavengers leave it until it is dead.
+- **Half of one is nothing:** a failed firing still loses its one piece of Greenware.
+
 ## 2026-12-26: Sounds for weather, fires, spells, weapons, voices and water (Claude's choices, for the owner to check by ear)
 
 - **One sound a group of spells:** elements have their own, harmful effects share one, helpful ones another, strange ones (teleport, void, illusion) a third. How a spell is sent has none, as it would play over its effect.

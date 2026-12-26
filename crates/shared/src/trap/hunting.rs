@@ -1,7 +1,8 @@
 //! Hunting with snares (traps plan PR 10): a snare or jaw trap a character
 //! left in the open wilderness may catch small game once a game hour, by
 //! their Survival › Hunting › Trapping when they set it and its quality. A
-//! catch springs it and leaves the animal dead in it, to butcher. What lives
+//! catch springs it and holds the animal alive for `CATCH_LIVES_SECONDS`, then
+//! dead and spoiling, as long as the trap stays (owner), to butcher. What lives
 //! there is `mob::small_game`; every number is Claude's first guess.
 
 use super::{Device, SetTrap, TrapPiece};
@@ -11,6 +12,9 @@ use crate::id::Id;
 
 /// Game minutes between one look for a catch and the next.
 pub const CATCH_MINUTES: u64 = 60;
+/// How long a catch lives, in seconds: a real day (owner, 2026-12-24), of the
+/// two its trap stays (`OWN_TRAP_SECONDS`).
+pub const CATCH_LIVES_SECONDS: u64 = 24 * 60 * 60;
 /// The heaviest animal a snare holds, and a jaw trap, in grams.
 pub const SNARE_GAME_GRAMS: u32 = 12_000;
 pub const JAW_GAME_GRAMS: u32 = 30_000;

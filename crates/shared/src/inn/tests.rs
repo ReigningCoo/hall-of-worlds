@@ -337,3 +337,34 @@ fn print_inn() {
         }
     }
 }
+
+/// Everything on the ground floor can be got to without crossing a fire
+/// (its hearths and fireplaces are always lit), and nobody arrives, sits or
+/// takes the stairs in one.
+#[test]
+fn nothing_at_the_inn_is_behind_or_in_a_fire() {
+    let floor = floor(GROUND).level;
+    let fires: BTreeSet<(i64, i64)> = (floor.furniture())
+        .flat_map(|piece| piece.fire_cells().collect::<Vec<_>>())
+        .collect();
+    assert!(!fires.is_empty());
+    let open = floor.with_doors_open();
+    let mut seen = BTreeSet::from([START]);
+    let mut stack = vec![START];
+    while let Some((x, y)) = stack.pop() {
+        for (dx, dy) in [(0, -1), (1, 0), (0, 1), (-1, 0)] {
+            let next = (x + dx, y + dy);
+            let free = open.is_walkable(next.0, next.1) && !fires.contains(&next);
+            if free && seen.insert(next) {
+                stack.push(next);
+            }
+        }
+    }
+    let mut left = reached(&floor, START);
+    left.retain(|cell| !seen.contains(cell) && !fires.contains(cell));
+    assert!(left.is_empty(), "cut off by fires: {left:?}");
+    for cell in [START, ARRIVAL, ENTRANCE, STAIRS] {
+        assert!(!fires.contains(&cell), "{cell:?}");
+    }
+    assert!(seats().iter().all(|seat| !fires.contains(&seat.at)));
+}

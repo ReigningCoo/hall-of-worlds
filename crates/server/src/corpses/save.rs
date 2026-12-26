@@ -12,8 +12,13 @@ use shared::protocol::CorpseLook;
 pub(crate) struct CorpseSave {
     pub corpse: Corpse,
     pub look: CorpseLook,
-    /// When it died, in seconds since 1970.
+    /// When it died, in seconds since 1970: one caught in a snare is alive
+    /// until then (`caught.rs`).
     pub died: u64,
+    /// Caught in a snare: when the snare goes, and it with it, in seconds since
+    /// 1970. `None` for anyone who died otherwise.
+    #[serde(default)]
+    pub snared_until: Option<u64>,
 }
 
 impl CorpseSave {
@@ -22,8 +27,14 @@ impl CorpseSave {
     /// loot; with nothing to butcher, once it has lain `BODY_LASTS_SECONDS`
     /// (what it held then shows as a bag); else once it has lain its hour. A
     /// void creature's, always empty, and an animal's that never had parts lie
-    /// `BODY_LASTS_SECONDS`.
+    /// `BODY_LASTS_SECONDS`. One in a snare stays as long as the snare (owner),
+    /// unless butchered to nothing first.
     pub(crate) fn gone(&self, now: u64, loot: bool) -> bool {
+        if let Some(until) = self.snared_until
+            && (!self.corpse.is_empty() || lies_bare(self.look.kind))
+        {
+            return now >= until;
+        }
         let lain = now.saturating_sub(self.died);
         if self.look.void || lies_bare(self.look.kind) {
             return lain >= BODY_LASTS_SECONDS;
@@ -32,6 +43,24 @@ impl CorpseSave {
             true => !loot || lain >= BODY_LASTS_SECONDS,
             false => lain >= CORPSE_LASTS_SECONDS,
         }
+    }
+
+    /// Whether it is still alive at `now` (seconds since 1970), in a snare.
+    pub(crate) fn is_alive(&self, now: u64) -> bool {
+        now < self.died
+    }
+
+    /// Killed at `now`, if a snare still held it alive.
+    pub(crate) fn kill(&mut self, now: u64) {
+        self.died = self.died.min(now);
+    }
+
+    /// How long it has spoiled by `now`, in seconds: a snared one since it
+    /// died; others lie too short a time to count.
+    pub(crate) fn spoiled_for(&self, now: u64) -> u32 {
+        let dead = now.saturating_sub(self.died);
+        self.snared_until
+            .map_or(0, |_| u32::try_from(dead).unwrap_or(u32::MAX))
     }
 
     /// Whether anything lies at its place on this ground: never a void

@@ -18,11 +18,13 @@ use crate::storage::SiteId;
 // Split into files (`cargo xtask lint` keeps files small).
 mod dev;
 mod held;
+mod lit;
 mod share;
 mod stock;
 
 pub(crate) use dev::create_bench;
 pub(crate) use held::{HeldHere, fireside, keep_held, lay_down_held, settle_held, take_up_held};
+pub(crate) use lit::fire_lit;
 pub(crate) use share::share_benches;
 pub(super) use stock::{put_made_benches, stock_benches};
 

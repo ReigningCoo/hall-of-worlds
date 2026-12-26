@@ -5,7 +5,8 @@
 //! - a firing takes the Greenware and the glaze and colourant it needs, and
 //!   gives the pot.
 //!
-//! A failure uses up what it took.
+//! A failure uses up half of each (`take::spent`), so the one piece of
+//! Greenware in it is lost.
 
 use bevy::prelude::*;
 use shared::item::ItemKind;
@@ -13,7 +14,7 @@ use shared::pottery::{PotChecked, Temper, fire, form, rolled};
 use shared::protocol::Crafted;
 
 use super::given;
-use super::take::{take_count, take_grams, take_kind};
+use super::take::{spent, take_count, take_grams, take_kind};
 use crate::ServerWorld;
 use crate::connections::hands::Hands;
 use crate::ids::new_id;
@@ -27,6 +28,7 @@ pub(super) fn land_checked(
     (chance_roll, luck_roll): (u32, u32),
 ) -> Option<Crafted> {
     let quality = rolled(checked.planned(), chance_roll, luck_roll);
+    let failed = quality.is_none();
     let made_at = Some(world.made_now());
     let parts = checked.parts();
     match checked {
@@ -37,11 +39,11 @@ pub(super) fn land_checked(
                 Some(Temper::Grog) => Some(ItemKind::Grog),
                 None => None,
             };
-            if !take_grams(hands, &parts.piece, used.clay) {
+            if !take_grams(hands, &parts.piece, used.clay, failed) {
                 return None;
             }
             if let Some(kind) = temper
-                && !take_kind(hands, kind, used.temper)
+                && !take_kind(hands, kind, spent(used.temper, failed))
             {
                 return None;
             }
@@ -66,12 +68,12 @@ pub(super) fn land_checked(
         }
         PotChecked::Fire { used, .. } => {
             let greenware = &parts.piece;
-            let mut took = take_count(hands, greenware.id, greenware.count());
+            let mut took = take_count(hands, greenware.id, spent(greenware.count(), failed));
             if let Some(glaze) = &parts.glaze {
-                took &= take_count(hands, glaze.id, used.glaze);
+                took &= take_count(hands, glaze.id, spent(used.glaze, failed));
             }
             if let Some(colourant) = &parts.colourant {
-                took &= take_count(hands, colourant.id, used.colourant);
+                took &= take_count(hands, colourant.id, spent(used.colourant, failed));
             }
             if !took {
                 return None;

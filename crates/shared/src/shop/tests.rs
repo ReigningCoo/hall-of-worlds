@@ -1,5 +1,5 @@
 use super::*;
-use crate::item::Quality;
+use crate::item::{ItemKind, Quality};
 use crate::rng::Seed;
 use crate::site::BuildingKind;
 
@@ -203,4 +203,12 @@ fn the_stock_of_a_shop_looked_in_on_stays_mostly_ordinary() {
     assert!((0.0..0.5).contains(&share), "{share}");
     let ordinary = total[Quality::Poor as usize] + total[Quality::Common as usize];
     assert!(ordinary * 3 > total.iter().sum::<u64>(), "{total:?}");
+}
+
+#[test]
+fn yeast_is_sold_where_ale_is_brewed_and_not_by_herbalists() {
+    let has_yeast = |kind| (sells(kind).iter()).any(|(sold, _)| *sold == ItemKind::Yeast);
+    assert!(has_yeast(BuildingKind::Inn));
+    assert!(has_yeast(BuildingKind::Tavern));
+    assert!(!has_yeast(BuildingKind::Herbalist));
 }

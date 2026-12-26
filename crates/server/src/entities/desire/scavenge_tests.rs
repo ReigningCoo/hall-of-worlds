@@ -37,6 +37,7 @@ fn by_a_body(kind: CreatureKind) -> (TestClient, Spot) {
         at,
         loot: false,
         parts: false,
+        alive: false,
         void: false,
     };
     let (site, index) = *test.world.populations.0.keys().next().unwrap();
@@ -47,6 +48,7 @@ fn by_a_body(kind: CreatureKind) -> (TestClient, Spot) {
             corpse,
             look,
             died: 0,
+            snared_until: None,
         },
     );
     (test, at)

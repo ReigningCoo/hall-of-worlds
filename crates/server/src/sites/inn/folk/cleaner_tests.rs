@@ -110,3 +110,27 @@ fn a_cleaner_goes_upstairs_for_a_while_and_comes_back() {
     assert!(folk(&test, place).tidy.up.is_none());
     assert_eq!(cleaners(&test, place), super::staff::CLEANERS);
 }
+
+#[test]
+fn nobody_at_the_inn_walks_into_its_fires_and_things_in_them_are_cleared() {
+    let (mut test, place) = in_the_inn();
+    crate::sites::burn_standing(&mut [], &mut test.world);
+    let fires = test.world.burning.cells[&place].clone();
+    assert!(fires.len() > 6, "the kitchen's hearths burn: {fires:?}");
+    let level = population(&test, place).level();
+    let kitchens = |p: &&shared::furniture::Piece| p.fire_cells().any(|c| fires.contains(&c));
+    let hearth = level.furniture().find(kitchens).expect("a lit hearth");
+    let bag_cell = hearth.fire_cells().next().expect("its fire");
+    let level = test.world.site(place.0).levels.entry(GROUND).or_default();
+    let apple = Item::new(crate::ids::new_id(), ItemKind::Kindling);
+    let at = Spot::middle_of(bag_cell);
+    crate::ground::drop_at(&mut level.ground, Size::Medium, at, [apple]);
+    for _ in 0..60 {
+        run(&mut test, 1);
+        for mob in &population(&test, place).mobs {
+            assert!(!fires.contains(&mob.position), "{:?} in a fire", mob.inn);
+        }
+    }
+    let level = &test.world.site(place.0).levels[&GROUND];
+    assert!(level.ground.0.is_empty(), "{:?}", level.ground.0.keys());
+}

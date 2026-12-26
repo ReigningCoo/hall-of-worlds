@@ -24,6 +24,7 @@ mod effect;
 mod fresh;
 mod hardness;
 mod owed;
+mod pouch;
 mod preserve;
 mod repair;
 mod rot_off;
@@ -48,6 +49,7 @@ pub use effect::effectiveness;
 pub use fresh::{as_material, freshen, freshened, material_steps};
 pub use hardness::{SOFT, hardness, toughness};
 pub use owed::{WearOwed, Worn};
+pub use pouch::{herb_pouch_times, kept_times};
 pub use preserve::{Life, PRESERVED_TIMES, is_hide, lifetime, maturing, saltable};
 pub use repair::{
     CLEAN_SECONDS, Method, Need, REPAIR_SECONDS, REPAIR_SECONDS_FULL, RepairAt, RepairMaterial,
@@ -77,5 +79,7 @@ mod wear_tests;
 
 #[cfg(test)]
 mod decay_tests;
+#[cfg(test)]
+mod pouch_tests;
 #[cfg(test)]
 mod tests;

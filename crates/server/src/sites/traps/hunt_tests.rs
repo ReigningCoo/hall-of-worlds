@@ -8,7 +8,8 @@ use shared::item_form::ItemForm;
 use shared::mob::small_game;
 use shared::protocol::{ClientMessage, Landed, ServerMessage};
 use shared::trap::{
-    Device, SNARE_GAME_GRAMS, SetRefused, SetTrap, TrapAsk, TrapAt, TrapForm, TrapPiece, work_ms,
+    CATCH_LIVES_SECONDS, Device, OWN_TRAP_SECONDS, SNARE_GAME_GRAMS, SetRefused, SetTrap, TrapAsk,
+    TrapAt, TrapForm, TrapPiece, work_ms,
 };
 
 use super::hunt::{WILD_TRAPS, hunt};
@@ -76,6 +77,12 @@ fn snares_in_the_wilderness_catch_small_game_by_world_time() {
         assert!(spent.is_some_and(|t| t.spent), "in its trap's cell");
         assert!(game.iter().any(|(kind, _)| *kind == body.look.kind));
         assert!(!body.corpse.is_empty(), "with parts to butcher");
+        // Alive a real day, then dead as long as the trap stays.
+        let now = crate::quests::unix_now().max(0) as u64;
+        assert!(body.is_alive(now + CATCH_LIVES_SECONDS - 60));
+        assert!(!body.is_alive(now + CATCH_LIVES_SECONDS + 60));
+        assert!(!body.gone(now + OWN_TRAP_SECONDS - 60, false));
+        assert!(body.gone(now + OWN_TRAP_SECONDS + 60, false));
     }
 }
 

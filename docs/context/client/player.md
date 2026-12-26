@@ -13,7 +13,7 @@ The player's position: on the world map a grid point, stepped and travelled cell
 ## Public API
 
 - `Player` (component): marks the single player entity.
-- `TravelTo { x, y }` (message): travel to a grid point by the quickest route, or to the nearest point it can reach: in the dungeon through cells the player has seen, never through a World Gate's cell unless it is the goal, on the world map round water and along roads where they are quicker. A new one replaces the current journey from wherever the player is.
+- `TravelTo { x, y }` (message): travel to a grid point by the quickest route (on a level, round lit hearths and the like, `Benches::burning`, unless one is the goal), or to the nearest point it can reach: in the dungeon through cells the player has seen, never through a World Gate's cell unless it is the goal, on the world map round water and along roads where they are quicker. A new one replaces the current journey from wherever the player is.
 - `Arrived { x, y }` (message): a journey (`TravelTo`) has ended there, where it was asked to go. Not sent for keyboard steps or other direct moves, nor when it stopped short (so clicking a wall beside stairs doesn't take them). Used by `site` to enter pois, take stairs and leave by outside ground.
 - `TakeStep(Step)` (message): ask for a step (world map keys, auto walk, dev tools; on a level one cell's move).
 - `Walking { x, y }` (message): the player walks freely this way this frame on a level or in the Hall (keys or pad held; a unit grid direction). `abilities`, `ground` and `talk` take it, like `TakeStep`, as the player taking over.

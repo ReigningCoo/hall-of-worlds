@@ -1,6 +1,7 @@
 //! Taking a part, its time already spent: checked again (someone else may
 //! have taken it, or the player moved off), made into an item at the quality
-//! this player takes it at, carried or put down under them, and Butchery
+//! this player takes it at (spoiled as long as a snare's catch has been dead),
+//! carried or put down under them, and Butchery
 //! practised.
 
 use shared::butchery::{BUTCHERY, TAKE_PRACTICE, new_part_item};
@@ -22,6 +23,8 @@ pub(super) fn take_now(
 ) -> (bool, u32) {
     let skill = butchery(client);
     let made_at = Some(world.made_now());
+    let now = crate::quests::unix_now().max(0) as u64;
+    let celsius = world.habitat_at(client.world_position()).celsius;
     let Some(found) = in_reach(client, world, corpse) else {
         return (
             refuse(client, corpse, Some(slot), "gone or out of reach"),
@@ -36,13 +39,17 @@ pub(super) fn take_now(
     let Some(part) = found.corpse.take(slot) else {
         return (refuse(client, corpse, Some(slot), "gone"), 0);
     };
-    let item = new_part_item(
+    // One alive in a snare is killed first; one dead there has spoiled since.
+    found.kill(now);
+    let spoiled = found.spoiled_for(now);
+    let mut item = new_part_item(
         (&animal, coat),
         &part,
         (name.clone(), quality),
         new_id(),
         made_at,
     );
+    item.decay(spoiled, now, celsius);
     if let Err(item) = client.inventory.give(item, world.stacks, &mut new_id) {
         crate::ground::put_down(client, world, item);
         client.ground_told.again = true;

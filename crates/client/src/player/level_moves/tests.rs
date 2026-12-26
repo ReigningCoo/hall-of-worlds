@@ -123,7 +123,14 @@ fn journey_past_the_tree(from: Spot, goal: (i64, i64)) -> bool {
                 travel.stride.finish();
                 let at = (travel.stride.at, Size::Medium);
                 let ground = (None, shared::movement::Gait::default());
-                let path = level_route(&level, ground, at, goal, &[], |_, _| true);
+                let path = level_route(
+                    &level,
+                    ground,
+                    at,
+                    goal,
+                    (&[], &Default::default()),
+                    |_, _| true,
+                );
                 travel.route_arrives = path.reached;
                 travel.spots = path.spots.into_iter().skip(1).collect();
                 if travel.spots.is_empty() {
