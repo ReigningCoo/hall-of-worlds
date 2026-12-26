@@ -18,6 +18,7 @@ impl Client {
     pub(super) fn fighter(&self) -> Fighter<'_> {
         Fighter {
             kind: self.inventory.creature,
+            form: self.sheet.appearance.dragon_form(self.inventory.creature),
             // With every bonus (`bonuses.rs`).
             attributes: &self.bonused.attributes,
             skills: Some(&self.sheet.skills),

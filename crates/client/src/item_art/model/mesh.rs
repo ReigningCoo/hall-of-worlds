@@ -136,6 +136,8 @@ pub(super) struct Covering<'a> {
     pub(super) moves: Moves,
     /// Those of a bird's wings (`Shaped::shares`).
     pub(super) shares: &'a [[WingShare; 3]],
+    /// Its own ways out, if it has any.
+    pub(super) normals: &'a [[Vec3; 3]],
 }
 
 /// What keeps a corner from being joined with another in its place: the joints it moves
@@ -155,6 +157,7 @@ pub(super) fn hull_mesh(pieces: &[Covering], weigher: &Weigher, bounds: Bounds) 
         triangles,
         moves,
         shares,
+        normals: outs,
     } in pieces
     {
         // Bending ones join whatever way they bend: they weigh alike where they meet,
@@ -170,6 +173,11 @@ pub(super) fn hull_mesh(pieces: &[Covering], weigher: &Weigher, bounds: Bounds) 
             if facing.length_squared() < 1e-6 {
                 continue;
             }
+            // Part of a wing folded over itself faces the other way until it is open: its
+            // points know which way out it is then.
+            let over = shares.is_some()
+                && (outs.get(at)).is_some_and(|out| facing.dot(out.iter().sum()) < 0.0);
+            let facing = if over { -facing } else { facing };
             for (nth, corner) in triangle.iter().enumerate() {
                 let on_wing = shares.map(|shares| weigher.on_wing(&shares[nth]));
                 let with = match on_wing {

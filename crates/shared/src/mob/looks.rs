@@ -5,7 +5,7 @@
 use super::TRIES;
 use crate::creature::CreatureKind;
 use crate::gender::Gender;
-use crate::sheet::{Appearance, Trait};
+use crate::sheet::{Appearance, DragonForm, Trait};
 
 /// How likely each choice is, in order, for a kind's trait: highland cattle are
 /// mostly red-brown (owner, from the breed's records): 60 red-brown, 22
@@ -90,6 +90,15 @@ pub(super) fn looks(roll: &impl Fn(i64) -> u64, kind: CreatureKind, gender: Gend
         (which, weighted(rolled, &suited))
     };
     Appearance(kind.def().looks.iter().enumerate().map(chosen).collect())
+}
+
+impl super::Spawn {
+    /// The same as one living on the planet whose dragons have this form
+    /// (`DragonForm::of_planet`); a developer's mob keeps the form it was rolled.
+    pub fn on_planet(mut self, dragons: DragonForm) -> Self {
+        self.appearance = self.appearance.in_form(self.kind, dragons);
+        self
+    }
 }
 
 #[cfg(test)]

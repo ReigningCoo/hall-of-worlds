@@ -96,6 +96,7 @@ fn sword() -> Weapon {
 
 fn fighter<'a>(attributes: &'a Attributes, skills: &'a Skills, worn: &'a [Item]) -> Fighter<'a> {
     Fighter {
+        form: None,
         kind: CreatureKind::Human,
         attributes,
         skills: Some(skills),

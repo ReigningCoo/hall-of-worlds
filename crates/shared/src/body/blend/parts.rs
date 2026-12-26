@@ -14,6 +14,7 @@ pub(super) fn blend(a: &Parts, b: &Parts, t: i32) -> Parts {
         (b.coat_shape, b.coat_length),
         t,
     );
+    let (wings, wing) = swapped((a.wings, a.wing), (b.wings, b.wing), t);
     let late = t >= HALF;
     Parts {
         people: either(late, a.people, b.people),
@@ -36,10 +37,12 @@ pub(super) fn blend(a: &Parts, b: &Parts, t: i32) -> Parts {
         sprawl: either(late, a.sprawl, b.sprawl),
         raised: either(late, a.raised, b.raised),
         slither: either(late, a.slither, b.slither),
+        winds: either(late, a.winds, b.winds),
         jelly: either(late, a.jelly, b.jelly),
         floating: either(late, a.floating, b.floating),
         fins: either(late, a.fins, b.fins),
-        wings: either(late, a.wings, b.wings),
+        wings,
+        wing,
         mane: mix(a.mane, b.mane, t),
         tail_hair: mix(a.tail_hair, b.tail_hair, t),
         dewlap: mix(a.dewlap, b.dewlap, t),
@@ -110,6 +113,7 @@ pub(in crate::body) fn scaled(parts: &Parts, share: i32) -> Parts {
         antennae: size(parts.antennae),
         fangs: size(parts.fangs),
         crest: size(parts.crest),
+        wing: size(parts.wing),
         pincers: size(parts.pincers),
         ..*parts
     }

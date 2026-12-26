@@ -33,6 +33,7 @@ fn fighter<'a>(
     shield: Option<HeldShield>,
 ) -> Fighter<'a> {
     Fighter {
+        form: None,
         kind: CreatureKind::Human,
         attributes,
         skills: Some(skills),
@@ -147,6 +148,7 @@ fn a_scorpion_mans_shield_covers_its_upper_body() {
     let none = Skills::default();
     let shooter = fighter(&attributes, &none, None);
     let bearer = Fighter {
+        form: None,
         kind: CreatureKind::ScorpionMan,
         ..fighter(&attributes, &none, Some(shield(Family::Round, 6000)))
     };
@@ -165,6 +167,7 @@ fn a_shield_covers_by_the_bearers_own_size() {
             ..shield(Family::Round, 6360)
         };
         let bearer = Fighter {
+            form: None,
             kind,
             ..fighter(&attributes, &none, Some(held))
         };

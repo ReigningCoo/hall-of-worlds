@@ -96,6 +96,7 @@ fn on_bone(flank: &Flank, place: Vec2, bone: WingBone) -> Point {
     let (at, out) = flank.on(place, 0.0);
     let share = Some(WingShare {
         side: Side::Left,
+        pair: 0,
         from: Some(bone),
         to: bone,
         share: 0.0,

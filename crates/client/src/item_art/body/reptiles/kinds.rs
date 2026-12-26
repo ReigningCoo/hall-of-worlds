@@ -169,7 +169,7 @@ impl Kind {
         match layout.parts.animal {
             Some(CreatureKind::Crocodile) => CROCODILE,
             Some(CreatureKind::Tortoise) => TORTOISE,
-            Some(CreatureKind::Drake) => DRAGON,
+            Some(CreatureKind::Dragon | CreatureKind::Drake) => DRAGON,
             _ => LIZARD,
         }
     }

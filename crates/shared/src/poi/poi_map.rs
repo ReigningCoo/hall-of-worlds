@@ -5,6 +5,7 @@ use crate::climate::Climate;
 use crate::mob::Roster;
 use crate::movement::WorldGround;
 use crate::rng::Seed;
+use crate::sheet::DragonForm;
 use crate::surface::Surface;
 use crate::world::{PoisSeed, WorldParams};
 use crate::world_gate::WorldGates;
@@ -28,6 +29,8 @@ pub struct PoiMap {
     pub(super) ground: WorldGround,
     /// Which wild and monster kinds live on the planet, for every poi.
     pub(super) roster: Roster,
+    /// The form of all its dragons.
+    dragons: DragonForm,
 }
 
 impl PoiMap {
@@ -56,6 +59,7 @@ impl PoiMap {
             land_above,
             ground: WorldGround::new(world),
             roster: Roster::of_planet(whole),
+            dragons: DragonForm::of_planet(whole),
         }
     }
 
@@ -68,6 +72,11 @@ impl PoiMap {
     /// Which wild and monster kinds live on the planet (`mob::Roster`).
     pub fn roster(&self) -> Roster {
         self.roster
+    }
+
+    /// The form every dragon on the planet has (`sheet::DragonForm`).
+    pub fn dragons(&self) -> DragonForm {
+        self.dragons
     }
 
     /// The world's World Gates.

@@ -17,6 +17,8 @@ pub struct DragonColours {
     pub belly: [u8; 3],
     /// Bands or spots over its back.
     pub bands: [u8; 3],
+    /// The skin of its wings.
+    pub wings: [u8; 3],
     /// The spines along its back.
     pub crest: [u8; 3],
     /// Its horns, at the root and at the tip.
@@ -29,6 +31,7 @@ const RED: DragonColours = DragonColours {
     hide: [136, 40, 30],
     belly: [206, 150, 92],
     bands: [62, 20, 20],
+    wings: [150, 66, 40],
     crest: [74, 22, 22],
     horns: [[176, 156, 122], [72, 56, 46]],
     claws: [36, 30, 28],
@@ -39,6 +42,7 @@ const GREEN: DragonColours = DragonColours {
     hide: [62, 98, 48],
     belly: [186, 184, 122],
     bands: [28, 48, 30],
+    wings: [112, 122, 62],
     crest: [34, 60, 40],
     horns: [[150, 136, 104], [70, 60, 44]],
     claws: [48, 42, 32],
@@ -49,6 +53,7 @@ const BROWN: DragonColours = DragonColours {
     hide: [112, 78, 48],
     belly: [204, 176, 128],
     bands: [54, 36, 26],
+    wings: [136, 98, 62],
     crest: [66, 42, 28],
     horns: [[168, 148, 112], [84, 68, 50]],
     claws: [54, 44, 34],
@@ -59,10 +64,77 @@ const GREY: DragonColours = DragonColours {
     hide: [104, 108, 112],
     belly: [184, 184, 176],
     bands: [48, 52, 58],
+    wings: [118, 122, 130],
     crest: [54, 60, 70],
     horns: [[70, 70, 72], [26, 26, 30]],
     claws: [30, 30, 34],
     eyes: [150, 206, 214],
+};
+
+const BLACK: DragonColours = DragonColours {
+    hide: [44, 44, 50],
+    belly: [104, 100, 104],
+    bands: [20, 20, 24],
+    wings: [74, 58, 78],
+    crest: [24, 24, 28],
+    horns: [[92, 88, 84], [30, 28, 28]],
+    claws: [22, 20, 20],
+    eyes: [190, 220, 70],
+};
+
+const WHITE: DragonColours = DragonColours {
+    hide: [204, 208, 210],
+    belly: [236, 234, 226],
+    bands: [150, 162, 174],
+    wings: [176, 190, 204],
+    crest: [140, 158, 178],
+    horns: [[120, 126, 134], [58, 62, 70]],
+    claws: [70, 72, 78],
+    eyes: [96, 170, 220],
+};
+
+const BLUE: DragonColours = DragonColours {
+    hide: [46, 74, 122],
+    belly: [158, 172, 178],
+    bands: [24, 36, 70],
+    wings: [86, 116, 158],
+    crest: [28, 44, 88],
+    horns: [[150, 150, 146], [64, 66, 72]],
+    claws: [40, 42, 48],
+    eyes: [240, 200, 80],
+};
+
+const GOLD: DragonColours = DragonColours {
+    hide: [186, 142, 54],
+    belly: [234, 210, 148],
+    bands: [124, 84, 30],
+    wings: [206, 160, 82],
+    crest: [136, 92, 34],
+    horns: [[230, 216, 180], [120, 92, 54]],
+    claws: [84, 66, 42],
+    eyes: [120, 200, 150],
+};
+
+const BRONZE: DragonColours = DragonColours {
+    hide: [122, 92, 54],
+    belly: [188, 164, 112],
+    bands: [66, 52, 34],
+    wings: [92, 112, 92],
+    crest: [70, 88, 72],
+    horns: [[148, 134, 104], [66, 58, 46]],
+    claws: [56, 48, 36],
+    eyes: [130, 216, 190],
+};
+
+const COPPER: DragonColours = DragonColours {
+    hide: [158, 84, 54],
+    belly: [216, 164, 122],
+    bands: [92, 44, 30],
+    wings: [182, 112, 78],
+    crest: [74, 112, 96],
+    horns: [[176, 148, 120], [82, 60, 48]],
+    claws: [58, 44, 36],
+    eyes: [110, 210, 200],
 };
 
 /// A colour's name and its values.
@@ -73,6 +145,17 @@ const DRAKE: &[Named] = &[
     ("Green", GREEN),
     ("Brown", BROWN),
     ("Grey", GREY),
+];
+
+const DRAGON: &[Named] = &[
+    ("Red", RED),
+    ("Green", GREEN),
+    ("Black", BLACK),
+    ("White", WHITE),
+    ("Blue", BLUE),
+    ("Gold", GOLD),
+    ("Bronze", BRONZE),
+    ("Copper", COPPER),
 ];
 
 /// A kind's colours as the choices of its coat, the same names and hides.
@@ -87,6 +170,7 @@ const fn coats<const N: usize>(colours: &[Named]) -> [Choice; N] {
 }
 
 const DRAKE_COAT: &[Choice] = &coats::<{ DRAKE.len() }>(DRAKE);
+const DRAGON_COAT: &[Choice] = &coats::<{ DRAGON.len() }>(DRAGON);
 
 /// Every kind's, in the colours it is wearing (`worn`): these are only stand-ins.
 const MARKS: &[Choice] = &[
@@ -110,6 +194,7 @@ const MARKS: &[Choice] = &[
 /// The colours a kind may have, or `None` for one that isn't a dragon.
 fn colours(kind: CreatureKind) -> Option<&'static [Named]> {
     match kind {
+        CreatureKind::Dragon => Some(DRAGON),
         CreatureKind::Drake => Some(DRAKE),
         _ => None,
     }
@@ -118,6 +203,7 @@ fn colours(kind: CreatureKind) -> Option<&'static [Named]> {
 /// A dragon's coats, or `None` for any other kind.
 pub(super) fn dragon_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
     match kind {
+        CreatureKind::Dragon => Some(DRAGON_COAT),
         CreatureKind::Drake => Some(DRAKE_COAT),
         _ => None,
     }

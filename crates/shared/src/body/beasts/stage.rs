@@ -24,11 +24,18 @@ impl Layout {
             Gender::Neutral => castrate_body(kind).or_else(|| Layout::of(kind)),
             _ => Layout::of_gender(kind, gender),
         }?;
-        let Some(beast) = Beast::of(kind) else {
-            return Some(grown);
-        };
-        let young = || Young::of(kind, &beast).body(&beast.layout());
-        Some(match stage {
+        match Beast::of(kind) {
+            Some(beast) => Some(beast.at_stage(kind, grown, stage)),
+            None => Some(grown),
+        }
+    }
+}
+
+impl Beast {
+    /// Its body at a stage of its life, `grown` as this one will be.
+    pub(super) fn at_stage(&self, kind: CreatureKind, grown: Layout, stage: Stage) -> Layout {
+        let young = || Young::of(kind, self).body(&self.layout());
+        match stage {
             Stage::Adult => grown,
             Stage::Young => young(),
             Stage::Juvenile => {
@@ -39,7 +46,7 @@ impl Layout {
                 }
                 half
             }
-        })
+        }
     }
 }
 

@@ -1,7 +1,7 @@
 //! Walking, for any body plan, read from the rig's roles (`Body`): legs by their
 //! kind (`legs`), arms against them (`arms`), and the head and tail (`head`). A
 //! taur walks on four and swings its arms as a person; wings stay folded. A
-//! snake slithers (`slither`), a fish swims (`swim`).
+//! snake slithers (`slither`), a fish swims (`swim`), a long dragon winds (`winding`).
 
 mod arms;
 pub(super) mod body;
@@ -13,6 +13,7 @@ mod slither;
 mod sneak;
 pub(super) mod step;
 mod swim;
+mod winding;
 
 use super::pose::Pose;
 use super::stride::Walker;
@@ -42,6 +43,9 @@ pub(super) fn walk(
     let angles = legs::step_legs(&mut pose, body, walker, legs);
     let swing = walker.moving * (1.0 - (1.0 - sneak::ARM_SWING) * walker.sneak);
     arms::swing_arms(&mut pose, body, &angles, swing);
+    if body.winds {
+        winding::wind(&mut pose, body, walker);
+    }
     let mut upper = Pose::rest(joints);
     head::head_and_tail(&mut upper, body, walker);
     pose.and(&Pose::rest(joints).mixed(&upper, walker.moving))

@@ -1,7 +1,8 @@
 //! Dragons' bodies (dragons plan), from the research's lengths and weights
 //! (`docs/context/research-creatures.md`, "Dragon"): sprawling reptiles' legs held half
 //! upright (`Parts::raised`) under a deep trunk of their own (`drawn_trunks::DRAGON`),
-//! a long neck, a horned head, a crest of spines (`Parts::crest`) and a long tail.
+//! a long neck, a horned head, a crest of spines (`Parts::crest`) and a long tail. A
+//! dragon's has a form (`dragon_forms.rs`).
 
 use super::super::parts::{Feet, Horns, NONE, Parts, Tail};
 use super::drawn_heads::DRAKE_HEAD;

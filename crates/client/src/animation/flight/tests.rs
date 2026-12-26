@@ -10,6 +10,7 @@ fn beat() -> Beat {
         now: 0.0,
         seed: 0.0,
         still: false,
+        free: 1.0,
     }
 }
 

@@ -4,7 +4,7 @@
 //! Players see the change (`EntityLook::flight`, `ServerMessage::Flight`);
 //! blows reach it only while low or landed (`combat::Body::flying`).
 
-use shared::flight::{Aloft, Flight, flies};
+use shared::flight::{Aloft, Flight, flies, walks_too};
 use shared::movement::mob_can_stand;
 use shared::spot::Spot;
 
@@ -23,6 +23,8 @@ pub(crate) struct Wings {
     last: Spot,
     /// The tick it last moved.
     still_since: u64,
+    /// The tick it last took off or landed.
+    changed: u64,
     /// Roosting (`roost.rs`): it lands as soon as it is still.
     roosting: bool,
 }
@@ -41,6 +43,7 @@ impl Wings {
             now: Flight::Landed,
             last: at,
             still_since: 0,
+            changed: 0,
             roosting: false,
         })
     }
@@ -58,6 +61,7 @@ pub(super) fn fly_all(world: &mut ServerWorld, tick: u64) {
     for population in world.populations.0.values_mut() {
         let level = &population.level;
         for mob in &mut population.mobs {
+            let walks = walks_too(mob.kind);
             let (spot, position, fighting) = (mob.spot, mob.position, mob.target.is_some());
             let Some(wings) = mob.wings.as_mut() else {
                 continue;
@@ -66,15 +70,24 @@ pub(super) fn fly_all(world: &mut ServerWorld, tick: u64) {
             if moved {
                 (wings.last, wings.still_since) = (spot, tick);
             }
-            wings.now = wings.now.next(Aloft {
+            let now = Aloft {
                 moved,
                 fighting,
                 still_for: match wings.roosting {
                     true => u64::MAX,
                     false => tick.saturating_sub(wings.still_since),
                 },
+                since: tick.saturating_sub(wings.changed),
                 can_land: mob_can_stand(level, position.0, position.1),
-            });
+            };
+            let next = match walks {
+                true => wings.now.next_walking(now),
+                false => wings.now.next(now),
+            };
+            if (next == Flight::Landed) != (wings.now == Flight::Landed) {
+                wings.changed = tick;
+            }
+            wings.now = next;
         }
     }
 }

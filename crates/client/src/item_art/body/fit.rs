@@ -44,7 +44,7 @@ fn bounds<'a>(corners: impl Iterator<Item = &'a Vec3>, view: Quat) -> (Vec3, Vec
 /// taur's coat, any feathers, any hair (on the upper body's head, for a taur), any
 /// mane and tail hair, any bare red skin (a comb, wattles), then an animal's details.
 pub(super) fn fitted(layout: &Layout, height: i32, styled: Hair, colours: &Colours) -> [Shaped; 8] {
-    let ((skin, coat), feathers) = (build_coated(layout), plumage::plumage(layout));
+    let ((skin, coat), feathers) = (build_coated(layout), plumage::plumage(layout, colours));
     let drawn = skin.triangles.clone();
     let (skin, marked) = marks::split(layout, skin, colours.marks);
     let head = layout.upper_body().unwrap_or(*layout);

@@ -35,6 +35,14 @@ pub struct Breather {
 /// How `kind` breathes; `None` for one that never does.
 pub const fn breather(kind: CreatureKind) -> Option<Breather> {
     match kind {
+        CreatureKind::Dragon => Some(Breather {
+            share: 1000,
+            mouths: 1,
+            reach: 7 * CELL_SPAN as u64,
+            // 25°.
+            half: (TURN * 25 / 360) as u16,
+            skill: 50,
+        }),
         CreatureKind::Drake => Some(Breather {
             share: 500,
             mouths: 1,

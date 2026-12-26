@@ -6,6 +6,7 @@ use bevy::mesh::{MeshVertexAttribute, VertexAttributeValues};
 use bevy::prelude::*;
 
 use crate::animation::{Moment, joints_for_tests};
+use crate::common::rig::JointRole;
 use crate::common::{ModelMaterial, TokenModel};
 use shared::body::{Frame, HEAD_RINGS, Joint, Layout, Side};
 
@@ -63,6 +64,42 @@ impl Built {
             }
         }
         hasher.finish()
+    }
+
+    /// How much of the wings' outline grows inwards at a moment, as a share of all of it.
+    pub(in crate::item_art::tests) fn wings_inside_out(&self, moment: Moment) -> f32 {
+        let rig = &self.model.0.rig;
+        let joints = joints_for_tests(rig, moment);
+        let mut hull = self.meshes.get(&self.model.0.hull).expect("built").clone();
+        hull.duplicate_vertices();
+        let moves = moved_by(&hull, &joints);
+        let Some(VertexAttributeValues::Uint16x4(with)) =
+            hull.attribute(Mesh::ATTRIBUTE_JOINT_INDEX)
+        else {
+            panic!("no joints");
+        };
+        let places = vec3s(&hull, Mesh::ATTRIBUTE_POSITION);
+        let normals = vec3s(&hull, Mesh::ATTRIBUTE_NORMAL);
+        let (mut inwards, mut all) = (0.0, 0.0);
+        for at in (0..places.len()).step_by(3) {
+            let feathered = |at: usize| {
+                let joint = &rig.joints[usize::from(with[at][1])];
+                matches!(joint.role, JointRole::Feathered(_))
+            };
+            if !(at..at + 3).all(feathered) {
+                continue;
+            }
+            let [a, b, c] = [0, 1, 2].map(|c| moves[at + c].transform_point3(places[at + c]));
+            let out: Vec3 = (at..at + 3)
+                .map(|at| moves[at].transform_vector3(normals[at]))
+                .sum();
+            let facing = (b - a).cross(c - a);
+            all += facing.length();
+            if facing.dot(out) < 0.0 {
+                inwards += facing.length();
+            }
+        }
+        inwards / all
     }
 
     /// Every triangle, at a moment.

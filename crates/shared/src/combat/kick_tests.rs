@@ -10,6 +10,7 @@ fn a_kick_is_slower_than_two_punches_and_weaker_than_one() {
     let attributes = Attributes::all(100);
     let skills = Skills::default();
     let fighter = Fighter {
+        form: None,
         kind: CreatureKind::Human,
         attributes: &attributes,
         skills: Some(&skills),

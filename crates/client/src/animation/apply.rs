@@ -192,6 +192,7 @@ pub(super) fn animate(
                 now,
                 seed,
                 still,
+                free: free.clamp(0.0, 1.0),
             };
             if kind == Some(CreatureKind::MuteSwan) {
                 let on = Swan {

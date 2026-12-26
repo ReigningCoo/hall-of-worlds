@@ -64,13 +64,15 @@ pub(in crate::animation) struct Body {
     pub sprawl: bool,
     /// No legs: it slithers (`Rig::slither`), bending at `coils`.
     pub slither: bool,
+    /// Long, on four legs: its trunk winds between them (`Rig::winds`), at `coils`.
+    pub winds: bool,
     /// A fish: it swims (`Rig::swims`), bending at `coils` most near its tail.
     pub swims: bool,
     /// An ooze or a slime: no bones to bend, it wobbles (`Rig::jelly`).
     pub jelly: bool,
     /// Hovering (a floating eye): it bobs (`Rig::floating`).
     pub floating: bool,
-    /// A snake's trunk bones behind the root, front to back.
+    /// A snake's (or a long dragon's) trunk bones behind the root, front to back.
     pub coils: Vec<usize>,
     /// How far a snake goes while one of its waves passes down it, in millimetres.
     pub wave: Option<f32>,
@@ -82,6 +84,7 @@ impl Body {
             amble: rig.amble,
             sprawl: rig.sprawl,
             slither: rig.slither,
+            winds: rig.winds,
             swims: rig.swims,
             jelly: rig.jelly,
             floating: rig.floating,

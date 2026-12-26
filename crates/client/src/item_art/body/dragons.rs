@@ -26,6 +26,7 @@ pub(super) fn colours(colours: &Colours, coat: [u8; 3]) -> DragonColours {
         hide: coat,
         belly: coat,
         bands: shade(coat, 0.5),
+        wings: shade(coat, 0.7),
         crest: shade(coat, 0.55),
         horns: [[110, 96, 78], [46, 40, 36]],
         claws: [50, 43, 36],

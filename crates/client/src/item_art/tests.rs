@@ -3,6 +3,7 @@ use super::*;
 
 mod animal_sheets;
 mod creature_sheets;
+mod open_wings;
 mod people_dressed_tests;
 pub(super) mod people_sheets;
 mod sheets;

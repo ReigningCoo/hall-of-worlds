@@ -103,6 +103,7 @@ fn a_hidden_part_needs_skill_the_weakest_place_and_to_get_more_through() {
 
 fn fighter<'a>(attributes: &'a Attributes, skills: &'a Skills, main: Weapon) -> Fighter<'a> {
     Fighter {
+        form: None,
         kind: CreatureKind::Human,
         attributes,
         skills: Some(skills),

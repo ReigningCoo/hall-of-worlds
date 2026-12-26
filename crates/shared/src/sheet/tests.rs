@@ -160,7 +160,7 @@ fn each_kind_draws_in_its_own_colours() {
         Some([242, 242, 238])
     );
     // Every trait has choices, and every colour trait's choices are all colours (all
-    // but height and hair's shapes),
+    // but height, hair's shapes and a dragon's form),
     // a hen's speckles too (a colour with specks over it).
     for kind in CreatureKind::ALL {
         for &which in kind.def().looks {
@@ -168,7 +168,7 @@ fn each_kind_draws_in_its_own_colours() {
             assert!(!choices.is_empty(), "{kind:?} {which:?}");
             if !matches!(
                 which,
-                Trait::Height | Trait::HairStyle | Trait::Beard | Trait::Markings
+                Trait::Height | Trait::HairStyle | Trait::Beard | Trait::Markings | Trait::Form
             ) {
                 assert!(
                     choices.iter().all(|c| c.colour.is_some()),

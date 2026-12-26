@@ -23,11 +23,13 @@ pub(in crate::item_art) struct Shaped {
     pub(in crate::item_art) shares: Vec<[WingShare; 3]>,
 }
 
-/// What a point of a bird's wing moves with: a share of the second, the rest of the
+/// What a point of a wing moves with: a share of the second, the rest of the
 /// first (the trunk, if none).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(in crate::item_art) struct WingShare {
     pub(in crate::item_art) side: Side,
+    /// Which pair the wing is of, from the front.
+    pub(in crate::item_art) pair: usize,
     pub(in crate::item_art) from: Option<WingBone>,
     pub(in crate::item_art) to: WingBone,
     pub(in crate::item_art) share: f32,

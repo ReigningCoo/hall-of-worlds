@@ -19,13 +19,13 @@ pub(super) mod kinds;
 mod mask;
 mod membrane;
 mod ruff;
-mod sheet;
+pub(super) mod sheet;
 mod skull;
 mod tail;
 mod wing;
 
 pub(super) use crest::has_casque;
-pub(in crate::item_art) use folded::wing_joints;
+pub(super) use folded::{WingJoint, wing_joints};
 pub(in crate::item_art) use kinds::Kind;
 pub(in crate::item_art) use skull::head_shape;
 pub(super) use tail::{path as tail_path, root as tail_root};
@@ -69,7 +69,7 @@ pub(super) fn feathers(layout: &Layout) -> Shaped {
     match layout.parts.wings {
         Wings::Folded => wing::build(&mut feathers, layout),
         Wings::Leather => membrane::build(&mut feathers, layout),
-        Wings::None | Wings::Arms => {}
+        Wings::None | Wings::Arms | Wings::Beside(_) => {}
     }
     if layout.parts.tail > 0 && matches!(layout.parts.tail_shape, Tail::Fan | Tail::Sickle) {
         tail::build(&mut feathers, layout);

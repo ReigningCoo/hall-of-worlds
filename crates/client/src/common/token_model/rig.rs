@@ -16,7 +16,7 @@ pub enum JointRole {
     Tail,
     /// A limb's bone, by the limb's role (arm, wing-arm, the kinds of leg).
     Limb(Role),
-    /// A bone of a bird's or a bat's folded wing, or its feathers or skin: only they
+    /// A bone of a folded wing (a bird's, a bat's, a dragon's), or its feathers or skin: only they
     /// move with it.
     Feathered(WingBone),
 }
@@ -33,6 +33,9 @@ pub enum WingBone {
     /// The feathers at the elbow, and those at the wrist: the ones between go by both.
     Inner,
     Outer,
+    /// One of the fingers of a leather wing beside four legs, from its front edge; its
+    /// `Inner` is the fold of skin at the elbow.
+    Finger(u8),
 }
 
 /// One joint: where its bone starts (the point it turns about) and ends, in the
@@ -51,8 +54,8 @@ pub struct RigJoint {
     pub side: Option<Side>,
     /// Which bone of its limb or tail it is, from the body out.
     pub bone: usize,
-    /// Which of several limbs of the same role on the same side (a spider's legs),
-    /// from the front.
+    /// Which of several limbs of the same role on the same side (a spider's legs), or of
+    /// several pairs of wings, from the front.
     pub nth: usize,
     /// On a taur's upper body.
     pub upper: bool,
@@ -60,7 +63,8 @@ pub struct RigJoint {
 
 impl RigJoint {
     /// Its name for the debug API: `trunk` (`trunk.1` on, a snake's), `neck`,
-    /// `head`, `tail.1`, `wing.left.arm` (`forearm`, `hand`, `inner`, `outer`),
+    /// `head`, `tail.1`, `wing.left.arm` (`forearm`, `hand`, `inner`, `outer`,
+    /// `finger0` on; `wing.left.1.arm` for a second pair's),
     /// `arm.left.1` (the forearm, turning at the elbow), `jointedleg.right.0.2`
     /// for one of several legs; `upper.` first on a taur's upper body.
     #[allow(dead_code, reason = "used by client.pose; animation (PR 2) next")]
@@ -77,7 +81,14 @@ impl RigJoint {
                 } else {
                     "right"
                 };
-                format!("wing.{side}.{}", format!("{bone:?}").to_lowercase())
+                let bone = match bone {
+                    WingBone::Finger(nth) => format!("finger{nth}"),
+                    bone => format!("{bone:?}").to_lowercase(),
+                };
+                match self.nth {
+                    0 => format!("wing.{side}.{bone}"),
+                    nth => format!("wing.{side}.{nth}.{bone}"),
+                }
             }
             JointRole::Limb(role) => {
                 let role = format!("{role:?}").to_lowercase();
@@ -111,6 +122,9 @@ pub struct Rig {
     /// No legs, its trunk a chain of bones lying along the ground (a snake's):
     /// it slithers, a wave running back along it.
     pub slither: bool,
+    /// A long body on legs (`Parts::winds`), its trunk a chain of bones as a snake's: it
+    /// winds as it goes, and through the air.
+    pub winds: bool,
     /// A fish's (`Parts::fins`), its trunk a chain of bones as a snake's: it
     /// swims, a wave growing towards its tail.
     pub swims: bool,

@@ -158,6 +158,7 @@ fn fighter<'a>(
     inventory: &Inventory,
 ) -> Fighter<'a> {
     Fighter {
+        form: None,
         kind: CreatureKind::Human,
         attributes,
         skills: Some(skills),

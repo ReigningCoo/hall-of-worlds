@@ -61,7 +61,7 @@ pub(in super::super) fn dressed(
         (coat, material(colours.coat)),
         (body::shaded(&head, arms), material(colours.skin)),
         (arms_marked, material(marks)),
-        (body::plumage(&layout), material(colours.feathers)),
+        (body::plumage(&layout, &colours), material(colours.feathers)),
     ];
     let mut bends = vec![Bends::Body; 4];
     bends.extend([Bends::Arms; 2]);

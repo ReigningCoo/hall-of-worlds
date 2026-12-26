@@ -8,8 +8,9 @@ use shared::sheet::{Appearance, Trait};
 use super::super::marks;
 use super::*;
 
-const KINDS: [CreatureKind; 4] = [
+const KINDS: [CreatureKind; 5] = [
     CreatureKind::Crocodile,
+    CreatureKind::Dragon,
     CreatureKind::Drake,
     CreatureKind::GiantLizard,
     CreatureKind::Tortoise,

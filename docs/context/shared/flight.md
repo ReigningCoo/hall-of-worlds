@@ -6,12 +6,14 @@ Which mobs fly and how high (bestiary PR 17): the rules both sides share for fly
 
 - `crates/shared/src/flight.rs`: `Flight`, `LAND_AFTER_TICKS`, `flies`, `melee_reaches`, `Aloft`, `Flight::next`. Tests in `flight/tests.rs` (flyers over water, holes, lava and fences where walkers can't; walls and closed or locked doors stopping them; landing and swooping; reach).
 
+- `flight/walker.rs` (dragons plan PR 3): `walks_too(kind)` (dragons) and `Flight::next_walking`: on the ground most of the time, up for at most 5 seconds at once wherever it can land, then walking at least 8 seconds in a fight and 20 otherwise. The server's `fly_all` uses it in place of `next` for those.
+
 ## Public API
 
 - `Flight { Landed, Low, High }`: how high a flyer is now, sent in `mob::EntityLook::flight` and `ServerMessage::Flight`.
-- `flies(kind)`: whether mobs of a kind fly (`mob::kind_footing` gives them `clearance::Footing::Flies`): the pigeon, and the wild birds (crow, raven, hawk, eagle, owl, vulture) and the bat (bestiary PR 18).
+- `flies(kind)`: whether mobs of a kind fly (`mob::kind_footing` gives them `clearance::Footing::Flies`): the pigeon, and the wild birds (crow, raven, hawk, eagle, owl, vulture) and the bat (bestiary PR 18), and dragons, winged or not.
 - `melee_reaches(flight)`: false only while `High`; `combat::Body::flying` uses it, so blows reach a flyer low or landed, never high. Ranged attacks always reach.
-- `Aloft { moved, fighting, still_for, can_land }` and `Flight::next(now)`: rises High to travel, comes Low with a target, lands after `LAND_AFTER_TICKS` (60, a first guess) still over ground it could stand on; landed and still it stays down.
+- `Aloft { moved, fighting, still_for, since, can_land }` and `Flight::next(now)`: rises High to travel, comes Low with a target, lands after `LAND_AFTER_TICKS` (60, a first guess) still over ground it could stand on; landed and still it stays down.
 
 ## Depends on
 

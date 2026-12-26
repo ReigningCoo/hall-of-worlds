@@ -16,6 +16,8 @@ pub enum Trait {
     Markings,
     /// A hive member's caste (`behaviour::Caste`), for its body's shape.
     Caste,
+    /// A dragon's form (`sheet::DragonForm`), for its body's shape and its wings.
+    Form,
 }
 
 impl Trait {
@@ -30,6 +32,7 @@ impl Trait {
             Self::Beard => "Beard",
             Self::Markings => "Markings",
             Self::Caste => "Caste",
+            Self::Form => "Form",
         }
     }
 }

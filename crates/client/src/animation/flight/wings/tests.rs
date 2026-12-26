@@ -31,6 +31,7 @@ fn aloft(rig: &Rig, now: f32) -> Pose {
         now,
         seed: 0.0,
         still: false,
+        free: 1.0,
     };
     fly(&mut pose, rig, Some(Flight::High), &mut { HIGH }, at);
     pose

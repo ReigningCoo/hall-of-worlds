@@ -513,3 +513,17 @@ The rules are in [mobs](design/mobs.md). Their numbers and what they left open:
 - **With Reduce Motion** a breath is still pictures filling its cone, which fade, instead of puffs flying; the throat glows as ever, as it is the warning.
 - **Heard as a loud call** as it comes out. Its sounds are the game's roar and the spells' own.
 - **Odds:** the arena's lone swordsman with 40% skill, who never steps aside, beats a drake 18 times in 30, against 30 in 30 before breath. The arena used to count a bot killed as the mob getting away.
+
+## 2026-12-26: The dragon's body (dragons plan PR 3; Claude's first guesses, for the owner to check)
+
+One kind in three forms, one form to a planet, is the owner's; the rules are in [mobs](design/mobs.md). Claude's:
+
+- **Only the Dragon kind has forms:** not drakes, nor the wyverns, wyrms and others to come. **Each form is as likely** (`DragonForm::WEIGHTS`). **Wingless dragons fly,** winding through the air. The owner is asked about all three.
+- **The debug menu's dragons keep the form their seed rolls,** whatever the planet's, so that all three can be looked at; those the world makes take the planet's.
+- **Size:** about 6 metres long and 1.1 tonnes, `Size::Giant`; wings reaching 4 metres each, or 3.5 with two pairs. A male is a little smaller, with longer horns.
+- **Eight colours:** red, green, black, white, blue, gold, bronze and copper, none telling its breath.
+- **Every grown dragon breathes,** 7 cells far, with each of the four breaths as likely, at 50% skill.
+- **Up for at most 5 seconds,** then on foot for at least 8 in a fight and 20 otherwise. Swooping and breathing from the air come with dragons in the world.
+- **A wing can be struck** beside the flank under it, for as little harm as a bird's.
+- **Odds:** a dragon beats the arena's lone swordsman with 40% skill 30 times in 30, in 13 to 24 seconds: it is for a group, or someone far more skilled.
+- **None live anywhere yet:** only Create Mob makes one, so players' pages don't mention them.

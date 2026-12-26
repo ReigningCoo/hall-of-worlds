@@ -43,7 +43,7 @@ pub enum PartKind {
     /// One of a spider's or a scorpion's legs, whole.
     Leg,
     Tail,
-    /// A bird's folded wing, at its side.
+    /// A bird's folded wing, at its side, or a dragon's, along its back.
     Wing,
     /// The whole of a body of jelly, an ooze's or a slime's: its one place
     /// (Bestiary plan PR 14); a floating eye's ball (PR 16).

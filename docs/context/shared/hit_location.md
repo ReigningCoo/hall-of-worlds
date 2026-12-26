@@ -16,9 +16,12 @@ Where on a body a blow can land (weapon damage and armour plan PR 3, `docs/conte
 - `hit_location/sector.rs`: `Sector` (Front, `Flank(Side)`, Rear: `of(heading, target, attacker)`, 60° each way front and back), `sees(part)`.
 - `hit_location/reach.rs`: `Approach` (`new` from `combat::Body`s, the `Weapon` and the target's `Heading`), `Reached { part, lunge, natural }`, `reachable`, `size_shares`, `LUNGE_MM`, `LUNGE_UNITS`, `EDGE_UNITS`.
 
+- `hit_location/wings.rs` (dragons plan PR 3): a `Wing` on each side for every pair beside four legs (`Wings::Beside`), folded over the flank, which stays in reach.
+
 ## Public API
 
 - `hit_parts(kind)` / `parts_of(layout)`: every `HitPart { kind, side, facing, low, high, size }`, heights in mm above the body's own ground at its usual size (`Layout::at_size`), left and right limbs apart; sizes are areas seen from the side, as weights.
+- `hit_parts_in(kind, form)`: the same for a dragon in its own form; `combat::Fighter::form` carries it to blows and shots.
 - `PartKind::damage` (head and neck 1500, face 1400, chest, belly and flank 1100 ... hands and feet 500, tail 400), `location`, `along` (only the person's arm and leg stretches: upper arm, forearm, thigh, knee, shin), `leads` (hands, forearms, lower legs, feet, a tail: struck at the very edge of reach).
 - `reachable(parts, approach)`: the places a blow can land on. By height: the plain band is the attacker's shoulder ± (arm + weapon), with the ground's difference (`rise`); bending reaches down to its hips − (arm + weapon), lunging `LUNGE_MM` higher. By range: within `EDGE_UNITS` of the reach's end only leading parts, unless lunging (`LUNGE_UNITS` further). By facing: `Sector::sees` (no face, chest or belly from behind; no back, hind legs or tail from in front; no far-side limb from a flank). `lunge` marks bending or lunging; `natural` is no lunge and the part's middle between the attacker's hips less a quarter arm and its crown plus half an arm (legs, a giant's blows at a person: out of position, PR 5).
 - `Along::share_under`: how much of a part's stretch a piece's reaches over; `protection::Spread` uses it.

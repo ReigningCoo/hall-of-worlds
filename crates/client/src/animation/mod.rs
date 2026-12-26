@@ -101,9 +101,9 @@ pub(crate) fn joints_for_tests(rig: &crate::common::Rig, moment: Moment) -> Vec<
     let mut pose = pose::Pose::rest(count);
     match moment {
         Moment::Rest => {}
-        // A snake lies in curves.
+        // A snake lies in curves, and a long dragon stands in them.
         Moment::Standing => {
-            if body.wave.is_some() {
+            if body.wave.is_some() || body.winds {
                 pose = gait::walk(&body, count, &walker, &mut Vec::new());
             }
         }
@@ -122,12 +122,13 @@ pub(crate) fn joints_for_tests(rig: &crate::common::Rig, moment: Moment) -> Vec<
             }
         }
         Moment::Flying(phase) => {
-            let mut aloft = flight::HIGH;
+            let mut aloft = flight::Manner::of(rig).high;
             let beat = flight::Beat {
                 seconds: 0.0,
                 now: 0.0,
                 seed: phase * std::f32::consts::TAU,
                 still: false,
+                free: 1.0,
             };
             let high = Some(shared::flight::Flight::High);
             flight::fly(&mut pose, rig, high, &mut aloft, beat);

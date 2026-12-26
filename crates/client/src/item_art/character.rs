@@ -50,7 +50,7 @@ pub fn character_look(
 
 /// As `character_look`, at a stage of its life. An animal is its bare body (only its
 /// tack drawn on it), with its sex's horns and size where they differ, young
-/// or juvenile, or with a castrate's look when Neutral (`Layout::of_stage`); a young
+/// or juvenile, with a castrate's look when Neutral or in a dragon's form (`Layout::of_look`); a young
 /// bird in its down.
 pub fn character_look_at(
     kind: CreatureKind,
@@ -62,7 +62,7 @@ pub fn character_look_at(
     // A hive member's body is its caste's (`Layout::of_caste`).
     let layout = match Caste::of_look(appearance, kind) {
         Some(caste) => Layout::of_caste(kind, caste)?,
-        None => Layout::of_stage(kind, gender, stage)?,
+        None => Layout::of_look(kind, gender, stage, appearance)?,
     };
     let mut hair = appearance.hair(kind);
     if !Trait::Beard.applies(kind, gender) {

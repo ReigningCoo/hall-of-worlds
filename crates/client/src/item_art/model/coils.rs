@@ -15,6 +15,8 @@ use crate::common::rig::{JointRole, RigJoint};
 /// How many bones a fish's trunk bends at, and a snake's.
 const FISH: usize = 6;
 const SNAKE: usize = 12;
+/// And a long body's on legs (`Parts::winds`).
+const WINDING: usize = 7;
 
 /// A snake's trunk bones, from `neck` (where the neck starts) back along its
 /// spine: the first's and the last's joints.
@@ -26,7 +28,11 @@ pub(super) fn coils(
 ) -> (usize, usize) {
     let spine = &layout.spine;
     let length = spine.neck_base;
-    let segments = if layout.parts.fins { FISH } else { SNAKE };
+    let segments = match (layout.parts.fins, layout.parts.winds) {
+        (true, _) => FISH,
+        (_, true) => WINDING,
+        _ => SNAKE,
+    };
     let at = |k: usize| match k {
         0 => neck,
         k => {

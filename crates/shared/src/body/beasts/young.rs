@@ -191,7 +191,7 @@ impl Young {
             },
             // Hatchlings: small copies of the grown, big-headed and short in
             // the back; a tortoise's shell already whole; snakes long already.
-            Crocodile | Drake | GiantLizard | Tortoise | Python | Viper => Young {
+            Crocodile | Dragon | Drake | GiantLizard | Tortoise | Python | Viper => Young {
                 size: 250,
                 legs: 1000,
                 girth: 900,
@@ -253,6 +253,7 @@ impl Young {
             tail_shape: tail.0,
             tail: tail.1,
             tail_hair: share(grown.tail_hair, 500),
+            wing: share(grown.wing, 700),
             hump: share(grown.hump, self.hump),
             humps: if self.hump == 0 { 0 } else { grown.humps },
             udder: 0,
