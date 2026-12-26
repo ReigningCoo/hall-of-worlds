@@ -6,7 +6,7 @@ parent: Gameplay
 
 # Sound
 
-The game plays music and sound effects. What a sound effect tells you depends on what your character can hear, and every sound heard on the map can be shown as a marker, so you can play with the sound off. Footsteps, doors, things you handle, trades, tree felling, hits, blocks and traps have sounds, and so does the interface. Weather, fires, spells, weapon swings and creatures' voices don't yet, but every place they will play is already in the game, ready for them or for a mod.
+The game plays music and sound effects. What a sound effect tells you depends on what your character can hear, and every sound heard on the map can be shown as a marker, so you can play with the sound off. Footsteps, doors, things you handle, trades, tree felling, weather, fires, spells, weapons, bows, creatures dying or calling, and traps have sounds, and so does the interface. A few things don't yet, such as critical hits and most kinds of work, but every place they will play is already in the game, ready for them or for a mod.
 
 ## Settings
 
@@ -17,7 +17,7 @@ The game plays music and sound effects. What a sound effect tells you depends on
 | General Volume | Everything. |
 | Music Volume | The music. |
 | Effects Volume | What happens near you: blows, spells, doors, things you pick up, and your own steps while you sneak. |
-| Ambience Volume | The world round you: rain, wind, fires, and your own steps while you walk. |
+| Ambience Volume | The world round you: rain, wind, thunder, fires, and your own steps while you walk. |
 | Interface Volume | Buttons, tabs, panels and notices. |
 
 The same page has **Sound Markers**: Off, Only Sneaking (while you sneak), or On (the first choice).
@@ -108,7 +108,7 @@ Footsteps, yours and others', by the ground underfoot (snow where it lies).
 | `step.snow` | Its own |
 | `step.stone` | Its own |
 | `step.stone.rough` | `step.stone`'s |
-| `step.water` | None yet |
+| `step.water` | Its own |
 | `step.wood` | Its own |
 
 ### `door`
@@ -133,7 +133,7 @@ Things you handle: picking up, dropping, wearing, taking off, moving, throwing a
 | `item.drop` | Its own |
 | `item.move` | Its own |
 | `item.pick_up` | Its own |
-| `item.pour` | None yet |
+| `item.pour` | Its own |
 | `item.take_off` | Its own |
 | `item.wear` | Its own |
 
@@ -145,7 +145,7 @@ Loops while someone is busy: picking, butchering, eating, drinking, setting some
 | --- | --- |
 | `busy.butcher` | None yet |
 | `busy.drink` | None yet |
-| `busy.eat` | None yet |
+| `busy.eat` | Its own |
 | `busy.pick` | None yet |
 | `busy.relight` | None yet |
 | `busy.set_down` | None yet |
@@ -194,10 +194,10 @@ Thunder after lightning (near or far, late by its distance), and rain and wind a
 
 | Key | Sound |
 | --- | --- |
-| `weather.rain` | None yet |
-| `weather.thunder` | None yet |
-| `weather.thunder.near` | None yet |
-| `weather.wind` | None yet |
+| `weather.rain` | Its own |
+| `weather.thunder` | Its own |
+| `weather.thunder.near` | Its own |
+| `weather.wind` | Its own |
 
 ### `fire`
 
@@ -205,8 +205,8 @@ Lit campfires and hearths nearby, as loops.
 
 | Key | Sound |
 | --- | --- |
-| `fire.campfire` | None yet |
-| `fire.hearth` | None yet |
+| `fire.campfire` | Its own |
+| `fire.hearth` | Its own |
 
 ### `combat`
 
@@ -221,9 +221,9 @@ Fights: swings by weapon, bows drawn and loosed, hits by the way they harm and w
 | `combat.draw.blowgun` | None yet |
 | `combat.draw.bolas` | None yet |
 | `combat.draw.boomerang` | None yet |
-| `combat.draw.bow` | None yet |
+| `combat.draw.bow` | Its own |
 | `combat.draw.club` | None yet |
-| `combat.draw.crossbow` | None yet |
+| `combat.draw.crossbow` | Its own |
 | `combat.draw.dart` | None yet |
 | `combat.draw.lasso` | None yet |
 | `combat.draw.net` | None yet |
@@ -257,43 +257,43 @@ Fights: swings by weapon, bows drawn and loosed, hits by the way they harm and w
 | `combat.hit.stab.soft` | Its own |
 | `combat.hit.stab.soft.glance` | `combat.hit.stab.soft`'s |
 | `combat.killed` | None yet |
-| `combat.loose` | None yet |
-| `combat.loose.blowgun` | None yet |
-| `combat.loose.bolas` | None yet |
-| `combat.loose.boomerang` | None yet |
-| `combat.loose.bow` | None yet |
-| `combat.loose.club` | None yet |
-| `combat.loose.crossbow` | None yet |
-| `combat.loose.dart` | None yet |
-| `combat.loose.lasso` | None yet |
-| `combat.loose.net` | None yet |
-| `combat.loose.sling` | None yet |
-| `combat.loose.spear_thrower` | None yet |
-| `combat.miss` | None yet |
+| `combat.loose` | Its own |
+| `combat.loose.blowgun` | `combat.loose`'s |
+| `combat.loose.bolas` | `combat.loose`'s |
+| `combat.loose.boomerang` | `combat.loose`'s |
+| `combat.loose.bow` | Its own |
+| `combat.loose.club` | `combat.loose`'s |
+| `combat.loose.crossbow` | Its own |
+| `combat.loose.dart` | `combat.loose`'s |
+| `combat.loose.lasso` | `combat.loose`'s |
+| `combat.loose.net` | `combat.loose`'s |
+| `combat.loose.sling` | `combat.loose`'s |
+| `combat.loose.spear_thrower` | `combat.loose`'s |
+| `combat.miss` | Its own |
 | `combat.shot.holds` | None yet |
 | `combat.shot.land` | Its own |
 | `combat.shot.land.shatter` | Its own |
-| `combat.swing.bash` | None yet |
-| `combat.swing.blade.axe` | None yet |
-| `combat.swing.blade.dagger` | None yet |
-| `combat.swing.blade.knife` | None yet |
-| `combat.swing.blade.longsword` | None yet |
-| `combat.swing.blade.polearm` | None yet |
-| `combat.swing.blade.shortsword` | None yet |
-| `combat.swing.blade.spear` | None yet |
-| `combat.swing.blade.sword` | None yet |
-| `combat.swing.blunt.chain` | None yet |
-| `combat.swing.blunt.club` | None yet |
-| `combat.swing.blunt.flail` | None yet |
-| `combat.swing.blunt.hammer` | None yet |
-| `combat.swing.blunt.mace` | None yet |
-| `combat.swing.blunt.staff` | None yet |
-| `combat.swing.blunt.stick` | None yet |
-| `combat.swing.blunt.unarmed` | None yet |
-| `combat.swing.blunt.whip` | None yet |
-| `combat.swing.kick` | None yet |
+| `combat.swing.bash` | Its own |
+| `combat.swing.blade.axe` | Its own |
+| `combat.swing.blade.dagger` | Its own |
+| `combat.swing.blade.knife` | Its own |
+| `combat.swing.blade.longsword` | Its own |
+| `combat.swing.blade.polearm` | Its own |
+| `combat.swing.blade.shortsword` | Its own |
+| `combat.swing.blade.spear` | Its own |
+| `combat.swing.blade.sword` | Its own |
+| `combat.swing.blunt.chain` | `combat.swing.blunt`'s |
+| `combat.swing.blunt.club` | `combat.swing.blunt`'s |
+| `combat.swing.blunt.flail` | `combat.swing.blunt`'s |
+| `combat.swing.blunt.hammer` | `combat.swing.blunt`'s |
+| `combat.swing.blunt.mace` | `combat.swing.blunt`'s |
+| `combat.swing.blunt.staff` | `combat.swing.blunt`'s |
+| `combat.swing.blunt.stick` | Its own |
+| `combat.swing.blunt.unarmed` | Its own |
+| `combat.swing.blunt.whip` | Its own |
+| `combat.swing.kick` | Its own |
 | `combat.swing.trample` | None yet |
-| `combat.swing.unarmed` | None yet |
+| `combat.swing.unarmed` | Its own |
 
 ### `creature`
 
@@ -301,7 +301,7 @@ A creature dying.
 
 | Key | Sound |
 | --- | --- |
-| `creature.death` | None yet |
+| `creature.death` | Its own |
 
 ### `spell`
 
@@ -309,79 +309,79 @@ Spells: casting, how a spell is sent, missiles flying and landing, and each effe
 
 | Key | Sound |
 | --- | --- |
-| `spell.air` | None yet |
-| `spell.anchor` | None yet |
-| `spell.blessing` | None yet |
-| `spell.calm` | None yet |
-| `spell.cast` | None yet |
-| `spell.cold` | None yet |
-| `spell.conceal` | None yet |
-| `spell.cure` | None yet |
-| `spell.curse` | None yet |
-| `spell.darkness` | None yet |
-| `spell.disillusion` | None yet |
-| `spell.dispel` | None yet |
-| `spell.drain` | None yet |
-| `spell.earth` | None yet |
-| `spell.fear` | None yet |
-| `spell.fire` | None yet |
-| `spell.grounding` | None yet |
-| `spell.harm` | None yet |
-| `spell.haste` | None yet |
-| `spell.heal` | None yet |
-| `spell.ice` | None yet |
-| `spell.identify` | None yet |
-| `spell.illusion` | None yet |
-| `spell.levitate` | None yet |
-| `spell.light` | None yet |
-| `spell.mana` | None yet |
-| `spell.missile` | None yet |
-| `spell.missile.air` | None yet |
-| `spell.missile.anchor` | None yet |
-| `spell.missile.blessing` | None yet |
-| `spell.missile.calm` | None yet |
-| `spell.missile.cold` | None yet |
-| `spell.missile.conceal` | None yet |
-| `spell.missile.cure` | None yet |
-| `spell.missile.curse` | None yet |
-| `spell.missile.darkness` | None yet |
-| `spell.missile.disillusion` | None yet |
-| `spell.missile.dispel` | None yet |
-| `spell.missile.drain` | None yet |
-| `spell.missile.earth` | None yet |
-| `spell.missile.fear` | None yet |
-| `spell.missile.fire` | None yet |
-| `spell.missile.grounding` | None yet |
-| `spell.missile.harm` | None yet |
-| `spell.missile.haste` | None yet |
-| `spell.missile.heal` | None yet |
-| `spell.missile.ice` | None yet |
-| `spell.missile.identify` | None yet |
-| `spell.missile.illusion` | None yet |
-| `spell.missile.land` | None yet |
-| `spell.missile.levitate` | None yet |
-| `spell.missile.light` | None yet |
-| `spell.missile.mana` | None yet |
-| `spell.missile.poison` | None yet |
-| `spell.missile.slow` | None yet |
-| `spell.missile.stoneskin` | None yet |
-| `spell.missile.teleport` | None yet |
-| `spell.missile.uncurse` | None yet |
-| `spell.missile.vacuum` | None yet |
-| `spell.missile.void` | None yet |
-| `spell.missile.warding` | None yet |
-| `spell.missile.water` | None yet |
-| `spell.missile.weakness` | None yet |
-| `spell.poison` | None yet |
-| `spell.slow` | None yet |
-| `spell.stoneskin` | None yet |
-| `spell.teleport` | None yet |
-| `spell.uncurse` | None yet |
-| `spell.vacuum` | None yet |
-| `spell.void` | None yet |
-| `spell.warding` | None yet |
-| `spell.water` | None yet |
-| `spell.weakness` | None yet |
+| `spell.air` | Its own |
+| `spell.anchor` | Its own |
+| `spell.blessing` | Its own |
+| `spell.calm` | Its own |
+| `spell.cast` | Its own |
+| `spell.cold` | Its own |
+| `spell.conceal` | Its own |
+| `spell.cure` | Its own |
+| `spell.curse` | Its own |
+| `spell.darkness` | Its own |
+| `spell.disillusion` | Its own |
+| `spell.dispel` | Its own |
+| `spell.drain` | Its own |
+| `spell.earth` | Its own |
+| `spell.fear` | Its own |
+| `spell.fire` | Its own |
+| `spell.grounding` | Its own |
+| `spell.harm` | Its own |
+| `spell.haste` | Its own |
+| `spell.heal` | Its own |
+| `spell.ice` | Its own |
+| `spell.identify` | Its own |
+| `spell.illusion` | Its own |
+| `spell.levitate` | Its own |
+| `spell.light` | Its own |
+| `spell.mana` | Its own |
+| `spell.missile` | Its own |
+| `spell.missile.air` | Its own |
+| `spell.missile.anchor` | `spell.missile`'s |
+| `spell.missile.blessing` | `spell.missile`'s |
+| `spell.missile.calm` | `spell.missile`'s |
+| `spell.missile.cold` | Its own |
+| `spell.missile.conceal` | `spell.missile`'s |
+| `spell.missile.cure` | `spell.missile`'s |
+| `spell.missile.curse` | `spell.missile`'s |
+| `spell.missile.darkness` | `spell.missile`'s |
+| `spell.missile.disillusion` | `spell.missile`'s |
+| `spell.missile.dispel` | `spell.missile`'s |
+| `spell.missile.drain` | `spell.missile`'s |
+| `spell.missile.earth` | Its own |
+| `spell.missile.fear` | `spell.missile`'s |
+| `spell.missile.fire` | Its own |
+| `spell.missile.grounding` | `spell.missile`'s |
+| `spell.missile.harm` | `spell.missile`'s |
+| `spell.missile.haste` | `spell.missile`'s |
+| `spell.missile.heal` | `spell.missile`'s |
+| `spell.missile.ice` | Its own |
+| `spell.missile.identify` | `spell.missile`'s |
+| `spell.missile.illusion` | `spell.missile`'s |
+| `spell.missile.land` | Its own |
+| `spell.missile.levitate` | `spell.missile`'s |
+| `spell.missile.light` | `spell.missile`'s |
+| `spell.missile.mana` | `spell.missile`'s |
+| `spell.missile.poison` | Its own |
+| `spell.missile.slow` | `spell.missile`'s |
+| `spell.missile.stoneskin` | Its own |
+| `spell.missile.teleport` | `spell.missile`'s |
+| `spell.missile.uncurse` | `spell.missile`'s |
+| `spell.missile.vacuum` | Its own |
+| `spell.missile.void` | `spell.missile`'s |
+| `spell.missile.warding` | `spell.missile`'s |
+| `spell.missile.water` | Its own |
+| `spell.missile.weakness` | `spell.missile`'s |
+| `spell.poison` | Its own |
+| `spell.slow` | Its own |
+| `spell.stoneskin` | Its own |
+| `spell.teleport` | Its own |
+| `spell.uncurse` | Its own |
+| `spell.vacuum` | Its own |
+| `spell.void` | Its own |
+| `spell.warding` | Its own |
+| `spell.water` | Its own |
+| `spell.weakness` | Its own |
 | `spell.where.beam` | None yet |
 | `spell.where.missile` | None yet |
 | `spell.where.point` | None yet |
@@ -395,22 +395,22 @@ Traps going off (by device), their bursts, and disarming and setting them.
 | Key | Sound |
 | --- | --- |
 | `trap.burst.dust` | None yet |
-| `trap.burst.fire` | None yet |
+| `trap.burst.fire` | Its own |
 | `trap.burst.spores` | None yet |
 | `trap.disarm.done` | Its own |
 | `trap.disarm.failed` | Its own |
 | `trap.set` | Its own |
 | `trap.spring` | Its own |
 | `trap.spring.alarm` | Its own |
-| `trap.spring.arrow` | `trap.spring`'s |
+| `trap.spring.arrow` | Its own |
 | `trap.spring.deadfall` | Its own |
 | `trap.spring.flaming` | `trap.spring`'s |
 | `trap.spring.gas` | `trap.spring`'s |
 | `trap.spring.jaws` | Its own |
-| `trap.spring.needle` | `trap.spring`'s |
-| `trap.spring.net` | `trap.spring`'s |
+| `trap.spring.needle` | Its own |
+| `trap.spring.net` | Its own |
 | `trap.spring.pit` | `trap.spring`'s |
-| `trap.spring.snare` | `trap.spring`'s |
+| `trap.spring.snare` | Its own |
 | `trap.spring.spikes` | Its own |
 | `trap.spring.trapdoor` | Its own |
 
@@ -424,12 +424,12 @@ Sounds heard but not seen, as the server tells them, by what made them.
 | `heard.blow.ordinary` | `heard.blow`'s |
 | `heard.blow.quiet` | `heard.blow`'s |
 | `heard.blow.silent` | `heard.blow`'s |
-| `heard.call` | None yet |
+| `heard.call` | Its own |
 | `heard.door` | Its own |
 | `heard.door.kicked` | Its own |
 | `heard.impact` | Its own |
-| `heard.shot` | None yet |
-| `heard.spell` | None yet |
+| `heard.shot` | Its own |
+| `heard.spell` | Its own |
 | `heard.step` | Its own |
 | `heard.trap` | Its own |
 | `heard.work` | Its own |

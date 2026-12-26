@@ -47,6 +47,11 @@ The tunes are medieval melodies, written into our own MIDI files from the manusc
 
 ## Sounds
 
+- **Spells, traps and steps in water:** [Fantasy Sound Effects Library](https://opengameart.org/content/fantasy-sound-effects-library) by [Little Robot Sound Factory](http://www.littlerobotsoundfactory.com) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)); trimmed, levelled and converted.
+- **Spells of the elements:** [8 Magic Attacks](https://opengameart.org/content/8-magic-attacks) by leohpaz ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); trimmed, levelled and converted.
+- **Weather and fires:** [Rain (loopable)](https://opengameart.org/content/rain-loopable) by Ylmir, [Wind Through Trees ambience](https://freesound.org/people/Noted451/sounds/531016/) by Noted451, [Thunderclap](https://freesound.org/people/Fission9/sounds/534023/) by Fission9, [Distant rumble of thunder](https://freesound.org/people/freemanwalking/sounds/570334/) by freemanwalking and [Fireplace Sound loop](https://opengameart.org/content/fireplace-sound-loop) by PagDev (all CC0).
+- **Weapons:** [Medieval sound effects: Weapon Textures](https://opengameart.org/content/medieval-sound-effects-weapon-textures) by Ben Jaszczak and Brian Nelson, and [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) by artisticdude (both CC0).
+- **Creatures, eating and pouring:** [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) and [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) by rubberduck (CC0).
 - **World and fights:** [Impact Sounds](https://kenney.nl/assets/impact-sounds) and [RPG Audio](https://kenney.nl/assets/rpg-audio) by [Kenney](https://kenney.nl) (CC0).
 - **Interface:** [Interface Sounds](https://kenney.nl/assets/interface-sounds) and [UI Audio](https://kenney.nl/assets/ui-audio) by [Kenney](https://kenney.nl) (CC0).
 

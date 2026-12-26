@@ -104,6 +104,23 @@ pub(super) const CREDITS: &[Group] = &[
         "Sounds",
         &[
             (
+                "Spells, traps and steps in water: Fantasy Sound Effects Library, CC BY 3.0, changed, www.littlerobotsoundfactory.com",
+                "Little Robot Sound Factory",
+            ),
+            (
+                "Spells of the elements: 8 Magic Attacks, CC BY 4.0, changed",
+                "leohpaz",
+            ),
+            (
+                "Weather and fires: CC0",
+                "Ylmir, Noted451, Fission9, freemanwalking and PagDev",
+            ),
+            (
+                "Weapons: Medieval sound effects and Swishes Sound Pack, CC0",
+                "Ben Jaszczak, Brian Nelson and artisticdude",
+            ),
+            ("Creatures, eating and pouring: CC0", "rubberduck"),
+            (
                 "World and fights: Impact Sounds and RPG Audio, CC0",
                 "Kenney",
             ),

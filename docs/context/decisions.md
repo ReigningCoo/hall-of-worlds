@@ -459,3 +459,9 @@ All Common, in the wearer's size, and theirs to keep. What isn't said (the cut, 
 - **Jaw traps keep their catch as snares do:** alive for a day, then dead, going when the trap does.
 - **A live catch is butchered as a dead one is**, taking the first part killing it. Scavengers leave it until it is dead.
 - **Half of one is nothing:** a failed firing still loses its one piece of Greenware.
+
+## 2026-12-26: Sounds for weather, fires, spells, weapons, voices and water (Claude's choices, for the owner to check by ear)
+
+- **One sound a group of spells:** elements have their own, harmful effects share one, helpful ones another, strange ones (teleport, void, illusion) a third. How a spell is sent has none, as it would play over its effect.
+- **Every creature dies and calls with the same few voices,** as there is one key for all.
+- **The wind is evened out,** so that it never fades to nothing for long.
