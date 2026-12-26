@@ -123,11 +123,13 @@ mod copy;
 mod draw;
 mod drawing;
 mod edge;
+mod fill;
 mod hand;
 mod held;
 mod look;
 mod look_of;
 mod new_herbs;
+mod paint;
 mod parts;
 mod pictures;
 mod ranged;
@@ -135,33 +137,38 @@ mod samples;
 mod scale;
 mod scroll;
 mod setting_look;
+mod shape;
 mod sheet;
 mod shield;
 mod spawn;
 mod spell_scroll;
+mod tune;
 mod warm_up;
 
 use batch::Batch;
 use copy::{PageCopies, copy_pictures, extract_copies};
 use draw::{draw_pictures, fill_pictures};
-use drawing::{Part, PictureLight, StillCompiling, count_compiling};
+use drawing::{Part, StillCompiling, count_compiling};
 use edge::EdgeMaterial;
 pub use look::{Look, RingLook};
 pub use look_of::look_of;
+use paint::PaintMaterial;
 pub use pictures::{ItemPicture, ItemPictures};
 use scale::follow_interface_scale;
-use spawn::{spawn_batch, spawn_cell, spawn_lights};
+use shape::ShapeMaterial;
+use spawn::{Paints, spawn_batch, spawn_cell};
+use tune::Tune;
 
-/// Render layers kept for this start here, past any the views use: two for each
-/// page, the models and their edges.
+/// Render layers kept for this start here, past any the views use: three for
+/// each page, the models, their shapes and their lines.
 const FIRST_LAYER: usize = 16;
 /// Pages that may be drawn at once.
 const PAGES: usize = 4;
 /// Width and height of a page of pictures, unless one needs more.
 const PAGE_PIXELS: u32 = 1024;
-/// A page's render layers, for its models and their edges.
-fn layers(slot: usize) -> (usize, usize) {
-    (FIRST_LAYER + slot * 2, FIRST_LAYER + slot * 2 + 1)
+/// A page's render layers, for its models, their shapes and their lines.
+fn layers(slot: usize) -> [usize; 3] {
+    [0, 1, 2].map(|layer| FIRST_LAYER + slot * 3 + layer)
 }
 
 /// Frames a page's cameras stay once nothing is compiling, to be sure of it being
@@ -188,6 +195,9 @@ pub struct ItemArtPlugin;
 impl Plugin for ItemArtPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(MaterialPlugin::<EdgeMaterial>::default())
+            .add_plugins(MaterialPlugin::<PaintMaterial>::default())
+            .add_plugins(MaterialPlugin::<ShapeMaterial>::default())
+            .init_resource::<Tune>()
             .init_resource::<ItemPictures>()
             .init_resource::<CreatureModels>()
             .init_resource::<StillCompiling>()
@@ -211,6 +221,8 @@ impl Plugin for ItemArtPlugin {
             );
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
         debug_api::add(app);
+        #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
+        tune::add(app);
         #[cfg(all(feature = "debug-api", not(target_arch = "wasm32")))]
         save_picture::add(app);
         if let Some(render_app) = app.get_sub_app_mut(RenderApp) {

@@ -1,39 +1,18 @@
-//! Setting up a page off screen: lights, its two cameras, and each picture's model
-//! and the square its edge is drawn on.
+//! Setting up a page off screen: its three cameras, and each picture's model and the
+//! square its lines are drawn on.
 
 use bevy::camera::visibility::RenderLayers;
 use bevy::camera::{RenderTarget, ScalingMode};
 use bevy::core_pipeline::tonemapping::{DebandDither, Tonemapping};
 use bevy::prelude::*;
 
-use super::{Batch, CAMERA_AT, CAMERA_UP, PAGES, Part, PictureLight, VIEW_WIDTH, layers};
+use super::{Batch, CAMERA_AT, CAMERA_UP, PaintMaterial, Part, ShapeMaterial, VIEW_WIDTH, layers};
 
 /// World units to a pixel of the page. Models are scaled down to this, so that a
 /// whole page of them stays well in front of its camera.
 const PAGE_UNIT: f32 = 1.0 / 1024.0;
 /// How far back from the page the models' camera is.
 const CAMERA_BACK: f32 = 10.0;
-
-/// Strongest from the top right, as things are lit in the interface, with enough from
-/// elsewhere that no face goes black, and shiny things have something to catch.
-pub(super) fn spawn_lights(commands: &mut Commands) {
-    let lights = [
-        (Vec3::new(2.0, 3.0, 1.0), 4000.0),
-        (Vec3::new(-3.0, 1.5, 1.5), 1500.0),
-        (Vec3::new(0.5, 0.6, -3.0), 1000.0),
-    ];
-    for (from, illuminance) in lights {
-        commands.spawn((
-            PictureLight,
-            DirectionalLight {
-                illuminance,
-                ..default()
-            },
-            Transform::from_translation(from).looking_at(Vec3::ZERO, Vec3::Y),
-            RenderLayers::from_layers(&(0..PAGES).map(|slot| layers(slot).0).collect::<Vec<_>>()),
-        ));
-    }
-}
 
 /// Where the models' camera is, which every model is seen from as a picture of its
 /// own would be.
@@ -45,23 +24,19 @@ fn models_view() -> Transform {
 /// The batch on its entity, with its cameras.
 pub(super) fn spawn_batch(commands: &mut Commands, entity: Entity, batch: Batch) {
     let size = batch.size.as_vec2();
-    let (models_layer, edge_layer) = layers(batch.slot);
-    // Before anything that might show them, the models before their edges.
-    let order = -40 + 2 * batch.slot as isize;
+    let [models_layer, shapes_layer, edge_layer] = layers(batch.slot);
+    // Before anything that might show them, the models before their lines.
+    let order = -40 + 3 * batch.slot as isize;
     let camera = |order| Camera {
         order,
         clear_color: Color::NONE.into(),
         ..default()
     };
-    let models = commands
-        .spawn((
+    let of_models = |order, target: &Handle<Image>, layer| {
+        (
             Camera3d::default(),
             camera(order),
-            AmbientLight {
-                brightness: 150.0,
-                ..default()
-            },
-            RenderTarget::Image(batch.models.clone().into()),
+            RenderTarget::Image(target.clone().into()),
             Projection::Orthographic(OrthographicProjection {
                 near: 0.0,
                 far: CAMERA_BACK * 2.0,
@@ -74,14 +49,21 @@ pub(super) fn spawn_batch(commands: &mut Commands, entity: Entity, batch: Batch)
             Tonemapping::None,
             DebandDither::Disabled,
             models_view(),
-            RenderLayers::layer(models_layer),
-        ))
+            RenderLayers::layer(layer),
+        )
+    };
+    let models = commands
+        .spawn(of_models(order, &batch.models, models_layer))
+        .id();
+    // Whole pixels, as numbers can't be blended.
+    let shapes = commands
+        .spawn((of_models(order + 1, &batch.shapes, shapes_layer), Msaa::Off))
         .id();
     // In the page's pixels, looking at its middle.
     let edges = commands
         .spawn((
             Camera3d::default(),
-            camera(order + 1),
+            camera(order + 2),
             RenderTarget::Image(batch.page.clone().into()),
             Projection::Orthographic(OrthographicProjection {
                 near: 0.0,
@@ -103,11 +85,19 @@ pub(super) fn spawn_batch(commands: &mut Commands, entity: Entity, batch: Batch)
     commands
         .entity(entity)
         .insert((batch, Transform::default(), Visibility::default()))
-        .add_children(&[models, edges]);
+        .add_children(&[models, shapes, edges]);
 }
 
-/// A picture's model, fitted to its place on the page, and the square its edge is
-/// drawn on. A model fills `VIEW_WIDTH` along its longest side, as a picture of its
+/// What a picture's parts are drawn with: its paint, and its shape beside it.
+pub(super) struct Paints<'a> {
+    pub(super) made_of: &'a Assets<StandardMaterial>,
+    pub(super) paints: &'a mut Assets<PaintMaterial>,
+    pub(super) shapes: &'a mut Assets<ShapeMaterial>,
+    pub(super) tune: &'a super::Tune,
+}
+
+/// A picture's model, fitted to its place on the page, and the square its lines are
+/// drawn on. `VIEW_WIDTH` fills a picture along its longest side, as a picture of its
 /// own would.
 pub(super) fn spawn_cell(
     commands: &mut Commands,
@@ -115,9 +105,10 @@ pub(super) fn spawn_cell(
     rect: URect,
     parts: Vec<Part>,
     edge: MeshMaterial3d<super::EdgeMaterial>,
+    paints: Paints,
 ) {
     let (entity, batch) = batch;
-    let (models_layer, edge_layer) = layers(batch.slot);
+    let [models_layer, shapes_layer, edge_layer] = layers(batch.slot);
     let half = batch.size.as_vec2() / 2.0;
     let middle = rect.as_rect().center();
     // From the page's middle, with y up.
@@ -126,6 +117,9 @@ pub(super) fn spawn_cell(
     let at = (view.right() * across.x + view.up() * across.y) * PAGE_UNIT;
     let longest = rect.width().max(rect.height()) as f32;
     let scale = longest * PAGE_UNIT / VIEW_WIDTH;
+    let place = at.extend(scale);
+    // Each material the picture uses, for the lines where two meet.
+    let mut numbers: Vec<AssetId<StandardMaterial>> = Vec::new();
     commands
         .spawn((
             Transform::from_translation(at).with_scale(Vec3::splat(scale)),
@@ -134,12 +128,30 @@ pub(super) fn spawn_cell(
         ))
         .with_children(|cell| {
             for part in parts {
+                let Some(made_of) = paints.made_of.get(&part.material) else {
+                    continue;
+                };
+                let id = part.material.id();
+                let number = numbers.iter().position(|&known| known == id);
+                let number = number.unwrap_or_else(|| {
+                    numbers.push(id);
+                    numbers.len() - 1
+                });
+                let paint = PaintMaterial::new(made_of, place, paints.tune);
                 cell.spawn((
-                    Mesh3d(part.mesh),
-                    MeshMaterial3d(part.material),
+                    Mesh3d(part.mesh.clone()),
+                    MeshMaterial3d(paints.paints.add(paint)),
                     part.transform,
                     RenderLayers::layer(models_layer),
                 ));
+                if let Some(shape) = ShapeMaterial::new(made_of, number, place) {
+                    cell.spawn((
+                        Mesh3d(part.mesh),
+                        MeshMaterial3d(paints.shapes.add(shape)),
+                        part.transform,
+                        RenderLayers::layer(shapes_layer),
+                    ));
+                }
             }
         });
     let size = rect.size().as_vec2();

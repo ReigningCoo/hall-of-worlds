@@ -61,6 +61,10 @@ pub(super) const CREDITS: &[Group] = &[
                 "Icons, from game-icons.net",
                 "Lorc, Delapouite and the site's other contributors",
             ),
+            (
+                "Style of item pictures and icons, after the icon packs of",
+                "AssetSmithy",
+            ),
         ],
     ),
     (

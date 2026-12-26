@@ -1,4 +1,4 @@
-//! What drawing is made of: models' parts, the lights, and waiting for shaders.
+//! What drawing is made of: models' parts, and waiting for shaders.
 
 use bevy::prelude::*;
 use bevy::render::MainWorld;
@@ -10,11 +10,6 @@ pub(super) struct Part {
     pub(super) material: Handle<StandardMaterial>,
     pub(super) transform: Transform,
 }
-
-/// The lights all pictures share, there only while any are being drawn so as not to
-/// count against the views' lights.
-#[derive(Component)]
-pub(super) struct PictureLight;
 
 /// How many of the graphics card's programs are still being compiled. Anything
 /// needing one isn't drawn until it is ready, which would leave a picture empty.

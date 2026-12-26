@@ -7,10 +7,12 @@ use std::time::Duration;
 use shared::herb::Herbs;
 
 use super::copy::PageCopies;
+use super::edge::Reach;
+use super::fill::{fill as fill_picture, fills};
 use super::parts::parts_of;
 use super::{
-    Batch, EdgeMaterial, ItemPicture, ItemPictures, OUTLINE_PIXELS, PAGES, PictureLight,
-    StillCompiling, spawn_batch, spawn_cell, spawn_lights,
+    Batch, EdgeMaterial, ItemPicture, ItemPictures, PAGES, PaintMaterial, Paints, ShapeMaterial,
+    StillCompiling, Tune, VIEW_WIDTH, spawn_batch, spawn_cell,
 };
 use crate::common::HerbTable;
 
@@ -33,6 +35,9 @@ type Stores<'w> = (
     ResMut<'w, Assets<StandardMaterial>>,
     ResMut<'w, Assets<EdgeMaterial>>,
     ResMut<'w, Assets<Image>>,
+    ResMut<'w, Assets<PaintMaterial>>,
+    ResMut<'w, Assets<ShapeMaterial>>,
+    Res<'w, Tune>,
 );
 
 /// Finishes pages once drawn and copied, and starts one with as many waiting
@@ -43,7 +48,6 @@ pub(super) fn draw_pictures(
     mut pictures: ResMut<ItemPictures>,
     mut stores: Stores,
     mut batches: Query<(Entity, &mut Batch)>,
-    lights: Query<Entity, With<PictureLight>>,
     compiling: Res<StillCompiling>,
     mut copies: ResMut<PageCopies>,
     herbs: Res<HerbTable>,
@@ -72,19 +76,11 @@ pub(super) fn draw_pictures(
         );
     }
     let Some(first) = pictures.waiting.front() else {
-        if batches.is_empty() {
-            for light in &lights {
-                commands.entity(light).despawn();
-            }
-        }
         return;
     };
     let Some(slot) = (0..PAGES).find(|&slot| !busy[slot]) else {
         return;
     };
-    if lights.is_empty() {
-        spawn_lights(&mut commands);
-    }
     let size = first.look.picture_size(first.pixels);
     let mut batch = Batch::new(slot, size, &mut stores.3, &mut stores.0);
     let entity = commands.spawn_empty().id();
@@ -103,7 +99,7 @@ fn fill(
     commands: &mut Commands,
     (entity, batch): (Entity, &mut Batch),
     pictures: &mut ItemPictures,
-    (meshes, materials, edges, _): &mut Stores,
+    (meshes, materials, edges, _, paints, shapes, tune): &mut Stores,
     (started, herbs): (Instant, &Herbs),
 ) {
     while let Some(next) = pictures.waiting.front() {
@@ -117,12 +113,27 @@ fn fill(
             return;
         };
         let building = Instant::now();
-        let parts = parts_of(next.look, herbs, meshes, materials);
+        let (cells, filling) = (next.look.cells(), fills(&next.look) && tune.d.x > 0.5);
+        let mut parts = parts_of(next.look, herbs, meshes, materials);
+        if filling {
+            fill_picture(&mut parts, cells, next.asked, meshes);
+        }
         pictures.building += building.elapsed();
         // As thick on the screen whatever the detail.
-        let reach = (OUTLINE_PIXELS * next.pixels as f32 / next.asked as f32).round() as u32;
-        let edge = MeshMaterial3d(batch.edge(reach, edges));
-        spawn_cell(commands, (entity, batch), rect, parts, edge);
+        let detail = next.pixels as f32 / next.asked as f32;
+        let reach = Reach {
+            edge: (tune.d.y * detail).round() as u32,
+            line: (tune.c.y * detail).round() as u32,
+            unit: (next.pixels as f32 / VIEW_WIDTH) as u32,
+        };
+        let edge = MeshMaterial3d(batch.edge(reach, edges, tune));
+        let paints = Paints {
+            made_of: materials,
+            paints,
+            shapes,
+            tune,
+        };
+        spawn_cell(commands, (entity, batch), rect, parts, edge, paints);
         batch.cells.push((rect, next.picture));
     }
 }

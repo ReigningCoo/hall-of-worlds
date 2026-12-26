@@ -6,6 +6,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{TextureFormat, TextureUsages};
 use std::collections::HashMap;
 
+use super::edge::Reach;
 use super::sheet::Shelves;
 use super::{EdgeMaterial, FRAMES_ALIVE, MOST_DETAIL, OUTLINE_PIXELS, PAGE_PIXELS};
 
@@ -20,13 +21,13 @@ pub(super) struct Batch {
     pub(super) frames_left: u8,
     pub(super) shelves: Shelves,
     pub(super) size: UVec2,
-    /// The models as drawn, then with their edges.
+    /// The models as painted, their shapes, then the models with their lines.
     pub(super) models: Handle<Image>,
+    pub(super) shapes: Handle<Image>,
     pub(super) page: Handle<Image>,
     /// Where each picture is on the page.
     pub(super) cells: Vec<(URect, Handle<Image>)>,
-    /// By the edge's reach in pixels.
-    pub(super) edges: HashMap<u32, Handle<EdgeMaterial>>,
+    pub(super) edges: HashMap<Reach, Handle<EdgeMaterial>>,
     pub(super) quad: Handle<Mesh>,
 }
 
@@ -45,6 +46,7 @@ impl Batch {
             shelves: Shelves::new(size, GAP),
             size,
             models: images.add(page_image(size)),
+            shapes: images.add(page_image(size)),
             page: images.add(page_image(size)),
             cells: Vec::new(),
             edges: HashMap::new(),
@@ -52,16 +54,17 @@ impl Batch {
         }
     }
 
-    /// The edge material for an edge `reach` pixels thick.
+    /// The material for lines this thick.
     pub(super) fn edge(
         &mut self,
-        reach: u32,
+        reach: Reach,
         edges: &mut Assets<EdgeMaterial>,
+        tune: &super::Tune,
     ) -> Handle<EdgeMaterial> {
-        let models = self.models.clone();
+        let (models, shapes) = (self.models.clone(), self.shapes.clone());
         self.edges
             .entry(reach)
-            .or_insert_with(|| edges.add(EdgeMaterial::new(reach as f32, models)))
+            .or_insert_with(|| edges.add(EdgeMaterial::new(reach, models, shapes, tune)))
             .clone()
     }
 }

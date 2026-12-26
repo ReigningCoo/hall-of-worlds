@@ -32,6 +32,11 @@ The font itself isn't here or in the game: only pictures of the name made with i
 - Licence: [Creative Commons Attribution 3.0](http://creativecommons.org/licenses/by/3.0/) (CC BY 3.0), or CC0 where marked.
 - Changes: `cargo xtask icons` draws the ones listed in `xtask/icons.txt` as 128 × 128 PNGs, white on a transparent background (the black square behind each left out), at `icons/<author>/<name>.png`.
 
+## Item pictures and icons (drawn by the code): in the style of AssetSmithy
+
+- Artist: **AssetSmithy**, whose medieval and fantasy icon packs, bought from <https://assetsmithy.itch.io/>, were the reference for how they are lit, coloured and outlined.
+- Nothing of the packs is in the game or its source: every picture is the game's own, made by its code.
+
 ## Animals' body shapes (figures in the code): measured from JALdMIC's MakeHuman animals
 
 Not a file here, but figures in `crates/shared/src/body/measured.rs` and `measured_heads.rs`: the outlines of the cow's, dog's and horse's trunks (and so the wolf's and the centaur's lower body), and of the wolf's, cow's, dog's and horse's heads, measured from these models.

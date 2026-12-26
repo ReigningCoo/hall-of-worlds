@@ -25,12 +25,17 @@ use super::vegetable::{VEGETABLE_VARIANTS, VegetableItemLook};
 use super::{Batch, ItemPictures, Look, look_of};
 use crate::common::HerbTable;
 
+mod sample;
+
 #[derive(Deserialize)]
 struct Asked {
     /// Where to save it: absolute, or from the game's working folder.
     path: String,
     /// Pixels along its longest side, as `ItemPictures::picture` takes them.
     pixels: u32,
+    /// Drawn with this many times those pixels (1 if not given), its edge as much
+    /// thicker: what a larger interface shows, for looking closer.
+    detail: Option<u32>,
     /// A herb by its key, with its variant (0 if not given)...
     herb: Option<String>,
     variant: Option<u8>,
@@ -41,6 +46,9 @@ struct Asked {
     vegetable: Option<String>,
     /// ...or any item, as saved, drawn as its look...
     item: Option<Item>,
+    /// ...or one of a kind, rolled from a seed...
+    #[serde(flatten)]
+    sample: sample::Sample,
     /// ...or a creature of a kind, bare, as its token's model: of a gender
     /// (Neutral if not given) with these looks (each trait's first if not given),
     /// at a stage of its life (Adult if not given).
@@ -64,8 +72,8 @@ pub(super) fn add(app: &mut App) {
         .add_debug_method("client.save_picture", save_picture);
 }
 
-/// `client.save_picture {path, pixels, herb?, fruit?, vegetable?, serving?, variant?, item?,
-/// creature?, gender?, looks?, stage?, dish?}`:
+/// `client.save_picture {path, pixels, detail?, herb?, fruit?, vegetable?, serving?, variant?,
+/// item?, kind?, quality?, seed?, creature?, gender?, looks?, stage?, dish?}`:
 /// answers the full path, the picture's `width` and `height`, and `wait_for_file`.
 fn save_picture(
     In(request): In<Option<Value>>,
@@ -75,7 +83,8 @@ fn save_picture(
     herbs: Res<HerbTable>,
 ) -> BrpResult {
     let asked: Asked = params(request)?;
-    let look = match (asked.herb, asked.item) {
+    let item = asked.item.or_else(|| asked.sample.item());
+    let look = match (asked.herb, item) {
         (None, None) if asked.creature.is_some() => creature_look(
             asked.creature.unwrap_or_default(),
             asked.gender.unwrap_or_default(),
@@ -112,8 +121,9 @@ fn save_picture(
         (None, Some(item)) => look_of(&item).ok_or_else(|| refused("that item has no picture"))?,
         _ => return Err(refused("give either herb or item")),
     };
-    if !(16..=4096).contains(&asked.pixels) {
-        return Err(refused("pixels is 16 to 4096"));
+    let pixels = asked.pixels.saturating_mul(asked.detail.unwrap_or(1));
+    if !(16..=4096).contains(&asked.pixels) || !(16..=4096).contains(&pixels) {
+        return Err(refused("pixels is 16 to 4096, detail included"));
     }
     let path = std::path::absolute(&asked.path)
         .map_err(|error| refused(format!("can't use {}: {error}", asked.path)))?;
@@ -124,7 +134,7 @@ fn save_picture(
     }
     // An old file would look like the new one to whoever waits for it.
     let _ = std::fs::remove_file(&path);
-    let size = look.picture_size(asked.pixels);
+    let size = look.picture_size(pixels);
     let mut image = Image::new_target_texture(size.x, size.y, TextureFormat::Rgba8UnormSrgb, None);
     image.texture_descriptor.usage |= TextureUsages::COPY_SRC;
     let picture = images.add(image);
@@ -133,7 +143,7 @@ fn save_picture(
     pictures.waiting.push_back(Waiting {
         look,
         asked: asked.pixels,
-        pixels: asked.pixels,
+        pixels,
         picture: picture.clone(),
     });
     saving.0.push((picture, size, path.clone()));
