@@ -5,7 +5,7 @@ The game window's icon (desktops, `cfg(desktop)`; Android's launcher icon is put
 ## Files
 
 - `crates/client/src/app_icon/mod.rs`: `AppIconPlugin`, which runs nothing on the web.
-- `crates/client/src/app_icon/set.rs`: `set_window_icon`, through winit (Bevy has no setting for it), once the primary window exists. On Windows it is loaded from the program file's resource (id 1) for the title bar and the taskbar. Elsewhere it is `icon-128.png`, built in with `include_bytes!`.
+- `crates/client/src/app_icon/set.rs`: `set_window_icon`, through winit (Bevy has no setting for it), once the primary window exists. On Windows it is loaded from the program file's resource (id 1) for the title bar and the taskbar. Elsewhere it is `icon-128.png`, built in with `include_bytes!`. On Windows it also shows the window, which `main` makes hidden: shown without an icon, even for a moment, the taskbar can keep a blank one. It runs in `PostUpdate`, so `Update` systems first see the window visible the frame after (`dev_tools/background.rs` relies on it).
 
 ## Public API
 

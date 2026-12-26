@@ -60,11 +60,11 @@ fn has_title(title: Option<&str>) -> bool {
 #[derive(Resource)]
 struct Place(WindowPosition);
 
-/// Puts the window behind the others, once it is made and shown (asked for
-/// before that, showing it brings it back to the front). On Windows this moves
-/// it once, not for good.
+/// Puts the window behind the others, the frame after `app_icon` shows it (asked
+/// for before that, showing it brings it back to the front). On Windows this
+/// moves it once, not for good.
 fn send_to_back(mut window: Single<&mut Window, With<PrimaryWindow>>) {
-    if !is_at_back(&window) {
+    if window.visible && !is_at_back(&window) {
         window.window_level = WindowLevel::AlwaysOnBottom;
     }
 }

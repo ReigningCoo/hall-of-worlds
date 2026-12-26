@@ -125,6 +125,8 @@ pub fn main() {
                 // In the browser, draw into the <canvas id="game"> in index.html.
                 canvas: Some("#game".into()),
                 fit_canvas_to_parent: true,
+                // On Windows, `app_icon` shows it once it has its icon.
+                visible: !cfg!(windows),
                 // Phones and tablets fill the screen. A windowed size would be
                 // passed to winit, whose iOS view takes it as its frame: on an
                 // iPad narrower than 1280 points the right went off screen.

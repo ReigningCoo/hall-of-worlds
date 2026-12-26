@@ -5,6 +5,9 @@
 //! `build.rs`), so Windows can pick the best of its sizes for the title bar
 //! and the taskbar. Elsewhere it is a PNG built into the program. macOS
 //! ignores window icons (only an app bundle has one).
+//!
+//! On Windows the window is made hidden (`main`) and shown here, with its icon:
+//! the taskbar can keep a blank one for a window that had none when it appeared.
 
 use bevy::ecs::system::NonSendMarker;
 use bevy::prelude::*;
@@ -12,9 +15,10 @@ use bevy::window::PrimaryWindow;
 use bevy::winit::WINIT_WINDOWS;
 use winit::window::Icon;
 
-/// Sets the icon on the first frame the window exists, then never again.
+/// Sets the icon on the first frame the window exists, then never again, and
+/// shows the window, even if there was no icon to be had.
 pub(super) fn set_window_icon(
-    window: Option<Single<Entity, With<PrimaryWindow>>>,
+    window: Option<Single<(Entity, &mut Window), With<PrimaryWindow>>>,
     mut done: Local<bool>,
     // On the main thread, where winit's windows are.
     _main_thread: NonSendMarker,
@@ -22,8 +26,9 @@ pub(super) fn set_window_icon(
     let Some(window) = window.filter(|_| !*done) else {
         return;
     };
+    let (entity, mut window) = window.into_inner();
     WINIT_WINDOWS.with_borrow(|windows| {
-        let Some(winit) = windows.get_window(*window) else {
+        let Some(winit) = windows.get_window(entity) else {
             return;
         };
         *done = true;
@@ -38,6 +43,7 @@ pub(super) fn set_window_icon(
             }
             Err(error) => warn!("No window icon: {error}"),
         }
+        window.visible = true;
     });
 }
 
