@@ -37,6 +37,10 @@ pub(in crate::entities) struct View<'a> {
     pub friends: Vec<(Id, Body, i32, bool)>,
     pub memory: CastMemory,
     pub mana: Points,
+    /// The most Mana it can have.
+    pub full: Points,
+    /// It keeps Mana back for an emergency heal (`need::saves_heal`).
+    pub saves: bool,
     pub tick: u64,
 }
 
@@ -64,19 +68,21 @@ fn spells_with<'a>(
     (magic.spells.iter().zip(costs)).map(|(known, &cost)| (&known.roles[..], cost))
 }
 
-/// The Mana `magic`'s caster keeps back for an emergency heal (`reserve`),
-/// and whether it has a spell healing itself at all.
-pub(in crate::entities) fn heal_reserve(magic: &MobMagic) -> (Points, bool) {
+/// The Mana `magic`'s caster needs for an emergency heal (`reserve`); `None`
+/// if it has no spell healing itself that it could cast with its Mana `full`.
+pub(in crate::entities) fn heal_reserve(magic: &MobMagic, full: Points) -> Option<Points> {
     let costs = costs_of(magic);
-    let heals = spells_with(magic, &costs).any(|(roles, _)| roles.contains(&Role::HealSelf));
-    (reserve(spells_with(magic, &costs)), heals)
+    reserve(spells_with(magic, &costs), full)
 }
 
 /// Every cast `magic` allows in `view`, scoring at least `CAST_AT_LEAST`
 /// and affordable, the best first.
 pub(in crate::entities) fn cast_options(magic: &MobMagic, view: &View) -> Vec<CastOption> {
     let costs = costs_of(magic);
-    let kept = reserve(spells_with(magic, &costs));
+    let kept = (view.saves)
+        .then(|| reserve(spells_with(magic, &costs), view.full))
+        .flatten()
+        .unwrap_or(Points::ZERO);
     let mut options = Vec::new();
     for (index, (known, &cost)) in magic.spells.iter().zip(&costs).enumerate() {
         for &role in &known.roles {

@@ -4,6 +4,7 @@
 //! abilities plan PRs 8 to 11).
 
 use shared::grimoire::{MagicStyle, Role};
+use shared::id::Id;
 use shared::vitals::Points;
 
 /// It heals itself once it has lost this share of its Health, 0 to 100.
@@ -22,6 +23,10 @@ pub(crate) const WEAKEN: i32 = 55;
 const PER_FRIEND: i32 = 5;
 /// A cast scoring less than this is left for fighting as any mob does.
 pub(crate) const CAST_AT_LEAST: i32 = 40;
+/// With this much Intellect or less a mob never saves Mana for its heal, and
+/// with `ALWAYS_SAVES` or more it always does.
+pub(crate) const NEVER_SAVES: u16 = 70;
+pub(crate) const ALWAYS_SAVES: u16 = 130;
 
 /// Healing itself, having lost `hurt` (0 to 100) of its Health: more the
 /// worse it is, nothing above `HEAL_SELF_AT`.
@@ -51,15 +56,26 @@ pub(crate) fn score(style: MagicStyle, role: Role, need: i32) -> i32 {
     }
 }
 
-/// The Mana it keeps back for an emergency heal: what its cheapest spell
-/// healing itself costs (none without one).
-pub(crate) fn reserve<'a>(known: impl IntoIterator<Item = (&'a [Role], Points)>) -> Points {
+/// The Mana an emergency heal takes: what the cheapest spell healing itself
+/// costs, of those it could cast with its Mana `full`; `None` without one.
+pub(crate) fn reserve<'a>(
+    known: impl IntoIterator<Item = (&'a [Role], Points)>,
+    full: Points,
+) -> Option<Points> {
     known
         .into_iter()
-        .filter(|(roles, _)| roles.contains(&Role::HealSelf))
+        .filter(|(roles, cost)| roles.contains(&Role::HealSelf) && *cost <= full)
         .map(|(_, cost)| cost)
         .min()
-        .unwrap_or(Points::ZERO)
+}
+
+/// Whether the mob `id` saves Mana for its heal, to live longer, or spends it
+/// all on its enemy (owner): the cleverer the likelier, evenly from
+/// `NEVER_SAVES` to `ALWAYS_SAVES`. Rolled from its id, so it stays the same
+/// sort unless its `intellect` changes.
+pub(crate) fn saves_heal(id: Id, intellect: u16) -> bool {
+    let roll = id.seed().derive("saves its heal").value() % u64::from(ALWAYS_SAVES - NEVER_SAVES);
+    roll < u64::from(intellect.saturating_sub(NEVER_SAVES))
 }
 
 /// Whether, with `mana`, it casts a spell costing `cost`: keeping `reserve`
