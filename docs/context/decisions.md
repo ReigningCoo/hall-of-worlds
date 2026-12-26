@@ -450,3 +450,9 @@ All Common, in the wearer's size, and theirs to keep. What isn't said (the cut, 
 - **A choice is offered only where one of the craft's tools decides it**, and names that tool ("Any toe (Round Knife)").
 - **A mail, scale or plate coat's own choices wait** until how it is made is chosen.
 - **Patterns, Templates and Designs offer only what their craft makes:** its constructions of armour, and in the first two its metals or leathers, and no felted boots. Before, they offered some that could never be made.
+
+## 2026-12-26: Sounds for weather, fires, spells, weapons, voices and water (Claude's choices, for the owner to check by ear)
+
+- **One sound a group of spells:** elements have their own, harmful effects share one, helpful ones another, strange ones (teleport, void, illusion) a third. How a spell is sent has none, as it would play over its effect.
+- **Every creature dies and calls with the same few voices,** as there is one key for all.
+- **The wind is evened out,** so that it never fades to nothing for long.

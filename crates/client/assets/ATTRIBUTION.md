@@ -88,6 +88,34 @@ Its hurdy-gurdy and cornemuse (bank 8, programs 110 and 109) are from Early Euro
 - Licence: CC0 (<https://creativecommons.org/publicdomain/zero/1.0/>)
 - Changes: a selection, made mono.
 
+## `sounds/fantasy/`: spells, traps and steps in water
+
+- Source: **Fantasy Sound Effects Library** by **Little Robot Sound Factory** (<http://www.littlerobotsoundfactory.com>), from <https://opengameart.org/content/fantasy-sound-effects-library>
+- Licence: CC BY 3.0 (<https://creativecommons.org/licenses/by/3.0/>)
+- Changes: a selection, made mono, trimmed and faded, levelled, converted to OGG.
+
+## `sounds/magic/`: spells of the elements
+
+- Source: **8 Magic Attacks** by **leohpaz**, from <https://opengameart.org/content/8-magic-attacks>
+- Licence: CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>)
+- Changes: six chosen and renamed, made mono, trimmed and faded, levelled, converted to OGG.
+
+## `sounds/weather/`, `sounds/fire/`, `sounds/weapons/`, `sounds/creatures/` and `sounds/water/`
+
+All CC0 (<https://creativecommons.org/publicdomain/zero/1.0/>):
+
+- `weather/rain`: **Rain (loopable)** by Ylmir, <https://opengameart.org/content/rain-loopable>
+- `weather/wind`: **Wind Through Trees ambience** by Noted451, <https://freesound.org/people/Noted451/sounds/531016/>
+- `weather/thunder_near`: **Thunderclap** by Fission9, <https://freesound.org/people/Fission9/sounds/534023/>
+- `weather/thunder_far`: **Distant rumble of thunder** by freemanwalking, <https://freesound.org/people/freemanwalking/sounds/570334/>
+- `fire/`: **Fireplace Sound loop** by PagDev, <https://opengameart.org/content/fireplace-sound-loop>
+- `weapons/swish_*`: **Swishes Sound Pack** by artisticdude, <https://opengameart.org/content/swishes-sound-pack>
+- The rest of `weapons/`: **Medieval sound effects: Weapon Textures** by Ben Jaszczak and Brian Nelson, <https://opengameart.org/content/medieval-sound-effects-weapon-textures>
+- `creatures/`: **80 CC0 creature SFX** by rubberduck, <https://opengameart.org/content/80-cc0-creature-sfx>
+- `water/`: **40 CC0 water / splash / slime SFX** by rubberduck, <https://opengameart.org/content/40-cc0-water-splash-slime-sfx>
+
+Changes: a selection, made mono, cut into single sounds, faded, levelled, converted to OGG; the wind and the fire joined into loops, the wind evened out, and four sounds of eating put together as one loop.
+
 ## `music/tunes/`: medieval melodies
 
 Single-melody MIDI files written for the game from medieval manuscripts, each tune's source, the image or edition it was read from and its licence named in `music/playlists/game.playlist.ron`. The melodies are public domain; the editions read from are public domain or CC0, except:

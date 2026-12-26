@@ -223,7 +223,7 @@ Something happening asks for a sound by a dotted key, such as `combat.hit.cut.me
 
 - **Darker caves** (owner): away from lamps a cave is still too bright.
 - **Fingers with bones,** so that casting can use the hands. Until then arms and trunk do the work.
-- **Sounds still without files:** weather, fires, spells, swings, bows, voices and water. Their hooks are in place.
+- **Sounds still without files:** criticals, defending, kills, bleeding and poison, most work, and dust and spores bursting. Their hooks are in place.
 - **More tunes:** more in the Lydian and Phrygian modes, more Cantigas, the Danse Royale and La Manfredina, all of which need careful reading of their sources.
 - **More colours a marking:** a fox's black legs beside its white chest, a tiger's white face, wild dogs' patches. Now a marking has one colour.
 - **Eye colour** as part of a character's look.
