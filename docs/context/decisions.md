@@ -553,3 +553,13 @@ The rules are in [mobs](design/mobs.md). Their numbers and what they left open:
 - **Waking and sleeping** aren't saved: it is asleep whenever its level is made again.
 - **A swoop** is 2.5 seconds high, drawing off to 5 cells, then up to 2.5 low. High up it is several times readier to breathe.
 - **Odds** in the arena, 30 bouts each, none of the players in armour or stepping out of its breath: a group of four (two swordsmen, an archer and a caster) with 40% skill wins 26, in about 30 seconds, the worst hurt losing 61% of their Health on average; with 70% skill, 29. A lone swordsman with 100% skill wins none, as before, though in play one in legendary magical armour won in half a minute.
+
+- **None live anywhere yet:** only Create Mob makes one, so players' pages don't mention them.
+
+## 2026-12-26: The gates' new shapes (Claude's choices, for the owner to check)
+
+- **The frame is 1.38 cells wide,** 1.44 at the plinths, where it was 1.14: the runes need a band that wide to stay readable round a curve. The openings are as they were, but start a tenth of a cell higher.
+- **On a pointed arch** the gap between a code's two parts is at the point, as a rune bent over it could not be read.
+- **Stone that burns black:** gates have much less of the pale ash the Astrolabe has.
+- **A click on a jamb** counts as the gate, though it stands over the edge of the next cell.
+- **Gates more than 14 cells from the player** in the Hall are drawn without their finest mouldings.

@@ -7,6 +7,7 @@
 
 mod bend;
 mod broken;
+mod detail;
 mod ease;
 mod gate;
 mod light;
@@ -59,6 +60,7 @@ impl Plugin for HallViewPlugin {
                 Update,
                 (
                     place::place_gates,
+                    detail::detail_gates,
                     raise::raise_gates,
                     scorch::scorch_ground,
                 )

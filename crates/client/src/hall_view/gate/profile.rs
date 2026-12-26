@@ -10,7 +10,7 @@ use std::f32::consts::PI;
 /// (owner).
 pub(super) const HALF_OPENING: f32 = 0.45;
 /// How high the jambs stand before the top's shape starts.
-pub(super) const SPRING: f32 = 0.9;
+pub(super) const SPRING: f32 = 1.0;
 /// Points along each curve.
 const STEPS: usize = 16;
 
@@ -25,19 +25,33 @@ pub(super) fn jamb(design: GateDesign) -> f32 {
     }
 }
 
+/// A curve's points round `centre`, from one angle to another.
+fn arc(centre: Vec2, radius: f32, from: f32, to: f32) -> Vec<Vec2> {
+    (0..=STEPS)
+        .map(|i| {
+            let angle = from + (to - from) * i as f32 / STEPS as f32;
+            centre + radius * Vec2::new(angle.cos(), angle.sin())
+        })
+        .collect()
+}
+
+/// A pointed arch, its foot `half` wide either side: two arcs, each centred inside
+/// the other jamb.
+pub(super) fn pointed(half: f32) -> Vec<Vec2> {
+    let radius = 1.6 * half;
+    let apex = (radius * radius - (0.6 * half).powi(2)).sqrt();
+    let left_to = apex.atan2(-0.6 * half);
+    let mut points = arc(Vec2::new(0.6 * half, 0.0), radius, PI, left_to);
+    let right = arc(Vec2::new(-0.6 * half, 0.0), radius, PI - left_to, 0.0);
+    points.extend(right.into_iter().skip(1));
+    points
+}
+
 /// The top's points, left to right, relative to `(0, SPRING)`: each further
 /// round from the left as seen from there, so the frame can be filled to
 /// them.
 pub(super) fn top(design: GateDesign) -> Vec<Vec2> {
     let u = HALF_OPENING;
-    let arc = |centre: Vec2, radius: f32, from: f32, to: f32| -> Vec<Vec2> {
-        (0..=STEPS)
-            .map(|i| {
-                let angle = from + (to - from) * i as f32 / STEPS as f32;
-                centre + radius * Vec2::new(angle.cos(), angle.sin())
-            })
-            .collect()
-    };
     match design {
         GateDesign::RoundArch => arc(Vec2::ZERO, u, PI, 0.0),
         GateDesign::SquareLintel => vec![
@@ -46,16 +60,7 @@ pub(super) fn top(design: GateDesign) -> Vec<Vec2> {
             Vec2::new(u, 0.3 * u),
             Vec2::new(u, 0.0),
         ],
-        GateDesign::PointedArch => {
-            // Two arcs, each centred inside the other jamb.
-            let radius = 1.6 * u;
-            let apex = (radius * radius - (0.6 * u).powi(2)).sqrt();
-            let left_to = apex.atan2(-0.6 * u);
-            let mut points = arc(Vec2::new(0.6 * u, 0.0), radius, PI, left_to);
-            let right = arc(Vec2::new(-0.6 * u, 0.0), radius, PI - left_to, 0.0);
-            points.extend(right.into_iter().skip(1));
-            points
-        }
+        GateDesign::PointedArch => pointed(u),
         GateDesign::HorseshoeArch => {
             let jamb = jamb(design);
             let rise = (u * u - jamb * jamb).sqrt();
@@ -115,6 +120,7 @@ pub(super) fn top(design: GateDesign) -> Vec<Vec2> {
 }
 
 /// How high the opening reaches above the ground.
+#[cfg(test)]
 pub(super) fn height(design: GateDesign) -> f32 {
     SPRING + top(design).iter().map(|p| p.y).fold(0.0, f32::max)
 }

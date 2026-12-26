@@ -18,7 +18,7 @@ use super::pois::{MODEL_LIFT, PoiMeshes};
 use crate::common::{
     Clickable, CurrentWorld, MapPosition, Portal, SmoothPosition, Token, near_way_round,
 };
-use crate::hall_view::{GateModel, GateStone, GateStoneOf, GateWater, stone_coords};
+use crate::hall_view::{GateModel, GateStone, GateStoneOf, GateWater};
 use crate::player::Player;
 use crate::view3d::TokenView;
 
@@ -143,14 +143,34 @@ pub(super) fn despawn_gates(mut commands: Commands, mut spawned: ResMut<SpawnedG
     }
 }
 
-/// A gate's model, outline and water.
-type GateMeshSet = (Handle<Mesh>, Handle<Mesh>, Handle<Mesh>);
+/// A gate's meshes.
+#[derive(Clone)]
+struct GateMeshSet {
+    frame: Handle<Mesh>,
+    outline: Handle<Mesh>,
+    runes: Handle<Mesh>,
+    water: Handle<Mesh>,
+}
 
-/// The gates' meshes (model, outline, water), each made once and forgotten on
-/// moving to another world, whose gates lead elsewhere.
+impl GateMeshSet {
+    fn new(place: GatePlace, meshes: &mut Assets<Mesh>) -> Self {
+        let (design, scale) = (place.design(), scale_of(place));
+        Self {
+            frame: meshes.add(GateModel::frame(design).lit_mesh(scale)),
+            outline: meshes.add(gate_model(place, |_| false).outline_mesh()),
+            runes: meshes.add(GateModel::runes(design, place.code()).lit_mesh(scale)),
+            water: meshes.add(GateModel::water(design, scale)),
+        }
+    }
+}
+
+/// The gates' meshes, each made once and forgotten on moving to another world,
+/// whose gates lead elsewhere.
 #[derive(Resource, Default)]
 pub(super) struct GateMeshes {
     models: HashMap<u32, GateMeshSet>,
+    /// The runes' own: they never burn with the stone.
+    gold: Option<Handle<StandardMaterial>>,
 }
 
 /// Gives each new gate token's view its model on an octagonal base, as pois
@@ -169,17 +189,18 @@ pub(super) fn add_gate_models(
         let Ok(&GateShape(place)) = shapes.get(token_view.owner) else {
             continue;
         };
-        let (mesh, outline, water) = made
+        let set = made
             .models
             .entry(place.number())
-            .or_insert_with(|| {
-                let model = gate_model(place, |_| false);
-                let water = GateModel::water(place.design(), scale_of(place));
-                (
-                    meshes.add(stone_coords(model.mesh(), scale_of(place))),
-                    meshes.add(model.outline_mesh()),
-                    meshes.add(water),
-                )
+            .or_insert_with(|| GateMeshSet::new(place, &mut meshes))
+            .clone();
+        let gold = made
+            .gold
+            .get_or_insert_with(|| {
+                materials.add(StandardMaterial {
+                    perceptual_roughness: 0.9,
+                    ..default()
+                })
             })
             .clone();
         // Everything turns to face the camera, the light at the top too.
@@ -191,7 +212,7 @@ pub(super) fn add_gate_models(
             pair,
             turn,
             token_view.owner,
-            (mesh, outline),
+            (set.frame, set.outline),
             true,
         );
         // In marble veined with mithril (`hall_view`), not pois' plain one.
@@ -204,10 +225,11 @@ pub(super) fn add_gate_models(
                     place: place.number(),
                     lit: true,
                 },
-            ));
+            ))
+            .with_child((Mesh3d(set.runes), MeshMaterial3d(gold)));
         let sheet = commands
             .spawn((
-                Mesh3d(water),
+                Mesh3d(set.water),
                 // Blue, or orange once gone through (`hall_view`).
                 GateWater {
                     place: place.number(),
