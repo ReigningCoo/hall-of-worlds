@@ -95,11 +95,11 @@ Letters already settled: C, I, B and K open the Character panel's four tabs, L t
 
 ## Starting up and the system menu
 
-The game opens on its title with the system menu over it, and connects to nothing until the player chooses Continue, Characters or Connect. The same menu opens with Esc while playing. Its sections are Continue, Online and Connect, then Settings and Credits, then Logout and Quit. It has no title and no close button (owner). Quit asks first, and is hidden on iOS.
+The game opens on its title screen with the system menu over it, and connects to nothing until the player chooses Continue, Characters or Connect. The same menu opens with Esc while playing. Its sections are Continue, Online and Connect, then Settings and Credits, then Logout and Quit. It has no title and no close button (owner). Quit asks first, and is hidden on iOS.
 
 The loading screen covers everything until the game can take input, and comes back if the connection is lost. The system menu can be opened over it then, with Esc or the gear, so the player can leave or connect elsewhere; connecting goes on behind it, and Continue goes back to it (owner). Its bar moves by fixed steps, not by guessed time. The web page has its own copy of it for the download, so its colours and sizes are kept in two places and must be changed together. The page's bar uses the true download size and hands over half full, so it never jumps back.
 
-The title's font holds only the letters of the title and is a stand-in until there is artwork (owner).
+**The title screen** is the Hall of Worlds seen between its gates, with the game's name over it in 3D gold, both pictures (owner). It is behind the startup menu and the screens for logging in and choosing or making a character. The picture is pinned to the top and as wide as the window, so wider windows show less floor; squarer ones cut both sides alike; past 3:1 it stops and its ends fade into stars (owner). It is loaded after the first frame and let go of on Play, so starting is no slower and phones have the memory for the world. The startup menu doesn't darken it; Settings and the other layers over the menu do. The loading screen and the browser's own page have only the name, on the dark.
 
 ## Around the screen
 

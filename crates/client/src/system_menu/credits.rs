@@ -66,11 +66,7 @@ pub(super) const CREDITS: &[Group] = &[
     (
         "Fonts",
         &[
-            ("Title font: Cinzel Decorative", "Natanael Gama"),
-            (
-                "The name on the banner and link previews: Almendra",
-                "Ana Sanfelippo",
-            ),
+            ("The game's name, in pictures: Almendra", "Ana Sanfelippo"),
             (
                 "Writing font: Lexend",
                 "Bonnie Shaver-Troup, Thomas Jockin, Santiago Orozco, Héctor Gómez and Superunion",

@@ -1,6 +1,6 @@
 # fonts
 
-Sets the game's default font, Lexend, used by all text with no font of its own. Not font sizes (the modules showing text choose those, `widgets` for its pieces), nor the loading screen's title font (`loading_screen` owns that).
+Sets the game's default font, Lexend, used by all text with no font of its own. Not font sizes (the modules showing text choose those, `widgets` for its pieces). The game's name is a picture, not writing (`loading_screen`).
 
 ## Files
 

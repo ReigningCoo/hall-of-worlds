@@ -6,17 +6,19 @@ use bevy::diagnostic::FrameCount;
 use bevy::input::InputSystems;
 use bevy::input::mouse::AccumulatedMouseScroll;
 use bevy::prelude::*;
-use bevy::window::PrimaryWindow;
 
 use crate::common::{
     CharacterSelect, GameView, LoadingStep, LoggingIn, MakingCharacter, PointerSystems,
-    ServerStatus, Session, TouchGesture, interface_area,
+    ServerStatus, Session, TouchGesture,
 };
 
 mod bevy_pieces;
 mod build_steps;
 mod frames;
+mod front;
+mod hall;
 mod marks;
+mod name;
 #[cfg(target_arch = "wasm32")]
 mod page;
 #[cfg(target_arch = "wasm32")]
@@ -29,31 +31,16 @@ use crate::dom::{BuildLater, ClosePopups, Dom, DomInput, DrawObjects};
 pub use bevy_pieces::{BevySettings, bevy_steps};
 pub use build_steps::{Step, build_in_steps};
 use frames::keep_frame_rate;
+use front::{AtFront, update_front};
+use hall::{bring_hall, fit_hall, light_hall};
 pub use marks::StartupMarks;
+use name::{NamePicture, fit_name};
 #[cfg(target_arch = "wasm32")]
 pub use page::starting as page_starting;
-use screen::{bind_screen, spawn_screen, title_node};
+use screen::{bind_screen, spawn_screen};
 pub use takes_input::{TakesAllInput, takes_input};
 
-/// Built into the program, rather than loaded, to be there on the first frame.
-/// Cinzel Decorative Bold cut down to the letters of [`TITLE`] (see `ATTRIBUTION.md`).
-const TITLE_FONT_BYTES: &[u8] = include_bytes!("../../assets/fonts/HallOfWorldsTitle.ttf");
-
-const TITLE: &str = "Hall of\nWorlds";
-/// The share of the window the title may fill.
-const TITLE_HEIGHT_SHARE: f32 = 0.5;
-/// At the startup menu, the title keeps to the top of the window, above the menu.
-const START_TITLE_HEIGHT_SHARE: f32 = 0.28;
-const START_TITLE_TOP: f32 = 6.0;
-const TITLE_WIDTH_SHARE: f32 = 0.8;
-/// How wide the title's longest line is ("Worlds" in this font), and how tall
-/// its two lines are, in font sizes.
-const TITLE_EMS_WIDE: f32 = 4.61;
-const TITLE_EMS_HIGH: f32 = 2.4;
-
 const BACKGROUND: Color = Color::srgb(0.04, 0.03, 0.07);
-const GOLD: Color = Color::srgb(0.93, 0.75, 0.38);
-const TITLE_SHADOW: Color = Color::srgb(0.35, 0.12, 0.05);
 const WRITING: Color = Color::srgb(0.95, 0.92, 0.85);
 const REFUSED: Color = Color::srgb(1.0, 0.35, 0.3);
 
@@ -69,8 +56,10 @@ pub struct LoadingScreenPlugin;
 impl Plugin for LoadingScreenPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<HoldLoadingScreen>()
+            .init_resource::<AtFront>()
+            .init_resource::<NamePicture>()
             .add_systems(Startup, spawn_screen)
-            // Straight after the screen is built, so the title is there on
+            // Straight after the screen is built, so the name is there on
             // the first frame.
             .add_systems(
                 PostUpdate,
@@ -92,7 +81,12 @@ impl Plugin for LoadingScreenPlugin {
             )
             .add_systems(
                 Update,
-                (update_step, show_screen, fit_title, keep_frame_rate).chain(),
+                (
+                    (update_step, update_front, show_screen, fit_name).chain(),
+                    (bring_hall, fit_hall, light_hall).chain(),
+                    keep_frame_rate,
+                )
+                    .chain(),
             );
 
         #[cfg(target_arch = "wasm32")]
@@ -117,9 +111,6 @@ pub struct HoldLoadingScreen(pub bool);
 struct LoadingScreen;
 
 #[derive(Component)]
-struct Title;
-
-#[derive(Component)]
 struct BarText;
 
 /// The next step: `frames` is how many frames have been run, `building`
@@ -133,17 +124,6 @@ fn next_step(step: LoadingStep, frames: u32, building: bool, settled: u32) -> Lo
     } else {
         LoadingStep::Connecting
     }
-}
-
-/// The biggest font size that keeps the title in its share of the window, which
-/// is less at the startup menu.
-fn title_font_size(window: Vec2, at_start: bool) -> f32 {
-    let height_share = if at_start {
-        START_TITLE_HEIGHT_SHARE
-    } else {
-        TITLE_HEIGHT_SHARE
-    };
-    (window.x * TITLE_WIDTH_SHARE / TITLE_EMS_WIDE).min(window.y * height_share / TITLE_EMS_HIGH)
 }
 
 /// What the bar says, and how full it is.
@@ -214,39 +194,13 @@ fn show_screen(
         false => Visibility::Hidden,
     };
     screen.set_if_neq(shown);
-    // Only the title behind the startup menu, or the screens choosing and making
+    // Only the name behind the startup menu, or the screens choosing and making
     // a character and logging in.
     let bar = session.is_playing() && !making.0 && !select.open && !logging_in.shows();
     dom.set_flag("loading/bar", "hidden", !bar);
     let (words, full) = bar_shows(*step, &status);
     dom.set("loading/bar", "value", &full.to_string());
     dom.set_text("loading/bar", words);
-}
-
-fn fit_title(
-    window: Single<&Window, With<PrimaryWindow>>,
-    ui_scale: Res<UiScale>,
-    session: Res<Session>,
-    mut title: Query<(&mut TextFont, &mut Node), With<Title>>,
-    mut dom: Dom,
-    mut last: Local<Option<(Vec2, bool)>>,
-) {
-    // The title keeps its share of the window, whatever size the interface is.
-    let size = interface_area(&window, &ui_scale);
-    let at_start = !session.is_playing();
-    // Minimised: nothing to fit, and no size of writing would.
-    if *last == Some((size, at_start)) || size.min_element() < 1.0 {
-        return;
-    }
-    // (Not before it is built: it is made the right size then.)
-    let Ok((mut font, mut node)) = title.single_mut() else {
-        return;
-    };
-    *last = Some((size, at_start));
-    font.font_size = title_font_size(size, at_start).into();
-    *node = title_node(at_start);
-    let valign = if at_start { "top" } else { "middle" };
-    dom.set("loading/screen", "valign", valign);
 }
 
 #[cfg(test)]

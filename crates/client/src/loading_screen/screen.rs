@@ -3,24 +3,22 @@
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use super::{
-    BACKGROUND, BarText, GOLD, LoadingScreen, START_TITLE_TOP, TITLE, TITLE_FONT_BYTES,
-    TITLE_SHADOW, Title, title_font_size,
-};
-use crate::common::{Session, interface_area};
+use super::front::AtFront;
+use super::name::{NamePicture, name};
+use super::{BACKGROUND, BarText, LoadingScreen};
+use crate::common::interface_area;
 use crate::dom::{BuildAtOnce, Template, document};
 use crate::html;
 use crate::widgets::{MENU_DEPTH, UiId, layer_z};
 
-/// The screen: the title, drawn by code in its own font, and the bar at the
-/// bottom. The dark behind them, and its place over everything, are the
+/// The screen: the name, a picture put in by code, and the bar at the bottom. The dark behind them, and its place over everything, are the
 /// document's own node (`spawn_screen`).
 pub(super) static LOADING: Template = html!(
     "loading",
     r#"
 <form id="loading" fills>
   <div id="screen" fills align="center" valign="middle">
-    <canvas id="title"/>
+    <canvas id="name"/>
     <progress id="bar" class="loading" value="0" max="1"
               left="32" right="32" bottom="32" height="32"/>
   </div>
@@ -50,8 +48,8 @@ pub(super) fn spawn_screen(mut commands: Commands) {
 }
 
 /// Fills the screen's places as soon as it is built, in the same frame: the
-/// title in its font, already the size it should be, and the bar's words
-/// marked for their colour.
+/// name, already the size it should be, and the bar's words marked for their
+/// colour.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn bind_screen(
     new: Query<(Entity, &UiId), Added<UiId>>,
@@ -59,28 +57,16 @@ pub(super) fn bind_screen(
     texts: Query<(), With<Text>>,
     window: Single<&Window, With<PrimaryWindow>>,
     ui_scale: Res<UiScale>,
-    session: Res<Session>,
-    mut fonts: ResMut<Assets<Font>>,
+    front: Res<AtFront>,
+    picture: Res<NamePicture>,
     mut commands: Commands,
 ) {
     for (entity, id) in &new {
         match id.parts() {
-            ("loading", "title") => {
-                let font = fonts.add(Font::from_bytes(TITLE_FONT_BYTES.to_vec()));
-                let at_start = !session.is_playing();
-                let size = title_font_size(interface_area(&window, &ui_scale), at_start);
-                let font = TextFont {
-                    font: font.into(),
-                    font_size: size.into(),
-                    ..default()
-                };
-                let shadow = TextShadow {
-                    offset: Vec2::splat(3.0),
-                    color: TITLE_SHADOW,
-                };
-                let words = (Text::new(TITLE), font, TextLayout::justify(Justify::Center));
-                let title = (Title, words, TextColor(GOLD), shadow, title_node(at_start));
-                commands.entity(entity).with_child(title);
+            ("loading", "name") => {
+                let window = interface_area(&window, &ui_scale);
+                let name = name(&picture, window, front.0);
+                commands.entity(entity).with_child(name);
             }
             ("loading", "bar") => {
                 let words = children.iter_descendants(entity);
@@ -90,17 +76,5 @@ pub(super) fn bind_screen(
             }
             _ => {}
         }
-    }
-}
-
-/// The title's own node: at the startup menu it keeps to the top of the window.
-pub(super) fn title_node(at_start: bool) -> Node {
-    let top = match at_start {
-        true => Val::Vh(START_TITLE_TOP),
-        false => Val::Auto,
-    };
-    Node {
-        margin: UiRect::top(top),
-        ..default()
     }
 }

@@ -521,7 +521,8 @@ The rules are in [mobs](design/mobs.md). Their numbers and what they left open:
 ## 2026-12-26: The logo, the name's font and link previews
 
 - **The logo is the marble gate with a planet inside** (owner), with rounded corners except where a phone rounds them itself. Small sizes use simple drawings of it.
-- **The name is in Almendra Bold, always as a picture** (owner): the font file stays out of the repository, its licence and credit go in.
+- **The name is in Almendra Bold, always as a picture** (owner): the font file stays out of the repository, its licence and credit go in. The old title font is gone.
+- **The Hall stays behind choosing a character** as well as the startup menu, so it doesn't go and come back between them. It is freed once one is chosen.
 - **Art and fonts must allow commercial use** (owner).
 - **A link to anyone's server shows the public game's picture**, as a preview's address must be whole and the page doesn't know where it is served.
 - **The preview is beside the page (`web/`), not in the game's assets,** so that native copies don't carry it.
