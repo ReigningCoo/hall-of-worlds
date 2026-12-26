@@ -8,6 +8,7 @@ use shared::relief::Relief;
 use shared::vitals::{Points, Vital};
 
 use super::archer::{MobShot, archer_turn, loose_shot};
+use super::breath::{Breathing, breath_turn};
 use super::choice::{CastTurn, cast_turn, drink_turn};
 use super::close_in::close_in;
 use super::harmed::{Harmer, MobHit, harm_mob};
@@ -61,7 +62,8 @@ impl Mob {
 /// begun at an enemy in reach. What it cost; `None` to go about its business.
 /// One not yet in reach of an enemy in the next cell closes in on them
 /// (`close_in`). An archer keeps its distance and shoots (`archer`), its
-/// shots leaving into `shots`; a caster may cast instead (`cast_turn`), and
+/// shots leaving into `shots`; one with a breath may draw it (`breath_turn`),
+/// a caster may cast instead (`cast_turn`), and
 /// any mob drink a potion (`drink_turn`); a hireling holding its place waits
 /// (`Mob::holds`). `taken` is where everyone stands, by cell.
 pub(super) fn mob_turn(
@@ -85,6 +87,15 @@ pub(super) fn mob_turn(
             Act::Shoot(_) => {
                 let aim = (spots, pending.target, tick);
                 loose_shot(mob, (level, relief), aim, shots, blows);
+                return Some(0);
+            }
+            Act::Breathe { kind, mouth, aim } => {
+                cast.breaths.push(Breathing {
+                    mob: mob.id,
+                    kind,
+                    mouth,
+                    aim,
+                });
                 return Some(0);
             }
             _ => return Some(0),
@@ -114,6 +125,9 @@ pub(super) fn mob_turn(
         return Some(0);
     }
     if let Some(cost) = drink_turn(mob, spots, tick, cast) {
+        return Some(cost);
+    }
+    if let Some(cost) = breath_turn(mob, (level, relief), spots, tick, cast) {
         return Some(cost);
     }
     if let Some(cost) = cast_turn(mob, (level, relief), spots, (tick, taken), cast) {

@@ -73,6 +73,7 @@ pub(super) fn run_step(
         away: away_headings(&cast, present, &targets, caster.heading),
         pull: pull_ends(&cast, present, &targets),
         item: cast.item,
+        breath: None,
     };
     let cells = landing_cells(&cast, present);
     let skills = land(clients, caster, world, &mut at, effects, (&targets, &cells));

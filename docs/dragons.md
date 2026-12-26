@@ -20,11 +20,33 @@ You never meet a dragon near a town or a World Gate, beside a road, or on the fi
 
 ## Fighting them
 
-A drake bites, and rakes with each forefoot in turn. Its scales turn much of every blow, all over its body. It is as fast as a horse over a short run, so you won't get away from one on foot by speed alone.
+A drake bites, rakes with each forefoot in turn, and may have a [breath](#breath). Its scales turn much of every blow, all over its body. It is as fast as a horse over a short run, so you won't get away from one on foot by speed alone.
 
 It keeps to its lair, though. A drake gives up the chase about 16 cells from its home and goes back, watching you from there while it can still see you. Getting out of its ground is the surest way to live through meeting one too soon.
 
 It finds you mostly by smell, sees a little in the dark, and roars when it notices you.
+
+## Breath
+
+About half of all drakes have a breath, and each has only one of four:
+
+| Breath | Its throat glows | What it does |
+| ------ | ---------------- | ------------ |
+| Fire | Orange | Burns, and lights whatever will burn |
+| Cold | Blue | Freezes, may slow you, and turns water to ice |
+| Steam | White | Scalds, puts out fires, and leaves a cloud nobody can see through |
+| Poison | Green | Poisons you: no harm at once, but it goes on hurting |
+
+Nothing about a drake tells you whether it has a breath, or which: not its colour, its size or its horns. The first you know of it is its throat. A drake about to breathe stops, draws its head back and roars, and its neck glows brighter and brighter in the colour of what is coming.
+
+You then have a second and a half. The breath goes the way the drake was facing when it began, and it doesn't turn to follow you, so walk sideways, or past its shoulder. It fills a cone about five cells long and as wide at its end, and walls and closed doors stop it.
+
+If you can't get out of it:
+
+- Hold a shield towards it, and raise it with Defend. The bigger the shield, the less gets past.
+- Whatever helps you resist spells helps against breath, such as Warding.
+
+It needs about twelve seconds to draw another. Young drakes have no breath yet.
 
 ## What they give
 

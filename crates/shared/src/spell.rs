@@ -102,6 +102,7 @@ pub use lasting::{
     MOST_MORE_PERCENT, PARALYSED, PARALYSIS_SECONDS, POISON_SECONDS, POISONED, STONESKIN, WARDED,
     lasting, poison, poison_per_second, seconds_of,
 };
+pub(crate) use line::{ahead, wall_stop};
 pub use look::{LOOK_PARTS, Look};
 pub use mana::{MANA_GIVEN_PERCENT, mana_drained, mana_given};
 pub use missile::{

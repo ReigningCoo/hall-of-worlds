@@ -14,8 +14,7 @@ use serde::{Deserialize, Serialize};
 /// From the server to a client.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum ServerMessage {
-    /// The answer to `Hello`: the ways to log in here, and the address providers send players back to
-    /// (`https://game.example.com`; a browser must have the game open from there), if any do.
+    /// The answer to `Hello`: the ways to log in here, and the address (`https://game.example.com`) providers send players back to, if any do, which a browser must have the game open from.
     LoginOptions {
         methods: Vec<LoginMethod>,
         address: Option<String>,
@@ -104,8 +103,7 @@ pub enum ServerMessage {
     },
     /// Whether the server is open to other players, the answer to `SetOnline`.
     Online(OnlineState),
-    /// The server is closing to other players on purpose (its host turned Online
-    /// off), so this connection is ending and isn't worth trying again: the server's name.
+    /// The server is closing to others on purpose (Online turned off): don't try again. Its name.
     GoingOffline(String),
     /// Whether this networked server is locked down: told to accounts with Server Options after `Welcome` and whenever it changes, so their Online shows it (open while not). Never sent by an embedded server.
     Lockdown(bool),
@@ -277,6 +275,8 @@ pub enum ServerMessage {
     Shot(super::ShotNews),
     /// Spells happening on the player's level, to draw (`SpellNews`).
     Spell(super::SpellNews),
+    /// Breath drawn and breathed out by someone in sight (`BreathNews`).
+    Breath(super::BreathNews),
     /// Every mess mark on the player's floor of The Way Inn, whenever they change.
     InnMess(Vec<crate::inn::MessMark>),
     /// The player's shield being set on the ground or taken up (`ShieldNews`).

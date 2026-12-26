@@ -47,6 +47,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
     // Whole game minutes, for mobs' ages (`Mob::stage`).
     let minutes = world.minutes().max(0.0) as u64;
     let tick = world.action_clock.ticks();
+    let breathing = super::breath::being_drawn(world);
     for client in clients.iter_mut().filter(playing) {
         let here = client.visit.as_ref().map(|visit| visit.population());
         let me = client.character.world_position;
@@ -185,6 +186,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld, in_hall: &[S
         tell_harmed(client, &world.harmed);
         super::acted::tell_acted(client, &world.acted);
         super::acted::tell_casts(client, &world.cast_news);
+        super::breath::tell_breaths(client, &breathing, tick);
         super::acted::tell_busy(client, &world.busy);
     }
     // Everyone who saw them die, was harmed or acted has been told.

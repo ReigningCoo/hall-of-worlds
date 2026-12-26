@@ -33,7 +33,9 @@ impl Client {
             id: self
                 .character_id
                 .map_or(Id::NOBODY, |character| character.0),
-            on: (self.visit.as_ref()).map(|visit| (visit.population(), visit.position())),
+            on: (self.visit.as_ref())
+                .filter(|_| self.fight.died.is_none())
+                .map(|visit| (visit.population(), visit.position())),
             health: per_mille(health),
             mana: per_mille(mana),
             busy: !self.waiting.is_empty() || self.fight.pending.is_some(),
