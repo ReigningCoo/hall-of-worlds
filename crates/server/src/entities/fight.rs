@@ -12,6 +12,7 @@ use super::breath::{Breathing, breath_turn};
 use super::choice::{CastTurn, cast_turn, drink_turn};
 use super::close_in::close_in;
 use super::harmed::{Harmer, MobHit, harm_mob};
+use super::swoop::draw_off;
 use super::timid::strikes_at;
 use super::{ATTACK_GAP, Doing, Mob, Spot, Taken};
 use crate::ServerWorld;
@@ -149,6 +150,9 @@ pub(super) fn mob_turn(
     // A breed's sting takes its turn after its bite (`InHive::sting`).
     let sting = (mob.hive.is_some_and(|member| member.sting)).then_some(Natural::Sting);
     let swing = mob.fighter().swing_with(mob.fight.attacks, sting);
+    if let Some(cost) = draw_off(mob, level, spots, taken) {
+        return Some(cost);
+    }
     if !reaches(mob, after, &swing) {
         if timid.is_none() && mob.holds() {
             return Some(super::companion::HOLD_COST);

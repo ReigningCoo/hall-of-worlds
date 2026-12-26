@@ -130,6 +130,10 @@ pub struct LevelSave {
     /// once, on the wilderness's ground for a first level (`sites/cellar.rs`).
     #[serde(default)]
     pub cellar_stocked: bool,
+    /// Which of its spawns have had their hoard laid under them, by number
+    /// (`entities/hoards.rs`).
+    #[serde(default)]
+    pub hoards: BTreeSet<u32>,
     /// Crafting benches' tools, by the bench's cell (`Piece::at`; a first
     /// level's in its own site's save, wherever it is played). A reset never
     /// clears them (`sites/benches`).

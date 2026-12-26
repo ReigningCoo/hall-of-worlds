@@ -6,10 +6,9 @@ use crate::combat::Fight;
 use crate::storage::SiteId;
 use shared::energy::Energy;
 use shared::sheet::{Appearance, Attributes};
-use shared::{combat::Wielded, creature::CreatureKind, dungeon::Level, id::Id, mob::Memory};
+use shared::{combat::Wielded, creature::CreatureKind, id::Id, mob::Memory};
 use shared::{vitals::Vitals, wear::WornLook};
-use std::collections::{BTreeMap, BTreeSet};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 mod acted;
 mod alert;
@@ -58,11 +57,13 @@ mod heal;
 pub(crate) mod heard;
 #[cfg(test)]
 mod heard_tests;
+mod hoards;
 mod hold;
 mod hunt;
 mod inn_folk;
 mod inspect;
 mod let_go;
+mod level_plan;
 #[cfg(test)]
 mod light_tests;
 mod made;
@@ -86,6 +87,7 @@ mod run;
 mod scent;
 mod shot;
 mod shove;
+mod slumber;
 mod spells;
 mod split;
 mod stagger;
@@ -96,6 +98,7 @@ mod steps;
 mod suited;
 #[cfg(test)]
 mod swim_tests;
+mod swoop;
 mod sync;
 mod target;
 mod tell;
@@ -149,8 +152,9 @@ pub(crate) use mob_caster::{
 };
 use moves::{THINKING_COST, Taken, act, take_step};
 use nearest_free::nearest_free;
-pub(crate) use noise::make_noise;
+pub(crate) use noise::{make_noise, make_noise_by};
 use notice::{Maps, Someone, Spot, cells_apart, everyone_playing};
+pub(crate) use population::Population;
 pub(crate) use populations::{Populations, arena_view};
 pub(crate) use quest_mobs::boss_spawn;
 pub(super) use run::run_mobs;
@@ -162,7 +166,7 @@ pub(crate) use spells::{dispel_mob_spells, end_mob_spells, lay_on_mob, poison_mo
 pub(crate) use stagger::stagger_mob;
 pub(crate) use stairs_taken::StairsTaken;
 pub(super) use sync::{in_hall, sync};
-pub(crate) use tell::Redrawn;
+pub(crate) use tell::{Lights, Redrawn};
 pub(crate) use watching::watched_warily;
 #[cfg(test)]
 pub(crate) use wild::at_a_farm;
@@ -284,36 +288,8 @@ pub(crate) struct Mob {
     own_size: Option<shared::creature::Size>,
     /// A flyer's height (`flight.rs`). Not saved.
     wings: Option<flight::Wings>,
-}
-
-/// The mobs of one level, and how long nobody has been there.
-#[derive(Debug)]
-pub(crate) struct Population {
-    pub(crate) mobs: Vec<Mob>,
-    /// Its shape, to find ways about.
-    level: Level,
-    /// Where its stairs are, which new mobs keep away from.
-    stairs: Vec<(i64, i64)>,
-    /// Its ground's shape (`None` where flat), for 3D distances (`combat::Body::on`).
-    relief: Option<shared::relief::Relief>,
-    /// For opening doors on the way, a site level's (not the wilderness's).
-    doors: Option<MobDoors>,
-    /// Who is due to act (tick, mob); one at rest isn't here, so costs nothing.
-    due: BTreeSet<(u64, Id)>,
-    /// How many of its mobs are on other levels, so it must stay for their return.
-    away: u32,
-    empty_since: Option<Instant>,
-    /// Everyone's scent marks on it.
-    scents: Scents,
-    /// Where each player on it was last tick and how strongly they smell (scent).
-    last_at: BTreeMap<Id, ((i64, i64), u32)>,
-    /// Noises made since its mobs last ran (doors, spells: `noise::make_noise`;
-    /// alarm calls, by whom: `curious::call_out`).
-    noises: Vec<noise::Made>,
-    /// Sounds by key made since (`heard::make_sound`), only for players.
-    sounds: Vec<heard::Keyed>,
-    /// Its hives' shared records (`brain`). Never saved.
-    hives: brain::Hives,
+    /// Its sleep on its hoard (`slumber.rs`). Not saved.
+    slumber: Option<slumber::Slumber>,
 }
 
 #[cfg(test)]

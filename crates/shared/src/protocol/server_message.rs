@@ -165,11 +165,8 @@ pub enum ServerMessage {
     /// Someone's Health and Mana now: `who` is `None` for the player's own (after
     /// `Sheet`, and whenever they change other than by refilling), or a group
     /// member's id. The client refills them itself (`VitalNow::after`).
-    Vitals {
-        who: Option<Id>,
-        health: VitalNow,
-        mana: VitalNow,
-    },
+    #[rustfmt::skip]
+    Vitals { who: Option<Id>, health: VitalNow, mana: VitalNow },
     /// The World Gates the character has gone through, either way, as the Hall
     /// gates the pairs are (`hall::GatePlace::number`): after `Welcome`, and
     /// whenever another is added. Their water is drawn orange.
@@ -243,6 +240,8 @@ pub enum ServerMessage {
     Sneaking(Option<Id>, bool),
     /// How high a mob seen flies now (`crate::flight`, `EntityLook::flight`), after a change.
     Flight(Id, Option<crate::flight::Flight>),
+    /// Whether a mob seen is asleep now (`EntityLook::asleep`), after a change.
+    Asleep(Id, bool),
     /// Whether a mob on the level is Alert to or Aware of the player (`shared::alertness`), on a change.
     MobAlert(bool),
     /// A door asked to open (`DoorAsk::Open`) stays shut, `locked` if locked without its key.

@@ -24,9 +24,11 @@ impl Mob {
     }
 
     /// After its turn, having stood at `was`: faces whoever it is winding up
-    /// at, else the way it went.
+    /// at or drawing off from, up high (`swoop`), else the way it went.
     pub(super) fn turn_after(&mut self, was: Units, spots: &[Spot]) {
-        let striking = self.fight.pending.as_ref().map(|pending| pending.target);
+        let striking = (self.fight.pending.as_ref())
+            .map(|pending| pending.target)
+            .or_else(|| self.circles());
         if let Some(them) = striking.and_then(|id| spots.iter().find(|spot| spot.id == id)) {
             self.face(them.at);
         } else if let Some(heading) = Heading::towards(was, self.spot) {

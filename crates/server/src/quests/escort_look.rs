@@ -76,6 +76,7 @@ pub(crate) fn world_look(
         title: None,
         size: None,
         flight: None,
+        asleep: false,
         companion: None,
         health: shared::mob::HealthSeen::FULL,
     };

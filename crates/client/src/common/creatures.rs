@@ -31,6 +31,11 @@ pub struct Sneaks;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Flies(pub shared::flight::Flight);
 
+/// A mob seen asleep (`EntityLook::asleep`, then `ServerMessage::Asleep`), on
+/// its `Other`: drawn curled up on the ground (`animation`'s `slumber`).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Asleep;
+
 /// How old a mob seen is (`EntityLook::stage`), on its `Other`: a mute swan
 /// raises its wings for its cygnets' sake (`animation`'s `busking`).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]

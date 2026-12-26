@@ -193,6 +193,7 @@ fn saves_are_read_back() {
                 unsettled: BTreeMap::new(),
                 records: BTreeMap::new(),
                 dead: BTreeSet::from([3]),
+                hoards: BTreeSet::from([3000]),
                 corpses: Default::default(),
                 scents: Default::default(),
                 wild_blocks: BTreeMap::from([((2, 5), 77)]),

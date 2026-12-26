@@ -2,10 +2,12 @@
 //!
 //! - `list`: the scenes.
 //! - `play <scene or category> [seed=1] [bouts=1] [net=<weights file>]
-//!   [colony=<weights file>] [boss=<tier>] [kind=] [count=] [out=]`: runs scenes with the
+//!   [colony=<weights file>] [boss=<tier>] [kind=] [count=] [skill=40]
+//!   [out=]`: runs scenes with the
 //!   hand-written scores (or a net, and for hives a colony net), writing
 //!   replays. With `boss=`, the first mob tested in each is a boss; `kind=`
-//!   and `count=` change the first group's (to weigh a dark gate's guards).
+//!   and `count=` change the first group's (to weigh a dark gate's guards),
+//!   and `skill=` how skilled the players are, in percent.
 //! - `train <category> [generations=20] [population=16] [bouts=1] [seed=1]
 //!   [threads=] [out=]`: trains a brain, writing it, a log and replays.
 //!
@@ -36,7 +38,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
         ["play", what] => {
             let (brain, mut scenes) = scenes_of(what)?;
             let boss = option(&options, "boss").map(tier_named).transpose()?;
-            scenes.iter_mut().for_each(|scene| scene.boss = boss);
+            let skill = number(&options, "skill", u64::from(super::kit::SKILL))? as u32;
+            for scene in &mut scenes {
+                (scene.boss, scene.skill) = (boss, skill);
+            }
             change_first(&mut scenes, &options)?;
             let seed = number(&options, "seed", 1)?;
             let bouts = number(&options, "bouts", 1)?;

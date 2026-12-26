@@ -32,6 +32,7 @@ pub(super) fn look_of(world: &ServerWorld, save: &CompanionSave) -> EntityLook {
         title: None,
         size: None,
         flight: None,
+        asleep: false,
         companion: None,
         health: shared::mob::HealthSeen::FULL,
     }

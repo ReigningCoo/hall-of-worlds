@@ -118,7 +118,7 @@ pub use clock::{CropGrowthShift, GameClock, HerbGrowthShift, NIGHT_LIGHT, Server
 pub use coins::Metal;
 pub use coins::{CoinPiece, coin_pieces, coins_words, show_coins};
 pub use creatures::{
-    AbilitiesPage, AtStage, Attacked, CarryLimit, CharacterRefused, Companioned, Dressing,
+    AbilitiesPage, Asleep, AtStage, Attacked, CarryLimit, CharacterRefused, Companioned, Dressing,
     EscortGait, Flies, MakesCharacters, MakingCharacter, Occupied, Other, PlayerGait,
     PlayerMoveCost, PlayerSize, PlayerSpeed, Rummaging, SkillsPage, Sneaks, SpellsPage,
     SpentEnergy, TimeFree, WorkEnergy,

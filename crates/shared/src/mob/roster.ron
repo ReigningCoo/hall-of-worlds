@@ -60,6 +60,9 @@
     (kind: Tortoise, bits: [4, 21]),
     // Drakes in the high, wild lands of eagles (22) and ravens (13).
     (kind: Drake, bits: [13, 22]),
+    // Dragons on the same high ground (22) and down in the deep caves with the
+    // bats (3).
+    (kind: Dragon, bits: [3, 22]),
     // Snakes: vipers with the scorpions of the desert (4) and the
     // lizardfolk (16); pythons with the crocodiles (15, 31).
     (kind: Viper, bits: [4, 16]),

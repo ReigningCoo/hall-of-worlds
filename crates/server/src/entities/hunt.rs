@@ -82,7 +82,11 @@ pub(super) fn hunt(
             mob.doing,
             Doing::Idle | Doing::Settling { .. } | Doing::Investigating { .. }
         );
-        if !free || mob.foes.prey.is_empty() || cells_apart(mob.home, mob.position) > HUNT_LEASH {
+        if !free
+            || mob.asleep()
+            || mob.foes.prey.is_empty()
+            || cells_apart(mob.home, mob.position) > HUNT_LEASH
+        {
             continue;
         }
         let me = mob.member();

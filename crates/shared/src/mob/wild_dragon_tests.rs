@@ -1,8 +1,8 @@
 //! Drakes in the wilderness (dragons plan PR 1): alone or a mother with her young, very rare, and only far from
-//! roads, towns and World Gates.
+//! roads, towns and World Gates; dragons (PR 4) rarer still, always alone, and only high up.
 
 use super::*;
-use crate::creature::CreatureKind::Drake;
+use crate::creature::CreatureKind::{self, Dragon, Drake};
 use crate::dungeon::{Cell, Level};
 
 fn open_block(road: bool) -> Level {
@@ -18,17 +18,26 @@ fn open_block(road: bool) -> Level {
 
 /// How many drakes there are in each of many blocks high on `biome`.
 fn drakes(biome: Biome, road: bool, near: Near) -> Vec<usize> {
+    of_kind(Drake, (1200, 3000), (biome, road, near))
+}
+
+/// How many of `kind` there are in each of many blocks this high.
+fn of_kind(
+    kind: CreatureKind,
+    (metres, blocks): (i32, i64),
+    (biome, road, near): (Biome, bool, Near),
+) -> Vec<usize> {
     let level = open_block(road);
     let high = Habitat {
-        metres: 1200,
+        metres,
         ..Habitat::typical(biome)
     };
-    (0..3000)
+    (0..blocks)
         .map(|n| {
             let block = BlockPos { x: n, y: 7 };
             wild_spawns(Seed::new(61), block, &level, high, Roster::EVERY, near)
         })
-        .map(|mobs| mobs.iter().filter(|mob| mob.kind == Drake).count())
+        .map(|mobs| mobs.iter().filter(|mob| mob.kind == kind).count())
         .collect()
 }
 
@@ -53,4 +62,28 @@ fn drakes_keep_away_from_roads_and_settled_land() {
         let found = drakes(Biome::BorealForest, road, near);
         assert_eq!(found.iter().sum::<usize>(), 0, "{road} {near:?}");
     }
+}
+
+#[test]
+fn dragons_are_rarer_than_drakes_alone_and_only_high_up() {
+    let wild = (Biome::BorealForest, false, Near::default());
+    let found = of_kind(Dragon, (1500, 30_000), wild);
+    let dragons: usize = found.iter().sum();
+    let drakes = of_kind(Drake, (1500, 30_000), wild)
+        .iter()
+        .filter(|&&n| n > 0)
+        .count();
+    assert!((1..drakes).contains(&dragons), "{dragons}, {drakes} drakes");
+    assert!(found.iter().all(|&count| count <= 1));
+    assert_eq!(
+        of_kind(Dragon, (500, 30_000), wild).iter().sum::<usize>(),
+        0
+    );
+    let by_road = (Biome::BorealForest, true, Near::default());
+    assert_eq!(
+        of_kind(Dragon, (1500, 30_000), by_road)
+            .iter()
+            .sum::<usize>(),
+        0
+    );
 }

@@ -52,7 +52,11 @@ pub(super) fn run_debug(
                 shaft: None,
                 count: index as u8 % 3 + 1,
             });
-        let looks = (Load::ALL.into_iter()).chain(casks).chain(logs).chain(ammo);
+        let looks = (Load::ALL.into_iter())
+            .chain(casks)
+            .chain(logs)
+            .chain(ammo)
+            .chain([Load::Coins]);
         for (index, load) in looks.enumerate() {
             let at = Spot::middle_of((player.x + index as i64, player.y));
             super::assets::ensure_meshes(&mut assets, &mut meshes, load);

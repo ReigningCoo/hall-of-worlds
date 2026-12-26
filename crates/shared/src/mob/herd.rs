@@ -29,6 +29,9 @@ pub(super) enum Age {
     /// kind's growing up older than them (more than once, so never growing
     /// itself while they are small).
     Grown,
+    /// Newly grown as the world starts, so grown for a long time: one alone
+    /// with a hoard to keep (dragons).
+    Keeper,
 }
 
 /// The block's herd: where its numbers come from, and its season.
@@ -69,6 +72,7 @@ impl Herd {
             let older = (born + cycle - season) % cycle;
             match age {
                 Age::Young => older < stages.young_until,
+                Age::Keeper => (stages.juvenile_until..2 * stages.juvenile_until).contains(&born),
                 // Grown by the time the young are born, until they are.
                 _ => (stages.juvenile_until + stages.young_until..3 * stages.juvenile_until)
                     .contains(&older),

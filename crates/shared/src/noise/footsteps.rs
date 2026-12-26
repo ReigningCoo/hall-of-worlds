@@ -70,19 +70,24 @@ impl Footsteps {
         let walking = u64::from(WALK_CELLS) * span;
         let armour = u64::from(self.armour_grams) * span / u64::from(ARMOUR_GRAMS_PER_CELL);
         let loud = walking + armour;
-        let kept = match self.sneaking {
-            false if self.searching => u64::from(SEARCH_PER_MILLE),
-            false => 1000,
-            true => {
-                let skill = u64::from(self.skill.min(FULL));
-                let gained = u64::from(SNEAK_WORST_PER_MILLE - SNEAK_BEST_PER_MILLE) * skill;
-                u64::from(SNEAK_WORST_PER_MILLE) - gained / u64::from(FULL)
-            }
-        };
+        let kept = u64::from(self.kept_per_mille());
         let snow = match self.on_snow {
             true => u64::from(SNOW_STEP_PER_MILLE),
             false => 1000,
         };
         (loud * kept / 1000 * snow / 1000) as u32
+    }
+
+    /// What sneaking (by the skill) or searching makes of them, per mille.
+    pub fn kept_per_mille(self) -> u32 {
+        match self.sneaking {
+            false if self.searching => SEARCH_PER_MILLE,
+            false => 1000,
+            true => {
+                let skill = u64::from(self.skill.min(FULL));
+                let gained = u64::from(SNEAK_WORST_PER_MILLE - SNEAK_BEST_PER_MILLE) * skill;
+                SNEAK_WORST_PER_MILLE - (gained / u64::from(FULL)) as u32
+            }
+        }
     }
 }
