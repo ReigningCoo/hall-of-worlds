@@ -29,7 +29,8 @@ pub type GateStoneMaterial = ExtendedMaterial<StandardMaterial, Veined>;
 /// wants uniforms in multiples of 16 bytes.
 #[derive(ShaderType, Clone, Copy, Debug, PartialEq)]
 pub struct VeinParams {
-    /// `x`, `y`: cycles a second (0 still); the rest unused.
+    /// `x`, `y`: cycles a second (0 still); `z`: 1 for stone that burns black,
+    /// with little ash on it; the rest unused.
     params: Vec4,
     /// How burnt out it is, 0 to 1 (`Ease::uniform`).
     burn: Vec4,
@@ -70,6 +71,7 @@ impl Veined {
     fn broken(look: &BrokenLook, still: bool) -> Self {
         let mut veined = Self::default();
         veined.set_still(still);
+        veined.params.params.z = 1.0;
         veined.params.burn = look.burn.uniform();
         if let Some(start) = look.restored {
             let gently = if still { 1.0 } else { 0.0 };
@@ -79,11 +81,12 @@ impl Veined {
     }
 
     fn still(&self) -> bool {
-        self.params.params == Vec4::ZERO
+        self.params.params.xy() == Vec2::ZERO
     }
 
     fn set_still(&mut self, still: bool) {
-        self.params.params = if still { Vec4::ZERO } else { DRIFT };
+        let drift = if still { Vec4::ZERO } else { DRIFT };
+        self.params.params = drift.with_z(self.params.params.z);
     }
 }
 
@@ -184,15 +187,16 @@ impl FromWorld for GateStone {
     }
 }
 
-/// How far a vein's place slides for each cell through the slab: a cell in
-/// all, so veins are as fine on the slab's sides as on its face.
-const THROUGH: Vec2 = Vec2::new(0.8, 0.6);
+/// How far a vein's place slides for each cell through a stone: a cell in
+/// all, so veins are as fine on its sides as on its face.
+pub(super) const THROUGH: Vec2 = Vec2::new(0.8, 0.6);
 
-/// Gives a gate's mesh, drawn `scale` times a cell, the coordinates its veins
-/// are worked out from, in cells, as its first picture coordinates: across and
-/// up the frame, both sliding along as they go through it (`THROUGH`). Veins
-/// then run on round the slab's corners, and lie on its sides and top as they
-/// do on its face, not as straight stripes.
+/// Gives a mesh of the gates' stone (the Astrolabe's: a gate's frame has its
+/// own, `GateModel`), drawn `scale` times a cell, the coordinates its veins are
+/// worked out from, in cells, as its first picture coordinates: across and up
+/// it, both sliding along as they go through it (`THROUGH`). Veins then run on
+/// round its corners, and lie on its sides and top as they do on its face, not
+/// as straight stripes.
 pub fn stone_coords(mut mesh: Mesh, scale: f32) -> Mesh {
     let coords: Vec<[f32; 2]> = match mesh.attribute(Mesh::ATTRIBUTE_POSITION) {
         Some(VertexAttributeValues::Float32x3(positions)) => positions

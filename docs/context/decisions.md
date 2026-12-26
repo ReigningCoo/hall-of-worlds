@@ -567,3 +567,11 @@ The rules are in [mobs](design/mobs.md). Two legs, wings for forelegs, the bite,
 - **It hunts** deer, elk, antelope, boar, goats, sheep, cattle, horses, hares and rabbits, by day, and gives up a chase as a drake does. Its call is a screech.
 - **Its body** gives wyvern meat, a hide and 3.5 kg of dragon scales.
 - **Odds** in the arena, 30 bouts each, nobody in armour: a group of four with 40% skill wins all 30, in about 23 seconds, the worst hurt losing 52% of their Health on average (a dragon: 26 of 30, 61%). A lone swordsman with 40% or even 100% skill wins none, where they win 18 and 28 against a drake. The venom does that: without it the master wins nearly every time. So alone, bring armour that stops the sting.
+
+## 2026-12-26: The gates' new shapes (Claude's choices, for the owner to check)
+
+- **The frame is 1.38 cells wide,** 1.44 at the plinths, where it was 1.14: the runes need a band that wide to stay readable round a curve. The openings are as they were, but start a tenth of a cell higher.
+- **On a pointed arch** the gap between a code's two parts is at the point, as a rune bent over it could not be read.
+- **Stone that burns black:** gates have much less of the pale ash the Astrolabe has.
+- **A click on a jamb** counts as the gate, though it stands over the edge of the next cell.
+- **Gates more than 14 cells from the player** in the Hall are drawn without their finest mouldings.

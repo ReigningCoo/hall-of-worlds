@@ -1,5 +1,5 @@
 //! A click on a World Gate's model means the gate's own cell. The frame stands
-//! up to about 1.6 cells tall, so the floor a click on it reaches is usually
+//! up to about 2 cells tall, so the floor a click on it reaches is usually
 //! the cell behind, and walking there would only lead up beside the gate.
 
 use bevy::prelude::*;
@@ -12,11 +12,12 @@ use super::{CELL_SIZE, cell_centre, cell_of};
 
 /// How tall a gate is taken to be for clicks, in cells: a little over the
 /// tallest design (`hall_view::GateModel::size`).
-const GATE_TALL: f32 = 1.7;
+const GATE_TALL: f32 = 2.1;
 
 /// How wide a gate is taken to be either side of its cell's middle, in cells:
-/// the frame is 1.14 across, along `x`.
-const GATE_HALF_WIDE: f32 = 0.57;
+/// the frame is 1.44 across its plinths, along `x`, so it reaches over the
+/// cells beside its own.
+const GATE_HALF_WIDE: f32 = 0.72;
 
 /// How deep a gate is taken to be either side of its cell's middle, in cells:
 /// the frame is thin, but a click on its water or edge should count.
@@ -44,20 +45,20 @@ pub fn gate_clicked(
     let mut distance = start;
     while distance <= end {
         let point = ray.origin + direction * distance;
-        let cell = cell_of(ground.origin(), point);
-        let middle = cell_centre(ground.origin(), cell.0, cell.1);
-        let across = (point.x - middle.x).abs();
-        let deep = (point.z - middle.z).abs();
-        if across <= GATE_HALF_WIDE * CELL_SIZE
-            && deep <= GATE_HALF_DEEP * CELL_SIZE
-            && point.y - ground.at(cell.0, cell.1) <= top
-            && level.cell(cell.0, cell.1) == Cell::WorldGate
-            && sight.is_seen(cell.0, cell.1)
-        {
+        let (x, y) = cell_of(ground.origin(), point);
+        let gate = [x, x - 1, x + 1].into_iter().find(|&x| {
+            let middle = cell_centre(ground.origin(), x, y);
+            (point.x - middle.x).abs() <= GATE_HALF_WIDE * CELL_SIZE
+                && (point.z - middle.z).abs() <= GATE_HALF_DEEP * CELL_SIZE
+                && level.cell(x, y) == Cell::WorldGate
+                && point.y - ground.at(x, y) <= top
+                && sight.is_seen(x, y)
+        });
+        if let Some(x) = gate {
             let blocked = solid_faces
                 .iter()
                 .any(|face| hits_face(ray.origin, direction, face).is_some_and(|d| d < distance));
-            return (!blocked).then_some(cell);
+            return (!blocked).then_some((x, y));
         }
         distance += STRIDE * CELL_SIZE;
     }

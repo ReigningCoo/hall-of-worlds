@@ -37,6 +37,19 @@ fn a_click_on_the_frame_means_the_gate() {
 }
 
 #[test]
+fn its_jambs_count_though_they_stand_over_the_cells_beside() {
+    let (level, sight) = setup();
+    for side in [-0.65, 0.65] {
+        let jamb = Vec3::new((2.0 + side) * CELL_SIZE, CELL_SIZE, 2.0 * CELL_SIZE);
+        assert_eq!(
+            gate_clicked(ray(camera(), jamb), &level, &sight, &[], Ground::FLAT),
+            Some((2, 2)),
+            "{side}"
+        );
+    }
+}
+
+#[test]
 fn clicks_beside_or_above_it_are_not_the_gate() {
     let (level, sight) = setup();
     let beside = Vec3::new(3.0 * CELL_SIZE, CELL_SIZE, 2.0 * CELL_SIZE);
@@ -44,7 +57,7 @@ fn clicks_beside_or_above_it_are_not_the_gate() {
         gate_clicked(ray(camera(), beside), &level, &sight, &[], Ground::FLAT),
         None
     );
-    let above = Vec3::new(2.0 * CELL_SIZE, 2.0 * CELL_SIZE, 2.0 * CELL_SIZE);
+    let above = Vec3::new(2.0 * CELL_SIZE, 2.4 * CELL_SIZE, 2.0 * CELL_SIZE);
     assert_eq!(
         gate_clicked(ray(camera(), above), &level, &sight, &[], Ground::FLAT),
         None
