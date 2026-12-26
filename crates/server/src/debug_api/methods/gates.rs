@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 use shared::hall::GateAddress;
+use shared::rune::teach;
 
 use super::super::{BrpResult, Value, json, params, refused};
 use crate::{Connections, ServerWorlds};
@@ -49,7 +50,8 @@ pub(super) fn gates(
         return Err(refused(format!("no rune {rune}")));
     }
     if !learn.is_empty() {
-        (learn.into_iter()).for_each(|rune| client.endgame.saved.runes.learn(rune));
+        (learn.into_iter()).for_each(|rune| teach(&mut client.sheet.skills, rune));
+        client.send_sheet(world.action_clock.ticks());
         client.send_endgame();
     }
     if let Some(won) = won {
@@ -61,7 +63,7 @@ pub(super) fn gates(
     Ok(json!({
         "planet": planet.map(|planet| format!("{:?}", world.dark_gates.on_planet(planet))),
         "relit": relit.map(|relit| json!({ "entrance": relit.entrance, "round": relit.round })),
-        "runes": own.runes.iter().collect::<Vec<u8>>(),
+        "runes": client.known_runes().iter().collect::<Vec<u8>>(),
         "won": own.won,
         "past_dark_gates": client.past_dark_gates(),
     }))

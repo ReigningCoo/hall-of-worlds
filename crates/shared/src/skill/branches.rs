@@ -7,14 +7,15 @@ mod defence;
 mod gathering;
 mod lore;
 mod magic;
+mod runes;
 mod social;
 mod stealth;
 mod survival;
 
 use super::draft::Draft;
 
-/// The top levels, in order.
-pub(super) const TOP: [&Draft; 9] = [
+/// The top levels, in order, the hidden one last.
+pub(super) const TOP: [&Draft; 10] = [
     &combat::COMBAT,
     &magic::MAGIC,
     &athletics::ATHLETICS,
@@ -24,4 +25,5 @@ pub(super) const TOP: [&Draft; 9] = [
     &crafting::CRAFTING,
     &social::SOCIAL,
     &lore::LORE,
+    &runes::RUNES,
 ];

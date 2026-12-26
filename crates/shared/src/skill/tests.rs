@@ -27,7 +27,7 @@ fn the_tree_is_strict_and_every_path_is_its_own() {
 }
 
 #[test]
-fn the_top_levels_are_the_nine_branches() {
+fn the_top_levels_are_the_nine_branches_and_the_hidden_runes() {
     let names: Vec<_> = SkillId::top_levels().iter().map(|id| id.name()).collect();
     assert_eq!(
         names,
@@ -40,7 +40,8 @@ fn the_top_levels_are_the_nine_branches() {
             "Gathering",
             "Crafting",
             "Social",
-            "Lore"
+            "Lore",
+            "Runes"
         ]
     );
 }

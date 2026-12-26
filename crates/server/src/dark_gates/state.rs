@@ -3,7 +3,8 @@
 
 use shared::hall::{GateCode, RUNES};
 use shared::protocol::{BrokenGate, ChosenGate, GateNews, ServerMessage};
-use shared::rune::KnownRunes;
+use shared::rune::{KnownRunes, teach};
+use shared::skill::SkillId;
 
 use crate::connections::Client;
 use crate::storage::EndgameSave;
@@ -39,6 +40,11 @@ impl Endgame {
 }
 
 impl Client {
+    /// The runes the character knows, by their skills.
+    pub(crate) fn known_runes(&self) -> KnownRunes {
+        KnownRunes::of(&self.sheet.skills)
+    }
+
     /// Tells the client the runes its character knows and whether they have
     /// won, on joining a world, when it forgets the gates near it too.
     pub(crate) fn send_endgame(&mut self) -> bool {
@@ -51,7 +57,7 @@ impl Client {
 
     /// The same whenever it changes: `learnt` is a rune just learnt.
     pub(super) fn tell_own(&mut self, learnt: Option<u8>) -> bool {
-        let EndgameSave { won, runes, .. } = self.endgame.saved;
+        let (won, runes) = (self.endgame.saved.won, self.known_runes());
         let past = self.past_dark_gates();
         self.endgame.told_past = past;
         self.link.send(&ServerMessage::Gates(GateNews::Own {
@@ -78,15 +84,16 @@ impl Client {
 
     /// Developer tools: the character knows every rune, or none, and any
     /// recovering gate may teach them again.
-    pub(crate) fn know_runes(&mut self, all: bool) -> bool {
-        let own = &mut self.endgame.saved;
-        own.runes = KnownRunes::default();
-        own.learnt.clear();
+    pub(crate) fn know_runes(&mut self, all: bool, now: u64) -> bool {
+        self.endgame.saved.learnt.clear();
+        let skills = &mut self.sheet.skills;
         if all {
-            (0..RUNES.len() as u8).for_each(|rune| own.runes.learn(rune));
+            (0..RUNES.len() as u8).for_each(|rune| teach(skills, rune));
+        } else if let Some(runes) = SkillId::find("runes") {
+            skills.forget(runes);
         }
         self.unsaved = true;
-        self.tell_own(None)
+        self.send_sheet(now) && self.tell_own(None)
     }
 
     /// Developer tools: whether the character has won.

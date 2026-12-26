@@ -80,6 +80,7 @@ A Medium creature of median Strength carries 30 kg: more by Strength, by size, a
 - **Learned by doing** (owner). A character knows a skill once they have practised it, and only known ones are shown.
 - Each node names the attributes it leans on and its children inherit them unless they say otherwise, so combinations are written once a branch.
 - **Defending is under Melee,** by type of weapon, unarmed and the four kinds of shield, because attack and defence overlap and each should build the other (owner). Ranged has no defence of its own; Dodging is in Athletics.
+- **Runes are hidden skills** (owner): each of the 32, under a tenth branch, Runes, which is hidden too. They are on no list of skills, and their percentages are never shown as numbers. A rune is known once it has ever reached 50%, so rust can slow its writing but never takes it away. What a gate gives goes to that rune alone; only practice flows up to Runes. They lean on Intellect and Will (Claude). Becoming another kind of creature for good keeps them (Claude).
 - Fighting unarmed is a skill for each kind of body, so a shapeshifted character practises the form they are in.
 
 ### Practice
@@ -135,6 +136,7 @@ Kept per character. A server allows some of the four; a character on one it stop
 ## Decided, not built
 
 - **Specialising.** A deliberate, permanent choice at any level but the top, one in each group of siblings, as many as can be earned. Every skill is capped at 100%; a specialised one may reach 120%, and its siblings are then capped as far under 100% as it is over. It is earned by reaching about 80%, finding a way in (a trainer, a book, a special item), choosing to try, and finishing a quest that usually includes reaching 100%. Shields can be specialised, weapon types under Defence can't. Unused, the part over 100% falls about a point per 24 hours of play. It would show as a second ring on the skill's circle.
+- **Practising runes** (owner) by writing them and by disarming magical traps. Writing in the air needs 100% in Runes and in every rune written. See the [endgame](../endgame.md).
 - **Attributes growing through use,** far more slowly than skills, and slower the further above the starting value.
 - **Learning speed by attribute:** practice times a root of the attribute against the median, so first choices count and months of play catch up.
 - **Rust set skill by skill,** with siblings in use slowing it or raising its floor. Heavy armour wearing down Sneaking is the owner's example of a link still to add.

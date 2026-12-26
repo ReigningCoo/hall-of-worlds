@@ -134,7 +134,7 @@ Mana is the real limit on a spell. The caps on steps, wheres and effects only ke
 
 ## Decided, not built
 
-- **Rune magic** (owner), a second kind of magic that costs time and not Mana. Runes a character knows are written on places and things as words of a runic language, and wait there until something sets them off: traps, transport and longer-lasting effects, where a spell acts at once on a target. How long they last goes by what they are made in. The rules, and what is still open, are in the [endgame](../endgame.md).
+- **Rune magic** (owner), a second kind of magic that costs time and not Mana. Runes a character knows are written on places and things as words of a runic language, and wait there until something sets them off: traps, transport and longer-lasting effects, where a spell acts at once on a target. A sentence is one to five runes: when, do, with what, and an ending. How long it lasts and how often it works go by what it is made in, from dirt to stone inlaid with gold, and anyone with the tools can erase it. Rune magic affects everyone unless the sentence says otherwise, but never takes a player below 1 Health when another player wrote it. The language and every rule are in the [endgame](../endgame.md).
 - **Cursing an item** chosen from the inventory, so that it can't be taken off.
 - **Darkness on a place,** and Light on a place kept for those who come later. At present a light on bare ground is only seen by those there when it was cast.
 - **Calm and Fear on players.** They work on creatures only. What they would do to a player isn't settled.

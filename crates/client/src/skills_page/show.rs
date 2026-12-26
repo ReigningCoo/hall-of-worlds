@@ -58,7 +58,7 @@ pub(super) fn show_rows(
         return;
     };
     let skills = &sheet.0.skills;
-    let known: Vec<SkillId> = skills.known().map(|(id, _)| id).collect();
+    let known: Vec<SkillId> = skills.known_shown().collect();
     if tab.drawn_in == Some(document) && tab.listed == known {
         return;
     }

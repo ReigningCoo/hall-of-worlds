@@ -59,7 +59,8 @@ pub(crate) fn enter_gate(client: &mut Client, world: &mut ServerWorld, entrance:
     if !client.can_cross(&world.dark_gates, place.address()) {
         return client.told_dark();
     }
-    client.learn_from(&world.dark_gates, place.address())
+    let now = world.action_clock.ticks();
+    client.learn_from(&world.dark_gates, place.address(), now)
         && client.went_through(gate.place)
         && hall::enter(client, world, shared::spot::Spot::middle_of(place.front()))
 }

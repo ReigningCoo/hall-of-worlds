@@ -30,6 +30,8 @@ mod beyond_tests;
 #[cfg(test)]
 mod choosing_tests;
 #[cfg(test)]
+mod learning_tests;
+#[cfg(test)]
 mod seen_tests;
 #[cfg(test)]
 mod tests;

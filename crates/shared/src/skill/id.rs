@@ -35,7 +35,7 @@ impl SkillId {
         (0..TREE.nodes.len()).map(Self::from_index)
     }
 
-    /// Combat, Magic, Athletics, ..., Lore, in that order.
+    /// Combat, Magic, Athletics, ..., Lore, in that order, then the hidden Runes.
     pub fn top_levels() -> &'static [Self] {
         &TREE.tops
     }

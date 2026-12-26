@@ -136,7 +136,7 @@ Something wants to take over the Hall. The whole plan, with every decision, is i
 - **The lore** (owner): the Stewards, a vanished order, built the Hall and kept the inn, and now the Hall is failing. It is our own throughout.
 - **The first sight of a dark gate** begins the quest to ask Garrick about it (owner), in the Hall, on a planet or in the Astrolabe's crystal.
 - **The story is personal.** A character's victory rewinds the threat for them alone, as a time loop, and the shared world never changes under anyone. Winners still see a dark gate's marble damaged, but it works for them (owner): a clue that something is still going on, never a block. Dying is part of the loop: see [the Way Inn](way-inn.md).
-- **Runes are knowledge**, not items: they can't be traded, dropped or lost. One is learnt by crossing back through a gate during its hour of recovery. Known and unknown runes are drawn differently everywhere.
+- **Runes are knowledge**, not items: they can't be traded, dropped or lost. One is learnt by crossing back through a gate during its hour of recovery, and a little of the others in its address. Known and unknown runes are drawn differently everywhere.
 - **The Astrolabe** in The Way Inn's foyer sets where one steps out onto the Hall (built, with the panel for choosing). A character who knows all eight runes of the one address beyond the Hall can dial it, and something answers.
 - **Together:** a group's members may each be at a different stage (owner), and it sees broken gates and void creatures while any of them hasn't finished the story. Void creatures go further: if anyone near could see them they are there for everyone near, so that strangers can help each other (owner).
 

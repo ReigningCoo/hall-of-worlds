@@ -65,7 +65,7 @@ fn asked_code(client: &Client, ask: AstrolabeAsk) -> Option<GateCode> {
         }
         AstrolabeAsk::Rune { at, from, to } => {
             let now = client.endgame.nowhere.unwrap_or(gate.code());
-            astrolabe::changed(now, client.endgame.saved.runes, (at, from, to))
+            astrolabe::changed(now, client.known_runes(), (at, from, to))
         }
         AstrolabeAsk::Beyond(_) | AstrolabeAsk::Close => None,
     }
