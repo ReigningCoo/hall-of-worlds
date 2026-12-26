@@ -24,6 +24,7 @@ pub(super) fn wild_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
         Hare => HARE_COAT,
         _ => {
             return super::predator_coats::predator_coat(kind)
+                .or_else(|| super::dragon_coats::dragon_coat(kind))
                 .or_else(|| super::plains_coats::plains_coat(kind))
                 .or_else(|| super::reptile_coats::reptile_coat(kind))
                 .or_else(|| super::vermin_coats::vermin_coat(kind))
@@ -37,11 +38,16 @@ pub(super) fn wild_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
 
 /// Whether this kind's coat is its scales' or skin's: a reptile's, a fish's.
 pub(super) fn scaled_coat(kind: CreatureKind) -> bool {
-    super::reptile_coats::reptile_coat(kind).is_some() || fish_coats::fish_coat(kind).is_some()
+    super::reptile_coats::reptile_coat(kind).is_some()
+        || fish_coats::fish_coat(kind).is_some()
+        || super::dragon_coats::dragon_coat(kind).is_some()
 }
 
-/// A reptile's or a fish's markings (`markings_choices`).
+/// A reptile's, a dragon's or a fish's markings (`markings_choices`).
 pub(super) fn scaled_markings(kind: CreatureKind) -> &'static [Choice] {
+    if let Some(markings) = super::dragon_coats::dragon_markings(kind) {
+        return markings;
+    }
     match fish_coats::fish_coat(kind) {
         Some(_) => fish_coats::fish_markings(kind),
         None => super::reptile_coats::reptile_markings(kind),

@@ -42,6 +42,9 @@ pub enum CreatureKind {
     Drider,
     /// The one-humped camel.
     Dromedary,
+    /// A drake: a wingless dragon on four strong legs, lairing alone in deep
+    /// caves and far-off wilds.
+    Drake,
     Duck,
     Dwarf,
     Elf,

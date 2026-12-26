@@ -31,6 +31,8 @@ pub(in crate::item_art::body) struct Kind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::item_art::body) enum Is {
     Crocodile,
+    /// A drake, and whatever other dragon has no head of its own yet.
+    Dragon,
     Lizard,
     Tortoise,
 }
@@ -100,6 +102,48 @@ const LIZARD: Kind = Kind {
     more: 0.3,
 };
 
+/// Deep in the jaw and heavy over the eyes, its snout squared off, its nostrils raised.
+const DRAGON: Kind = Kind {
+    is: Is::Dragon,
+    head: [
+        [0, 125, 110, 84],
+        [130, 205, 160, 112],
+        [290, 215, 165, 126],
+        [430, 190, 172, 130],
+        [600, 160, 156, 116],
+        [780, 148, 146, 108],
+        [920, 138, 128, 108],
+        [1000, 88, 84, 70],
+    ],
+    bumps: &[
+        // The brow over the eye.
+        Bump {
+            at: [0.41, 0.108, 0.125],
+            half: [0.05, 0.04, 0.11],
+        },
+        // The jaw's muscle.
+        Bump {
+            at: [0.2, -0.05, 0.13],
+            half: [0.06, 0.09, 0.12],
+        },
+        // The nostril.
+        Bump {
+            at: [0.92, 0.06, 0.045],
+            half: [0.04, 0.034, 0.05],
+        },
+    ],
+    neck: [0.9, 1.05],
+    tail: &[
+        [0.0, 0.58, 0.62],
+        [0.12, 0.42, 0.47],
+        [0.3, 0.28, 0.32],
+        [0.55, 0.17, 0.19],
+        [0.8, 0.085, 0.1],
+        [1.0, 0.015, 0.02],
+    ],
+    more: 0.3,
+};
+
 /// Blunt and rounded, its jaws a beak.
 const TORTOISE: Kind = Kind {
     is: Is::Tortoise,
@@ -125,6 +169,7 @@ impl Kind {
         match layout.parts.animal {
             Some(CreatureKind::Crocodile) => CROCODILE,
             Some(CreatureKind::Tortoise) => TORTOISE,
+            Some(CreatureKind::Drake) => DRAGON,
             _ => LIZARD,
         }
     }

@@ -4,7 +4,7 @@
 //! cold-hardening metals cracking when overworked, and each blank's route:
 //! the steps it must have, those it may, the quench before the hilt.
 
-use super::{Blank, Hardening, SMALL_ANVIL_GRAMS, Step, cracks_at, hardening, metal_needs};
+use super::{Blank, Hardening, SMALL_ANVIL_GRAMS, Step, cracks_at, hardening, work_needs};
 use crate::craft::Quench;
 use crate::item::Quality;
 use crate::material::Material;
@@ -40,6 +40,8 @@ pub enum SmithRefused {
     DraftUnfit,
     /// Not an ingot of a metal.
     NotIngot,
+    /// Dragon scales make only scale armour's scales.
+    OnlyScales,
     /// A tool or piece of hardware not made of this metal (`Hardware`).
     WrongMetal,
     /// Not a work piece of this draft's blank.
@@ -86,7 +88,7 @@ pub fn check_work(
     if steps.is_empty() {
         return Err(SmithRefused::NoSteps);
     }
-    let needs = metal_needs(metal).ok_or(SmithRefused::NotIngot)?;
+    let needs = work_needs(metal).ok_or(SmithRefused::NotIngot)?;
     for worked in steps {
         if worked.step.is_hot() && !(heat.forge && heat.lit) {
             return Err(SmithRefused::NeedsForge(worked.step));

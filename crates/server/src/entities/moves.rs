@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 
 use super::choice::zigzag;
 use super::doubling_back::walk_towards;
-use super::territory::{LEASH, guard_cell, is_territorial};
+use super::territory::{chase_leash, guard_cell};
 use super::timid::far_enough;
 use super::tracking::start_tracking;
 use super::{
@@ -147,8 +147,8 @@ pub(super) fn act(
             // A hive's members chase as far as their colony's orders say
             // (`colony_wants`), not their territory's leash, else they flip
             // between charging and guarding many times a second.
-            let leashed = mob.hive.is_none() && is_territorial(mob);
-            if !prey && leashed && cells_apart(mob.home, goal) > LEASH {
+            let leash = chase_leash(mob).filter(|_| mob.hive.is_none() && !prey);
+            if leash.is_some_and(|leash| cells_apart(mob.home, goal) > leash) {
                 // Too far to bother chasing: back to keeping them out.
                 mob.doing = match target {
                     Some(_) => Doing::Guarding {

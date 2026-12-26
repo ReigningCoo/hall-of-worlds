@@ -10,7 +10,7 @@ use shared::sheet::{Feeling, Reaction};
 use super::super::colony::colony_wants;
 use super::super::companion::companion_wants;
 use super::super::hunt::HUNT_LEASH;
-use super::super::territory::{LEASH, is_territorial};
+use super::super::territory::{LEASH, chase_leash, is_territorial};
 use super::super::timid::{ENEMY_APART, too_near};
 use super::super::{Mob, Spot, cells_apart};
 
@@ -100,6 +100,13 @@ pub(in super::super) fn wants(mob: &Mob, spot: &Spot, feeling: Feeling) -> Wants
         Reaction::Flee if too_near(mob, spot) => Wants::KeepAway,
         Reaction::Flee => Wants::Nothing,
         Reaction::Approach => Wants::Approach,
+        // One that keeps its lair watches those past its edge.
+        Reaction::Attack
+            if chase_leash(mob)
+                .is_some_and(|leash| cells_apart(spot.position, mob.home) > leash) =>
+        {
+            Wants::Guard
+        }
         Reaction::Attack => Wants::Attack,
     }
 }

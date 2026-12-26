@@ -149,6 +149,7 @@ impl ItemKind {
             | Self::Abrasive
             | Self::Glass
             | Self::Clay
+            | Self::DragonScales
             | Self::Sand
             | Self::Soda
             | Self::Lime

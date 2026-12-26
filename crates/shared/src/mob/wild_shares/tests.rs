@@ -24,6 +24,7 @@ const ALL_BIOMES: [Biome; 9] = [
 const EVERYWHERE: Around = Around {
     water: true,
     people: true,
+    settled: false,
     swim: true,
     sea: true,
     all_water: false,

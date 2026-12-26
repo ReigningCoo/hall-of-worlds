@@ -18,6 +18,9 @@ pub enum Horns {
     /// Long, out to the sides and sweeping back in a crescent, the tips rising a
     /// little: a water buffalo's.
     Sweep,
+    /// Two long horns sweeping straight back from behind the eyes, their tips
+    /// rising: a dragon's.
+    Dragon,
     /// One horn, from the front of the head curving up and forwards: a
     /// rhinoceros beetle's.
     Beetle,

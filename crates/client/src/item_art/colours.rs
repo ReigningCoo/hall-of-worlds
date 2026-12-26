@@ -4,7 +4,7 @@ use bevy::prelude::*;
 use shared::body::Layout;
 use shared::creature::CreatureKind;
 use shared::gender::Gender;
-use shared::sheet::{Appearance, Marks};
+use shared::sheet::{Appearance, DragonColours, Marks};
 
 use super::body::arthropods;
 
@@ -20,6 +20,8 @@ pub struct Colours {
     pub mane: [u8; 3],
     /// Markings over the skin (or coat), if it has any.
     pub marks: Option<Marks>,
+    /// A dragon's own, for all of it beyond its hide.
+    pub dragon: Option<DragonColours>,
     /// Which sex's build and face a people is drawn with; a woman's plain underwear has
     /// a top as well as shorts.
     pub sex: Gender,
@@ -35,6 +37,7 @@ impl Colours {
         hair: [92, 62, 40],
         mane: darker([199, 184, 163]),
         marks: None,
+        dragon: None,
         sex: Gender::Neutral,
     };
 
@@ -69,6 +72,7 @@ impl Colours {
                 .unwrap_or(Self::PLAIN.feathers),
             hair: appearance.hair_colour(kind).unwrap_or(Self::PLAIN.hair),
             marks: appearance.marks(kind),
+            dragon: appearance.dragon(kind),
             sex: Gender::Neutral,
         }
     }

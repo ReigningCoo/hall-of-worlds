@@ -58,6 +58,8 @@
     (kind: Crocodile, bits: [15, 31]),
     (kind: GiantLizard, bits: [5, 16]),
     (kind: Tortoise, bits: [4, 21]),
+    // Drakes in the high, wild lands of eagles (22) and ravens (13).
+    (kind: Drake, bits: [13, 22]),
     // Snakes: vipers with the scorpions of the desert (4) and the
     // lizardfolk (16); pythons with the crocodiles (15, 31).
     (kind: Viper, bits: [4, 16]),

@@ -9,7 +9,7 @@ use shared::movement::Step;
 
 use super::hunt::HUNT_LEASH;
 use super::scent::{Mark, Scents, Went};
-use super::territory::{LEASH, is_territorial};
+use super::territory::chase_leash;
 use super::{Doing, Mob, SETTLING_STEPS, Spot, THINKING_COST, Taken, cells_apart, take_step};
 
 /// A mob that has lost someone starts tracking them, if it can smell at all.
@@ -58,7 +58,7 @@ pub(super) fn track(
             mob.doing = Doing::GoingHome { since: now };
             return THINKING_COST;
         }
-    } else if is_territorial(mob) && from_home > LEASH {
+    } else if chase_leash(mob).is_some_and(|leash| from_home > leash) {
         mob.doing = settle;
         return THINKING_COST;
     }

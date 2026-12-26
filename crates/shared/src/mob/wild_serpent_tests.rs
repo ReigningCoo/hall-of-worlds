@@ -27,7 +27,7 @@ fn groups(biome: Biome) -> Vec<Vec<Spawn>> {
                 &level,
                 Habitat::typical(biome),
                 Roster::EVERY,
-                None,
+                Near::default(),
             );
             let band = mobs.first().map(|mob| mob.band);
             mobs.into_iter()

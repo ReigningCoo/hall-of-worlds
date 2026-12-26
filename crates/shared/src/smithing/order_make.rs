@@ -7,9 +7,9 @@
 use super::trap::{check_trap_finishing, smith_draft};
 use super::{
     Blank, Hardware, Hilt, OrderRefused, SmithChecked, SmithInputs, SmithRefused, SmithStep,
-    Smithy, Work, blank_grams, check_finishing, check_metal, check_shaping, check_work,
-    grams_to_shape, holds_enough, ingot_of, ingot_use, key_lock, plan_smithing, run_seconds,
-    steps_of,
+    Smithy, Work, blank_grams, check_finishing, check_metal, check_shaping_of, check_work,
+    grams_to_shape, holds_enough, ingot_use, key_lock, plan_smithing, run_seconds, steps_of,
+    workable,
 };
 use crate::craft::{Draft, Quench, WorkHistory, first_roll, roll_id};
 use crate::id::Id;
@@ -32,9 +32,9 @@ impl Inventory {
         let draft = &smith_draft(draft)?;
         let blank = Blank::for_draft(draft).ok_or(SmithRefused::NotMade)?;
         let item = self.smith_piece(ingot)?;
-        let (metal, have) = ingot_of(item).ok_or(SmithRefused::NotIngot)?;
+        let (metal, have) = workable(item).ok_or(SmithRefused::NotIngot)?;
         let kinds = steps_of(&steps);
-        check_shaping(blank, &kinds)?;
+        check_shaping_of(blank, metal, &kinds)?;
         check_metal(draft.kind, metal)?;
         let (rolls, (grams, used)) = first_roll(roll_id([item]), |rolls| {
             let making = (blank, &kinds[..]);

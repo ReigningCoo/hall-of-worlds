@@ -47,6 +47,8 @@
             // Bats roosting in the dark below the first level, out by night
             // (PR 18).
             (kind: Bat, weight: 10, from_level: 1),
+            // A drake's lair, deep down (dragons plan).
+            (kind: Drake, weight: 3, from_level: 2),
         ],
     ),
     (
@@ -75,6 +77,8 @@
             (kind: FloatingEye, weight: 4, from_level: 1),
             // Bats roosting below the first level (PR 18).
             (kind: Bat, weight: 8, from_level: 1),
+            // Drakes' lairs, deep down (dragons plan).
+            (kind: Drake, weight: 5, from_level: 2),
         ],
     ),
     (

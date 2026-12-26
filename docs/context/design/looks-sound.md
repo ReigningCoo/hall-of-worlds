@@ -170,7 +170,7 @@ A weapon's hidden part is never drawn, in the hand or in a picture, nor sent to 
 
 ### Other creatures
 
-Birds, bats, reptiles, snakes, fish, oozes, floating eyes, insects, spiders and scorpions, and the void skin that draws any creature jet black with stars in it, are described in [creature models](../creature-models.md).
+Birds, bats, reptiles, dragons, snakes, fish, oozes, floating eyes, insects, spiders and scorpions, and the void skin that draws any creature jet black with stars in it, are described in [creature models](../creature-models.md).
 
 ## Animation
 

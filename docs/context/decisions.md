@@ -465,3 +465,12 @@ All Common, in the wearer's size, and theirs to keep. What isn't said (the cut, 
 - **One sound a group of spells:** elements have their own, harmful effects share one, helpful ones another, strange ones (teleport, void, illusion) a third. How a spell is sent has none, as it would play over its effect.
 - **Every creature dies and calls with the same few voices,** as there is one key for all.
 - **The wind is evened out,** so that it never fades to nothing for long.
+
+## 2026-12-26: Drakes (dragons plan PR 1; Claude's first guesses, for the owner to check)
+
+- **Colours are values:** each dragon colour is a set of values (hide, belly, bands, crest, horns, claws, eyes) in `sheet/dragon_coats.rs`, over the same model and markings (owner).
+- **Lairs:** rock and natural caves from the third level down, a few in a hundred of who lives there. In the wilderness very rare, alone, mostly high up, and only where no road is in the block and no town or World Gate within 3 chunks (`Place::Remote`).
+- **The chase ends 16 cells from its home** (`keeps_lair`): twice a territorial mob's 8. Past it the drake stands guard rather than going to sleep.
+- **Dragon scales are stock, by weight,** not a butchered part: they don't rot, join and divide as ingots do, and go straight to Smithing. A drake gives 2.5 kg, Butchery 50%.
+- **Smithing dragon scales** asks 55% and Uncommon tools, one Swage step, and only for scale armour. They can't be welded, alloyed or quenched, and no shop sells them.
+- **Numbers:** 500 kg, speed 130, Strength and Toughness 230, Agility 100, Intellect 30; females 6% bigger, males 4% smaller.

@@ -2,7 +2,7 @@
 //! mobs, so nothing about them needs saving.
 
 use super::{DevArea, DevLayout, DevMobs};
-use crate::mob::{Habitat, Lair, Roster, Spawn, chosen_spawns, spawns, wild_spawns};
+use crate::mob::{Habitat, Lair, Near, Roster, Spawn, chosen_spawns, spawns, wild_spawns};
 use crate::rng::Seed;
 use crate::site::SiteLevel;
 use crate::wilderness::{BLOCK_SIZE, BlockPos};
@@ -36,7 +36,14 @@ impl DevArea {
                 let land = Habitat::typical(biome);
                 for block in 0..side * side {
                     let block = BlockPos { x: block, y: 0 };
-                    for spawn in wild_spawns(seed, block, &level.level, land, Roster::EVERY, None) {
+                    for spawn in wild_spawns(
+                        seed,
+                        block,
+                        &level.level,
+                        land,
+                        Roster::EVERY,
+                        Near::default(),
+                    ) {
                         let (x, y) = spawn.position;
                         let away = clear_of
                             .iter()

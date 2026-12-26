@@ -5,12 +5,12 @@
 
 use super::family;
 use super::herd::{Age, Herd};
-use super::raid::{AMBUSH_MEMBERS, AMBUSH_ROLL, Raid, ambush_den};
+use super::raid::{AMBUSH_MEMBERS, AMBUSH_ROLL, Near, Raid, ambush_den};
 use super::roster::Roster;
 use super::wild_den::{SPREAD, around, den, starts_on};
 use super::wild_looks::wild_looks;
 use super::wild_prey::{PREY_MEMBERS, prey_near};
-use super::wild_shares::{Form, Resident, shares};
+use super::wild_shares::{Around, Form, Resident, shares};
 use super::{Spawn, looks, roll_member_coins, roll_member_gear};
 use crate::alignment::Alignment;
 use crate::behaviour::{Band, Member};
@@ -26,6 +26,9 @@ use crate::wilderness::BlockPos;
 #[cfg(test)]
 #[path = "wild_arachnid_tests.rs"]
 mod arachnid_tests;
+#[cfg(test)]
+#[path = "wild_dragon_tests.rs"]
+mod dragon_tests;
 #[cfg(test)]
 #[path = "wild_plains_tests.rs"]
 mod plains_tests;
@@ -90,8 +93,8 @@ impl Habitat {
 }
 
 /// A block's creatures (`level`: its cells; `land`: what it is like at its
-/// middle; `roster`: its planet's, for which natives live there; `raid`: the
-/// bandit camp raiding round it, if any, whose ambush may lie in wait there
+/// middle; `roster`: its planet's, for which natives live there; `near`: what
+/// is not far off, such as a bandit camp whose ambush may lie in wait there
 /// instead: `raid.rs`): none, or a pack or herd of one kind round a den on open ground,
 /// chosen by `wild_shares::shares`. A herd of a kept animal's kind sometimes
 /// has young (`YOUNG_PERCENT`), born in one season, their mother first.
@@ -103,12 +106,15 @@ pub fn wild_spawns(
     level: &Level,
     land: Habitat,
     roster: Roster,
-    raid: Option<Raid>,
+    near: Near,
 ) -> Vec<Spawn> {
     let roll = |what: i64| seed.at(&[PURPOSE, block.x, block.y, what]);
     let here = Block { seed, block, level };
-    let around = around(level);
-    if let Some(raid) = raid
+    let around = Around {
+        settled: near.settled,
+        ..around(level)
+    };
+    if let Some(raid) = near.raid
         && roll(AMBUSH_ROLL) % 100 < Raid::percent(around.people)
         && let Some(den) = ambush_den(level, &roll)
     {

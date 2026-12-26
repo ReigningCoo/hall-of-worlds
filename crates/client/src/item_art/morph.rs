@@ -76,6 +76,11 @@ pub(super) fn blend_colours(a: &Colours, b: &Colours, t: i32) -> Colours {
         } else {
             b.marks
         },
+        dragon: if t < BLEND_WHOLE / 2 {
+            a.dragon
+        } else {
+            b.dragon
+        },
         sex: if t < BLEND_WHOLE / 2 { a.sex } else { b.sex },
     }
 }

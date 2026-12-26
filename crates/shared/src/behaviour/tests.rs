@@ -21,8 +21,8 @@ fn tempers_are_as_they_were_before_they_became_data() {
         Bat | Bear | Boar | Crocodile | Eagle | GiantAnt | GiantBeetle | GiantLizard
         | GiantScorpion | Goose | Lizardfolk | ScorpionMan | Slime | Viper | Wolf | FloatingEye
         | Eel => Temper::Territorial,
-        Drider | GiantCentipede | GiantSpider | Goblin | Hyena | Kobold | Leopard | Lion
-        | Minotaur | Ooze | Orc | Python | Tiger | Shark => Temper::Hostile,
+        Drake | Drider | GiantCentipede | GiantSpider | Goblin | Hyena | Kobold | Leopard
+        | Lion | Minotaur | Ooze | Orc | Python | Tiger | Shark => Temper::Hostile,
         _ => Temper::Neutral,
     };
     for kind in CreatureKind::ALL {

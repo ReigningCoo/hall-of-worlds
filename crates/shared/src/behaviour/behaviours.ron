@@ -401,6 +401,22 @@
         scavenges: true,
         bands: [(key: "lone", weight: 1)],
     ),
+    // Dragons (dragons plan): a drake lairs alone, hunting by day whatever it
+    // can run down, and goes for anyone who comes near; but it chases no one
+    // past its lair's edge.
+    (
+        kind: Drake,
+        temper: Hostile,
+        drives: (aggression: 80, courage: 85, curiosity: 40, wander: 25, cohesion: 0, guarding: 80, desire: 50),
+        defends: Nobody,
+        alarm: Some((call: "roar", loudness: 26)),
+        hunts: [Deer, Elk, Antelope, Boar, Goat, Sheep, Cattle, Horse, Hare, Rabbit],
+        desires: [Food],
+        scavenges: true,
+        active: Day,
+        keeps_lair: true,
+        bands: [(key: "lone", weight: 1)],
+    ),
     (
         kind: Tortoise,
         temper: Timid,

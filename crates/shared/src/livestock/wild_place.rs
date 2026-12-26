@@ -24,6 +24,9 @@ pub enum Place {
     Water,
     /// In the open sea, out in deep water: sharks.
     Sea,
+    /// Far from people: no road by it, and no town or World Gate anywhere near
+    /// (`mob::Near::settled`): dragons.
+    Remote,
 }
 
 /// How warm it must be where it lives.

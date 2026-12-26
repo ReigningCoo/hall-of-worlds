@@ -85,6 +85,8 @@ impl CreatureKind {
             GiantCentipede => 200,
             // Eyes on the sides of the head; a crocodile's set high and forwards.
             Crocodile => 260,
+            // A drake's brows look ahead, a hunter's.
+            Drake => 240,
             GiantLizard | Tortoise => 300,
             // A snake's eyes on the sides of its head.
             Python | Viper => 280,
@@ -151,6 +153,8 @@ impl CreatureKind {
             // monitor tastes the air with its tongue; a tortoise barely hears.
             Crocodile => senses(Normal, DarkSight::Dark, Keen, Normal),
             GiantLizard => senses(Normal, DarkSight::None, Normal, Keen),
+            // A drake follows its nose, and gets by in a cave's gloom.
+            Drake => senses(Normal, DarkSight::Low, Normal, Keen),
             Tortoise => senses(Normal, DarkSight::None, Poor, Normal),
             // Snakes barely hear, taste the air with their tongues, and find
             // warm bodies in the dark by their heat pits.

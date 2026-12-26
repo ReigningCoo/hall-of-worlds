@@ -49,7 +49,13 @@ pub(super) fn build(layout: &Layout, skin: &Skin) -> Vec<Triangle> {
 }
 
 /// One scute: a plate with a keel rising towards its back edge.
-fn keeled(on: Vec3, out: Vec3, along: Vec3, step: f32, size: f32) -> Vec<Triangle> {
+pub(in crate::item_art::body) fn keeled(
+    on: Vec3,
+    out: Vec3,
+    along: Vec3,
+    step: f32,
+    size: f32,
+) -> Vec<Triangle> {
     let along = (along - out * along.dot(out)).normalize_or(Vec3::Z);
     let side = out.cross(along);
     let at = |x: f32, y: f32, z: f32| {

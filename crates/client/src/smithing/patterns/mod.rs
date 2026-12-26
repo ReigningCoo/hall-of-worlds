@@ -13,6 +13,7 @@ mod show;
 
 use bevy::prelude::*;
 use shared::item::ItemKind;
+use shared::material::Material;
 use shared::recipe::Entry;
 use shared::smithing::{Blank, OPTIONS};
 use shared::stock::Stock;
@@ -64,9 +65,7 @@ impl Default for Patterns {
         writer.only.extend(constructions_only(|construction| {
             Blank::for_construction(construction).is_some()
         }));
-        writer
-            .only
-            .extend(materials_only(&Stock::Ingot.materials()));
+        writer.only.extend(materials_only(&worked()));
         Self {
             document: None,
             book: None,
@@ -77,6 +76,11 @@ impl Default for Patterns {
             asking: None,
         }
     }
+}
+
+/// Every material Smithing works: the metals, and dragon scales.
+fn worked() -> Vec<Material> {
+    [Stock::Ingot.materials(), Stock::DragonScales.materials()].concat()
 }
 
 /// Every kind Smithing makes from a blank (blades, blunt weapons' heads,

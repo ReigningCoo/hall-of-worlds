@@ -7,7 +7,7 @@ use bevy::prelude::*;
 use shared::body::{HEAD_RINGS, HeadShape, Layout};
 
 use super::super::details::{Face, on_both, outwards, shade};
-use super::super::{HeadAxes, Shaped, Triangle};
+use super::super::{Colours, HeadAxes, Shaped, Triangle, coat_colour, dragons};
 use super::eye::{self, Eye};
 use super::kinds::{Is, Kind};
 
@@ -47,12 +47,14 @@ impl Head {
 fn mouth(is: Is) -> [[f32; 2]; 3] {
     match is {
         Is::Crocodile => [[0.2, 0.01], [0.6, -0.008], [0.93, 0.0]],
+        Is::Dragon => [[0.24, -0.035], [0.62, -0.02], [0.94, -0.012]],
         Is::Lizard => [[0.3, -0.01], [0.65, -0.006], [0.88, -0.004]],
         Is::Tortoise => [[0.36, -0.045], [0.7, -0.05], [0.88, -0.04]],
     }
 }
 
-pub(super) fn build(details: &mut Shaped, layout: &Layout, face: &Face, coat: [u8; 3]) {
+pub(super) fn build(details: &mut Shaped, layout: &Layout, face: &Face, colours: &Colours) {
+    let coat = coat_colour(layout, colours);
     let kind = Kind::of(layout);
     let Some(shape) = super::head_shape(layout) else {
         return;
@@ -66,12 +68,13 @@ pub(super) fn build(details: &mut Shaped, layout: &Layout, face: &Face, coat: [u
     };
     details.add_smooth(on_both(strip(&head, face, &at)));
     details.paint(DARK);
-    if kind.is == Is::Crocodile {
+    if matches!(kind.is, Is::Crocodile | Is::Dragon) {
         details.add_hard(on_both(teeth(&head, face, &at)));
         details.paint(TOOTH);
     }
     let (place, size, up) = match kind.is {
         Is::Crocodile => ([0.955, 0.03, 0.03], 0.012, 1.0),
+        Is::Dragon => ([0.96, 0.05, 0.03], 0.018, 0.5),
         Is::Lizard => ([0.8, 0.02, 0.02], 0.014, 0.35),
         Is::Tortoise => ([0.84, 0.05, 0.03], 0.018, 0.1),
     };
@@ -85,6 +88,12 @@ pub(super) fn build(details: &mut Shaped, layout: &Layout, face: &Face, coat: [u
     details.paint(DARK);
     let (place, way, size, iris) = match kind.is {
         Is::Crocodile => ([0.325, 0.128, 0.1], [0.25, 0.4, 1.0], 0.034, [206, 168, 60]),
+        Is::Dragon => (
+            [0.45, 0.07, 0.06],
+            [0.4, 0.12, 1.0],
+            0.045,
+            dragons::colours(colours, coat).eyes,
+        ),
         Is::Lizard => ([0.44, 0.075, 0.05], [0.3, 0.22, 1.0], 0.047, [196, 132, 44]),
         Is::Tortoise => ([0.52, 0.09, 0.05], [0.4, 0.2, 1.0], 0.062, [58, 44, 30]),
     };
@@ -96,7 +105,7 @@ pub(super) fn build(details: &mut Shaped, layout: &Layout, face: &Face, coat: [u
         half: size * head.long,
         iris,
         lids: shade(coat, 0.5),
-        slit: kind.is == Is::Crocodile,
+        slit: matches!(kind.is, Is::Crocodile | Is::Dragon),
     };
     eye::build(details, &eye);
 }
