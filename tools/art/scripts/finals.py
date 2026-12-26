@@ -30,9 +30,7 @@ for q in range(88, 50, -4):
     title.save(f'{OUT}/title-screen-2560x1920.jpg', quality=q, optimize=True, progressive=False)
     if os.path.getsize(f'{OUT}/title-screen-2560x1920.jpg') < 400_000: break
 print('title screen quality', q, os.path.getsize(f'{OUT}/title-screen-2560x1920.jpg')//1000, 'KB')
-logo = Image.open('../out/logo-gate-final.png').convert('RGB'); logo.save('../icon/icon-1024.png', optimize=True)
-for z in (16, 24, 32, 48, 64, 128, 256, 512):
-    icons.at(z, logo).save(f'../icon/icon-{z}.png')
+icons.write()
 
 # The copies the repository serves: the banner on the wiki and README, and the web page's link preview.
 def small(name, to, size, most):

@@ -2,8 +2,8 @@
 //!
 //! Bevy has no setting for a window's icon, so this asks winit directly. On
 //! Windows the icon comes from the program file itself (put there by
-//! `build.rs`), so Windows can pick the best of its sizes for the title bar
-//! and the taskbar. Elsewhere it is a PNG built into the program. macOS
+//! `build.rs`), at just the sizes the title bar and the taskbar show, as
+//! Windows would blur any other to fit. Elsewhere it is a PNG built into the program. macOS
 //! ignores window icons (only an app bundle has one).
 //!
 //! On Windows the window is made hidden (`main`) and shown here, with its icon:
@@ -13,7 +13,7 @@ use bevy::ecs::system::NonSendMarker;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use bevy::winit::WINIT_WINDOWS;
-use winit::window::Icon;
+use winit::window::{Icon, Window as WinitWindow};
 
 /// Sets the icon on the first frame the window exists, then never again, and
 /// shows the window, even if there was no icon to be had.
@@ -32,26 +32,36 @@ pub(super) fn set_window_icon(
             return;
         };
         *done = true;
-        match icon() {
-            Ok(icon) => {
-                #[cfg(windows)]
-                {
-                    use winit::platform::windows::WindowExtWindows;
-                    winit.set_taskbar_icon(Some(icon.clone()));
-                }
-                winit.set_window_icon(Some(icon));
-            }
-            Err(error) => warn!("No window icon: {error}"),
+        if let Err(error) = set_icons(winit) {
+            warn!("No window icon: {error}");
         }
         window.visible = true;
     });
 }
 
-/// The icon from the program file's resources (id 1, as `build.rs` gives it).
+/// Gives the window its icons from the program file's resources (id 1, as
+/// `build.rs` gives it): the taskbar's is 24 pixels wide and the title bar's
+/// 16, times the screen's scaling.
 #[cfg(windows)]
-fn icon() -> Result<Icon, String> {
-    use winit::platform::windows::IconExtWindows;
-    Icon::from_resource(1, None).map_err(|e| e.to_string())
+fn set_icons(window: &WinitWindow) -> Result<(), String> {
+    use winit::dpi::{LogicalSize, PhysicalSize};
+    use winit::platform::windows::{IconExtWindows, WindowExtWindows};
+
+    let icon = |width: u32| {
+        let size: PhysicalSize<u32> =
+            LogicalSize::new(width, width).to_physical(window.scale_factor());
+        Icon::from_resource(1, Some(size)).map_err(|e| e.to_string())
+    };
+    window.set_taskbar_icon(Some(icon(24)?));
+    window.set_window_icon(Some(icon(16)?));
+    Ok(())
+}
+
+/// Gives the window its icon.
+#[cfg(not(windows))]
+fn set_icons(window: &WinitWindow) -> Result<(), String> {
+    window.set_window_icon(Some(icon()?));
+    Ok(())
 }
 
 /// The icon from a PNG built into the program.

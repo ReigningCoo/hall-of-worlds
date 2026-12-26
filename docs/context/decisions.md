@@ -615,3 +615,12 @@ That it goes by how clever a mob is is the owner's, in [mobs](design/mobs.md). S
 - **Its Intellect decides,** not the brains' hidden cunning, which is as low for every ordinary mob whatever its kind. None save at 70 or less, all at 130 or more, evenly between: about a fifth of giants, over half of centaurs and three quarters of the rest.
 - **Each mob is always the same sort,** rolled from its id, unless a spell or potion changes its Intellect.
 - **A heal dearer than its full Mana** is never saved for, nor are Mana potions drunk towards it. About 1 caster in 100 knew only such a heal, and never cast anything.
+
+## 2026-12-26: The icon is a gate half whole, half burnt (owner)
+
+- **Whole on the left, burnt on the right,** cut out with a thin dark line: no box and no rounded corners, except where phones and Discord need a full square.
+- **Solid gold up to 24 pixels.** From 32 to 64 the gate's real runes are drawn very bold; larger sizes show the render.
+- **The planet fades out to the right in a straight fade.** A curved one was tried and dropped.
+- **A real artist may revisit it** one day.
+
+The sizes between (30, 40, 60, 72 and 96, for Windows' scalings) are drawn the same way, which is not the owner's: at 72 and 96 the render was too dark and soft.

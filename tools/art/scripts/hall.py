@@ -183,10 +183,12 @@ def rgb(h, a=1):
     h = h.lstrip('#'); c = [int(h[i:i+2], 16)/255 for i in (0, 2, 4)]
     return tuple(x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4 for x in c)+(a,)
 
+FLIP = False      # burnt stone's cracks the other way round, left to right
 def marble(name='marble', light='#efece6', cool='#c9ccd0', burnt=False):
     """gate_stone.wesl's look: many whites, main veins with a dark edge, hairlines, polished mithril."""
     mt, n = material(name)
     p = n.n('TexCoord').outputs['Object']
+    if burnt and FLIP: p = n.v('MULTIPLY', p, (-1., 1., 1.))
     oi = n.n('ObjectInfo').outputs['Random']
     p = n.v('ADD', p, n.v('SCALE', (17., 9., 13.), scale=oi))
     warp = n.n('TexNoise', None, Vector=p, Scale=2.6, Detail=4.).outputs['Color']
@@ -235,7 +237,7 @@ def image(path, data=False):
     return im
 
 def portal(name, number, centre, radius, sun, glow, sun_colour=(1, 1, 1), air='#7fb4ff', turn=(0, 0, 0), bright=1.0,
-           rim=1.0, clouds=.55, fade=.036, planet=True, front=None):
+           rim=1.0, clouds=.55, fade=.036, planet=True, front=None, dim=None):
     """The opening: a glowing rim fading to darkness, and a planet's lit edge far behind it,
     found by meeting each line of sight with a sphere (so it is right from anywhere)."""
     mt, n = material(name)
@@ -272,6 +274,9 @@ def portal(name, number, centre, radius, sun, glow, sun_colour=(1, 1, 1), air='#
         total = n.v('ADD', body, n.v('SCALE', rgb(air)[:3], scale=n.m('MULTIPLY', halo, .55*bright)))
         # Darkness gathers towards the frame, so the planet sits deep inside.
         total = n.v('SCALE', total, scale=n.ramp(dist, .0, .11))
+        if dim:      # into the dark towards the right
+            f = n.ramp(n.n('SeparateXYZ', None, Vector=P).outputs[0], *dim, 1., 0.)
+            total = n.v('SCALE', total, scale=n.m('MULTIPLY', n.m('MULTIPLY', f, f), n.m('SUBTRACT', 3., n.m('MULTIPLY', f, 2.))))
         # From behind you look away from the planet: only the dark and the rim's glow.
         if front is not None: total = n.v('SCALE', total, scale=n.m('GREATER_THAN', n.v('DOT_PRODUCT', geo.outputs['Incoming'], tuple(front)), 0.))
     # The rim: a bright line at the stone, streaks running in, gone within a hand's breadth.
