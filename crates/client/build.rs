@@ -1,6 +1,6 @@
 //! Gives the Windows program its name, version and icon, so the taskbar and
 //! the file's Details say "Hall of Worlds" rather than the file's name, and
-//! Explorer shows the HW icon (drawn by `cargo xtask app-icon`). Nothing for
+//! Explorer shows the icon (made by `cargo xtask app-icon`). Nothing for
 //! other targets (the web build, Linux, macOS, Android and iOS).
 //!
 //! Also names two kinds of target for `#[cfg(...)]` in the client's code:

@@ -1,8 +1,9 @@
-//! `cargo xtask app-icon`: the game's own icon, the stylised HW, drawn from
-//! the title font into `crates/client/assets/app_icon/`.
+//! `cargo xtask app-icon`: the game's own icon, a marble gate with a planet
+//! inside, from the finished pictures in `tools/art/icon/` into
+//! `crates/client/assets/app_icon/`.
 //!
 //! - `icon-<size>.png`: the window's icon (native) and the web page's
-//!   favicons.
+//!   favicons, with rounded corners.
 //! - `apple-touch-icon.png`: for phones' home screens, as a full square.
 //! - `ios-icon-1024.png`: the iOS app's icon, a full square as App Store
 //!   icons must be (`cargo xtask package-ios` puts it in).
@@ -11,45 +12,44 @@
 //! - `icon.icns`: the Mac app's icon, which `cargo xtask package` puts in
 //!   the app on macOS.
 //!
-//! The pictures are kept in git, so this only needs running again when the
-//! design (in `svg.rs`) or the font changes.
+//! The wiki's `logo.png` and `favicon.ico` go into `docs/assets/art/`.
+//!
+//! The pictures are kept in git, so this only needs running again when those
+//! in `tools/art/icon/` change. Up to 64 pixels they are drawn simply, by
+//! hand: never made by shrinking a larger one, which would be a blur.
 
 mod icns;
 mod ico;
-mod svg;
+mod picture;
 
 use std::fs;
 use std::path::Path;
 use std::process::ExitCode;
 
-use svg::Style;
-
-const FONT: &str = "crates/client/assets/fonts/HallOfWorldsTitle.ttf";
+const ART: &str = "tools/art/icon";
 const OUT: &str = "crates/client/assets/app_icon";
 
-/// Each PNG's width in pixels and how it is laid out.
-const PNGS: &[(u32, Style)] = &[
-    (16, Style::Small),
-    (24, Style::Small),
-    (32, Style::Small),
-    (48, Style::Small),
-    (64, Style::Framed),
-    (128, Style::Framed),
-    (256, Style::Framed),
-    (512, Style::Framed),
-];
+/// Where the wiki's pictures are.
+const WIKI: &str = "docs/assets/art";
+
+/// The width in pixels of each PNG the game and the web page use.
+const PNGS: &[u32] = &[16, 24, 32, 48, 64, 128, 256, 512];
 /// The sizes Windows picks from for the program's icon.
 const ICO_SIZES: &[u32] = &[16, 24, 32, 48, 64, 128, 256];
-/// The size iPhones and iPads ask for.
+/// The sizes in the wiki's favicon, and its logo's (drawn at 36 pixels, so this
+/// stays sharp on screens with three pixels to one).
+const FAVICON_SIZES: &[u32] = &[16, 32, 48];
+const WIKI_LOGO: u32 = 128;
+/// The size iPhones and iPads ask for, and the picture it is shrunk from.
 const APPLE_TOUCH: u32 = 180;
-/// The one size an iOS app's icon is given in, which iOS scales down.
-const IOS_ICON: u32 = 1024;
-/// The Mac's largest app icon (512 at twice the pixels), not among `PNGS`.
-const MAC_LARGEST: u32 = 1024;
+const APPLE_TOUCH_FROM: u32 = 256;
+/// The largest: the one size an iOS app's icon is given in, which iOS scales
+/// down, and the Mac's largest (512 at twice the pixels).
+const LARGEST: u32 = 1024;
 
-/// Draws every picture of the icon.
+/// Makes every picture of the icon.
 pub fn make(root: &Path) -> ExitCode {
-    println!("==> App icon: {FONT} into {OUT}");
+    println!("==> App icon: {ART} into {OUT}");
     match make_all(root) {
         Ok(count) => {
             println!("==> {count} files written");
@@ -63,17 +63,23 @@ pub fn make(root: &Path) -> ExitCode {
 }
 
 fn make_all(root: &Path) -> Result<usize, String> {
-    let font = fs::read(root.join(FONT)).map_err(|e| format!("{FONT}: {e}"))?;
-    let out = root.join(OUT);
-    fs::create_dir_all(&out).map_err(|e| format!("{OUT}: {e}"))?;
-    let write = |name: &str, bytes: &[u8]| {
-        fs::write(out.join(name), bytes).map_err(|e| format!("{OUT}/{name}: {e}"))
+    let art = root.join(ART);
+    let write_in = |folder: &str, name: &str, bytes: &[u8]| {
+        fs::write(root.join(folder).join(name), bytes).map_err(|e| format!("{folder}/{name}: {e}"))
     };
+    let write = |name: &str, bytes: &[u8]| write_in(OUT, name, bytes);
     let mut for_ico = Vec::new();
     let mut for_icns = Vec::new();
-    for &(size, style) in PNGS {
-        let png = render(&svg::icon(&font, style)?, size)?;
+    let mut for_favicon = Vec::new();
+    for &size in PNGS {
+        let png = picture::png(&picture::rounded(&picture::read(&art, size)?))?;
         write(&format!("icon-{size}.png"), &png)?;
+        if size == WIKI_LOGO {
+            write_in(WIKI, "logo.png", &png)?;
+        }
+        if FAVICON_SIZES.contains(&size) {
+            for_favicon.push((size, png.clone()));
+        }
         if let Some(kind) = icns::kind(size) {
             for_icns.push((kind, png.clone()));
         }
@@ -81,26 +87,16 @@ fn make_all(root: &Path) -> Result<usize, String> {
             for_ico.push((size, png));
         }
     }
-    let largest = render(&svg::icon(&font, Style::Framed)?, MAC_LARGEST)?;
-    for_icns.extend(icns::kind(MAC_LARGEST).map(|kind| (kind, largest)));
-    let apple = render(&svg::icon(&font, Style::Square)?, APPLE_TOUCH)?;
-    write("apple-touch-icon.png", &apple)?;
-    let ios = render(&svg::icon(&font, Style::Square)?, IOS_ICON)?;
-    write("ios-icon-1024.png", &ios)?;
+    let largest = picture::read(&art, LARGEST)?;
+    let for_mac = picture::png(&picture::rounded(&largest))?;
+    for_icns.extend(icns::kind(LARGEST).map(|kind| (kind, for_mac)));
+    write("ios-icon-1024.png", &picture::png(&largest)?)?;
+    let touch = picture::shrunk(&picture::read(&art, APPLE_TOUCH_FROM)?, APPLE_TOUCH);
+    write("apple-touch-icon.png", &picture::png(&touch)?)?;
+    write_in(WIKI, "favicon.ico", &ico::ico(&for_favicon))?;
     write("icon.ico", &ico::ico(&for_ico))?;
     write("icon.icns", &icns::icns(&for_icns))?;
-    Ok(PNGS.len() + 4)
-}
-
-/// The SVG drawn as a PNG `size` pixels square.
-pub(crate) fn render(svg: &str, size: u32) -> Result<Vec<u8>, String> {
-    let tree = resvg::usvg::Tree::from_str(svg, &resvg::usvg::Options::default())
-        .map_err(|e| e.to_string())?;
-    let mut pixmap = resvg::tiny_skia::Pixmap::new(size, size).ok_or("no pixmap")?;
-    let scale = size as f32 / tree.size().width();
-    let transform = resvg::tiny_skia::Transform::from_scale(scale, scale);
-    resvg::render(&tree, transform, &mut pixmap.as_mut());
-    pixmap.encode_png().map_err(|e| e.to_string())
+    Ok(PNGS.len() + 6)
 }
 
 #[cfg(test)]

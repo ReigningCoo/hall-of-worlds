@@ -16,6 +16,7 @@ How the repository is laid out, built, tested, packaged and published, and why. 
 | `docs/` | The players' and hosts' wiki; `docs/context/` is left out of it |
 | `spare_assets/` | Art kept but never shipped: whole icon and tile sets, MakeHuman's meshes. Its `README.md` lists sources |
 | `tools/` | Python scripts run by hand: the town atlas and the music's SoundFont |
+| `tools/art/` | The logo, banner and link preview: the icon's finished pictures and what made them in Blender (its `README.md`) |
 | `scenarios/` | Files of debug API calls for `cargo xtask scenario` |
 
 - **Bevy's default features are off for the workspace.** The client turns them on; the server stays headless. `bevy_remote` is pinned to Bevy's exact version (`=0.20.0`): raise them together.
@@ -46,10 +47,10 @@ How the repository is laid out, built, tested, packaged and published, and why. 
 | `latest` | A debug build with the debug API (port 15712) in `latest/`, with `play.cmd`, for the owner to start |
 | `api`, `scenario` | One call, or a file of calls, to a running game ([debug-api.md](debug-api.md)) |
 | `package` | Release client, server and `assets/` in `package/`; a `.dmg` on macOS |
-| `package-android`, `package-ios` | The phone apps |
+| `package-android`, `package-ios` | The phone apps; `package-ios --simulator` makes only the simulator's, with no signing secrets |
 | `notarize-macos`, `upload-ios` | Apple's notary, and TestFlight |
 | `compress-web`, `web-deltas` | Brotli copies and deltas of a browser build |
-| `icons`, `textures`, `app-icon` | Draw or download the shipped art from its lists and sources |
+| `icons`, `textures`, `app-icon` | Draw or download the shipped art from its lists and sources; `app-icon` makes the wiki's logo and favicon too |
 | `shapes` | Measures creature shapes from the MakeHuman meshes, for copying into `shared::body` |
 | `wiki [--pictures]` | Writes the wiki pages made from the game's data |
 | `fight`, `arena` | Balance: how long fights last, and training mobs' brains |
@@ -132,7 +133,7 @@ Every action runs on Node 24, and Linux jobs are pinned to `ubuntu-24.04` so tha
 Signing secrets are GitHub secrets, by name only here. With none set, as on forks, builds are unsigned or use a debug key. With only some set, the build refuses. A script checks the Apple ones before compiling, so a bad one fails in seconds.
 
 - **Android:** Android 12 (API 31) and newer, 64-bit ARM, landscape. A Gradle project around the library, with no Gradle wrapper. Signed by `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
-- **iOS and iPadOS:** iOS 15 and newer, 64-bit ARM, landscape. XcodeGen writes the Xcode project on each build, as the real one is large and unreadable in review. It goes to TestFlight's internal testers only, with no App Store listing (owner). Signed by `IOS_CERTIFICATE_P12_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_PROFILE_BASE64` and `IOS_TEAM_ID`; uploaded with `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY_BASE64`. The build number is the UTC time, so each is higher than the last.
+- **iOS and iPadOS:** iOS 15 and newer, 64-bit ARM, landscape. The simulator's app is for the kind of Mac it is built on, Intel or Apple silicon (GitHub's). XcodeGen writes the Xcode project on each build, as the real one is large and unreadable in review. It goes to TestFlight's internal testers only, with no App Store listing (owner). Signed by `IOS_CERTIFICATE_P12_BASE64`, `IOS_CERTIFICATE_PASSWORD`, `IOS_PROFILE_BASE64` and `IOS_TEAM_ID`; uploaded with `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID` and `APP_STORE_CONNECT_KEY_BASE64`. The build number is the UTC time, so each is higher than the last.
 - **macOS:** macOS 11 and newer, Intel and Apple silicon in one app, in a `.dmg` with the server beside it. It is distributed outside the App Store (owner), signed by `MACOS_CERTIFICATE_P12_BASE64` and `MACOS_CERTIFICATE_PASSWORD` with the same team, and notarized with the App Store Connect key.
 - **Apple certificates** are `.p12` files made with 3DES and SHA-1, as macOS's keychain reads no newer kind.
 - **There is no Mac to try builds on.** CI builds the Apple ones, checks the `.dmg` as a player's Mac would, and takes a screenshot if it can.

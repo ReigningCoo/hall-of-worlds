@@ -12,7 +12,23 @@
              filling the loading bar as it goes (web/loader.js). -->
         <link data-trunk rel="rust" href="crates/client/Cargo.toml" data-bin="hall-of-worlds" data-wasm-opt="s" data-initializer="web/loader.js" />
         <link data-trunk rel="copy-dir" href="crates/client/assets" />
-        <!-- The HW icon, drawn by `cargo xtask app-icon`. -->
+        <!-- What a link to the game shows in chats and searches. The picture is
+             tools/art/'s, and its address must be whole, so it is always the
+             public game's, whoever serves this page. -->
+        <meta name="description" content="A multiplayer roguelike with an infinite, procedurally generated world, played in your browser or as an app." />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Hall of Worlds" />
+        <meta property="og:title" content="Hall of Worlds" />
+        <meta property="og:description" content="A multiplayer roguelike with an infinite, procedurally generated world, played in your browser or as an app." />
+        <meta property="og:url" content="https://hallofworlds.app/" />
+        <meta property="og:image" content="https://hallofworlds.app/web/link-preview.jpg" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1280" />
+        <meta property="og:image:height" content="640" />
+        <meta property="og:image:alt" content="A hall of marble gates among the stars, each with a planet inside, under the name Hall of Worlds" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <link data-trunk rel="copy-file" href="web/link-preview.jpg" />
+        <!-- The icon, made by `cargo xtask app-icon`. -->
         <link rel="icon" type="image/png" sizes="16x16" href="assets/app_icon/icon-16.png" />
         <link rel="icon" type="image/png" sizes="32x32" href="assets/app_icon/icon-32.png" />
         <link rel="icon" type="image/png" sizes="48x48" href="assets/app_icon/icon-48.png" />

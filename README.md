@@ -1,3 +1,5 @@
+![A hall of marble gates among the stars, each with a planet inside, under the name Hall of Worlds](docs/assets/art/banner.jpg)
+
 # Hall of Worlds
 
 A multiplayer roguelike with an infinite, procedurally generated world.
