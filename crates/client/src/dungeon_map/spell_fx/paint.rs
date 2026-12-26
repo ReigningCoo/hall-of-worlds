@@ -40,6 +40,11 @@ impl Paint<'_, '_> {
         self.meshes.add(mesh)
     }
 
+    /// A material of its own, for pieces that fade together.
+    pub(super) fn add_material(&mut self, material: StandardMaterial) -> Handle<StandardMaterial> {
+        self.materials.add(material)
+    }
+
     /// A number from 0 to 1, different each time.
     pub(super) fn random(&mut self) -> f32 {
         *self.seed = self

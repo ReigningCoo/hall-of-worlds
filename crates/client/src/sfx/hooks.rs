@@ -4,22 +4,23 @@
 //! list against this, and checks every key written in a file that sends cues
 //! is here, so the page can't fall behind the hooks.
 
+mod combat;
+
 use shared::ability::Ability;
-use shared::combat::{DamageType, HarmKind, Struck, WeaponType};
+use shared::breath::BreathKind;
 use shared::door::{Side, Swing};
-use shared::hit_location::PartKind;
 use shared::noise::Loudness;
 use shared::protocol::Busy;
-use shared::ranged::Family;
 use shared::sound::{SoundClass, WORK_KEY};
 use shared::spell::{Effect, Part, Where};
 use shared::trap::Device;
 
 use super::busy::busy_key;
-use super::combat_keys::{Met, family_key, hit_keys, weapon_key};
 use super::doors::door_key;
 use super::heard::heard_key;
+use super::spells::breath_key;
 use super::traps::device_key;
+use combat::combat_keys;
 
 /// One group of keys: its first part, what it is for, and its keys.
 pub(super) struct Group {
@@ -140,6 +141,11 @@ pub(super) fn groups() -> Vec<Group> {
             keys: owned(&["creature.death"]),
         },
         Group {
+            root: "breath",
+            about: "A creature's breath: being drawn, which warns of it, and coming out, by what it is.",
+            keys: breath_keys(),
+        },
+        Group {
             root: "spell",
             about: "Spells: casting, how a spell is sent, missiles flying and landing, and each effect landing.",
             keys: spell_keys(),
@@ -197,53 +203,6 @@ fn busy_keys() -> Vec<String> {
         .collect()
 }
 
-fn combat_keys() -> Vec<String> {
-    let mut keys = owned(&[
-        "combat.swing.unarmed",
-        "combat.swing.kick",
-        "combat.swing.trample",
-        "combat.swing.bash",
-        "combat.defend",
-        "combat.draw",
-        "combat.loose",
-        "combat.block",
-        "combat.miss",
-        "combat.killed",
-        "combat.shot.land",
-        "combat.shot.land.shatter",
-        "combat.shot.holds",
-    ]);
-    let weapons = (shared::blade::Family::ALL
-        .into_iter()
-        .map(WeaponType::Blade))
-    .chain(
-        shared::blunt::Family::ALL
-            .into_iter()
-            .map(WeaponType::Blunt),
-    );
-    keys.extend(weapons.map(|weapon| format!("combat.swing.{}", weapon_key(weapon))));
-    for family in Family::ALL {
-        keys.push(format!("combat.draw.{}", family_key(family)));
-        keys.push(format!("combat.loose.{}", family_key(family)));
-    }
-    for damage in DamageType::ALL {
-        let struck = Some(Struck {
-            part: PartKind::Head,
-            side: None,
-            damage,
-        });
-        for met in [Met::Unknown, Met::Flesh, Met::Soft, Met::Hard] {
-            for nothing in [false, true] {
-                keys.extend(hit_keys(nothing, struck, false, HarmKind::Blow, met));
-            }
-        }
-    }
-    for kind in [HarmKind::Blow, HarmKind::Poison, HarmKind::Bleed] {
-        keys.extend(hit_keys(false, None, true, kind, Met::Unknown));
-    }
-    keys
-}
-
 fn spell_keys() -> Vec<String> {
     let mut keys = owned(&["spell.cast", "spell.missile", "spell.missile.land"]);
     keys.extend(Where::ALL.map(|place| format!("spell.where.{}", place.key())));
@@ -253,6 +212,12 @@ fn spell_keys() -> Vec<String> {
             keys.push(format!("spell.missile.{}", part.key()));
         }
     }
+    keys
+}
+
+fn breath_keys() -> Vec<String> {
+    let mut keys = owned(&["breath.drawn"]);
+    keys.extend(BreathKind::ALL.map(breath_key));
     keys
 }
 

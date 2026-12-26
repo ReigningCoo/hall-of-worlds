@@ -2,8 +2,8 @@
 
 use shared::clearance::check_segment_by;
 use shared::dungeon::{Level, line_is_clear};
-use shared::energy::{site_move_cost, site_step_cost};
-use shared::movement::{Step, mob_step_sized_by};
+use shared::energy::{SITE_SCALE, site_move_cost, site_step_cost};
+use shared::movement::{STRAIGHT_COST, Step, mob_step_sized_by};
 use shared::rng::Seed;
 use shared::spot::Spot as Units;
 use std::collections::BTreeSet;
@@ -13,10 +13,13 @@ use super::doubling_back::walk_towards;
 use super::territory::{chase_leash, guard_cell};
 use super::timid::far_enough;
 use super::tracking::start_tracking;
-use super::{
-    Crossing, Doing, HOME_WITHIN, Maps, Mob, SETTLING_STEPS, Spot, THINKING_COST, cells_apart,
-};
+use super::{Crossing, Doing, Maps, Mob, SETTLING_STEPS, Spot, cells_apart};
 use crate::storage::SiteId;
+
+/// Ticks going home may take: past this it just gets there, once nobody can see it.
+pub(super) const HOME_WITHIN: u64 = 1200;
+/// What thinking with nothing to do costs: a straight step's worth.
+pub(super) const THINKING_COST: u32 = STRAIGHT_COST * SITE_SCALE;
 
 /// The cells someone is standing on: no mob can go on them.
 pub(super) type Taken = BTreeSet<(i64, i64)>;

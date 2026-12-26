@@ -57,6 +57,7 @@ impl Client {
             truesight: false,
             heading: shared::facing::Heading::SOUTH,
             seen_entities: BTreeMap::new(),
+            seen_breaths: BTreeMap::new(),
             seen_headings: BTreeMap::new(),
             seen_feelings: BTreeMap::new(),
             told_weather: None,
@@ -145,6 +146,7 @@ impl Client {
         self.served_at = None;
         // The client forgets them too.
         self.seen_entities.clear();
+        self.seen_breaths.clear();
         self.seen_headings.clear();
         self.seen_feelings.clear();
         self.told_weather = None;

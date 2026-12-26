@@ -303,6 +303,18 @@ A creature dying.
 | --- | --- |
 | `creature.death` | Its own |
 
+### `breath`
+
+A creature's breath: being drawn, which warns of it, and coming out, by what it is.
+
+| Key | Sound |
+| --- | --- |
+| `breath.cold` | Its own |
+| `breath.drawn` | Its own |
+| `breath.fire` | Its own |
+| `breath.poison` | Its own |
+| `breath.steam` | Its own |
+
 ### `spell`
 
 Spells: casting, how a spell is sent, missiles flying and landing, and each effect landing.

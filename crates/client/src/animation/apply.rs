@@ -6,10 +6,12 @@
 //! `common::Sneaking`, others' `common::Sneaks`), idle motion on top of it (an ooze's or a slime's wobble, `wobble`), sitting when still on a seat (`Sitting`), then an
 //! action (`action`, from the owner's `common::Acting`) taking the arms and
 //! trunk while the legs keep walking, what the server says they are busy at
-//! (`Doing`), swimming in deep water (`afloat`), a swan's own poses (`swan`), a flyer's
+//! (`Doing`), breathing (`common::Breathing`), swimming in deep water (`afloat`), a swan's own poses (`swan`), a flyer's
 //! height and wing beats (`flight`), a flinch when harmed, and lying in bed or
 //! getting up from it instead of all of them (`abed`). What nothing draws isn't
 //! written into its joints (`off_screen`).
+
+mod queries;
 
 use std::f32::consts::TAU;
 
@@ -18,11 +20,10 @@ use bevy::prelude::*;
 use super::Frozen;
 use super::abed::abed;
 use super::action::{
-    Doing, Flinching, Shaking, Sitting, SpellCast, act, casting, doing, flinch_pose, on_seat,
-    seated, shake_pose,
+    Flinching, Shaking, Sitting, act, breath_pose, casting, doing, flinch_pose, on_seat, seated,
+    shake_pose,
 };
 use super::afloat::{InWater, float, out_of_depth};
-use super::busking::Busking;
 use super::flight::{Beat, fly};
 use super::footfall::came_down;
 use super::gait::{Body, sneak, walk};
@@ -32,68 +33,12 @@ use super::posture::carry;
 use super::stride::Walker;
 use super::swan::{Swan, swan, wing_beating};
 use super::wobble::wobble;
-use crate::common::{
-    Abed, Acting, CurrentDungeon, Flies, Footfall, GameView, Lying, MapPosition, Other,
-    Preferences, Sneaking, Sneaks,
-};
-use crate::player::Player;
+use crate::common::{Footfall, GameView, Lying, Preferences};
 use crate::view3d::{MODEL_SCALE, ModelAnchor, ModelJoint, TokenView};
+use queries::{Anchors, Joints, Owners, Seats, Sneakers};
 use shared::ability::Ability;
 use shared::clearance::swims_in;
 use shared::creature::CreatureKind;
-
-/// The models' joints, apart from the anchors and token views whose places are read.
-type Joints<'w, 's> = Query<
-    'w,
-    's,
-    (&'static ModelJoint, &'static mut Transform),
-    (Without<ModelAnchor>, Without<TokenView>),
->;
-
-/// What each model's owner is doing: acting, casting, who they are,
-/// flinching or shaking, busy, and where they stand.
-type Owners<'w, 's> = Query<
-    'w,
-    's,
-    (
-        Option<&'static Acting>,
-        Option<&'static SpellCast>,
-        Option<&'static Other>,
-        (
-            Option<&'static Flinching>,
-            Option<&'static Shaking>,
-            Option<&'static Flies>,
-            Has<Busking>,
-            Option<&'static Abed>,
-        ),
-        Option<&'static Doing>,
-        Option<&'static MapPosition>,
-    ),
->;
-
-/// Each model's anchor, its walker and sitting once given them.
-type Anchors<'w, 's> = Query<
-    'w,
-    's,
-    (
-        Entity,
-        &'static ModelAnchor,
-        &'static ChildOf,
-        &'static Transform,
-        Option<&'static mut Walker>,
-        Option<&'static mut Sitting>,
-    ),
->;
-
-/// The level seats are looked for on, while inside a site.
-type Seats<'w> = (Res<'w, CurrentDungeon>, Res<'w, State<GameView>>);
-
-/// Who sneaks: the player while `Sneaking`, others with `Sneaks`.
-type Sneakers<'w, 's> = (
-    Res<'w, Sneaking>,
-    Query<'w, 's, (), With<Player>>,
-    Query<'w, 's, (), With<Sneaks>>,
-);
 
 /// Leg lengths a second a frozen walker paces at unless asked.
 pub(super) const FROZEN_PACE: f32 = 1.5;
@@ -182,8 +127,14 @@ pub(super) fn animate(
             true => wobble(&walker, now, frozen.phase.is_none()),
             false => Vec3::ONE,
         };
-        if let Ok((acting, cast, other, (flinching, shaking, flies, busking, _), busy, at)) =
-            owners.get(view.owner)
+        if let Ok((
+            acting,
+            cast,
+            other,
+            (flinching, shaking, flies, busking, _),
+            (busy, breathing),
+            at,
+        )) = owners.get(view.owner)
         {
             let kind = other.map(|other| other.kind);
             // Busy since anything else began: that is acted out instead.
@@ -226,6 +177,12 @@ pub(super) fn animate(
                 && let at = frozen.act.map_or(now, |t| busy.started + t)
                 && let Some((action, weight)) = doing(busy, at, &body, count)
             {
+                action.over(&mut pose, rig, weight);
+                free *= 1.0 - weight;
+            }
+            if let Some(breath) = breathing {
+                let at = frozen.act.map_or(now, |t| breath.began + t);
+                let (action, weight) = breath_pose(breath, at, &body, count);
                 action.over(&mut pose, rig, weight);
                 free *= 1.0 - weight;
             }

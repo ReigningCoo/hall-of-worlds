@@ -102,7 +102,7 @@ mod wording;
 mod world;
 
 pub use account_role::{AccountRole, OpenAccounts};
-pub use acting::Acting;
+pub use acting::{Acting, Breathing};
 pub use action_tick::{ServerTick, take_clock};
 pub use audio::{AudioPrefs, SoundChannel, SoundCue, SoundHeard, SoundMarkers, SoundSwitches};
 pub use bench_ghost::{BenchGhost, PlacingGhost};

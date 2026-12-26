@@ -12,6 +12,7 @@
 //! harming them, so it counts as fighting for a player caster.
 
 use shared::bonus::Effect as Timed;
+use shared::breath::sheltered;
 use shared::spell::{
     ANCHORED, CALMED, CURSED, FRIGHTENED, PARALYSED, POISONED, Part, SLOWED, TELEPORTING, WEAKENED,
     effect_power, lasting, poison, poison_per_second, resisted, takes_hold,
@@ -20,6 +21,7 @@ use shared::spell::{
 use super::super::Client;
 use super::caster::Caster;
 use super::effects::Landing;
+use super::harm::share;
 use crate::ServerWorld;
 use crate::combat::luck;
 use crate::entities::lay_on_mob;
@@ -35,7 +37,8 @@ pub(super) fn lay_lasting(
 ) -> bool {
     let skills = caster.skills();
     let power = effect_power(part.effect, &caster.attributes, skills);
-    let per_second = poison_per_second(skills);
+    let percent = at.breath.as_ref().map_or(100, |breath| breath.percent);
+    let per_second = share(poison_per_second(skills), percent);
     let made = lasting(part, count, skills, at.tick);
     let by = caster.harmer();
     let (mut changed, mut fought) = (false, false);
@@ -55,7 +58,10 @@ pub(super) fn lay_lasting(
             CALMED | FRIGHTENED if player.is_some() => continue,
             POISONED => {
                 let resistance = at.present.resistances[index];
-                poison(resisted(per_second, power, resistance), count, at.tick)
+                let harm = resisted(per_second, power, resistance);
+                // Behind a shield, less of a breath.
+                let harm = sheltered(per_second, harm, at.past_shield(index));
+                poison(harm, count, at.tick)
             }
             _ => match &made {
                 Some(effect) => effect.clone(),

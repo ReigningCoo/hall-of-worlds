@@ -2,12 +2,14 @@
 //! begun where the caster stands, each where step by its kind
 //! (`spell.where.beam`), a missile launched and landing, and each effect where
 //! it lands, one sound an effect by its key as in language files
-//! (`spell.fire`, `spell.cold` for Fire reversed, `spell.heal`). Noises by
+//! (`spell.fire`, `spell.cold` for Fire reversed, `spell.heal`); and a
+//! creature's breath drawn and breathed out (`breath.fire`). Noises by
 //! the hearing rule, marked.
 
 use bevy::prelude::*;
+use shared::breath::{BreathKind, WIND_UP_TICKS};
 use shared::noise::Source;
-use shared::protocol::{CastNews, MissileNews, ServerMessage, SpellNews};
+use shared::protocol::{BreathNews, CastNews, MissileNews, ServerMessage, SpellNews};
 use shared::spell::Look;
 use shared::spot::Spot;
 
@@ -50,8 +52,22 @@ pub(super) fn spell_sounds(message: &ServerMessage) -> Vec<SpellSound> {
                 .collect(),
             None => Vec::new(),
         },
+        // Only as it begins: one already half drawn, or put off, isn't new.
+        ServerMessage::Breath(BreathNews::Begun { who, millis, .. })
+            if u64::from(*millis) + 100 >= WIND_UP_TICKS * 50 =>
+        {
+            vec![SpellSound::ByCaster(Some(*who), "breath.drawn".to_owned())]
+        }
+        ServerMessage::Breath(BreathNews::Out { from, kind, .. }) => {
+            vec![SpellSound::At(*from, breath_key(*kind))]
+        }
         _ => Vec::new(),
     }
+}
+
+/// A breath's sound coming out, by its kind.
+pub(super) fn breath_key(kind: BreathKind) -> String {
+    format!("breath.{}", kind.name().to_lowercase())
 }
 
 /// `key` followed by the first effect a missile carries (`spell.missile.fire`),

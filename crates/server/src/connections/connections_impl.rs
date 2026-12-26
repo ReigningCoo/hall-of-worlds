@@ -1,13 +1,23 @@
-//! Adding clients to the server's `Connections`, asking about them, and
+//! The server's `Connections`: adding clients to them, asking about them, and
 //! sending all but the host away.
 
+use bevy::prelude::Resource;
 use shared::protocol::{CharacterId, ServerLink, ServerMessage};
 
 mod arena_view;
 
-use super::{Client, Connections};
+use super::{Client, chat, group};
 use crate::ServerWorlds;
 use crate::accounts::Accounts;
+
+/// The clients connected to this server, the accounts they log in to, items shown in chat, groups.
+#[derive(Resource, Default)]
+pub struct Connections {
+    pub(super) clients: Vec<Client>,
+    pub(super) accounts: Accounts,
+    pub(super) chat_items: chat::ChatItems,
+    pub(super) groups: group::Groups,
+}
 
 impl Connections {
     pub(crate) fn new(accounts: Accounts) -> Self {

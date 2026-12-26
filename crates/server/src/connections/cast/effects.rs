@@ -51,6 +51,25 @@ pub(super) struct Landing<'a> {
     /// The item it was cast at (`at_item.rs`): Identify and Conceal land on
     /// it alone.
     pub item: Option<shared::id::Id>,
+    /// Set for a breath rather than a spell (`breath.rs`).
+    pub breath: Option<BreathOn>,
+}
+
+/// What makes a breath's harm its own.
+pub(super) struct BreathOn {
+    /// The share of the effects' harm it does, in percent.
+    pub percent: u32,
+    /// How much of it gets past the shield of each one present, per mille.
+    pub past: Vec<u64>,
+}
+
+impl Landing<'_> {
+    /// What gets past the shield of the one at `index` in `present`, per
+    /// mille: all of a spell.
+    pub fn past_shield(&self, index: usize) -> u64 {
+        let past = self.breath.as_ref().and_then(|on| on.past.get(index));
+        past.copied().unwrap_or(1000)
+    }
 }
 
 /// Lands `step` on `targets` (by their place in `present`) and on `cells`.

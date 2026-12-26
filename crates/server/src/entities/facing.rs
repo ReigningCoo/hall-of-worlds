@@ -12,8 +12,12 @@ impl Mob {
         Cone::new(self.spot, self.heading, Field::of(self.kind, 0))
     }
 
-    /// Turns towards `to`, if it is somewhere else.
+    /// Turns towards `to`, if it is somewhere else and it isn't breathing: a
+    /// breath goes the way it was aimed (`breath`).
     pub(crate) fn face(&mut self, to: Units) {
+        if self.breathing().is_some() {
+            return;
+        }
         if let Some(heading) = Heading::towards(self.spot, to) {
             self.heading = heading;
         }

@@ -35,6 +35,7 @@ use crate::poi::CHUNK_SIZE;
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod bench;
+mod breath_news;
 mod busy;
 mod butcher;
 mod cast_news;
@@ -81,6 +82,7 @@ mod world_chunk;
 mod yeast_ask;
 
 pub use bench::{BenchAsk, BenchNews, DevBench, SeenBench};
+pub use breath_news::BreathNews;
 pub use busy::Busy;
 pub use butcher::{ButcherAsk, ButcherNews, CorpseLook};
 pub use cast_news::CastNews;
@@ -129,7 +131,7 @@ pub use yeast_ask::YeastAsk;
 
 /// Bump whenever a message changes, so mismatched clients and servers refuse
 /// each other instead of misreading messages.
-pub const PROTOCOL_VERSION: u32 = 301;
+pub const PROTOCOL_VERSION: u32 = 302;
 
 /// The most items one `ClientMessage::LookUpItems` is answered for.
 pub const MOST_LOOKED_UP: usize = 64;

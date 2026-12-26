@@ -97,6 +97,14 @@ pub(crate) enum Act {
     /// Food being offered to a wild animal to tame it (players only,
     /// `connections/tame.rs`): the most in a group, for the room it needs.
     Tame(u8),
+    /// A breath being drawn (mobs only, `entities/breath.rs`): what, from
+    /// which mouth, and the way it was aimed as it began. The target is only
+    /// who that was.
+    Breathe {
+        kind: shared::breath::BreathKind,
+        mouth: u8,
+        aim: shared::breath::Aim,
+    },
 }
 
 /// An ability begun and not landed yet.
@@ -129,6 +137,8 @@ pub(crate) struct Fight {
     pub cast: crate::entities::CastMemory,
     /// A mob's potions and its drinking lately (`entities::choice`'s drink).
     pub drink: crate::entities::DrinkMemory,
+    /// The action tick a mob may next draw breath at (`entities/breath.rs`).
+    pub breath_ready: u64,
 }
 
 impl Fight {

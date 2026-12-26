@@ -857,6 +857,20 @@ fn every_message() -> (Vec<ClientMessage>, Vec<ServerMessage>) {
             remembered: true,
         }),
         ServerMessage::CastEnded,
+        ServerMessage::Breath(super::BreathNews::Begun {
+            who: crate::id::Id::for_test(5),
+            mouth: 0,
+            kind: crate::breath::BreathKind::Steam,
+            millis: 1500,
+        }),
+        ServerMessage::Breath(super::BreathNews::Out {
+            who: crate::id::Id::for_test(5),
+            mouth: 0,
+            kind: crate::breath::BreathKind::Cold,
+            from: crate::spot::Spot::middle_of((3, 4)),
+            ends: vec![crate::spot::Spot::middle_of((8, 4))],
+        }),
+        ServerMessage::Breath(super::BreathNews::Over(crate::id::Id::for_test(5))),
         ServerMessage::TreeChopped {
             x: -3,
             y: 16,

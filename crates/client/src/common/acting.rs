@@ -3,6 +3,10 @@
 //! token's owner (the player or an `Other`) by `animation`, gone once it is
 //! over or called off.
 
+mod breathing;
+
+pub use breathing::Breathing;
+
 use bevy::prelude::*;
 use shared::ability::Ability;
 
