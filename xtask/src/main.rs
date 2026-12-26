@@ -135,7 +135,7 @@ fn main() -> ExitCode {
         Some("hooks") => hooks(),
         Some("package") => package::run(),
         Some("package-android") => package_android::run(),
-        Some("package-ios") => package_ios::run(),
+        Some("package-ios") => package_ios::run(&env::args().skip(2).collect::<Vec<_>>()),
         Some("upload-ios") => upload_ios::run(),
         Some("notarize-macos") => package_macos::notarize(),
         Some("latest") => latest::run(),

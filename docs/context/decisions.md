@@ -473,3 +473,7 @@ The rules are the owner's, in [characters](design/characters.md) and [worlds](de
 - **A gate whose runes are all known still gives its points**, to each of them, with no notice, as nothing new is learned.
 - **A rune twice in an address** gains its 5 points once.
 - **Learn Skills in the debug menu leaves runes alone**, Clear Skills included: Know Every Rune is their tool.
+
+## 2026-12-26: The iOS simulator's app is for the Mac it is built on
+
+`cargo xtask package-ios` makes it for Intel on an Intel Mac and for Apple silicon on Apple silicon, never both in one app: that would double a long build for something only tried on the spot. GitHub's runners are Apple silicon, so theirs is unchanged. `--simulator` leaves out the phone's app and never reads the signing secrets (owner).

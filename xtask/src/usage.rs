@@ -48,10 +48,12 @@ Tasks:
           ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and
           ANDROID_KEY_PASSWORD, or the debug key without them. Needs the
           Android NDK and SDK, Java 17 and Gradle: built in CI.
-  package-ios
+  package-ios [--simulator]
           The iOS app in ios/ in cargo's target folder: the simulator's
-          app zipped and an .ipa (64-bit ARM), from static libraries,
-          XcodeGen and xcodebuild in mobile/ios/. The .ipa is signed for
+          app zipped (for this kind of Mac, Intel or Apple silicon) and an
+          .ipa (64-bit ARM), from static libraries, XcodeGen and
+          xcodebuild in mobile/ios/. --simulator makes only the
+          simulator's, without the secrets. The .ipa is signed for
           App Store Connect with IOS_CERTIFICATE_P12_BASE64,
           IOS_CERTIFICATE_PASSWORD, IOS_PROFILE_BASE64 and IOS_TEAM_ID,
           or unsigned without them. Needs macOS, Xcode and XcodeGen:
