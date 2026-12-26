@@ -36,7 +36,7 @@ const WIKI: &str = "docs/assets/art";
 const PNGS: &[u32] = &[16, 24, 32, 48, 64, 128, 256, 512];
 /// The sizes Windows picks from for the program's icon.
 const ICO_SIZES: &[u32] = &[16, 24, 32, 48, 64, 128, 256];
-/// The sizes in the wiki's favicon, and its logo's (drawn at 40 pixels, so this
+/// The sizes in the wiki's favicon, and its logo's (drawn at 36 pixels, so this
 /// stays sharp on screens with three pixels to one).
 const FAVICON_SIZES: &[u32] = &[16, 32, 48];
 const WIKI_LOGO: u32 = 128;
