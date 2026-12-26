@@ -186,8 +186,10 @@ fn sand_soda_and_lime_melt_into_glass_at_a_lit_furnace() {
     run(&mut test, RUN_TICKS, false);
     let made = landed(&mut test);
     assert!(made_one(&made, Stock::Glass.kind()), "one run: {made:?}");
+    // A failure gives half of each back.
+    let left = u32::from(matches!(made[0].0, Crafted::Failed));
     for kind in [ItemKind::Sand, ItemKind::Soda, ItemKind::Lime] {
-        assert_eq!(test.client.inventory.count_of(kind), 0, "{kind:?} used");
+        assert_eq!(test.client.inventory.count_of(kind), left, "{kind:?} used");
     }
     assert!(practised(&test, MELTING));
 }

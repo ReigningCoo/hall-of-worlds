@@ -7,7 +7,7 @@ grand_parent: Gameplay
 
 # Yeast
 
-Yeast is live starter in a small stoneware crock, for fermenting drinks. Herbalists sell it, nearly always of Common quality. Each crock weighs about 250 g and takes up one cell. Back to [Items](items).
+Yeast is live starter in a small stoneware crock, for fermenting drinks. Taverns and inns, which brew their own ale, sell it, nearly always of Common quality. Each crock weighs about 250 g and takes up one cell. Back to [Items](items).
 
 ## Keeping it
 

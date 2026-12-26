@@ -85,6 +85,7 @@ Routes are found by A* with costs in time, then straightened to any angle where 
 
 - The player's routes use only cells they have seen, for their own size and footing.
 - Routes go round people who aren't enemies, unless that is more than about three cells longer (owner). They always go round enemies.
+- Players' and mobs' routes go round lit hearths, forges and the like, which burn (owner); a player who picks a lit one is still taken there.
 - Locked doors are tried last.
 - Mobs share maps of distances flooded from a goal, one for each goal, size and footing, so a crowd after one target costs one search.
 

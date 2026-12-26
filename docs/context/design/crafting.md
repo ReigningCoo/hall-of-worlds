@@ -9,7 +9,7 @@ A craft is one ability that opens one panel. The player lays out a row of steps,
 - **Both sides use the same rules.** Every sum is a whole-number function in shared code (`shared::craft` and a module per craft). The panel previews with it and the server checks each run with it, so a run makes what was shown unless a roll says otherwise. The server alone rolls chance and luck.
 - **What a design leaves open is rolled from what goes in** (a blade's exact length, say): from the pieces used and how much of each there is. The roll decides the weight, and so whether there is enough material. Not a fresh random id, because the panel could then show another item than the one made. Not a check for the heaviest it could be, because that refuses pieces that are enough for most. The next run, from what is left, rolls anew.
 - **The count repeats runs, not batches.** Each run is checked, timed and rolled on its own, and the rest stop cleanly when something runs out. Moving or being harmed calls them off.
-- **A failure uses up what the run took, but still gives practice.** Exceptions: a smith's blank being finished comes back a quality step poorer, a failed reset of a ring or necklace changes nothing, and gems waiting to be set are never lost.
+- **A failure uses up what the run took, but still gives practice.** Exceptions: a failed glassblowing or pottery run takes only half of each thing, the half kept rounded down (owner); a smith's blank being finished comes back a quality step poorer, a failed reset of a ring or necklace changes nothing, and gems waiting to be set are never lost.
 
 One row of steps is the rule (owner). Only Cooking and Jewellery have two rows that join.
 

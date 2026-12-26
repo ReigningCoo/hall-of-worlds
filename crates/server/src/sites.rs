@@ -11,6 +11,7 @@ use crate::storage::{CellMasks, SiteId};
 
 // Split into files (`cargo xtask lint` keeps files small).
 mod benches;
+mod burning;
 pub(crate) mod campfires;
 mod cellar;
 mod cells;
@@ -54,6 +55,7 @@ pub(crate) use benches::{BenchHere, fireside, settle_held, settle_storage, share
 pub(crate) use benches::{BenchKey, HeldHere, bench_tools, create_bench, keep_bench, keep_held};
 pub(crate) use benches::{lay_down_held, take_up_held};
 use benches::{put_made_benches, stock_benches};
+pub(crate) use burning::{Burning, burn_standing};
 pub(crate) use campfires::{FireTarget, fire_target, light_or_feed, sync_campfires};
 use cellar::{stock_cellar, stock_set_in_cellar};
 use cells::{

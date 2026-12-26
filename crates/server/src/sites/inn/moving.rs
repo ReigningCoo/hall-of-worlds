@@ -40,7 +40,12 @@ pub(crate) fn move_inn(clients: &mut [Client], i: usize, worlds: &mut ServerWorl
     };
     match going {
         InnMove::In { at } => {
-            let to = at.map_or(Into::Entrance, |(level, spot)| Into::Place(level, spot));
+            let to = match at {
+                None => Into::Entrance,
+                // The inn's fires are always lit: nobody comes to in one.
+                Some((level, spot)) if in_a_fire(level, spot) => Into::Bed,
+                Some((level, spot)) => Into::Place(level, spot),
+            };
             let instance = instance_for(clients, i);
             go_in(&mut clients[i], worlds, instance, to)
                 && super::folk::greet_in_room(&mut clients[i], worlds.home_mut())
@@ -52,6 +57,13 @@ pub(crate) fn move_inn(clients: &mut [Client], i: usize, worlds: &mut ServerWorl
         }
         InnMove::Out => out_of_inn(&mut clients[i], worlds),
     }
+}
+
+/// Whether `spot` on the inn's floor `index` is in a fireplace's or hearth's
+/// fire.
+fn in_a_fire(index: u32, spot: Spot) -> bool {
+    let (x, y) = spot.cell();
+    inn::level(index).is_some_and(|floor| floor.level.has_fireplace_at(x, y))
 }
 
 /// Everyone killed since their messages were read, by a mob or a shot, wakes in

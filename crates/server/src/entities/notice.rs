@@ -129,9 +129,27 @@ type Mover = (Size, shared::clearance::Footing);
 pub(super) struct Maps {
     maps: BTreeMap<MapKey, Flood>,
     avoid: BTreeSet<(i64, i64)>,
+    /// The level's cells on fire (`sites::Burning`), which every mob's go
+    /// round.
+    fires: BTreeSet<(i64, i64)>,
 }
 
 impl Maps {
+    /// None yet, on a level with these cells on fire.
+    pub(super) fn round(fires: BTreeSet<(i64, i64)>) -> Self {
+        Self {
+            fires,
+            ..Self::default()
+        }
+    }
+
+    /// Someone has left this cell: free again, unless it is on fire.
+    pub(super) fn left(&self, taken: &mut super::Taken, cell: (i64, i64)) {
+        if !self.fires.contains(&cell) {
+            taken.remove(&cell);
+        }
+    }
+
     /// The map to `goal` flooded as far as round `from`: right for `away`
     /// from there and for the costs of the cells next to it, as the whole
     /// map's.
@@ -158,10 +176,10 @@ impl Maps {
     }
 
     fn flood(&mut self, level: &Level, mover: Mover, goal: (i64, i64)) -> &mut Flood {
-        let avoid = &self.avoid;
+        let (avoid, fires) = (&self.avoid, &self.fires);
         self.maps
             .entry((goal, mover, avoid.clone()))
-            .or_insert_with(|| Flood::new(level, mover, goal, avoid))
+            .or_insert_with(|| Flood::new(level, mover, goal, &(avoid | fires)))
     }
 
     /// The cells the mob about to act keeps off: its maps go round them.

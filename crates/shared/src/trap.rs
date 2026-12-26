@@ -74,8 +74,9 @@ pub use hold::{
     FREE_BOUNDS, FREE_PER_MILLE, HOLD_STEP_MS, JAWS_PER_MILLE, free_per_mille, gets_free,
 };
 pub use hunting::{
-    CATCH_BASE_PER_MILLE, CATCH_MINUTES, CATCH_MOST_PER_MILLE, CATCH_PER_PERCENT, JAW_GAME_GRAMS,
-    MOST_HOURS_AT_ONCE, SNARE_GAME_GRAMS, caught, game_grams, hunts,
+    CATCH_BASE_PER_MILLE, CATCH_LIVES_SECONDS, CATCH_MINUTES, CATCH_MOST_PER_MILLE,
+    CATCH_PER_PERCENT, JAW_GAME_GRAMS, MOST_HOURS_AT_ONCE, SNARE_GAME_GRAMS, caught, game_grams,
+    hunts,
 };
 pub use known::{KnownPart, KnownSafety, KnownTrap};
 pub use link::{LINK_CELLS, LinkRefused, Links, MOST_IN_SEQUENCE, MOST_NEXT, STEP_MS, sequence};

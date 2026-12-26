@@ -109,7 +109,7 @@ pub(super) fn fill(
     dom.set(&id("box"), "left", &at.x.to_string());
     dom.set(&id("box"), "top", &at.y.to_string());
     // Its condition, when not as good as new (`bind_names` writes it).
-    let perfect = condition_line(&pointed.item, lang).is_none();
+    let perfect = condition_line(&pointed.item, 1, lang).is_none();
     dom.set_flag(&id("condition"), "hidden", perfect);
     // A herb's part ("Root"), and its effects as far as they are known.
     let (part, effects) = herb.map_or((None, None), |herb| (herb.part, Some(herb.effects)));
@@ -178,7 +178,7 @@ pub(super) fn bind_names(
             continue;
         };
         if id.parts() == (FORM, "condition") {
-            if let Some((words, colour)) = condition_line(&open.item, &wording.0) {
+            if let Some((words, colour)) = condition_line(&open.item, open.kept, &wording.0) {
                 let words = (Text::new(words), TextSize::Medium.font());
                 commands
                     .entity(entity)

@@ -4,7 +4,7 @@
 
 use bevy::prelude::*;
 
-use super::corpses::Corpse;
+use super::corpses::{Corpse, Snared};
 use crate::common::{Fallen, KnockedOut, Lying, TokenModel};
 
 /// How a model standing with these points (millimetres, up +y, left +x)
@@ -42,6 +42,7 @@ type Standing<'w, 's> = Query<
     (
         Or<(With<Corpse>, With<Fallen>, With<KnockedOut>)>,
         Without<Lying>,
+        Without<Snared>,
     ),
 >;
 

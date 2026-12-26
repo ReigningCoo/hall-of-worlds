@@ -32,7 +32,7 @@ Yeast as items (drinks plan PR 4, `docs/context/design/food-gathering.md`): `Ite
 
 ## Used by
 
-- `item` (the kind: Materials, 250 g, 1 × 1, with quality, not counted; stacks compare it without its form, so a stack keys on quality and whether it is still developing), `item_form`, `shop` (herbalists sell it), server `connections/playtime.rs` (carried yeast by playtime), `ground` (stamped by `drop_at`, settled in reach by `tell::sync`), client `item_art` (`yeast.rs`), `item_popup` (`yeast.rs`: also a starter's hours left), `ferment` (usable yeasts, marking them used), `protocol` (`YeastAsk`), server `connections/feed_yeast.rs`, client `inventory` (`hold/feed.rs`, `hold_items/feed.rs`: flour let go on yeast or a bottle).
+- `item` (the kind: Materials, 250 g, 1 × 1, with quality, not counted; stacks compare it without its form, so a stack keys on quality and whether it is still developing), `item_form`, `shop` (taverns and inns sell it), server `connections/playtime.rs` (carried yeast by playtime), `ground` (stamped by `drop_at`, settled in reach by `tell::sync`), client `item_art` (`yeast.rs`), `item_popup` (`yeast.rs`: also a starter's hours left), `ferment` (usable yeasts, marking them used), `protocol` (`YeastAsk`), server `connections/feed_yeast.rs`, client `inventory` (`hold/feed.rs`, `hold_items/feed.rs`: flour let go on yeast or a bottle).
 
 ## Notes
 

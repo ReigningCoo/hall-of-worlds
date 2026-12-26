@@ -7,7 +7,7 @@
 use shared::furniture::{Holder, Piece};
 use shared::protocol::{BenchNews, SeenBench, ServerMessage, level_chunk};
 
-use super::{BenchKey, bench_tools, fireside, settle_held};
+use super::{BenchKey, fire_lit, settle_held};
 use crate::ServerWorld;
 use crate::connections::Client;
 use crate::sites::Visit;
@@ -49,13 +49,7 @@ pub(crate) fn share_benches(clients: &mut [Client], world: &mut ServerWorld) {
             let Some(bench) = visit.held_by(&piece) else {
                 continue;
             };
-            let lit = match bench.holder {
-                Holder::Bench(craft) => {
-                    craft.is_fired() && bench_tools(world, bench.key, craft).is_lit(now)
-                }
-                Holder::Fire(fireplace) => fireside(world, bench.key, fireplace).is_lit(now),
-                Holder::Casks(_) | Holder::Bottles(_) | Holder::Bar(_) | Holder::Store(_) => false,
-            };
+            let lit = fire_lit(world, bench.key, bench.holder, now);
             if told != Some(lit) || changes.contains(&bench.key) {
                 seen.push((place, bench));
             }

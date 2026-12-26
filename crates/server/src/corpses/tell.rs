@@ -8,13 +8,13 @@ use crate::connections::{Client, Phase};
 use crate::storage::SiteId;
 
 /// What a player was last told of a body: its id, whether it held loot,
-/// and whether it had parts left.
-pub(crate) type ToldBody = (shared::id::Id, bool, bool);
+/// whether it had parts left, and whether it was alive in a snare.
+pub(crate) type ToldBody = (shared::id::Id, bool, bool, bool);
 
 /// Every tick: each player's level lets its gone bodies go (saving it; what
 /// one held stays on the ground, a bag now), and a player is told every body
 /// there they have seen (in sight once, as bags are) whenever which ones,
-/// or whether they hold loot or parts, changed since they were last told,
+/// or whether they hold loot or parts or live, changed since they were last told,
 /// or they arrived.
 pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld) {
     let now = crate::quests::unix_now().max(0) as u64;
@@ -45,7 +45,7 @@ pub(crate) fn sync(clients: &mut [Client], world: &mut ServerWorld) {
             .flat_map(|site| lying_on(world, (site, place.1), now, &mut to_tell))
             .collect();
         let told: Vec<ToldBody> = (seen.iter())
-            .map(|look| (look.id, look.loot, look.parts))
+            .map(|look| (look.id, look.loot, look.parts, look.alive))
             .collect();
         let told = Some((place, told));
         if client.ground_told.corpses != told {
@@ -83,6 +83,7 @@ fn lying_on(
     let looks = bodies.map(|body| CorpseLook {
         loot: body.holds(&level.ground),
         parts: !body.corpse.is_empty(),
+        alive: body.is_alive(now),
         ..body.look.clone()
     });
     looks.collect()

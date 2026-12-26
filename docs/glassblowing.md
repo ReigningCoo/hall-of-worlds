@@ -102,7 +102,7 @@ Every form needs the **Blowing Iron**. Goblets, jugs and the apparatus also need
 
 A run uses the glass the piece needs and a little more, gathered on the end of the iron; that extra comes back to you as cullet of the same colour.
 
-While it runs, the steps fade, then colour fills along them as each is done. Melting takes longer the more there is; blowing takes a minute or two, less with practice. **Stop**, moving or being hurt calls it off. A run that fails uses up what it took.
+While it runs, the steps fade, then colour fills along them as each is done. Melting takes longer the more there is; blowing takes a minute or two, less with practice. **Stop**, moving or being hurt calls it off. A run that fails uses up half of what it would have taken, and leaves you the rest: of an odd number, or a single thing, the larger half is lost.
 
 How good the result is depends on the glass's quality, each tool's quality and your skill in it, and the furnace. The more steps a row has, the harder it is to get right, and your Glassblowing skill helps every step.
 

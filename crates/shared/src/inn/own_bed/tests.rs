@@ -42,3 +42,27 @@ fn furniture_put_down_beside_it_is_kept_clear_of_where_it_can_be() {
     let last = waking_cell(tiers, &both).unwrap();
     assert_eq!(own_room_at(UPSTAIRS, last), Some(OPEN_TIER));
 }
+
+#[test]
+fn nobody_wakes_in_a_fire_while_there_is_anywhere_else() {
+    let tiers = RoomTiers::default();
+    let usual = waking_cell(tiers, &[]).unwrap();
+    let stand = |at, furniture| PlacedPiece {
+        piece: Piece {
+            at,
+            size: (1, 1),
+            furniture,
+            ..bed_in(OPEN_TIER).unwrap()
+        },
+        item: crate::item::Item::new(crate::id::Id::for_test(1), crate::item::ItemKind::Bed),
+        by: crate::id::Id::for_test(2),
+    };
+    let craft = crate::crafting_bench::Craft::Stove;
+    let stove = Furniture::CraftingBench { craft };
+    let bed = bed_in(OPEN_TIER).unwrap().furniture;
+    let other = waking_cell(tiers, &[stand(usual, stove)]).unwrap();
+    assert_ne!(other, usual);
+    // Furniture on the only other cell: on that rather than in the stove.
+    let full = [stand(usual, stove), stand(other, bed)];
+    assert_ne!(waking_cell(tiers, &full).unwrap(), usual);
+}
