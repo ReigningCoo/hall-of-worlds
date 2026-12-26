@@ -13,10 +13,10 @@ use crate::connections::Client;
 /// A player at their Astrolabe tries these runes. `false` if the client has
 /// gone.
 pub(super) fn try_beyond(client: &mut Client, world: &ServerWorld, tried: TriedKey) -> bool {
-    let own = &mut client.endgame.saved;
-    if !tried.can_be_tried(own.runes) {
+    if !tried.can_be_tried(client.known_runes()) {
         return client.tell_astrolabe_news(GateNews::Unmoved);
     }
+    let own = &mut client.endgame.saved;
     // Before the key is looked at, so that having to wait says nothing of it.
     match try_key(own.tries_whole, world.action_clock.ticks()) {
         Ok(whole) => own.tries_whole = whole,

@@ -104,10 +104,11 @@ fn crossing_back_through_a_recovering_gate_teaches_a_rune_once() {
     assert_eq!(learnt(&onto_the_planet(&mut test, dark)), None);
     assert_eq!(learnt(&into_the_hall(&mut test, working)), None);
     assert_eq!(learnt(&into_the_hall(&mut test, dark)), Some(code.0[0]));
-    assert!(test.client.endgame.saved.runes.knows(code.0[0]));
+    assert!(test.client.known_runes().knows(code.0[0]));
     assert_eq!(learnt(&into_the_hall(&mut test, dark)), None);
     // Restored, it teaches nothing more, even to someone who knows none.
     test.client.endgame.saved = Default::default();
+    test.client.sheet.skills = Default::default();
     test.world.dark_gates.skip(RECOVERY_TICKS as u32);
     assert_eq!(learnt(&into_the_hall(&mut test, dark)), None);
 }
@@ -121,7 +122,7 @@ fn a_later_relighting_teaches_another() {
         test.send(&[ClientMessage::DevGates(DevGates::Relight)]);
         assert!(learnt(&into_the_hall(&mut test, dark)).is_some());
         known += 1;
-        assert_eq!(test.client.endgame.saved.runes.iter().count(), known);
+        assert_eq!(test.client.known_runes().iter().count(), known);
         test.world
             .dark_gates
             .skip((RECOVERY_TICKS + RESPITE_TICKS) as u32);
@@ -268,7 +269,7 @@ fn a_characters_runes_and_victory_are_kept() {
         crate::ServerWorld::open(WorldSeed::new(1), storage).unwrap()
     };
     let mut test = TestClient::of(open());
-    assert_eq!(test.client.endgame.saved.runes, KnownRunes::default());
+    assert_eq!(test.client.known_runes(), KnownRunes::default());
     let (dark, _) = dark_and_working(&test);
     test.send(&[
         ClientMessage::DevGates(DevGates::Relight),
@@ -276,9 +277,11 @@ fn a_characters_runes_and_victory_are_kept() {
     ]);
     let rune = learnt(&into_the_hall(&mut test, dark));
     let saved = test.client.endgame.saved.clone();
+    let skills = test.client.sheet.skills.clone();
     drop(test.leave());
     let test = TestClient::of(open());
     assert_eq!(test.client.endgame.saved, saved);
+    assert_eq!(test.client.sheet.skills, skills);
     let mut runes = KnownRunes::default();
     runes.learn(rune.unwrap());
     let told = GateNews::Own {

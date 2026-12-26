@@ -3,9 +3,10 @@
 //! whoever crosses back into the Hall a rune.
 
 use bevy::prelude::*;
-use shared::dark_gate::GateState;
+use shared::dark_gate::{GateState, RECOVERY_TICKS};
 use shared::hall::GateAddress;
 use shared::protocol::{GateNews, ServerMessage};
+use shared::rune::learn_from_gate;
 
 use super::GateStore;
 use crate::connections::Client;
@@ -35,9 +36,10 @@ impl Client {
     }
 
     /// The player is crossing back into the Hall through this gate: while it
-    /// recovers they learn the first rune of its code they don't know, once
-    /// each time it is relit (owner). `false` if the client has gone.
-    pub(crate) fn learn_from(&mut self, gates: &GateStore, gate: GateAddress) -> bool {
+    /// recovers they learn the first rune of its code they don't know, and a
+    /// little of the others, once each time it is relit (owner). `now` is the
+    /// action clock. `false` if the client has gone.
+    pub(crate) fn learn_from(&mut self, gates: &GateStore, gate: GateAddress, now: u64) -> bool {
         if !matches!(gates.state(gate), GateState::Recovering { .. }) {
             return true;
         }
@@ -45,17 +47,18 @@ impl Client {
         let Some(relit) = gates.last_relit(planet) else {
             return true;
         };
-        let own = &mut self.endgame.saved;
-        if own.learnt.get(&planet) == Some(&relit.at) {
+        let learnt = &mut self.endgame.saved.learnt;
+        if learnt.get(&planet) == Some(&relit.at) {
             return true;
         }
-        let Some(rune) = own.runes.first_unknown(gate.place().code()) else {
-            return true;
-        };
-        own.runes.learn(rune);
-        own.learnt.insert(planet, relit.at);
+        // Those whose hour was over before this one began teach no more.
+        learnt.retain(|_, at| at.saturating_add(RECOVERY_TICKS) > relit.at);
+        learnt.insert(planet, relit.at);
+        let rune = learn_from_gate(&mut self.sheet.skills, gate.place().code());
         self.unsaved = true;
-        info!("{} learnt a rune", self.in_log());
-        self.tell_own(Some(rune))
+        if rune.is_some() {
+            info!("{} learnt a rune", self.in_log());
+        }
+        self.send_sheet(now) && self.tell_own(rune)
     }
 }

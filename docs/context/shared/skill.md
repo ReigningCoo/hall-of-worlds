@@ -5,8 +5,8 @@ The skill tree as data: every node (Combat › Melee › Longsword › Longsword
 ## Files
 
 - `crates/shared/src/skill/mod.rs`: re-exports.
-- `skill/draft.rs`: `Draft` (a node as written: key, name, leans, children, `Filled`, rust), `branch`, `leaf`, `filled`, `rusting` (a node and what is under it rust this way). `Filled::{Nothing, Weapons(blade::Family), BluntWeapons(blunt::Family), Kinds}`: children made from other tables.
-- `skill/branches.rs`: `TOP`, the nine top levels in order; one file per top level in `branches/` (`combat.rs` with `defence.rs` under its melee, `magic.rs`, `athletics.rs`, `stealth.rs`, `survival.rs`, `gathering.rs`, `crafting.rs`, `social.rs`, `lore.rs`). A first draft for the owner to change.
+- `skill/draft.rs`: `Draft` (a node as written: key, name, leans, children, `Filled`, rust), `branch`, `leaf`, `filled`, `rusting` (a node and what is under it rust this way), `hidden` (never shown, nor what is under it). `Filled::{Nothing, Weapons(blade::Family), BluntWeapons(blunt::Family), Kinds}`: children made from other tables.
+- `skill/branches.rs`: `TOP`, the nine top levels in order and the hidden Runes; one file per top level in `branches/` (`combat.rs` with `defence.rs` under its melee, `magic.rs`, `athletics.rs`, `stealth.rs`, `survival.rs`, `gathering.rs`, `crafting.rs`, `social.rs`, `lore.rs`, `runes.rs`). A first draft for the owner to change.
 - `skill/tree.rs`: `Tree`, `Node`, `TREE` (a `LazyLock`, built the first time it is needed), `key_of` (a name as a key: lower case, no spaces or hyphens).
 - `skill/id.rs`: `SkillId`.
 - `skill/practice.rs`: `Skills`, `VALUE_SCALE`, `level_practice`, a whole number cube root.
@@ -19,6 +19,7 @@ The skill tree as data: every node (Combat › Melee › Longsword › Longsword
 - `skill/save_format.rs`: how `Skills` is written in saves and messages.
 - `skill/unpractise.rs`: `Skills::unpractise` (negative practice, trading plan). Tests in `unpractise_tests.rs`.
 - `skill/dev.rs`: dev tools' changes (Learn Skills): `practice_for(percent)` (the cube), `DEV_LEARN_PERCENT` (10), `Skills::percent`, `set_percent` (that node alone; 0 forgets), `learn` (as practising), `forget` (with everything under), `clear`, `set_all`. Tests in `dev_tests.rs`.
+- `skill/hidden.rs`: hidden nodes (below). `skill/give.rs`: `Skills::give`.
 - `skill/old.rs`: the five skills from before the tree, by name (`old_skill`), and where nodes that moved went (`moved`: the shields, Wild's leaves, Illusion).
 
 ## Public API
@@ -27,6 +28,8 @@ The skill tree as data: every node (Combat › Melee › Longsword › Longsword
 - `Skills`: `starting(kind)`, `practice(id)`, `best(id)`, `knows(id)`, `known()` (parents first), `is_empty`, `practise(id, amount)` (flows up, halving each level; doubled below a node's best), `value(id)` (cube root of practice, in hundredths: 100% is 1,000,000), `total(id)` (values along the path: what a check would count), `unpractise(id, amount)` (negative practice: taken from the node and, halving, from those above it; only known nodes, never below 1, the best kept; for tipping too much, trading plan).
 - Rust (`Skills`): `used(id, played)` (the server, after practising: pushes the clocks of the node and every known node above it to `STEP_EVERY` on, and gives each node it opposes a step if that node's clock has passed; whether anything rusted), `rust(played)` (disuse: a step per `STEP_EVERY` once a node's `disuse_after` has passed since it was used, however often it is asked), `rust_for_hours(hours)` (dying: every known node, clocks untouched), `settle(played)` (on joining: nodes from saves before rust count as used now).
 - `Rust { disuse_after, step_per_mille, floor_per_mille }`: `STEADY` (no disuse; a step is 1% of what is above a floor of half the best), `DISUSED` (also after 8 hours unused: Melee). `HOUR`, `STEP_EVERY` (an hour) in action ticks of playtime.
+- Hidden nodes (runes): `SkillId::is_hidden`, `SkillId::shown()` (every node but those: what lists and dev tools go by), `Skills::known_shown()`, `Skills::take_hidden(&other)` (carried over to a new sheet). `set_all` and `clear` leave them alone.
+- `Skills::give(id, points, most)`: percentage points given to that node alone, up to `most` percent; nothing flows up.
 - `key_of(name)`: a name as a node's key (lower case, no spaces or hyphens), for finding a weapon's node by its name (`combat`).
 - `VALUE_SCALE` (100), `level_practice(level)` (level³ × 1,000: what an old level, or a kind's starting skill, stands for; level 3 is 30%).
 - `Windows<K>` (comparable, as hirelings keep theirs on their `Tie`; `take(key, amount, now)`: all of it with no window open, opening one for `WINDOW_TICKS`, 100 action ticks or 5 seconds; inside one only what is above the largest given so far), for the server's one practice per skill every 5 seconds and blocks fought per kind (owner, 2026-11-07).
@@ -38,7 +41,7 @@ The skill tree as data: every node (Combat › Melee › Longsword › Longsword
 
 ## Used by
 
-- `shared::sheet` (`Sheet::skills`), `shared::movement` (`Gait`, training), `protocol` (`DevSkills`), `server` (`connections/dev_skills.rs` (the dev changes), `combat.rs`, `heal.rs` and `messages/training.rs` (`used`), `playtime.rs` (`rust` once a minute of playtime), `welcome.rs` (`settle`), `combat/struck.rs` (`rust_for_hours` by `Difficulty::rust_on_death`)), client `character`, `skills_page`.
+- `shared::rune` (runes' skills), `shared::sheet` (`Sheet::skills`), `shared::movement` (`Gait`, training), `protocol` (`DevSkills`), `server` (`connections/dev_skills.rs` (the dev changes), `combat.rs`, `heal.rs` and `messages/training.rs` (`used`), `change_kind.rs` (`take_hidden`), `playtime.rs` (`rust` once a minute of playtime), `welcome.rs` (`settle`), `combat/struck.rs` (`rust_for_hours` by `Difficulty::rust_on_death`)), client `character`, `skills_page`.
 
 ## Notes
 
@@ -60,6 +63,7 @@ The skill tree as data: every node (Combat › Melee › Longsword › Longsword
 - `crafting/alchemy` has six sub-skills, one per apparatus (Alchemy plan): Grinding, Infusing, Distilling, Calcining, Filtering, Circulating, leaning on Alchemy's Intellect (`alchemy::Apparatus::sub_skill`); their practice flows up to Alchemy.
 - Magic (magic plan, owner 2026-11-23): a leaf per spell effect and per where. Arcane (Intellect): Fire, Water, Air, Earth, Void, Teleport, Haste, Levitate, Mana. Divine (Empathy): Healing, Warding, Blessing, Curse, Poison, Calm. Insight (Perception, Intellect): Identify, Illusion, Light. Form (Intellect, Will): Touch, Missile, Surround, Beam, Point. Wild is gone; a moved node's practice isn't flowed up again, so Wild's own share was dropped.
 - Abilities come from skills by path (`ability::Ability::skill`): Alchemy's Press Oil, Press Juice and Alchemy; the sub-skills are learned on first carrying their apparatus (`alchemy::learn_sub_skills`).
+- `runes` (Runes, hidden, leaning on Intellect and Will: Claude's guess) has the 32 runes in `hall::RUNES`' order, which `rune::skill_of` goes by: never reorder one without the other. Keys are plain letters (`thorn`, `haegl`).
 - A kind's starting skills (`CreatureDef::skills`) are paths and practice; a test checks every path exists.
 - Integers only (the cube root is a binary search). Tests check the tree is strict (parents first, paths unique and matching, depth at most 4, everything leans on something), the worked example's numbers, 100% at 1,000,000, windows, and both save formats.
 - Saves keep practice, so the change to cube roots (2026-11-07) left old characters' practice as it was and their percentages lower; kinds' starting skills went through `level_practice` and kept theirs.

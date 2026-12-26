@@ -466,11 +466,35 @@ All Common, in the wearer's size, and theirs to keep. What isn't said (the cut, 
 - **Every creature dies and calls with the same few voices,** as there is one key for all.
 - **The wind is evened out,** so that it never fades to nothing for long.
 
+## 2026-12-26: Learning runes as hidden skills (Claude's choices, for the owner to check)
+
+The rules are the owner's, in [characters](design/characters.md) and [worlds](design/worlds.md). What they left open:
+
+- **A gate whose runes are all known still gives its points**, to each of them, with no notice, as nothing new is learned.
+- **A rune twice in an address** gains its 5 points once.
+- **Learn Skills in the debug menu leaves runes alone**, Clear Skills included: Know Every Rune is their tool.
+
+## 2026-12-26: Rules of inscriptions (Claude's choices, for the owner to check)
+
+The language and its numbers are the owner's design, in the [endgame](endgame.md). What it left open, none of it in the game yet:
+
+- **An Ending may follow the Do at once if there is a When:** person, say, tell the writer. Only the Do is needed, so the With may be left out.
+- **An address wins over a sentence** where a row of marks could be read as either.
+- **A repeat breaks at the first mark that differs** from the first set.
+- **The last use may cost more life than is left**, so that dirt and paper work once, as the table says.
+- **A single set can be empowered in anything.** Repeats break a material whose whole life is less than one use: none in dirt, up to three of five runes in wood, any in cut stone.
+- **How much longer than dirt a rune takes:** wood 3 times with a knife, 2 with a chisel, 1.5 with a hammer too; scratching stone 2, or 1.5 with an athame; cutting stone 6. So 60 seconds a rune in cut stone at 50%, and 30 at 100%.
+- **Erasing paper takes 5 seconds, scratches 10, bare metal 30.**
+- **A hammer for the chisel** is a Hammer or a Mallet, not a Sledgehammer.
+- **Ink alone writes on parchment,** as for spell scrolls: there is no pen in the game.
+- **Metal can't be written in by hand:** the design names no tool for it, so it waits for runes on loose things.
+
 ## 2026-12-26: Drakes (dragons plan PR 1; Claude's first guesses, for the owner to check)
 
 - **Colours are values:** each dragon colour is a set of values (hide, belly, bands, crest, horns, claws, eyes) in `sheet/dragon_coats.rs`, over the same model and markings (owner).
-- **Lairs:** rock and natural caves from the third level down, a few in a hundred of who lives there. In the wilderness very rare, alone, mostly high up, and only where no road is in the block and no town or World Gate within 3 chunks (`Place::Remote`).
+- **Lairs:** rock and natural caves from the third level down, a few in a hundred of who lives there. In the wilderness very rare, alone or a mother with her young, mostly high up, and only where no road is in the block and no town or World Gate within 3 chunks (`Place::Remote`).
 - **The chase ends 16 cells from its home** (`keeps_lair`): twice a territorial mob's 8. Past it the drake stands guard rather than going to sleep.
 - **Dragon scales are stock, by weight,** not a butchered part: they don't rot, join and divide as ingots do, and go straight to Smithing. A drake gives 2.5 kg, Butchery 50%.
 - **Smithing dragon scales** asks 55% and Uncommon tools, one Swage step, and only for scale armour. They can't be welded, alloyed or quenched, and no shop sells them.
-- **Numbers:** 500 kg, speed 130, Strength and Toughness 230, Agility 100, Intellect 30; females 6% bigger, males 4% smaller.
+- **Numbers:** 500 kg, speed 130, Strength and Toughness 300, Agility 110, Intellect 30; females 6% bigger, males 4% smaller.
+- **Odds:** in the arena a lone swordsman with 40% skill beats one 30 times in 30 in about 24 s, losing 64% of their Health (the worst moment, on average); against a bear about 20%.

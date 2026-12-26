@@ -29,15 +29,19 @@ fn rows_nest_under_their_known_parents_in_order() {
 }
 
 #[test]
-fn nothing_known_is_no_rows() {
+fn nothing_known_or_only_runes_is_no_rows() {
+    let mut skills = Skills::default();
+    skills.practise(find("runes/feoh"), 100);
+    assert!(rows(&skills).is_empty());
     assert!(rows(&Skills::default()).is_empty());
 }
 
 #[test]
 fn every_skill_has_a_row_under_its_parent() {
     let rows = all_rows();
-    assert_eq!(rows.len(), SkillId::all().count());
+    assert_eq!(rows.len(), SkillId::shown().count());
     let row = |id| *rows.iter().find(|row| row.id == id).unwrap();
+    assert!(rows.iter().all(|row| !row.id.is_hidden()));
     let combat = find("combat");
     assert_eq!(row(combat).depth, 0);
     assert!(row(combat).branch);

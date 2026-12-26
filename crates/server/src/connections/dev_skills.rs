@@ -33,6 +33,13 @@ impl Client {
 
     /// Does `change` to this character's skills: whether anything may have changed.
     pub(super) fn change_skills(&mut self, change: DevSkills, now: u64) -> bool {
+        // Runes have a tool of their own (Know Every Rune), which tells the client.
+        if let DevSkills::Learn(skill) | DevSkills::Forget(skill) | DevSkills::Set { skill, .. } =
+            change
+            && skill.is_hidden()
+        {
+            return false;
+        }
         let skills = &mut self.sheet.skills;
         // What is set counts as used now, or it would rust for all the playtime
         // before it.
@@ -40,7 +47,7 @@ impl Client {
         match change {
             DevSkills::Ask => return false,
             DevSkills::LearnSome => {
-                let ends: Vec<_> = SkillId::all()
+                let ends: Vec<_> = SkillId::shown()
                     .filter(|id| id.children().is_empty())
                     .collect();
                 let mut rng = Seed::new(now).derive("dev skills").rng();
@@ -63,7 +70,7 @@ impl Client {
             }
             DevSkills::SetAll(percent) => {
                 skills.set_all(percent);
-                for skill in SkillId::all() {
+                for skill in SkillId::shown() {
                     skills.push_clocks(skill, played);
                 }
             }

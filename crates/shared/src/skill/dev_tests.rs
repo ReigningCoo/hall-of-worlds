@@ -37,9 +37,15 @@ fn learning_flows_up_and_forgetting_takes_what_is_under() {
 fn everything_can_be_set_and_cleared() {
     let mut skills = Skills::default();
     skills.set_all(20);
-    assert!(SkillId::all().all(|id| skills.percent(id) == 20));
+    assert!(SkillId::shown().all(|id| skills.percent(id) == 20));
+    let hidden = SkillId::find("runes/feoh").unwrap();
+    assert!(!skills.knows(hidden));
+    skills.set_percent(hidden, 50);
     skills.clear();
-    assert!(skills.is_empty());
+    assert_eq!(
+        skills.known().map(|(id, _)| id).collect::<Vec<_>>(),
+        [hidden]
+    );
     assert_eq!(practice_for(5000), practice_for(1625));
 }
 

@@ -2,14 +2,14 @@ use shared::skill::SkillId;
 
 use super::{ICONS, icon_path};
 
-/// Every path in the table is a skill, and every skill has an icon that has been
+/// Every path in the table is a skill, and every skill shown has an icon that has been
 /// drawn into the assets (`cargo xtask icons`).
 #[test]
 fn every_skill_has_a_drawn_icon() {
     for (path, _) in ICONS {
         assert!(SkillId::find(path).is_some(), "no skill {path}");
     }
-    for id in SkillId::all() {
+    for id in SkillId::shown() {
         let icon = icon_path(id).unwrap_or_else(|| panic!("{} has no icon", id.path()));
         let file = format!("{}/assets/{icon}", env!("CARGO_MANIFEST_DIR"));
         assert!(std::path::Path::new(&file).exists(), "{file}");

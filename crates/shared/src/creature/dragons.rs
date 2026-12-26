@@ -20,7 +20,7 @@ pub(super) const DRAKE: CreatureDef = CreatureDef {
     speed: 130,
     uses_stairs: false,
     playable: false,
-    attributes: medians(230, 100, 230, 30),
+    attributes: medians(300, 110, 300, 30),
     bonus_set: &[],
     skills: &[
         ("athletics/running", level_practice(4)),

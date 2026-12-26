@@ -35,7 +35,7 @@ Relighting a gate relights it for everyone.
 
 Every gate has an address of seven runes, and there are 32 runes in all. You begin knowing none of them.
 
-You learn one by going through a gate **while it is recovering, from its planet back into the Hall of Worlds**: the first rune of its address that you don't know yet. Each relighting teaches you one rune, however often you go through, and it doesn't matter who relit the gate. Runes are knowledge, so they can't be lost, traded or stolen.
+You learn one by going through a gate **while it is recovering, from its planet back into the Hall of Worlds**: the first rune of its address that you don't know yet. Each relighting teaches you one rune, however often you go through, and it doesn't matter who relit the gate. The other runes of its address become a little more familiar, so a rune you keep meeting is learned that way in the end. Runes are knowledge, so they can't be lost, traded or stolen.
 
 Runes you know are filled with gold on your Astrolabe. Ones you don't are only cut in the stone.
 

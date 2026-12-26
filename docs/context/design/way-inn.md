@@ -162,9 +162,9 @@ A fixed chain teaches the game a step at a time. It is always optional, and it i
 
 ## Decided, not built
 
-- **A lower floor** (owner), down stairs in the kitchen's empty corner and always open: staff quarters, and a large room with a circle of all 32 runes. Each group has its own. A rune is lit while someone there knows it, or someone who has gone through does, and with all of them lit a portal opens to the endgame's final area. It replaces the longer address dialled on the Astrolabe. The rules are in the [endgame](../endgame.md).
+- **A lower floor** (owner), down stairs in the kitchen's empty corner and always open: staff quarters, never with staff in them, and a large room with a circle of all 32 runes in two rings, burnt and cracked until the character has won. Each group has its own. A rune is lit while someone there knows it, or someone who has gone through does, and with all of them lit a portal opens to the endgame's final area; until that exists, nobody can go in. It replaces the longer address dialled on the Astrolabe. The rules are in the [endgame](../endgame.md).
 - **Garrick's words about broken gates** (owner): rumours, and no longer a plain promise of a rune, with more to ask him after the first one. See the [endgame](../endgame.md).
-- **No rune magic in the inn** (owner) but the circle, own rooms included, once players can write runes ([magic](magic.md)).
+- **No rune magic in the inn** (owner) but the circle, own rooms included, once players can write runes ([magic](magic.md)). A runed thing carried in sleeps there.
 - **A successor to Garrick**, seen only by characters who have finished the main story: see the [endgame](../endgame.md).
 - **Real food and drink** served to patrons, once cooking by mobs exists.
 - **Varied floors**, such as flagstones in the kitchen and inlay in the suites. This needs a floor kept per cell and not per level.
