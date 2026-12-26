@@ -77,6 +77,7 @@ pub mod herb;
 pub mod hit_location;
 pub mod id;
 pub mod inn;
+pub mod inscription;
 pub mod item;
 pub mod item_form;
 pub mod item_set;

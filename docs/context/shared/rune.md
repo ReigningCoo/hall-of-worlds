@@ -22,7 +22,7 @@ A rune is its index in `hall::RUNES`, as in a `GateCode`.
 
 ## Used by
 
-- The server's `dark_gates` (learning, and what is known), `protocol` (`GateNews::Own`) and the client's `common::OwnEndgame`; `astrolabe` (`can_change`). The server's `dark_gates` alone holds a `BeyondKey` (`store.rs`), for tries (`beyond.rs`).
+- The server's `dark_gates` (learning, and what is known), `protocol` (`GateNews::Own`) and the client's `common::OwnEndgame`; `astrolabe` (`can_change`); `inscription` (`skill_of`). The server's `dark_gates` alone holds a `BeyondKey` (`store.rs`), for tries (`beyond.rs`).
 
 ## Notes
 

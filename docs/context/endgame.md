@@ -52,7 +52,7 @@ One PR each. 3 to 11 go in order, though 6 may go beside 3 to 5; 12 to 16 go in 
 | 3 | The inn's lower floor |
 | 4 | The circle and its portal |
 | 5 | Garrick's rumours; the eight-rune address removed |
-| 6 | Rules of inscriptions, in shared code |
+| 6 | Rules of inscriptions, in shared code (built: [inscription](shared/inscription.md)) |
 | 7 | Inscriptions kept by the server, drawn, erased |
 | 8 | The writing panel, tools, empowering, practice, journal |
 | 9 | Doing words with things |

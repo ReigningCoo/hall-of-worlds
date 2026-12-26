@@ -81,6 +81,7 @@ A module's source is `crates/<crate>/src/<module>.rs`, a folder of that name, or
 - `hall`: the Hall of Worlds, its gates and rune codes
 - `dark_gate`: which gate of a planet is dark, and its recovery once relit
 - `rune`: the runes a character knows, and the 8-rune key beyond the Hall
+- `inscription`: reading written runes, what they last in, tools and times, their words
 - `astrolabe`: choosing on the Astrolabe: planets, gates and runes
 - `poi`: world map chunks and their pois
 - `place_name`: towns', castles' and camps' names
