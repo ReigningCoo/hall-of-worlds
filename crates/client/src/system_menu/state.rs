@@ -241,5 +241,9 @@ pub(super) struct GearButton;
 #[derive(Component, Clone, Copy)]
 pub(super) struct Layer(pub(super) &'static [SystemMenu]);
 
+/// The menu's own layer, which the startup menu keeps clear (`darken_behind`).
+#[derive(Component)]
+pub(super) struct MainPanel;
+
 #[derive(Component)]
 pub(super) struct PausedText;

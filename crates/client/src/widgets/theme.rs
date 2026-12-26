@@ -48,7 +48,7 @@ pub(super) const HOVER_EDGE: Color = Color::srgb(0.7, 0.4, 0.1);
 pub(super) const RIPPLE: Color = Color::srgba(1.0, 1.0, 1.0, 0.45);
 
 /// What is outside a full-screen layer.
-pub(super) const DARKENING: Color = Color::srgba(0.0, 0.0, 0.0, 0.5);
+pub const DARKENING: Color = Color::srgba(0.0, 0.0, 0.0, 0.5);
 const SHADOW: Color = Color::srgba(0.0, 0.0, 0.0, 0.45);
 const SHADOW_DROP: f32 = 4.0;
 const SHADOW_BLUR: f32 = 12.0;

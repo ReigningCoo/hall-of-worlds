@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 
 use super::online::{OWN_TIP, OnlineToggle};
-use super::{Action, GearButton, Layer, PausedText, SystemMenu};
+use super::{Action, GearButton, Layer, MainPanel, PausedText, SystemMenu};
 use crate::dom::{Template, document};
 use crate::html;
 use crate::widgets::{ButtonTooltip, UiId};
@@ -99,7 +99,7 @@ pub(super) fn bind_main_panel(mut commands: Commands, new: Query<(Entity, &UiId)
             bound.insert(action);
         }
         match name {
-            "layer" => bound.insert((Layer(SHOWN), Action::Back)),
+            "layer" => bound.insert((Layer(SHOWN), MainPanel, Action::Back)),
             "paused" => bound.insert(PausedText),
             "online" => bound.insert((OnlineToggle, ButtonTooltip(OWN_TIP.into()))),
             "server_options" => bound.insert(ButtonTooltip("Server Options".into())),

@@ -1,6 +1,6 @@
 # The logo and banner
 
-The art for the game's icon, banner and link previews: real gates, runes and planets from the game, rendered in [Blender](https://www.blender.org/) 5.3. **Building the game needs none of this:** it uses only the finished pictures in `icon/`, and only when `cargo xtask app-icon` is run.
+The art for the game's icon, title screen, banner and link previews: real gates, runes and planets from the game, rendered in [Blender](https://www.blender.org/) 5.3. **Building the game needs none of this:** it uses only the finished pictures in `icon/`, when `cargo xtask app-icon` is run, and in `crates/client/assets/title/`.
 
 | Folder | What it holds |
 | --- | --- |
@@ -36,6 +36,6 @@ It needs Blender 5.3 (its program in `BLENDER`, unless `blender` starts it), an 
 
    `gates.py` renders all eight designs side by side.
 
-3. **Every size**, in `scripts/`: `python finals.py` writes `icon/`, the banner and link previews the wiki, README and web page use, and the larger pictures in `out/finals/` (for Discord, and the title screen).
+3. **Every size**, in `scripts/`: `python finals.py` writes `icon/`, the banner and link previews the wiki, README and web page use, the game's title screen (`title_pictures.py`, into `crates/client/assets/title/`), and the larger pictures in `out/finals/` (for Discord).
 
 4. **The game's and wiki's icons:** `cargo xtask app-icon`.

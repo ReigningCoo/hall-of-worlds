@@ -107,8 +107,8 @@ pub use text_box::{
 };
 use theme::SHADED_EDGE;
 pub use theme::{
-    ALLOWED, GRID_COLOUR, GRID_LINE, INK, ITEM_EDGE, PARCHMENT, RAISED_BACKGROUND, REFUSED,
-    ROW_TINT, TextSize, WARNING_TEXT,
+    ALLOWED, DARKENING, GRID_COLOUR, GRID_LINE, INK, ITEM_EDGE, PARCHMENT, RAISED_BACKGROUND,
+    REFUSED, ROW_TINT, TextSize, WARNING_TEXT,
 };
 pub use tool_edge::ToolEdge;
 #[cfg(any(test, feature = "debug-api"))]
