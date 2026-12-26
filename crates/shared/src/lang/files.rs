@@ -78,6 +78,10 @@ const ENGLISH: &[File] = &[
         name: "en/companion.ftl",
         text: include_str!("en/companion.ftl"),
     },
+    File {
+        name: "en/rune.ftl",
+        text: include_str!("en/rune.ftl"),
+    },
 ];
 
 pub(super) fn files(language: Language) -> &'static [File] {
