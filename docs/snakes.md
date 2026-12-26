@@ -6,7 +6,7 @@ parent: Gameplay
 
 # Snakes
 
-Vipers and pythons have no legs: they lie in curves along the ground and slither, their bodies sliding along through the curves. A viper's bite carries venom; a python has none, but wraps whatever it can in its coils and holds it there. Crocodiles, giant lizards and tortoises are on [Wild animals](wild-animals), and how creatures fight is on [Creatures](creatures). Back to [Gameplay](gameplay).
+Vipers and pythons have no legs: they lie in curves along the ground and slither, their bodies sliding along through the curves. A viper's bite carries venom; a python has none, but wraps whatever it can in its coils and holds it there. Crocodiles, giant lizards and tortoises are on [Wild animals](wild-animals), drakes on [Dragons](dragons), and how creatures fight is on [Creatures](creatures). Back to [Gameplay](gameplay).
 
 ## Kinds
 

@@ -60,6 +60,15 @@ A bird is 3,000 to 3,900 triangles (a Muscovy drake 5,900, a turkey 6,400) and a
 - **Laid on it:** `tail.rs` (the rest of the tail along its bones), `leg.rs` (clawed feet, a tortoise's stumps with nails), `face.rs` (nostrils, mouth, a crocodile's teeth), `eye.rs` (`Eye`, snakes' too), `scutes.rs` (a crocodile's rows of ridges and the crest on its tail).
 - **`shell.rs`**: the tortoise's dome of plates with grooves between, its rim and flat underside. There is no trunk under it, so a shelled beast's tack lies on the shell (`tack/fit.rs`), and its markings are the middles of its plates.
 
+## Dragons
+
+A drake (dragons plan PR 1) is a reptile with its legs held under it (`Parts::raised`) and `body/dragons.rs`'s parts laid on. **Every dragon is to be made of these**, each sized by its own body's measurements:
+
+- **`reptiles/kinds.rs`'s `DRAGON`**: the head's outline, neck and tail, shared by dragons; the measured head is `shared::body`'s `DRAKE_HEAD`. `Is::Dragon` in `face.rs` gives it teeth, a slit eye and nostrils.
+- **`dragons/ridge.rs`**: the line along the back, from the skull to the tail's end, that the rest stands on. **`crest.rs`**: a spine at each step of it (`Parts::crest` high). **`scales.rs`**: rows of keeled scales either side. **`horns.rs`**: the short horns at jaw and brow; the two long ones are `body/horns.rs`'s `Horns::Dragon`.
+- **Colours are values, never shapes** (owner): `shared::sheet::DragonColours`, a named list per kind in `sheet/dragon_coats.rs`, reaches the model as `Colours::dragon`. A new colour is a new set of values there and nothing here.
+- **Cost:** a drake is 6,800 triangles, built in 15 to 25 ms; a dragon may have 12,000 (a test).
+
 ## Snakes
 
 `body/snakes.rs`: one tube of ovals from the tail's tip to the nose, built straight. `snakes/kinds.rs` has the viper's broad, wedge-shaped head on a thin neck and the python's long one.

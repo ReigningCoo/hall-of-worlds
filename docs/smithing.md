@@ -183,6 +183,7 @@ Plate armour of every kind, for every part of the body, is made from a Sheet: ra
 - **Mail** is drawn into Rings, then woven. The mail pliers decide its links, weave and rings. Weaving a whole coat is long work.
 - **Ring mail** is rings sewn onto leather at Fit.
 - **Scale** is Scales punched at the swage block, then backed with **leather** or **cloth** and riveted at Fit.
+- **Dragonscale** is scale made of [dragon scales](dragons) instead of an ingot. They need only Swage to shape, a Smithing skill of 55% and tools of Uncommon quality or better, and they make nothing but scale armour.
 - **Lamellar** is Scales laced together with **leather** at Fit.
 
 [Brigandines](armour/torso) and other armour that is mostly leather with metal are a leatherworker's.

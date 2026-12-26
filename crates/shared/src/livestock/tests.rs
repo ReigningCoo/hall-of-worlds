@@ -70,7 +70,7 @@ fn the_parts_name_animals_in_the_table() {
     let parts = Parts::built_in();
     assert_eq!(parts.organs.len(), 25);
     assert_eq!(parts.fats.len(), 9);
-    assert_eq!(parts.others.len(), 11);
+    assert_eq!(parts.others.len(), 12);
     let organs = |key| {
         parts
             .organs_of(def(key))

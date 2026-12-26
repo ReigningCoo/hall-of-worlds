@@ -78,6 +78,8 @@ pub(super) fn kept(stock: Stock) -> &'static [(Material, u64)] {
         // potters' clay mostly earthenware.
         Stock::Glass => &[(Glass, 1)],
         Stock::Clay => &[(Earthenware, 70), (Stoneware, 25), (Porcelain, 5)],
+        // Never sold: only taken from dragons (Give Item makes them).
+        Stock::DragonScales => &[(DragonScale, 1)],
         Stock::Plank => &[
             (Oak, 20),
             (Pine, 20),

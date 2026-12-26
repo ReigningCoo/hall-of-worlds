@@ -39,6 +39,7 @@ Each kind has a temper, from the creature research (owner), which sets how it st
 - **Neutral**: leaves others alone, and fights back.
 - **Timid**: keeps 2 cells from friends, 5 from strangers and 10 from enemies. It only steps away while someone is nearer. One caught next to an enemy strikes once, then steps away.
 - **Territorial**: guards the ground 6 cells round its home by standing between it and the nearest stranger. Coming in makes it angry and it attacks. It gives up beyond 8 cells from home, measured from home because someone no faster than it could never outrun a leash measured from the mob. The anger fades after 3 minutes, but being hurt is never forgiven (owner).
+- **Keeping a lair** (dragons): hostile as ever, but it gives up the chase 16 cells from home, so that leaving its ground is always a way out. Dragons never live near towns, World Gates or roads, nor on a site's first level (owner).
 - **Hostile**: goes for anyone not of its own kind.
 
 A band can have a temper of its own, which wins. A hostile band attacks even its own race, so human bandits attack human players.

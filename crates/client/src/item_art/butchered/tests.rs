@@ -181,10 +181,13 @@ fn cut_names_pick_their_shapes() {
 
 #[test]
 fn every_part_key_has_its_own_shape() {
-    // Blood is bottled, never a butchered part, so it has no drawing.
+    // Blood is bottled and dragon scales are stock, never butchered parts, so they have
+    // no drawing.
+    let elsewhere = ["blood", "dragon_scales"];
     let plain: Vec<String> = part_drawings()
         .into_iter()
-        .filter(|(key, drawing)| key != "blood" && *drawing == Drawing::Organ(Organ::Plain))
+        .filter(|(key, _)| !elsewhere.contains(&key.as_str()))
+        .filter(|(_, drawing)| *drawing == Drawing::Organ(Organ::Plain))
         .map(|(key, _)| key)
         .collect();
     assert!(plain.is_empty(), "drawn as the plain organ: {plain:?}");

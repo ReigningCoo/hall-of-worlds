@@ -11,7 +11,7 @@ use super::super::{Shaped, Triangle, antlers, horns, mouth};
 use super::{HeadAxes, crown};
 
 /// Colours at the root and at the tip.
-type Colours = [[u8; 3]; 2];
+pub(in crate::item_art::body) type Colours = [[u8; 3]; 2];
 const HORN: Colours = [[146, 128, 100], [58, 48, 40]];
 const ANTLER: Colours = [[122, 94, 66], [186, 164, 130]];
 const TUSK: Colours = [[226, 214, 188]; 2];
@@ -22,6 +22,16 @@ const CURVE: usize = 3;
 const SLIM: f32 = 0.8;
 
 pub(super) fn build(details: &mut Shaped, layout: &Layout, shape: &HeadShape) {
+    build_in(details, layout, shape, HORN);
+}
+
+/// The same with horns of these colours, at the root and at the tip.
+pub(in crate::item_art::body) fn build_in(
+    details: &mut Shaped,
+    layout: &Layout,
+    shape: &HeadShape,
+    horn: Colours,
+) {
     let axes = HeadAxes::of(layout, shape);
     let skull = crown(shape);
     let inside = axes.at(skull.along as f32, 0.0, 0.0);
@@ -30,7 +40,7 @@ pub(super) fn build(details: &mut Shaped, layout: &Layout, shape: &HeadShape) {
         let steps = if path.len() > 4 { 1 } else { CURVE };
         let slim = path.iter().map(|(at, thick)| (*at, thick * SLIM));
         let path = curved(&slim.collect::<Vec<_>>(), steps);
-        tube(details, &rooted(path, inside), 7, HORN);
+        tube(details, &rooted(path, inside), 7, horn);
     }
     for path in antlers::paths(layout, shape, &axes) {
         tube(details, &rooted(path, inside), 5, ANTLER);
@@ -40,6 +50,21 @@ pub(super) fn build(details: &mut Shaped, layout: &Layout, shape: &HeadShape) {
             tube(details, &path, 5, TUSK);
         }
     }
+}
+
+/// One short horn, from inside what it stands on (`root`) to its tip.
+pub(in crate::item_art::body) fn spike(
+    details: &mut Shaped,
+    [root, tip]: [Vec3; 2],
+    thick: f32,
+    horn: Colours,
+) {
+    let path = [
+        (root, thick),
+        (root.lerp(tip, 0.55), thick * 0.62),
+        (tip, 1.5),
+    ];
+    tube(details, &path, 5, horn);
 }
 
 /// The same path begun halfway to this point, so its open end is inside what it stands

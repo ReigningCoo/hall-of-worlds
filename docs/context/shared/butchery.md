@@ -11,7 +11,7 @@ Butchering corpses (action feedback plan PR 4, owner 2026-11-28): what a killed 
 - `butchery/taking.rs`: `Taking::{At(Quality), Beyond}`, `Taking::of`, `quality_by_margin`, `POOR_WITHIN`.
 - `butchery/weights.rs`: parts' grams from the live weight (meat 40% of a mammal, 60% of a bird, in cuts of about 5 kg, at most 8; a hide 7%; bones 10%; a young animal's at `YOUNG_YIELD_PERCENT`).
 - `butchery/corpse.rs`: `Corpse`, `CorpsePart`, `PartOffer`.
-- `butchery/item.rs`: `ButcheredForm`, `new_part_item`, `Item::butchered`.
+- `butchery/item.rs`: `ButcheredForm`, `new_part_item`, `Item::butchered`; `DRAGON_SCALES`, the one part taken as stock (`Stock::DragonScales`, by weight) and never as a butchered item.
 
 ## Public API
 

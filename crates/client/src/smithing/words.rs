@@ -105,6 +105,9 @@ pub(super) fn needs_words(draft: &Draft) -> Option<String> {
         words.push_str(&format!(" ({} may be added)", list_or(route.finish_may)));
     }
     words.push('.');
+    if blank == Blank::Scale {
+        words.push_str(" Dragon scales need only Swage.");
+    }
     Some(words)
 }
 

@@ -163,6 +163,9 @@ pub struct Parts {
     /// planted wide, the belly low: a crocodile's, a lizard's or a
     /// tortoise's (`beasts/build.rs`'s sprawled legs).
     pub sprawl: bool,
+    /// Sprawling legs held half straight under the body, which stands well clear
+    /// of the ground: a drake's (`beasts/sprawl.rs`).
+    pub raised: bool,
     /// A long limbless trunk lying along the ground, moving in waves along
     /// it: a snake's (`beasts/serpent.rs`, Bestiary plan PR 13).
     pub slither: bool,
@@ -227,6 +230,9 @@ pub struct Parts {
     /// Fangs this long, hanging down and curving in under the front of the head,
     /// as a spider's.
     pub fangs: i32,
+    /// A crest of spines this tall along the neck, the back and the tail, lower
+    /// towards its ends: a dragon's.
+    pub crest: i32,
     /// Pincers this long, reaching forwards from beside the head on jointed arms,
     /// as a scorpion's.
     pub pincers: i32,
@@ -252,6 +258,7 @@ pub const NONE: Parts = Parts {
     digits: 5,
     toes: Toes::Two,
     sprawl: false,
+    raised: false,
     slither: false,
     jelly: Jelly::None,
     floating: false,
@@ -279,5 +286,6 @@ pub const NONE: Parts = Parts {
     mandibles: 0,
     antennae: 0,
     fangs: 0,
+    crest: 0,
     pincers: 0,
 };

@@ -556,6 +556,37 @@
         )),
     ),
     (
+        key: "drake",
+        name: "Drake",
+        class: Reptile,
+        kind: Drake,
+        stages: Some((
+            young: "drake hatchling",
+            juvenile: (female: "young drake", male: "young drake"),
+            adult: (female: "female drake", male: "male drake"),
+            young_until: 336,
+            juvenile_until: 1440,
+        )),
+        meat: (
+            name: "drake",
+            young: "young drake",
+            cuts: (
+                common: ["drake ribs", "drake neck"],
+                uncommon: ["drake leg"],
+                rare: ["drake tail"],
+                epic: ["drake loin"],
+            ),
+        ),
+        hide: Some((
+            name: "drake skin",
+            cure: Leather,
+            cured: "drake leather",
+            lowest: Uncommon,
+            highest: Legendary,
+            note: "thick between its scales, and slow to burn: the best of leathers",
+        )),
+    ),
+    (
         key: "tortoise",
         name: "Tortoise",
         class: Reptile,

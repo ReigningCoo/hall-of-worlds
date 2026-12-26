@@ -11,7 +11,7 @@ The animals people keep (owner's research, 2026-11-19): a table of data with loo
 - `livestock/carcass.rs`: `Carcass`, a kept or hunted animal as butchering sees it.
 - `livestock/def.rs`: `LivestockDef`, `Wild`, `Pet`, `check`.
 - `livestock/traits.rs`: `Class` (`Fish`: hunted only, from the water, bestiary PR 20), `Rarity`, `Diet`, `Water`, `Often`.
-- `livestock/wild_place.rs`: `Place`, `Warmth`, `COLD_UP_TO`, `HOT_FROM` (PR 7).
+- `livestock/wild_place.rs`: `Place`, `Warmth`, `COLD_UP_TO`, `HOT_FROM` (PR 7). `Place::Remote` (dragons): away from roads, towns and World Gates, more the higher the land (`mob/wild_shares.rs`).
 - `livestock/stages.rs`: `Stages`, `Stage`, `Sexed`, `Adult`, `GAME_HOURS_A_MONTH`.
 - `livestock/age.rs`: `age_hours`, `stage_of`, `LIFE_CYCLES` (PR 6).
 - `livestock/produce.rs`: `Produce`, `Product`, `Per`.

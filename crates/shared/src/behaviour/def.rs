@@ -133,6 +133,10 @@ pub struct BehaviourDef {
     /// roosts.
     #[serde(default)]
     pub active: super::Active,
+    /// Whether it chases no one far from its home, however angry: past its lair's
+    /// edge it gives up and goes back (dragons).
+    #[serde(default)]
+    pub keeps_lair: bool,
     /// How it takes to other bands of its own race.
     #[serde(default = "neutral")]
     pub other_bands: Relation,

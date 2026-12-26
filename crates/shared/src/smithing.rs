@@ -45,6 +45,7 @@ mod pattern;
 mod plan;
 mod quench;
 mod run;
+mod scales;
 mod skills;
 mod smithy;
 mod step;
@@ -91,6 +92,7 @@ pub use run::{
     MOST_WASTE_PERCENT, SHARPEN_WASTE_PERCENT, STEP_SECONDS, TEMPER_SECONDS, run_seconds,
     waste_percent,
 };
+pub use scales::{check_shaping_of, work_needs, workable};
 pub use skills::{
     ARMOURSMITHING, BLACKSMITHING, ENDURANCE, GENERAL, POWER, PRECISION, PRODUCTS, SMITHING,
     WEAPONSMITHING,

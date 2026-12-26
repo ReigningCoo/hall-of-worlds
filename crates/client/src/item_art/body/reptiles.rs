@@ -2,19 +2,20 @@
 //! (`skin/reptile.rs`) for the trunk, neck, head, upper legs and the root of the tail,
 //! with the rest of the tail (`tail.rs`) and clawed feet (`leg.rs`) going on from it, and
 //! in colours of their own the face (`face.rs`, `eye.rs`), claws, a crocodile's scutes
-//! (`scutes.rs`) and a tortoise's shell (`shell.rs`).
+//! (`scutes.rs`), a tortoise's shell (`shell.rs`), and a dragon's crest, horns and scales
+//! (`dragons/`).
 
 use shared::body::Layout;
 
 use super::details::{Face, shade};
-use super::{Colours, Shaped, Skin, Triangle, coat_colour, limb_of, skin};
+use super::{Colours, Shaped, Skin, Triangle, coat_colour, dragons, limb_of, skin};
 
 pub(super) mod eye;
 mod face;
 mod kinds;
 mod leg;
 pub(super) mod marks;
-mod scutes;
+pub(super) mod scutes;
 mod shell;
 mod tail;
 
@@ -54,13 +55,16 @@ pub(super) fn details(
     let skin = Skin::whole(layout);
     if let Some(shape) = head_shape(layout) {
         let on = Face::of(layout, &shape, &skin, drawn);
-        face::build(details, layout, &on, coat);
+        face::build(details, layout, &on, colours);
     }
     details.add_hard(leg::claws(layout));
-    details.paint(CLAW);
+    details.paint(colours.dragon.map_or(CLAW, |dragon| dragon.claws));
     if Kind::of(layout).is == Is::Crocodile {
         details.add_hard(scutes::build(layout, &skin));
         details.paint(shade(coat, 0.66));
+    }
+    if dragons::is_dragon(layout) {
+        dragons::details(details, layout, colours, &skin);
     }
     if skin::is_shelled(layout) {
         shell::build(details, layout, colours);

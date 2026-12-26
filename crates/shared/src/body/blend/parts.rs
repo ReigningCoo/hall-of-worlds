@@ -34,6 +34,7 @@ pub(super) fn blend(a: &Parts, b: &Parts, t: i32) -> Parts {
         digits: either(late, a.digits, b.digits),
         toes: either(late, a.toes, b.toes),
         sprawl: either(late, a.sprawl, b.sprawl),
+        raised: either(late, a.raised, b.raised),
         slither: either(late, a.slither, b.slither),
         jelly: either(late, a.jelly, b.jelly),
         floating: either(late, a.floating, b.floating),
@@ -61,6 +62,7 @@ pub(super) fn blend(a: &Parts, b: &Parts, t: i32) -> Parts {
         mandibles: mix(a.mandibles, b.mandibles, t),
         antennae: mix(a.antennae, b.antennae, t),
         fangs: mix(a.fangs, b.fangs, t),
+        crest: mix(a.crest, b.crest, t),
         pincers: mix(a.pincers, b.pincers, t),
     }
 }
@@ -107,6 +109,7 @@ pub(in crate::body) fn scaled(parts: &Parts, share: i32) -> Parts {
         mandibles: size(parts.mandibles),
         antennae: size(parts.antennae),
         fangs: size(parts.fangs),
+        crest: size(parts.crest),
         pincers: size(parts.pincers),
         ..*parts
     }

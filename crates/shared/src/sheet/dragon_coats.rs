@@ -1,0 +1,149 @@
+//! Dragons' colours (dragons plan): each colour a kind may have is one set of values
+//! (`DragonColours`) for its hide, belly, bands, crest, horns, claws and eyes, chosen by
+//! its coat (`Trait::CoatColour`). Every kind wears them over the same models and
+//! markings, so a colour is added or changed here alone. Saved by place, so new ones go
+//! at the end.
+
+use super::Appearance;
+use super::looks::{Choice, colour};
+use super::markings::{Face, Marks, marked, marks};
+use crate::creature::CreatureKind;
+
+/// One dragon's colours, each red, green and blue from 0 to 255.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct DragonColours {
+    pub hide: [u8; 3],
+    /// Its underside, when its markings show it paler.
+    pub belly: [u8; 3],
+    /// Bands or spots over its back.
+    pub bands: [u8; 3],
+    /// The spines along its back.
+    pub crest: [u8; 3],
+    /// Its horns, at the root and at the tip.
+    pub horns: [[u8; 3]; 2],
+    pub claws: [u8; 3],
+    pub eyes: [u8; 3],
+}
+
+const RED: DragonColours = DragonColours {
+    hide: [136, 40, 30],
+    belly: [206, 150, 92],
+    bands: [62, 20, 20],
+    crest: [74, 22, 22],
+    horns: [[176, 156, 122], [72, 56, 46]],
+    claws: [36, 30, 28],
+    eyes: [236, 176, 40],
+};
+
+const GREEN: DragonColours = DragonColours {
+    hide: [62, 98, 48],
+    belly: [186, 184, 122],
+    bands: [28, 48, 30],
+    crest: [34, 60, 40],
+    horns: [[150, 136, 104], [70, 60, 44]],
+    claws: [48, 42, 32],
+    eyes: [226, 148, 36],
+};
+
+const BROWN: DragonColours = DragonColours {
+    hide: [112, 78, 48],
+    belly: [204, 176, 128],
+    bands: [54, 36, 26],
+    crest: [66, 42, 28],
+    horns: [[168, 148, 112], [84, 68, 50]],
+    claws: [54, 44, 34],
+    eyes: [206, 190, 66],
+};
+
+const GREY: DragonColours = DragonColours {
+    hide: [104, 108, 112],
+    belly: [184, 184, 176],
+    bands: [48, 52, 58],
+    crest: [54, 60, 70],
+    horns: [[70, 70, 72], [26, 26, 30]],
+    claws: [30, 30, 34],
+    eyes: [150, 206, 214],
+};
+
+/// A colour's name and its values.
+type Named = (&'static str, DragonColours);
+
+const DRAKE: &[Named] = &[
+    ("Red", RED),
+    ("Green", GREEN),
+    ("Brown", BROWN),
+    ("Grey", GREY),
+];
+
+/// A kind's colours as the choices of its coat, the same names and hides.
+const fn coats<const N: usize>(colours: &[Named]) -> [Choice; N] {
+    let mut coats = [colour("", [0; 3]); N];
+    let mut at = 0;
+    while at < N {
+        coats[at] = colour(colours[at].0, colours[at].1.hide);
+        at += 1;
+    }
+    coats
+}
+
+const DRAKE_COAT: &[Choice] = &coats::<{ DRAKE.len() }>(DRAKE);
+
+/// Every kind's, in the colours it is wearing (`worn`): these are only stand-ins.
+const MARKS: &[Choice] = &[
+    marked("Pale belly", marks([0; 3], true, Face::Bare)),
+    marked(
+        "Dark bands",
+        Marks {
+            stripes: true,
+            ..marks([0; 3], false, Face::Bare)
+        },
+    ),
+    marked(
+        "Dark spots",
+        Marks {
+            spots: true,
+            ..marks([0; 3], false, Face::Bare)
+        },
+    ),
+];
+
+/// The colours a kind may have, or `None` for one that isn't a dragon.
+fn colours(kind: CreatureKind) -> Option<&'static [Named]> {
+    match kind {
+        CreatureKind::Drake => Some(DRAKE),
+        _ => None,
+    }
+}
+
+/// A dragon's coats, or `None` for any other kind.
+pub(super) fn dragon_coat(kind: CreatureKind) -> Option<&'static [Choice]> {
+    match kind {
+        CreatureKind::Drake => Some(DRAKE_COAT),
+        _ => None,
+    }
+}
+
+/// A dragon's markings, or `None` for any other kind.
+pub(super) fn dragon_markings(kind: CreatureKind) -> Option<&'static [Choice]> {
+    colours(kind).map(|_| MARKS)
+}
+
+impl DragonColours {
+    /// Markings in these colours: a belly in its own, anything else in the bands'.
+    pub(super) fn worn(&self, marks: Marks) -> Marks {
+        let colour = if marks.belly { self.belly } else { self.bands };
+        Marks { colour, ..marks }
+    }
+}
+
+impl Appearance {
+    /// A dragon's colours; `None` for any other kind.
+    pub fn dragon(&self, kind: CreatureKind) -> Option<DragonColours> {
+        let chosen = self.0.get(&super::Trait::CoatColour).copied().unwrap_or(0);
+        let (_, colours) = colours(kind)?.get(usize::from(chosen))?;
+        Some(*colours)
+    }
+}
+
+#[cfg(test)]
+mod tests;

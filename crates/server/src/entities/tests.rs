@@ -434,6 +434,31 @@ fn an_angry_territorial_mob_only_chases_near_its_home() {
 }
 
 #[test]
+fn a_drake_chases_no_one_past_its_lairs_edge() {
+    use super::choice::{Wants, wants};
+    use super::territory::LAIR_LEASH;
+    let test = beside_a_mob(CreatureKind::Drake, 4);
+    let mob = the_mob(&test);
+    let wanted = |x| {
+        let position = (mob.home.0 - x, mob.home.1);
+        let spot = Spot {
+            id: Id::for_test(9),
+            character: None,
+            kind: CreatureKind::Human,
+            position,
+            at: shared::spot::Spot::middle_of(position),
+            scent: 100,
+            member: None,
+            flight: None,
+            sneaking: false,
+        };
+        wants(&mob, &spot, Feeling::Unfriendly)
+    };
+    assert_eq!(wanted(LAIR_LEASH), Wants::Attack);
+    assert_eq!(wanted(LAIR_LEASH + 1), Wants::Guard);
+}
+
+#[test]
 fn guards_stand_at_the_edge_or_nearer_home() {
     use super::territory::{TERRITORY, guard_spot};
     assert_eq!(guard_spot((0, 0), (20, 0)), (TERRITORY, 0));

@@ -5,9 +5,8 @@ use serde::{Deserialize, Serialize};
 /// A kind of item. Saved by name, so new ones can go anywhere in the list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ItemKind {
-    /// A fruit or nut (`shared::fruit`), counted, which in its form; saved apples load as one.
     #[serde(alias = "Apple")]
-    Fruit,
+    Fruit, // A fruit or nut (`shared::fruit`), counted, which in its form; saved apples load as one.
     Vegetable, // A vegetable, pulse or grain (`shared::vegetable`), counted: which in its form.
     Fungus, // A mushroom, fungus or lichen (`shared::fungus`), counted: which one is in its form.
     Flour,  // A sack milled from a grain (`shared::flour`), counted: which grain is in its form.
@@ -294,7 +293,8 @@ pub enum ItemKind {
     WedgingWire,
     TurningTool,
     GlazeMop,
-    Trap,        // A trap's device (`shared::trap`): which one is in its form.
-    TrapTrigger, // A tripwire or pressure plate (`shared::trap`), in its form.
-    Whetstone,   // A carried sharpening stone (durability plan PR 5): edges are honed on it.
+    Trap,         // A trap's device (`shared::trap`): which one is in its form.
+    TrapTrigger,  // A tripwire or pressure plate (`shared::trap`), in its form.
+    Whetstone,    // A carried sharpening stone (durability plan PR 5): edges are honed on it.
+    DragonScales, // A dragon's scales, stock for scale armour (dragons plan PR 1).
 }

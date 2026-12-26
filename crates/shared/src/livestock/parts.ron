@@ -89,6 +89,8 @@
             uses: "glue"),
         (key: "tusks", name: "tusks", from: [Animal("pig")], only: Some(IntactMale), uses: "carving, charms"),
         (key: "fangs", name: "fangs", from: [Animal("wolf")], uses: "charms, necklaces, arrowheads"),
+        (key: "dragon_scales", name: "dragon scales", from: [Animal("drake")],
+            uses: "scale armour: only the few biggest are sound enough, along the back"),
         (key: "sinew", name: "sinew", from: [Mammals], uses: "thread, bowstrings, bow backing, lashings; shrinks tight as it dries"),
         (key: "feathers", name: "feathers", from: [Birds], uses: "fletching, quill pens (goose), stuffing, ornament (guineafowl, turkey)"),
         (key: "down", name: "down", from: [Animal("goose"), Animal("duck"), Animal("muscovy_duck")], uses: "bedding, quilted padding; goose's best"),

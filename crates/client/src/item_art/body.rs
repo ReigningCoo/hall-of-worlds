@@ -18,6 +18,7 @@ mod coat_hair;
 mod coat_shape;
 mod curve;
 mod details;
+mod dragons;
 mod extras;
 mod features;
 mod fishes;

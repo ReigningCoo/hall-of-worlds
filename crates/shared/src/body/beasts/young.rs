@@ -191,7 +191,7 @@ impl Young {
             },
             // Hatchlings: small copies of the grown, big-headed and short in
             // the back; a tortoise's shell already whole; snakes long already.
-            Crocodile | GiantLizard | Tortoise | Python | Viper => Young {
+            Crocodile | Drake | GiantLizard | Tortoise | Python | Viper => Young {
                 size: 250,
                 legs: 1000,
                 girth: 900,

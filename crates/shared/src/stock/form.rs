@@ -100,6 +100,7 @@ impl StockForm {
             },
             // "Stoneware Clay".
             Stock::Clay => format!("{material} Clay"),
+            Stock::DragonScales => "Dragon Scales".to_owned(),
             Stock::Fibre => match self.fibre() {
                 Some(fibre) => fibre.name().to_owned(),
                 None => format!("Raw {material}"),

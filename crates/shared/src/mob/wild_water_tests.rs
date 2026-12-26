@@ -40,7 +40,7 @@ fn everyone(level: &Level, biome: Biome, count: i64) -> Vec<Spawn> {
                 level,
                 Habitat::typical(biome),
                 Roster::EVERY,
-                None,
+                Near::default(),
             )
         })
         .collect()

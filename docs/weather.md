@@ -1,6 +1,6 @@
 ---
 title: Weather and fog
-nav_order: 30
+nav_order: 31
 parent: Gameplay
 ---
 
