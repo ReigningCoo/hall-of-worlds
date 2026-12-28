@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in the game or its documentation is wrong
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everything here is public. Please leave out email addresses, passwords and private server addresses.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: What you did, what happened, and what you expected instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: debug-string
+    attributes:
+      label: Debug string
+      description: |
+        In the game, press the ladybird button at the top right, then copy the string below the description (it starts with `HOW1.`).
+        Anyone can read what is in it:
+        - what you typed in the description there;
+        - your character's id, kind, gender and difficulty, but not their name;
+        - the world and exactly where in it you are, which way you face and how your view is turned;
+        - the date and time by your device's clock, and the time in the game;
+        - which debug tools were on, and any place made with one that you were in;
+        - the game's version, and your operating system, or in a browser the browser's own description of itself and your system.
+
+        It never holds your email address, your account's name or the server's address.
+      render: text
+    validations:
+      required: false
+  - type: dropdown
+    id: system
+    attributes:
+      label: Where were you playing?
+      options:
+        - Browser
+        - Windows
+        - macOS
+        - Linux
+        - Android
+        - iPhone or iPad
+        - Hosting a server
+        - Not in the game (the documentation)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: If you have no debug string, the name of the file you downloaded, or the Docker image's tag.
+    validations:
+      required: false

@@ -1,0 +1,27 @@
+---
+title: Sea kale
+nav_order: 67
+parent: Vegetables, pulses and grains
+grand_parent: Items
+---
+
+# Sea kale
+
+![Sea kale]({{ '/assets/vegetables/sea_kale.png' | relative_url }})
+
+*Crambe maritima*. Back to [Vegetables, pulses and grains](../vegetables).
+
+| | |
+| - | - |
+| Kind | Vegetable |
+| Rarity | Rare wild; farmed in fields |
+| Grows in | Temperate rainforest, Seasonal forest; farms' fields there too |
+| Part picked | The young shoots |
+| Comes as | One at a time |
+| Weight | 40 g each |
+| Eating | Seldom eaten raw: eaten as it is, it gives back no Health |
+| Effects | None |
+| Plant | A rosette of leaves, about 75 cm tall and 60 cm across |
+| Growth | Very slow: full grown in 16 days of game time |
+| Picking | One when full grown, more with Foraging and Crops |
+| After picking | Coppiced: cut to the ground, it grows again from a shoot |
