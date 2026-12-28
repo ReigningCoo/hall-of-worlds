@@ -40,6 +40,6 @@ There is an iOS app for iPhones and iPads, but you can't install it yet: for now
 
 ## A server
 
-The simplest way is the Docker image, `ghcr.io/reigningcoo/hall-of-worlds:latest`, which also serves the web client. It is coming back soon. See [Hosting a server](hosting/).
+The simplest way is the published Docker image, `ghcr.io/reigningcoo/hall-of-worlds:latest`, which also serves the web client. See [Hosting a server](hosting/).
 
 The native downloads will also have the server on its own, as `hall-of-worlds-server` (on a Mac, beside the app in the `.dmg`).

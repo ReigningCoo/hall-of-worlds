@@ -8,7 +8,7 @@ This repository holds the game's documentation, its releases and its bug reports
 
 - **Documentation:** <https://hallofworlds.wiki>, from [`docs/`](docs/)
 - **Downloads:** coming back soon, on the [Releases](https://github.com/ReigningCoo/hall-of-worlds/releases) page; how to install each is in [Installation](https://hallofworlds.wiki/installation)
-- **Hosting a server:** [Hosting](https://hallofworlds.wiki/hosting/), with the Docker image `ghcr.io/reigningcoo/hall-of-worlds` (coming back soon)
+- **Hosting a server:** [Hosting](https://hallofworlds.wiki/hosting/), with the Docker image `ghcr.io/reigningcoo/hall-of-worlds`
 - **Something wrong?** [Report a bug](https://github.com/ReigningCoo/hall-of-worlds/issues/new/choose)
 
 ## Licence

@@ -7,7 +7,7 @@ permalink: /hosting/
 
 # Hosting a server
 
-A server runs every world its players are in, and serves both the game and the web client, so one port is all it needs. The Docker image is the simplest way to run one, and is coming back soon. It is x86-64 only for now.
+A server runs every world its players are in, and serves both the game and the web client, so one port is all it needs. The published Docker image is the simplest way to run one. It is x86-64 only for now.
 
 Every setting is listed under [Server environment variables](../environment-variables).
 
