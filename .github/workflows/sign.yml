@@ -1,0 +1,221 @@
+# Signs a night's builds and publishes them. The server that builds them puts
+# them in a draft release and starts this. Everything run here comes from
+# `main`: whatever is in the draft is only ever read, checked and signed.
+name: Sign and publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: The draft release's id
+        required: true
+        type: string
+      version:
+        description: Its version, such as v0.2.0
+        required: true
+        type: string
+      checksums:
+        description: The SHA-256 of the draft's list of checksums
+        required: true
+        type: string
+      mode:
+        description: A test signs everything and publishes nothing
+        required: true
+        type: choice
+        options: [test, publish]
+      night:
+        description: A random name to find this run by
+        required: false
+        type: string
+
+run-name: ${{ inputs.mode }} ${{ inputs.version }} ${{ inputs.night }}
+
+permissions: {}
+
+concurrency:
+  group: sign
+  cancel-in-progress: false
+
+env:
+  RELEASE_ID: ${{ inputs.release_id }}
+  VERSION: ${{ inputs.version }}
+  MODE: ${{ inputs.mode }}
+
+jobs:
+  check:
+    name: Check the draft
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # Only those who can write can see a draft
+    outputs:
+      hashes: ${{ steps.draft.outputs.hashes }}
+      ios: ${{ steps.draft.outputs.ios }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKSUMS: ${{ inputs.checksums }}
+        run: python3 .github/signing/draft.py check
+
+  android:
+    name: Sign the Android app
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: signing
+    permissions:
+      contents: write
+    outputs: # The hash alone: GitHub drops an output with a secret's text in it
+      hash: ${{ steps.signed.outputs.hash }}
+    env:
+      HASHES: ${{ needs.check.outputs.hashes }}
+      UNSIGNED: hall-of-worlds-Android-unsigned-${{ inputs.version }}.apk
+      SIGNED: hall-of-worlds-Android-${{ inputs.version }}.apk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/signing/draft.py fetch "$UNSIGNED"
+      - name: Sign it
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: bash .github/signing/android.sh "$UNSIGNED" "$SIGNED"
+      - id: signed
+        name: Put it in the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/signing/draft.py put "$SIGNED"
+
+  mac:
+    name: Sign the Mac app
+    needs: check
+    runs-on: macos-26
+    timeout-minutes: 150 # Apple's notary answers twice, with an hour for each
+    environment: signing
+    permissions:
+      contents: write
+    outputs:
+      hash: ${{ steps.signed.outputs.hash }}
+    env:
+      HASHES: ${{ needs.check.outputs.hashes }}
+      UNSIGNED: hall-of-worlds-macOS-unsigned-${{ inputs.version }}.tar.gz
+      LISTING: hall-of-worlds-macOS-unsigned-${{ inputs.version }}.txt
+      SIGNED: hall-of-worlds-macOS-${{ inputs.version }}.dmg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/signing/draft.py fetch "$UNSIGNED" "$LISTING"
+      - name: Sign it, and have Apple notarize it
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
+        run: bash .github/signing/mac.sh "$UNSIGNED" "$SIGNED"
+      - name: Check that it holds what was handed over
+        run: python3 .github/signing/check_dmg.py "$SIGNED" "$LISTING"
+      - id: signed
+        name: Put it in the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/signing/draft.py put "$SIGNED"
+
+  # Last before publishing, as an upload to TestFlight can't be taken back.
+  # Left out while expected.json says there is no iOS build.
+  ios:
+    name: Sign the iOS app and send it to TestFlight
+    needs: [check, android, mac]
+    if: needs.check.outputs.ios == 'true'
+    runs-on: macos-26
+    timeout-minutes: 60
+    environment: signing
+    permissions:
+      contents: write
+    env:
+      HASHES: ${{ needs.check.outputs.hashes }}
+      UNSIGNED: hall-of-worlds-iOS-unsigned-${{ inputs.version }}.tar.gz
+      LISTING: hall-of-worlds-iOS-unsigned-${{ inputs.version }}.txt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/signing/draft.py fetch "$UNSIGNED" "$LISTING"
+      - name: Sign it, and upload it unless this is a test
+        env:
+          IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
+        run: mkdir ios && bash .github/signing/sign_ios.sh "$UNSIGNED" "$LISTING" ios "$MODE"
+
+  # Never after a failure, nor in a test. `ios` may only be skipped when no
+  # iOS build is expected.
+  publish:
+    name: Publish
+    needs: [check, android, mac, ios]
+    if: >-
+      !cancelled() && inputs.mode == 'publish'
+      && needs.check.result == 'success'
+      && needs.android.result == 'success'
+      && needs.mac.result == 'success'
+      && (needs.ios.result == 'success'
+      || (needs.ios.result == 'skipped' && needs.check.outputs.ios == 'false'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: publish
+    permissions:
+      contents: write
+    env:
+      HASHES: ${{ needs.check.outputs.hashes }}
+      ANDROID_HASH: ${{ needs.android.outputs.hash }}
+      MAC_HASH: ${{ needs.mac.outputs.hash }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Leave only what is published in the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/signing/draft.py prepare
+      - id: tag
+        name: Make the version's tag
+        env:
+          TAG_KEY: ${{ secrets.TAG_KEY }}
+        run: bash .github/signing/tag.sh make
+      - id: public
+        name: Publish it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/signing/draft.py publish
+      - name: Take the tag back, as nothing was published
+        # Also when this was cancelled or took too long
+        if: >-
+          always() && steps.public.outcome != 'success'
+          && (steps.tag.outcome == 'success' || steps.tag.outcome == 'cancelled')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_KEY: ${{ secrets.TAG_KEY }}
+        run: python3 .github/signing/draft.py unpublished && bash .github/signing/tag.sh remove

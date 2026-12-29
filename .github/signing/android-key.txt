@@ -1,0 +1,3 @@
+# The SHA-256 of the certificate every version of the Android app is signed
+# with. It isn't secret: any copy of the app shows it.
+4c383da89d018931d7855ecfafc695a4d6fbd48f20a656e2bbc9a5c49d9a8883
