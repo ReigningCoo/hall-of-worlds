@@ -1,22 +1,29 @@
 {
-  "published": [
-    "hall-of-worlds-Linux-{version}.tar.gz",
-    "hall-of-worlds-Windows-{version}.zip",
-    "hall-of-worlds-server-Linux-{version}.tar.gz",
-    "hall-of-worlds-web-{version}.zip"
-  ],
-  "to_sign": [
-    "hall-of-worlds-Android-unsigned-{version}.apk",
-    "hall-of-worlds-macOS-unsigned-{version}.tar.gz",
-    "hall-of-worlds-macOS-unsigned-{version}.txt"
-  ],
-  "signed": {
-    "hall-of-worlds-Android-{version}.apk": "ANDROID_HASH",
-    "hall-of-worlds-macOS-{version}.dmg": "MAC_HASH"
+  "must": ["server", "web"],
+  "plain": {
+    "windows": "hall-of-worlds-Windows-{version}.zip",
+    "linux": "hall-of-worlds-Linux-{version}.tar.gz",
+    "server": "hall-of-worlds-server-Linux-{version}.tar.gz",
+    "web": "hall-of-worlds-web-{version}.zip"
   },
-  "ios": false,
-  "to_sign_ios": [
-    "hall-of-worlds-iOS-unsigned-{version}.tar.gz",
-    "hall-of-worlds-iOS-unsigned-{version}.txt"
-  ]
+  "sign": {
+    "android": {
+      "unsigned": ["hall-of-worlds-Android-unsigned-{version}.apk"],
+      "signed": "hall-of-worlds-Android-{version}.apk"
+    },
+    "mac": {
+      "unsigned": [
+        "hall-of-worlds-macOS-unsigned-{version}.tar.gz",
+        "hall-of-worlds-macOS-unsigned-{version}.txt"
+      ],
+      "signed": "hall-of-worlds-macOS-{version}.dmg"
+    },
+    "ios": {
+      "unsigned": [
+        "hall-of-worlds-iOS-unsigned-{version}.tar.gz",
+        "hall-of-worlds-iOS-unsigned-{version}.txt"
+      ],
+      "signed": null
+    }
+  }
 }

@@ -1,0 +1,121 @@
+# Publishes a night's draft release with what is ready. Nothing is added to it
+# later. The server that builds starts it, and says which runs of `sign.yml` to
+# take signed files from. Everything run here comes from `main`: whatever is in
+# a draft is only ever read, checked and published.
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: A test puts the signed files in the draft, and publishes nothing
+        required: true
+        type: choice
+        options: [test, publish]
+      release_id:
+        description: The release's id
+        required: true
+        type: string
+      version:
+        description: Its version, such as v0.2.0
+        required: true
+        type: string
+      checksums:
+        description: The SHA-256 of the draft's list of checksums
+        required: true
+        type: string
+      unsigned_id:
+        description: The id of the draft with the signed files
+        required: false
+        type: string
+      runs:
+        description: 'The run that signed each platform''s app, such as {"mac": 123}'
+        required: true
+        type: string
+        default: "{}"
+      night:
+        description: A random name to find this run by
+        required: false
+        type: string
+
+run-name: ${{ inputs.mode }} ${{ inputs.version }} ${{ inputs.night }}
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  RELEASE_ID: ${{ inputs.release_id }}
+  UNSIGNED_ID: ${{ inputs.unsigned_id }}
+  VERSION: ${{ inputs.version }}
+  MODE: ${{ inputs.mode }}
+  RUNS: ${{ inputs.runs }}
+
+jobs:
+  check:
+    name: Check the draft
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # Only those who can write can see a draft
+      actions: read # For what the signing runs handed over
+    outputs:
+      hashes: ${{ steps.draft.outputs.hashes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKSUMS: ${{ inputs.checksums }}
+        run: python3 .github/signing/publish.py check
+
+  # In a test it stops before the tag.
+  publish:
+    name: Publish
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: publish
+    permissions:
+      contents: write
+    env:
+      HASHES: ${{ needs.check.outputs.hashes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Put what was signed in the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/signing/publish.py gather
+      - name: Leave only what is published in the draft
+        if: inputs.mode == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/signing/publish.py prepare
+      - id: tag
+        name: Make the version's tag
+        if: inputs.mode == 'publish'
+        env:
+          TAG_KEY: ${{ secrets.TAG_KEY }}
+        run: bash .github/signing/tag.sh make
+      - id: public
+        name: Publish it
+        if: inputs.mode == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/signing/publish.py publish
+      - name: Take the tag back, as nothing was published
+        # Also when this was cancelled or took too long
+        if: >-
+          always() && steps.public.outcome != 'success'
+          && (steps.tag.outcome == 'success' || steps.tag.outcome == 'cancelled')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_KEY: ${{ secrets.TAG_KEY }}
+        run: python3 .github/signing/publish.py unpublished && bash .github/signing/tag.sh remove

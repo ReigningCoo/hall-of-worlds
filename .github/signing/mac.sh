@@ -9,6 +9,7 @@ set -euo pipefail
 archive=$1 result=$2
 trial=${MAC_TRIAL:-false}
 fail() { echo "::error::$1"; exit 1; }
+. "$(dirname "$0")/silence.sh"
 
 umask 077
 keys=$(mktemp -d)
@@ -85,36 +86,69 @@ else
 fi
 
 # 3. Signed: the server, then the app, which has one program and no frameworks.
-"${sign[@]}" ${hardened[@]+"${hardened[@]}"} --identifier com.hallofworlds.server "$server"
-"${sign[@]}" ${hardened[@]+"${hardened[@]}"} "$app"
+#    Each needs the time from Apple's own server.
+sign_it() {
+    ! "${sign[@]}" "$@" 2>"$keys/said.txt" || return 0
+    cat "$keys/said.txt" >&2
+    ! no_answer "$keys/said.txt" || silent "the time for $(basename "${*: -1}")"
+    fail "$(basename "${*: -1}") can't be signed"
+}
+sign_it ${hardened[@]+"${hardened[@]}"} --identifier com.hallofworlds.server "$server"
+sign_it ${hardened[@]+"${hardened[@]}"} "$app"
 
 # 4. Apple's notary, for both in one zip. Its answer is stapled to the app, so
 #    that it opens offline too. A lone program can't hold one.
+status_of() { plutil -extract status raw - <<<"$1" 2>/dev/null || echo "no answer"; }
 notarize() {
-    local answer id status
-    echo "Waiting for Apple: $(basename "$1")"
+    local answer id status name
+    name=$(basename "$1")
+    echo "Waiting for Apple: $name"
     # Refused is an answer too, so its exit code isn't enough
-    answer=$(xcrun notarytool submit "$1" "${notary[@]}" --wait --timeout 1h --output-format json) || true
-    status=$(plutil -extract status raw - <<<"$answer" 2>/dev/null) || status="no answer"
-    [ "$status" != Accepted ] || return 0
-    if id=$(plutil -extract id raw - <<<"$answer" 2>/dev/null); then
-        xcrun notarytool log "$id" "${notary[@]}" || true
+    answer=$(xcrun notarytool submit "$1" "${notary[@]}" --wait --timeout 1h --output-format json 2>"$keys/said.txt") || true
+    status=$(status_of "$answer")
+    id=$(plutil -extract id raw - <<<"$answer" 2>/dev/null) || id=
+    # The hour is up, or the connection broke while waiting: what is it now?
+    if [ -n "$id" ] && ! grep -qxE "Accepted|Invalid|Rejected" <<<"$status"; then
+        answer+=$(xcrun notarytool info "$id" "${notary[@]}" --output-format json 2>>"$keys/said.txt" | tee "$keys/info.txt") || true
+        status=$(status_of "$(cat "$keys/info.txt")")
     fi
-    fail "Apple didn't notarize $(basename "$1"): $status"
+    echo "$answer" >>"$keys/said.txt"
+    cat "$keys/said.txt" >&2
+    case $status in
+    Accepted) return 0 ;;
+    "In Progress") silent "it is still looking at $name" ;;
+    Invalid | Rejected) xcrun notarytool log "$id" "${notary[@]}" || true ;;
+    *) ! no_answer "$keys/said.txt" || silent "$name" ;;
+    esac
+    fail "Apple didn't notarize $name: $status"
+}
+# `staple` or `validate`. Both ask Apple, and its answer can take a moment to
+# be there to fetch
+stapler() {
+    local try
+    for try in 1 2 3; do
+        [ "$try" = 1 ] || sleep "${STAPLE_PAUSE:-60}"
+        ! xcrun stapler "$1" "$2" >"$keys/said.txt" 2>&1 || return 0
+    done
+    cat "$keys/said.txt" >&2
+    if no_answer "$keys/said.txt" || grep -qE "Record not found|not find base64 encoded ticket" "$keys/said.txt"; then
+        silent "$1 $(basename "$2")"
+    fi
+    fail "stapler refuses to $1 $(basename "$2")"
 }
 if [ "$trial" != true ]; then
     ditto -c -k --sequesterRsrc --keepParent "$contents" "$work/contents.zip"
     notarize "$work/contents.zip"
-    xcrun stapler staple -q "$app"
+    stapler staple "$app"
 fi
 
 # 5. The .dmg: both, with a link to Applications, then the same for it.
 ln -s /Applications "$contents/Applications"
 hdiutil create -quiet -volname "Hall of Worlds" -fs HFS+ -format UDZO -ov -srcfolder "$contents" "$dmg"
-[ "$certified" = false ] || "${sign[@]}" "$dmg"
+[ "$certified" = false ] || sign_it "$dmg"
 if [ "$trial" != true ]; then
     notarize "$dmg"
-    xcrun stapler staple -q "$dmg"
+    stapler staple "$dmg"
 fi
 
 # 6. As a player's Mac will judge it. The answers name the certificate's
@@ -139,8 +173,8 @@ if [ "$trial" != true ]; then
     }
     accepted --type execute "$app"
     accepted --type open --context context:primary-signature "$dmg"
-    xcrun stapler validate -q "$app"
-    xcrun stapler validate -q "$dmg"
+    stapler validate "$app"
+    stapler validate "$dmg"
 fi
 umask 022
 cp "$dmg" "$result"
