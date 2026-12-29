@@ -1,4 +1,5 @@
-# Builds the documentation in docs/ and publishes it at https://hallofworlds.wiki.
+# Builds the documentation and publishes it at https://hallofworlds.wiki. It is
+# read from docs/ in the branch `wiki`, or here while there is no such branch.
 name: Docs
 
 on:
@@ -8,6 +9,10 @@ on:
       - "docs/**"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit of `wiki` to build, which must be its newest. The newest if empty
+        type: string
 
 permissions: {}
 
@@ -17,13 +22,38 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
+      - name: Choose what to build
+        id: pages
+        env:
+          WANTED: ${{ inputs.commit }}
+        run: |
+          found=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/wiki)
+          commit=${found%%[[:space:]]*}
+          if [ -n "$WANTED" ] && [ "$WANTED" != "$commit" ]; then
+            echo "::error::The commit asked for isn't the newest of the branch wiki"
+            exit 1
+          fi
+          [ -z "$commit" ] || echo "wiki=yes" >>"$GITHUB_OUTPUT"
+          commit=${commit:-$GITHUB_SHA}
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          echo "Building $commit"
+          echo "commit=$commit" >>"$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ steps.pages.outputs.commit }}
           persist-credentials: false
+      # A link could bring a file of this machine onto the site
+      - name: Only plain files in docs/ are pages
+        if: steps.pages.outputs.wiki == 'yes'
+        run: |
+          files=$(git ls-tree -r HEAD)
+          others=$(grep -vE $'^100644 blob [0-9a-f]{40}\tdocs/' <<<"$files" || [ $? = 1 ])
+          [ -z "$others" ] || { echo "::error::The branch wiki holds more than pages"; echo "$others"; exit 1; }
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1
         with:
           source: ./docs
