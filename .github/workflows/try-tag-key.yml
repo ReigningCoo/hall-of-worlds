@@ -1,0 +1,48 @@
+# Here for one run only: shows that the key for tags works, and that it can't
+# change `main`. It publishes nothing.
+name: Try the tag key
+
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  try:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: publish
+    permissions:
+      contents: read
+    env:
+      VERSION: v0.0.0
+      MODE: publish
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Make a tag
+        env:
+          TAG_KEY: ${{ secrets.TAG_KEY }}
+        run: bash .github/signing/tag.sh make
+      - name: See that main refuses the key
+        env:
+          TAG_KEY: ${{ secrets.TAG_KEY }}
+        run: |
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s\n' "$TAG_KEY" | tr -d '\r' >"$keys/tag"
+          export GIT_SSH_COMMAND="ssh -i '$keys/tag' -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=.github/signing/github-hosts.txt"
+          empty=$(git -c user.name=trial -c user.email=trial@example.invalid commit-tree 'HEAD^{tree}' -p HEAD -m "A trial that must be refused")
+          if git push "${TAG_ADDRESS:-git@github.com:$GITHUB_REPOSITORY.git}" "$empty:refs/heads/main" >"$keys/said" 2>&1; then
+              echo "::error::main took a commit from the key"
+              exit 1
+          fi
+          grep -qE "protected ref|rule violations" "$keys/said" || { echo "::error::Refused, but not by the rule"; exit 1; }
+          echo "main refuses the key"
+      - name: Take the tag back
+        if: always()
+        env:
+          TAG_KEY: ${{ secrets.TAG_KEY }}
+        run: bash .github/signing/tag.sh remove
