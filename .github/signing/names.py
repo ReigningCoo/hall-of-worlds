@@ -41,18 +41,23 @@ def version():
     return value
 
 
-def filled(name):
-    return name.replace("{version}", version())
+def start():
+    """What every file's name begins with. The rest is its system, and its kind."""
+    return NAMES["start"].replace("{version}", version())
+
+
+def filled(ending):
+    return f"{start()}-{ending}"
 
 
 def plain():
     """The files that need no signing, by platform."""
-    return {platform: filled(name) for platform, name in NAMES["plain"].items()}
+    return {platform: filled(ending) for platform, ending in NAMES["plain"].items()}
 
 
 def unsigned(platform):
     need(platform in NAMES["sign"], "Not a platform to sign")
-    return {filled(name) for name in NAMES["sign"][platform]["unsigned"]}
+    return {filled(ending) for ending in NAMES["sign"][platform]["unsigned"]}
 
 
 def signed():

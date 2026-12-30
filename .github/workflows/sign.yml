@@ -64,6 +64,9 @@ jobs:
       contents: write # Only those who can write can see a draft
     outputs:
       hashes: ${{ steps.draft.outputs.hashes }}
+      unsigned: ${{ steps.draft.outputs.unsigned }}
+      listing: ${{ steps.draft.outputs.listing }}
+      signed: ${{ steps.draft.outputs.signed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -85,8 +88,8 @@ jobs:
       contents: write
     env:
       HASHES: ${{ needs.check.outputs.hashes }}
-      UNSIGNED: hall-of-worlds-Android-unsigned-${{ inputs.version }}.apk
-      SIGNED: hall-of-worlds-Android-${{ inputs.version }}.apk
+      UNSIGNED: ${{ needs.check.outputs.unsigned }}
+      SIGNED: ${{ needs.check.outputs.signed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -126,9 +129,9 @@ jobs:
       contents: write
     env:
       HASHES: ${{ needs.check.outputs.hashes }}
-      UNSIGNED: hall-of-worlds-macOS-unsigned-${{ inputs.version }}.tar.gz
-      LISTING: hall-of-worlds-macOS-unsigned-${{ inputs.version }}.txt
-      SIGNED: hall-of-worlds-macOS-${{ inputs.version }}.dmg
+      UNSIGNED: ${{ needs.check.outputs.unsigned }}
+      LISTING: ${{ needs.check.outputs.listing }}
+      SIGNED: ${{ needs.check.outputs.signed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,8 +180,8 @@ jobs:
       contents: write
     env:
       HASHES: ${{ needs.check.outputs.hashes }}
-      UNSIGNED: hall-of-worlds-iOS-unsigned-${{ inputs.version }}.tar.gz
-      LISTING: hall-of-worlds-iOS-unsigned-${{ inputs.version }}.txt
+      UNSIGNED: ${{ needs.check.outputs.unsigned }}
+      LISTING: ${{ needs.check.outputs.listing }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

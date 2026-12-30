@@ -1,28 +1,23 @@
 {
+  "start": "hall-of-worlds-nightly-{version}",
   "must": ["server", "web"],
   "plain": {
-    "windows": "hall-of-worlds-Windows-{version}.zip",
-    "linux": "hall-of-worlds-Linux-{version}.tar.gz",
-    "server": "hall-of-worlds-server-Linux-{version}.tar.gz",
-    "web": "hall-of-worlds-web-{version}.zip"
+    "windows": "win-x64.zip",
+    "linux": "linux-x64.tar.gz",
+    "server": "server-linux-x64.tar.gz",
+    "web": "web.zip"
   },
   "sign": {
     "android": {
-      "unsigned": ["hall-of-worlds-Android-unsigned-{version}.apk"],
-      "signed": "hall-of-worlds-Android-{version}.apk"
+      "unsigned": ["android-arm64-unsigned.apk"],
+      "signed": "android-arm64.apk"
     },
     "mac": {
-      "unsigned": [
-        "hall-of-worlds-macOS-unsigned-{version}.tar.gz",
-        "hall-of-worlds-macOS-unsigned-{version}.txt"
-      ],
-      "signed": "hall-of-worlds-macOS-{version}.dmg"
+      "unsigned": ["macos-universal-unsigned.tar.gz", "macos-universal-unsigned.txt"],
+      "signed": "macos-universal.dmg"
     },
     "ios": {
-      "unsigned": [
-        "hall-of-worlds-iOS-unsigned-{version}.tar.gz",
-        "hall-of-worlds-iOS-unsigned-{version}.txt"
-      ],
+      "unsigned": ["ios-arm64-unsigned.tar.gz", "ios-arm64-unsigned.txt"],
       "signed": null
     }
   }

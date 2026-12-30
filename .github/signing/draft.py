@@ -2,7 +2,8 @@
 """For signing: the hidden draft with the files that need it, of which one
 platform's (PLATFORM) are signed in a run.
 
-    draft.py check            this platform's files are as they were handed over
+    draft.py check            this platform's files are as they were handed over,
+                              and what they and the signed one are called
     draft.py fetch <name>...  copies files here, if they are what `check` saw
     draft.py put <file>       adds the signed file, and writes signed.json
 
@@ -19,7 +20,7 @@ import json
 import sys
 from pathlib import Path
 
-from names import NAMES, hashes, need, output, same_names, setting, signed, unsigned, version
+from names import NAMES, filled, hashes, need, output, same_names, setting, signed, unsigned, version
 from release import Release, check_each, download, whole
 from words import run
 
@@ -43,6 +44,11 @@ def check():
     whole(files, mine)
     check_each(files, listed, mine)
     output("hashes", json.dumps({name: listed[name] for name in sorted(mine)}))
+    # For the signing job: the app, the list of what is in it, and the signed one
+    app, *others = NAMES["sign"][setting("PLATFORM")]["unsigned"]
+    output("unsigned", filled(app))
+    output("listing", filled(others[0]) if others else "")
+    output("signed", signed().get(setting("PLATFORM"), ""))
 
 
 def fetch(*names):
