@@ -1,0 +1,27 @@
+---
+title: Guano cap
+nav_order: 53
+parent: Mushrooms, fungi and lichens
+grand_parent: Items
+---
+
+# Guano cap
+
+![Guano cap]({{ '/assets/fungi/guano_cap.png' | relative_url }})
+
+Found only in this game. Back to [Mushrooms, fungi and lichens](../fungi).
+
+| | |
+| - | - |
+| Kind | Mushroom |
+| Rarity | Common |
+| Grows | Underground; on dung |
+| Lands | Under any land |
+| Warmth | Lands whose year averages 0 to 30 °C |
+| Size | About 2 to 6 cm across |
+| Comes as | A handful |
+| Weight | 100 g a handful |
+| Eating | Seldom eaten raw: eaten as it is, it gives back no Health |
+| Effects | None |
+| Growth | Fast: full grown in 2 days of game time |
+| After picking | Picked: it grows again from its third stage |

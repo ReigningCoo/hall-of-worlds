@@ -1,0 +1,33 @@
+---
+title: Barley
+nav_order: 9
+parent: Vegetables, pulses and grains
+grand_parent: Items
+---
+
+# Barley
+
+![Barley]({{ '/assets/vegetables/barley.png' | relative_url }})
+
+*Hordeum vulgare*. Back to [Vegetables, pulses and grains](../vegetables).
+
+| | |
+| - | - |
+| Kind | Grain |
+| Rarity | Rare wild; farmed in fields |
+| Grows in | Grassland, Boreal forest, Seasonal forest; farms' fields there too |
+| Part picked | The ears of grain |
+| Comes as | A sheaf of grain |
+| Weight | 30 g a sheaf |
+| Eating | A sheaf of grain gives back no Health as it is |
+| Effects | None |
+| Plant | A grass with heads of grain, about 90 cm tall and 15 cm across |
+| Growth | Medium: full grown in 4 days of game time |
+| Picking | One or two when full grown, more with Foraging and Crops |
+| After picking | Dug up: nothing grows there for a whole growth, then it starts again from a shoot |
+
+## Flour
+
+![Sack of Barley Flour]({{ '/assets/flour/barley.png' | relative_url }})
+
+A sheaf of barley mills into a sack of barley flour weighing 23 g: 75% of the sheaf, ground whole between millstones. Sacks of the same flour stack, and flour never goes stale. Town millers sell flour of the grains grown near them; you can't mill sheaves yourself.

@@ -1,0 +1,33 @@
+---
+title: Amaranth
+nav_order: 3
+parent: Vegetables, pulses and grains
+grand_parent: Items
+---
+
+# Amaranth
+
+![Amaranth]({{ '/assets/vegetables/amaranth.png' | relative_url }})
+
+*Amaranthus cruentus*. Back to [Vegetables, pulses and grains](../vegetables).
+
+| | |
+| - | - |
+| Kind | Grain |
+| Rarity | Rare wild; farmed in fields |
+| Grows in | Grassland, Savanna; farms' fields there too |
+| Part picked | The ears of grain |
+| Comes as | A sheaf of grain |
+| Weight | 30 g a sheaf |
+| Eating | A sheaf of grain gives back no Health as it is |
+| Effects | None |
+| Plant | An upright leafy plant, about 150 cm tall and 45 cm across |
+| Growth | Medium: full grown in 4 days of game time |
+| Picking | One or two when full grown, more with Foraging and Crops |
+| After picking | Dug up: nothing grows there for a whole growth, then it starts again from a shoot |
+
+## Flour
+
+![Sack of Amaranth Flour]({{ '/assets/flour/amaranth.png' | relative_url }})
+
+A sheaf of amaranth mills into a sack of amaranth flour weighing 27 g: 90% of the sheaf, ground whole between millstones. Sacks of the same flour stack, and flour never goes stale. Town millers sell flour of the grains grown near them; you can't mill sheaves yourself.

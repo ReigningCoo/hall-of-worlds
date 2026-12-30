@@ -1,0 +1,24 @@
+---
+title: Bog myrtle
+nav_order: 13
+parent: Herbs
+grand_parent: Items
+---
+
+# Bog myrtle
+
+![Bog myrtle]({{ '/assets/herbs/bog_myrtle.png' | relative_url }})
+
+*Myrica gale*. Knee-high shrub, grey-green resinous leaves, red-brown catkins. Back to [Herbs](../herbs).
+
+| | |
+| - | - |
+| Rarity | Uncommon |
+| Grows in | Boreal forest, Temperate rainforest |
+| Warmth | Lands whose year averages 0 to 12 °C |
+| Part used | Leaves |
+| Weight | 15 g each |
+| Plant | Shrub, about 60 cm tall and 80 cm across |
+| Growth | Slow: full grown in 8 days of game time |
+| Picking | Cut: it grows again from its second stage |
+| Picked early | Yes, from stage 3 of 4, for 50% of a full picking |
