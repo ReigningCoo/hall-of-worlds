@@ -56,9 +56,9 @@ Players can log in through a provider's website, such as Google, or through Disc
 
 | Variable | Default | What it does |
 | -------- | ------- | ------------ |
-| `HOW_GUESTS` | `true` | Whether people can play without an account. `false` lets in only those logging in through a provider; if no provider can be used, guests are let in anyway, with a warning in the log. |
+| `HOW_GUESTS` | `true` | Whether people can play without an account. `false` lets in only those logging in through a provider or Discord. Nothing else decides this, `HOW_DISCORD_SERVER_ID` included; but if no provider can be used, guests are let in anyway, with a warning in the log. |
 | `HOW_GUEST_MODE` | `false` | `true` treats everyone as a guest, as if no provider were set up, whatever the variables below say. Handy for trying things out. |
-| `HOW_OIDC_<NAME>_CLIENT_ID` | none | The client id a provider gave you, where `<NAME>` is any name you choose for it, such as `GOOGLE`. With its secret, players can log in through that provider. |
+| `HOW_OIDC_<NAME>_CLIENT_ID` | none | The client id a provider gave you, where `<NAME>` is a name you choose for it, such as `GOOGLE`. With its secret, players can log in through that provider. The name also picks its [icon](hosting/#linking-logins), so use the service's own. |
 | `HOW_OIDC_<NAME>_CLIENT_SECRET` | none | The client secret that provider gave you. Keep it to yourself. |
 | `HOW_OIDC_<NAME>_CLIENT_SECRET_FILE` | none | A file holding the client secret instead, such as a Docker secret. If set, it is used in place of `HOW_OIDC_<NAME>_CLIENT_SECRET`. If the file can't be read, that provider is left out. |
 | `HOW_OIDC_<NAME>_ISSUER` | Google's for `GOOGLE` | The provider's address, where its OpenID Connect settings are found (`<issuer>/.well-known/openid-configuration`). Any provider that supports OpenID Connect works. It must be `https://`, except on the server's own machine. |
@@ -67,8 +67,8 @@ Players can log in through a provider's website, such as Google, or through Disc
 | `HOW_DISCORD_CLIENT_SECRET` | none | Your Discord application's client secret. Keep it to yourself. |
 | `HOW_DISCORD_CLIENT_SECRET_FILE` | none | A file holding the Discord client secret instead, such as a Docker secret. If set, it is used in place of `HOW_DISCORD_CLIENT_SECRET`. If the file can't be read, Discord logins are off. |
 | `HOW_DISCORD_INVITE` | none | An invitation link to your Discord server, such as `https://discord.gg/...`. Players see a Join our Discord button beside Log in with Discord, which opens it in their browser. It must be `https://`. |
-| `HOW_DISCORD_ONLY` | `false` | `true` lets players in only through Discord: no other provider is offered and no guests, whatever `HOW_GUESTS` says, and logins kept from another provider must log in again through Discord. If Discord isn't set up, the server doesn't start. |
-| `HOW_DISCORD_SERVER_ID` | none | The id of your Discord server (right-click it in Discord with Developer Mode on, then Copy Server ID). Only its members can play: no guests, and anyone who logged in another way must link Discord first. Needs Discord logins and `HOW_DISCORD_BOT_TOKEN`, or the server doesn't start. See [Only for your Discord's members](hosting/#only-for-your-discords-members). |
+| `HOW_DISCORD_ONLY` | none | Removed: it does nothing now, and the server logs a warning if it is still set. To let players in only through Discord, set `HOW_GUESTS` to `false` and set up no other provider. |
+| `HOW_DISCORD_SERVER_ID` | none | The id of your Discord server (right-click it in Discord with Developer Mode on, then Copy Server ID). Of those with an account, only its members can play, and anyone who logged in another way must link Discord first. Guests are still let in, unless `HOW_GUESTS` is `false`. Needs Discord logins and `HOW_DISCORD_BOT_TOKEN`, or the server doesn't start. See [Only for your Discord's members](hosting/#only-for-your-discords-members). |
 | `HOW_DISCORD_BOT_TOKEN` | none | The token of your Discord application's bot, which checks who is on your Discord server. Keep it to yourself. |
 | `HOW_DISCORD_BOT_TOKEN_FILE` | none | A file holding the bot's token instead, such as a Docker secret. If set, it is used in place of `HOW_DISCORD_BOT_TOKEN`. If the file can't be read, the server doesn't start. |
 | `HOW_LOGIN_URL` | `https://` and `HOW_LETS_ENCRYPT_DOMAIN`, if that is set | The address players reach the server at, such as `https://game.example.com`. Providers send players back to `/login/callback` there, and players in a browser must have the game open from there to log in with one. Without it, providers can't be used. |
@@ -112,7 +112,7 @@ A real server can ignore these.
 
 ## For the native client
 
-The native client reads `HOW_DATA` too, for its single-player saves, `HOW_UPNP`, for its own server when it goes online, `HOW_DIFFICULTIES`, for its own server's difficulties, and `HOW_ALL_POIS_KNOWN`, for its own server's places, as well as these. They have no effect on a server.
+The native client reads `HOW_DATA` too, for its single-player saves, `HOW_UPNP`, for its own server when it goes online, `HOW_DIFFICULTIES`, for its own server's difficulties, `HOW_ALL_POIS_KNOWN`, for its own server's places, and, while its own server is Online, `HOW_GUESTS`, `HOW_TLS_CERTIFICATE` and `HOW_TLS_KEY`, and everything about logging in (`HOW_LOGIN_URL`, `HOW_LOGIN_SECRET`, `HOW_OIDC_...` and `HOW_DISCORD_...`), as well as these. They have no effect on a server.
 
 | Variable | Default | What it does |
 | -------- | ------- | ------------ |

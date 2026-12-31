@@ -155,28 +155,55 @@ Players can also log in with their Discord account, beside Google or instead of 
 
 The server only asks Discord who the player is (the `identify` scope), never for their email address. It keeps their Discord id on their account, and a key made from it with the login secret, so the same Discord account always reaches the same game account on servers sharing that secret. In the game's menus, players see their Discord name where others see their email address.
 
-Players who logged in another way (with Google, say) can press **Link Discord** on their Characters screen and log in with Discord there. After that, either login opens the same account and characters. Linking is refused if that Discord account already has a game account of its own on the server: accounts aren't merged.
+Players who logged in another way (with Google, say) can [link](#linking-logins) their Discord account to the account they have.
 
-`HOW_DISCORD_ONLY: "true"` makes Discord the only way in: no other provider is offered, guests aren't let in, and anyone who logged in another way before has to log in again through Discord. Players who linked Discord keep their accounts, so once your players have linked, you can turn Google (or any other provider) off without anyone losing their characters.
+To make Discord the only way in, set up no other provider and set `HOW_GUESTS` to `false`. Players who linked Discord keep their accounts, so once your players have linked, you can turn Google (or any other provider) off without anyone losing their characters. Logins kept from it go on working until they run out, after 90 days unused.
+
+`HOW_DISCORD_ONLY`, which used to do this, does nothing now: the server logs a warning if it is still set. Set `HOW_GUESTS` to `false` instead, or guests are let in.
+
+### Linking logins
+
+Players with an account can link any of your server's other logins to it. Each login has an icon, above the Esc menu while playing and on the Characters screen: in colour once it is linked, in grey until then. Pressing a grey one opens that login's page to link it. The icons are hidden from guests, and where there is only one login and it is linked.
+
+After that, any of them opens the same account and characters. If they had already logged in with the other one by mistake, linking still works as long as they made no character there: that login moves to the account they are linking it to, and they are asked to log in again anywhere still using the empty one. Linking is refused if that login has a game account with characters, or with a role given by hand: accounts aren't merged.
+
+A provider's icon is chosen by the name you give it in `HOW_OIDC_<NAME>_CLIENT_ID`, so name it after its service, such as `GITLAB`, `KEYCLOAK` or `POCKET_ID`. One the game has no icon for gets a general one, and the server's log says so when it starts: [ask for it to be added](https://github.com/ReigningCoo/hall-of-worlds/issues).
+
+### Logins in your own game
+
+A native client's own game can offer logins too, while Online is on (Windows, macOS and Linux). They work as on a server, and the steps for [Google](#logging-in-with-google) and [Discord](#logging-in-with-discord) are the same but for where the values go:
+
+1. In the system menu, open Server Options (the gear beside Online) and give your game a **public address** that players can reach.
+2. Press **Logins...** and copy the address shown there. Give it to the service as the address to send players back to.
+3. Pick the service, paste in its **client id** and **client secret**, and press Add. For a service other than Google or Discord, also give it a name and its address (its issuer).
+4. Close Server Options. If the game is online, it closes and opens again with the new logins, so anyone playing has to join again.
+
+- **Secrets stay on your computer,** in `login-providers.ron` (see [Saves](../saves)). The game never shows one again: to change it, add the service again.
+- **Logins says what is wrong** if a service can't be used, such as having no public address.
+- **Browsers warn about the certificate the game makes for itself** when players come back from logging in. To avoid that, start the game with `HOW_TLS_CERTIFICATE` and `HOW_TLS_KEY` set to a certificate browsers trust.
+- **You can link your own logins** with their icons above the system menu, while online, then play your characters from another device. There you are an ordinary player: only the computer running the game is in charge of it. If you play from elsewhere, the game on that computer goes to Character Select and stays open.
+- **The environment variables work as well,** and win over what is set up in Server Options for the same service.
 
 ### Only for your Discord's members
 
-You can keep the server for the members of your Discord server, and give them roles in the game from their roles on Discord.
+You can keep accounts on the server for the members of your Discord server, and give them roles in the game from their roles on Discord.
 
 1. In the Developer Portal, open your application's **Bot** page and copy its **token** (Reset Token shows a new one). It needs no privileged intents.
 2. Under **OAuth2**, **URL Generator**, tick **bot** (no permissions are needed), open the address it makes and add the bot to your Discord server.
 3. With **Developer Mode** on in Discord's settings (Advanced), right-click your server and **Copy Server ID**.
-4. Give the server both, beside the Discord settings above:
+4. Give the server both, beside the Discord settings above, and turn guests off if only members should play:
 
 ```yaml
     environment:
       HOW_DISCORD_SERVER_ID: "<server id>"
       HOW_DISCORD_BOT_TOKEN: "<bot token>"
+      HOW_GUESTS: "false"
 ```
 
 `HOW_DISCORD_BOT_TOKEN_FILE` takes the token from a file instead. Then:
 
-- **Who gets in:** the bot asks Discord whether a player is on your Discord server when they log in, when a kept login is used, and every 5 minutes while they play. Anyone not on it is turned away, or sent away, and told to join it and log in again. Guests aren't let in, and players who logged in another way see **Link Discord** on their Characters screen and must link before they can play.
+- **Who gets in:** the bot asks Discord whether a player is on your Discord server when they log in, when a kept login is used, and every 5 minutes while they play. Anyone not on it is turned away, or sent away, and told to join it and log in again. Players who logged in another way must link Discord first, with its icon on their Characters screen.
+- **Guests:** they are let in, without being asked about Discord, unless `HOW_GUESTS` is `false`. In version 0.3.0 and earlier, `HOW_DISCORD_SERVER_ID` kept them out by itself: if your server counts on that, set `HOW_GUESTS` to `false` before updating.
 - **When Discord can't be reached:** players are let in as they are, and checked again 5 minutes later. If Discord refuses the bot (a wrong token, or the bot not on that server), nobody new is let in until you put it right, and the server's log says why.
 - **Roles from Discord:** see [Roles](#roles).
 

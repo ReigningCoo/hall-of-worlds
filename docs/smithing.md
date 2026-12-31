@@ -64,7 +64,7 @@ Smithing has six skills under it, in two groups.
 | Precision | Swage, Harden, Finish, Fit, and a little of most others |
 | Endurance | Weld and fold, Draw, Weave mail; also Raise, Sharpen and Found |
 
-You learn a step's skills the first time you carry all of its tools. Until then the step is pale on the panel.
+You learn a step's skills the first time you carry all of its tools. Until then the step is pale on the Smithing tab.
 
 **What you make.** These are checked whenever you use a pattern (see [Patterns](#patterns)):
 
@@ -74,7 +74,7 @@ You learn a step's skills the first time you carry all of its tools. Until then 
 | Armoursmithing | Plate, mail, scale and lamellar |
 | Blacksmithing | Tools, hardware and the other parts |
 
-A pattern beyond your skill in its kind can still be tried, with a lower chance of success; the panel says so.
+A pattern beyond your skill in its kind can still be tried, with a lower chance of success; the Smithing tab says so.
 
 ## Metals
 
@@ -104,7 +104,7 @@ A **Found** step on its own, with no pattern, melts two ingots into a new metal:
 - **Brass:** copper with some zinc.
 - **Steel:** iron with kindling, which stands in for charcoal.
 
-The panel tells you if the mix is wrong. A little is lost in the casting.
+The Smithing tab tells you if the mix is wrong. A little is lost in the casting.
 
 ### Pattern welding
 
@@ -122,21 +122,22 @@ Hilts and fittings go on after the quench, so Fit always comes after Harden.
 
 ## Patterns
 
-To make anything, you first need a **pattern**: what to make and how. Patterns are kept on the **Patterns** tab of the Smithing panel.
+To make anything, you first need a **pattern**: what to make and how. Open your **Patterns** with the grey book at the top right of the Smithing tab. They have a panel of their own, which stays open until you press the book again or close it.
 
-- **To write a pattern,** choose what to make and any choices it has (a blade's shape, an armour's style, a mail's weave), give it a name if you like, and press **Write**.
-- **To use one,** press **Use** beside it. The pattern goes onto the bench and, if no steps are there yet, the steps that shape it are laid out in a row for you.
-- A star keeps a pattern at the top of the list, and **Remove** throws one away (it asks first).
+- **To write a pattern,** choose what to make and any choices it has (a blade's shape, an armour's style, a mail's weave), give it a name if you like, and press **Write** (the quill).
+- **To use one,** press **Use** (the sheet with a green arrow) beside it. The pattern goes onto the bench and, if no steps are there yet, the steps that shape it are laid out in a row for you.
+- A star keeps a pattern at the top of the list, and **Remove** (the red cross) throws one away (it asks first).
 
 A pattern's choices are made by the tool that does that part of the work: the anvil a blade's shape and a part's design, the vise armour's style and dye, the files its finish, the mail pliers a mail coat's links and weave, the swage block a scale coat's scales. A mail or scale coat's own choices appear once you choose how the armour is made. Each choice names the tool that makes it. Anything the pattern doesn't decide is left to chance.
 
 ## Making things
 
-Using Smith opens the Smithing panel, with your Inventory beside it.
+Using Smith opens your Character panel on its **Smithing** tab. Use it again to close the panel. The tab is always there too, and what you lay out on it stays while you look at another.
 
 - **Along the top:** the eleven steps' tools. A step whose skills you don't know yet is pale, and one whose tools aren't to hand is outlined in red. Drag one down into the row below to add a step, or click it to add it at the end.
-- **The row of steps:** left to right. Drag a step along the row to move it, or off the row to take it out. Under each step are spaces for what goes into it: drag ingots, blanks, kindling, bottles and the rest from your Inventory into them, and click one to take it out. Everything must be carried.
-- **On the right:** **Start**, how many times to make it, and what one run makes, at the least quality it can be, with the chance of success under it. **Clear** empties the bench.
+- **The row of steps:** left to right. Drag a step along the row to move it, or off the row to take it out. Under each step are spaces for what goes into it: drag ingots, blanks, kindling, bottles and the rest up into them from the bottom of the tab, and click one to take it out. Everything must be carried.
+- **On the right:** **Start** (the green triangle), how many times to make it, and what one run makes, at the least quality it can be, with the chance of success under it. **Clear** (the broom) empties the bench.
+- **At the bottom:** everything you have that Smithing can use, in your bags too. Drag from here into the spaces; what is in a space already is faded. You can't put things here or move them about: that is what the Inventory tab is for. On a touch screen, hold a finger on something for a moment, then drag it.
 
 ### Two stages
 
@@ -154,9 +155,9 @@ Making a thing takes two runs of the bench:
 | Head | Forge, or Found | Its own steps (Sharpen, Harden, Finish, Fit) |
 | Bar | Forge, or Found | Its own steps (Raise, Finish, Fit, and others) |
 
-With a pattern on the bench, an ingot in a space is shaped into the pattern's blank, and a blank in a space is finished into what the pattern makes. A pattern's tip on the panel lists the steps it needs.
+With a pattern on the bench, an ingot in a space is shaped into the pattern's blank, and a blank in a space is finished into what the pattern makes. A pattern's tip lists the steps it needs.
 
-While it runs, the steps fade, then colour fills along them as each is done. Each step takes from under half a minute to a minute and a half, by the weight of metal and your skill in it; weaving mail takes many minutes. **Stop**, moving or being hurt calls it off.
+While it runs, the steps fade, then colour fills along them as each is done. Each step takes from under half a minute to a minute and a half, by the weight of metal and your skill in it; weaving mail takes many minutes. **Stop** (the red square), moving or being hurt calls it off.
 
 How good the result is depends on the metal's quality, each tool's quality and your skill in it, any quench, and whether you worked at a Forge. The more steps a row has, the harder it is to get right, and your Smithing skill helps every step. A run that fails uses up the metal, except that a blank being finished comes back a quality poorer instead.
 
@@ -164,7 +165,7 @@ How good the result is depends on the metal's quality, each tool's quality and y
 
 ### Tools and hardware
 
-From a Bar: pans and cauldrons, taps, lanterns, keys, and tools for other crafts: the smith's own (anvils, the Small Anvil, tongs, swage block, stakes, draw plate, files, mail pliers, vise), the woodworker's saw, froe, drawknife and chisel, and the alchemist's mortar and pestle. Each can only be made of the metals it is usually made of.
+From a Bar: pans and cauldrons, taps, lanterns, keys, and tools for other crafts: the smith's own (anvils, the Small Anvil, tongs, swage block, stakes, draw plate, files, mail pliers, vise), the woodworker's saw, froe, drawknife and chisel, and the alchemist's mortar and pestle. Each can only be made of the metals it is usually made of, and all but keys are named for the metal and look like it, such as a Copper Pan. Iron ones are just called a Pan. The metal makes no difference to how a tool works.
 
 A **key** is filed to match a key you carry: put the key to copy in a space. You can't make a key for a lock you have no key to.
 

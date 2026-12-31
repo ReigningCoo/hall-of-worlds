@@ -98,6 +98,17 @@ A **Lapidary Wheel** is a low frame with a flat iron wheel (the Lap) turning on 
 
 Towers, and now and then a castle, have them. A town with a jeweller has a Jeweller's Bench you use without seeing it, always lit and with every tool; a town with a gem cutter has a Lapidary Wheel the same way.
 
+### Working a piece
+
+Using Jewellery opens your Character panel on its **Jewellery** tab. Use it again to close the panel. The tab is always there too, and what you lay out on it stays while you look at another.
+
+- **Along the top:** the eight tools. Drag one down into either row to add a step, or click it to add it to the top row.
+- **The two rows of steps:** left to right. Drag a step to move it, or off the rows to take it out. Click a Blowpipe or Pliers step to join both rows there. Under each step are boxes for what goes in: drag it up into them from the bottom of the tab, and click one to take it out.
+- **On the right:** **Start**, how many times to make it, and what one run makes, at the least quality it can be, with the chance of success under it. **Clear** empties the rows.
+- **At the bottom:** everything you have that Jewellery can use, in your bags too, then the abrasives stored in the Lapidary Wheel you are facing. What is in a box already is faded. You can't put things here or move them about: that is what the Inventory tab is for. On a touch screen, hold a finger on something for a moment, then drag it.
+
+To make a ring or necklace, you first need a **design**. Open your **Designs** with the book at the top right of the tab. Choose what to make, give it a name if you like, and press **Write**, then **Use** beside it. If no steps are there yet, the tools it is made with are laid out for you.
+
 ### What is made
 
 Metal is first cast and worked into a blank, then finished into a ring or necklace:

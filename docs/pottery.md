@@ -50,21 +50,22 @@ Clay is kept by weight, like other materials: pieces of the same body and qualit
 
 ## Forms
 
-To make anything, you first need a **form**: what to make. Forms are kept on the **Forms** tab of the Pottery panel.
+To make anything, you first need a **form**: what to make. Open your **Forms** with the cream book at the top right of the Pottery tab. They have a panel of their own, which stays open until you press the book again or close it.
 
-- **To write a form,** choose what to make, which clay body and, for a vessel, which kind, give it a name if you like, and press **Write**. Only clay bodies and vessels of clay are offered.
-- **To use one,** press **Use** beside it. The form goes onto the bench and, if no steps are there yet, its forming tools are laid out in a row for you.
-- A star keeps a form at the top of the list, and **Remove** throws one away (it asks first).
+- **To write a form,** choose what to make, which clay body and, for a vessel, which kind, give it a name if you like, and press **Write** (the quill). Only clay bodies and vessels of clay are offered.
+- **To use one,** press **Use** (the sheet with a green arrow) beside it. The form goes onto the bench and, if no steps are there yet, its forming tools are laid out in a row for you.
+- A star keeps a form at the top of the list, and **Remove** (the red cross) throws one away (it asks first).
 
 The wheel decides what kind of vessel a form makes, and its size.
 
 ## Making pots
 
-Using Pottery opens the Pottery panel, with your Inventory beside it. A pot is made in two runs: first it is thrown, then it is fired.
+Using Pottery opens your Character panel on its **Pottery** tab. Use it again to close the panel. The tab is always there too, and what you lay out on it stays while you look at another. A pot is made in two runs: first it is thrown, then it is fired.
 
 - **Along the top:** the five tools. A carried tool whose skill you don't know yet is pale, and so are the wheel away from a Potter's Wheel and the kiln away from a Kiln. Drag one down into the row below to add a step, or click it to add it at the end.
-- **The row of steps:** left to right. Drag a step along the row to move it, or off the row to take it out. Under each step are spaces for what goes into it: drag clay, temper, greenware, glazes and colourants from your Inventory into them, and click one to take it out.
-- **On the right:** **Start**, how many times to make it, and what one run makes, at the least quality it can be and with its glaze, with the chance of success under it. **Clear** empties the bench.
+- **The row of steps:** left to right. Drag a step along the row to move it, or off the row to take it out. Under each step are spaces for what goes into it: drag clay, temper, greenware, glazes and colourants up into them from the bottom of the tab, and click one to take it out.
+- **On the right:** **Start** (the green triangle), how many times to make it, and what one run makes, at the least quality it can be and with its glaze, with the chance of success under it. **Clear** (the broom) empties the bench.
+- **At the bottom:** everything you have that Pottery can use, in your bags too. Drag from here into the spaces; what is in a space already is faded. You can't put things here or move them about: that is what the Inventory tab is for. On a touch screen, hold a finger on something for a moment, then drag it.
 
 ### Throwing
 
@@ -84,7 +85,7 @@ Put the Greenware in a row with the Kiln. The first firing dries it slowly and t
 
 A plain vessel lets its liquid seep through, so it is a quality worse than a glazed one.
 
-While it runs, the steps fade, then colour fills along them as each is done. **Stop**, moving or being hurt calls it off. A run that fails uses up half of what it would have taken, and leaves you the rest: of an odd number, or a single thing, the larger half is lost.
+While it runs, the steps fade, then colour fills along them as each is done. **Stop** (the red square), moving or being hurt calls it off. A run that fails uses up half of what it would have taken, and leaves you the rest: of an odd number, or a single thing, the larger half is lost.
 
 How good the result is depends on the clay's quality, each tool's quality and your skill in it, and whether you worked at a wheel and kiln. The more steps a row has, the harder it is to get right, and your Pottery skill helps every step.
 

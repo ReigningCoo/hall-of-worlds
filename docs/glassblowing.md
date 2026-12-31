@@ -78,21 +78,22 @@ A little **Manganese**, less than it takes to make purple, clears the green out 
 
 ## Forms
 
-To blow anything, you first need a **form**: what to make. Forms are kept on the **Forms** tab of the Glassblowing panel.
+To blow anything, you first need a **form**: what to make. Open your **Forms** with the sea-green book at the top right of the Glassblowing tab. They have a panel of their own, which stays open until you press the book again or close it.
 
-- **To write a form,** choose what to make and, for a vessel, which kind, give it a name if you like, and press **Write**. Only things made of glass are offered.
-- **To use one,** press **Use** beside it. The form goes onto the bench and, if no steps are there yet, its tools are laid out in a row for you.
-- A star keeps a form at the top of the list, and **Remove** throws one away (it asks first).
+- **To write a form,** choose what to make and, for a vessel, which kind, give it a name if you like, and press **Write** (the quill). Only things made of glass are offered.
+- **To use one,** press **Use** (the sheet with a green arrow) beside it. The form goes onto the bench and, if no steps are there yet, its tools are laid out in a row for you.
+- A star keeps a form at the top of the list, and **Remove** (the red cross) throws one away (it asks first).
 
 The Blowing Iron decides what kind of vessel a form makes. Anything else about it is left to chance.
 
 ## Blowing
 
-Using Glassblowing opens the Glassblowing panel, with your Inventory beside it.
+Using Glassblowing opens your Character panel on its **Glassblowing** tab. Use it again to close the panel. The tab is always there too, and what you lay out on it stays while you look at another.
 
 - **Along the top:** the five tools. A tool whose skill you don't know yet is pale, and so is the Lehr away from a Glass Furnace. Drag one down into the row below to add a step, or click it to add it at the end.
-- **The row of steps:** left to right, in the order the work goes: Blowing Iron, Jacks, Pontil, Lehr. Drag a step along the row to move it, or off the row to take it out. Under each step are spaces for what goes into it: drag the piece of glass to blow from your Inventory into them, and click one to take it out.
-- **On the right:** **Start**, how many times to make it, and what one run makes, at the least quality it can be and in its glass's colour, with the chance of success under it. **Clear** empties the bench.
+- **The row of steps:** left to right, in the order the work goes: Blowing Iron, Jacks, Pontil, Lehr. Drag a step along the row to move it, or off the row to take it out. Under each step are spaces for what goes into it: drag the piece of glass to blow up into them from the bottom of the tab, and click one to take it out.
+- **On the right:** **Start** (the green triangle), how many times to make it, and what one run makes, at the least quality it can be and in its glass's colour, with the chance of success under it. **Clear** (the broom) empties the bench.
+- **At the bottom:** everything you have that Glassblowing can use, in your bags too. Drag from here into the spaces; what is in a space already is faded. You can't put things here or move them about: that is what the Inventory tab is for. On a touch screen, hold a finger on something for a moment, then drag it.
 
 Every form needs the **Blowing Iron**. Goblets, jugs and the apparatus also need the **Pontil**, for their feet, handles and arms.
 
@@ -102,7 +103,7 @@ Every form needs the **Blowing Iron**. Goblets, jugs and the apparatus also need
 
 A run uses the glass the piece needs and a little more, gathered on the end of the iron; that extra comes back to you as cullet of the same colour.
 
-While it runs, the steps fade, then colour fills along them as each is done. Melting takes longer the more there is; blowing takes a minute or two, less with practice. **Stop**, moving or being hurt calls it off. A run that fails uses up half of what it would have taken, and leaves you the rest: of an odd number, or a single thing, the larger half is lost.
+While it runs, the steps fade, then colour fills along them as each is done. Melting takes longer the more there is; blowing takes a minute or two, less with practice. **Stop** (the red square), moving or being hurt calls it off. A run that fails uses up half of what it would have taken, and leaves you the rest: of an odd number, or a single thing, the larger half is lost.
 
 How good the result is depends on the glass's quality, each tool's quality and your skill in it, and the furnace. The more steps a row has, the harder it is to get right, and your Glassblowing skill helps every step.
 

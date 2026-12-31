@@ -34,7 +34,7 @@ Click or tap a bench to walk up to it and open its panel, which shows what is on
 
 The panel closes when you walk away, or with Esc or its close button.
 
-**Working at a bench:** stand at it and face it, then use Alchemy. Its apparatus count as yours, and are used before any you carry, so you can work with nothing in your bags. Whatever is made using any of them is a tenth purer, on top of any Pelicans, and the Alchemy panel says when you are at a bench. Walking away or turning from it stops a process.
+**Working at a bench:** stand at it and face it, then use Alchemy. Its apparatus count as yours, and are used before any you carry, so you can work with nothing in your bags. Whatever is made using any of them is a tenth purer, on top of any Pelicans, and the Alchemy tab says when you are at a bench. Walking away or turning from it stops a process.
 
 ## Waters
 
@@ -70,13 +70,15 @@ Herbalists and potion shops sell oils as well.
 
 ## Alchemy
 
-**Alchemy** runs a process: a row of steps, each on an apparatus, with what goes into it. Using the ability opens the Alchemy panel, with your Inventory beside it.
+**Alchemy** runs a process: a row of steps, each on an apparatus, with what goes into it. Using the ability opens your Character panel on its **Alchemy** tab (the flask). Use it again to close the panel. The tab is always there too, and what you lay out on it stays while you look at another.
 
-### The Alchemy panel
+### The Alchemy tab
 
 - **Along the top:** every apparatus. Those whose skill you don't know yet are pale and locked. Drag one down into the row below to add a step, or click it to add it at the end. Drop it between two steps to put it there.
-- **The process row:** the steps, left to right. Drag a step along the row to move it, or off the row to take it out. A step past what your Alchemy allows has a red frame. Under each step are spaces for what goes into it: drag herbs, oils and bottles from your Inventory into them, and click one to take it out again. The space before the first step takes a stored Paste, Ointment or Powder to start from.
+- **The process row:** the steps, left to right. Drag a step along the row to move it, or off the row to take it out. A step past what your Alchemy allows has a red frame. Under each step are spaces for what goes into it: drag herbs, oils and bottles up from the bottom of the tab into them, and click one to take it out again. The space before the first step takes a stored Paste, Ointment or Powder to start from.
 - **On the right:** **Start**, how many times to run it (`|<` once, `<` one fewer, `>` one more, `>|` as many as you have the ingredients for), and what one run makes, at the least quality it can be. Its effects show as **Unknown** until you know that effect on every herb that gives to it. The chance of success is under it.
+- **At the bottom:** everything you have that Alchemy can use, in your bags too. Drag from here into the spaces; what is in a space already is faded. You can't put things here or move them about: that is what the Inventory tab is for. On a touch screen, hold a finger on something for a moment, then drag it.
+- **At the top right:** the green book opens your **Codex**, the formulas you have written down. To add what you have laid out, give it a name, or leave the name empty for one made from what it does, and press **Write** (the quill). **Make** (the sheet with a green arrow) in the Codex lays a formula out again from what you carry. The Codex has a panel of its own, which stays open until you press the book again or close it.
 
 While it runs, the panel is locked and its steps fade, then colour fills along them, from black through white and gold to the potion's own colour. What it made shows at the end of the row. **Stop**, moving or being hurt calls it off.
 

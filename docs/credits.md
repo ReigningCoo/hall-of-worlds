@@ -19,6 +19,7 @@ Artwork, fonts and models by other people keep their own licences. The [attribut
 - **Monster tiles, and the AngbandTk tiles:** David E. Gervais, from the [D. Gervais tiles library](http://pousse.rapiere.free.fr/tome/) (CC BY 3.0).
 - **Textures:** from [Poly Haven](https://polyhaven.com) (CC0), made by Amal Kumar, Charlotte Baglioni, Dario Barresi, Dimitrios Savva, Greg Zaal, Guillaume Monsergent, Jenelle van Heerden, Matterfield, Rico Cilliers, Rob Tuytel, Rohit Seervi, Sơn Nguyễn, colormass and eye-candy.xyz.
 - **Icons:** Lorc, Delapouite and the other contributors to [game-icons.net](https://game-icons.net) (CC BY 3.0); the attribution file names them all.
+- **Login icons:** [Dashboard Icons](https://dashboardicons.com) by Homarr Labs (Apache 2.0), [Simple Icons](https://simpleicons.org) (CC0) and [selfh.st icons](https://selfh.st/icons/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)); resized, with greyscale copies for logins that aren't linked. The logos belong to their owners.
 - **Style of item pictures and icons:** after the icon packs of [AssetSmithy](https://assetsmithy.itch.io/), used as reference. The pictures themselves are the game's own, and none of the packs' files are in it.
 
 ## Fonts

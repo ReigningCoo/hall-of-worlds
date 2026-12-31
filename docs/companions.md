@@ -215,5 +215,5 @@ Every crafting panel (Cooking, Repair, Alchemy, Woodwork, Smithing, Leatherwork,
 - **What with:** what they carry or have lying within reach. What you put into the panel shows them what to use: you need one of each thing to hand, and they use their own of the same kind, whatever its quality. Their own tools must do for the steps, as yours would. For Cooking they use only what is in their pack and in the hearth's storage.
 - **How well:** by their own skills, which they practise as they work, as you would.
 - **What comes of it:** what they make goes into their pack, or to your receive box when it has no room. A notice tells you of each run. They stop when they run out of what they need, are knocked out or can't reach the place.
-- **[Cooking](cooking):** load a recipe from the Recipes tab, or put a process in, and they cook it.
+- **[Cooking](cooking):** load a recipe from your Recipes, or put a process in, and they cook it.
 - **Repair:** with a hireling chosen, the panel shows their own tools and what they could do. **Repair** has them mend the item you chose for you (while you share a level), and **Its own things** has them mend the worst of their own.

@@ -24,7 +24,7 @@ There are two ways an item loses condition:
 
 A worn item doesn't lose its use as fast as its condition. Its **effectiveness** falls slowly at first and faster near the end: an item at half its condition still works about three quarters as well, and one at a quarter less than half as well. You needn't keep everything topped up.
 
-The colours in the popup, the grid's bar and the Repair panel follow effectiveness, from green when it works as new to red when it barely works.
+The colours in the popup, the grid's bar and the Repair tab follow effectiveness, from green when it works as new to red when it barely works.
 
 At 0% an item is **broken**. It does nothing until repaired, but it can always be repaired.
 
@@ -83,15 +83,15 @@ Blacksmiths sell the Whetstone. How much comes back depends on your skill: half 
 
 **Cleaning:** crafting tools (saws, awls, kitchen tools, Alchemy's apparatus, a Forge's anvil and the rest) aren't repaired but cleaned. Cleaning needs no skill, tools or materials, only a few seconds ("Scouring the cauldron…", "Oiling the saw…"), and brings a tool back to its ceiling.
 
-### The Repair panel
+### The Repair tab
 
-Using Repair opens the Repair panel. It lists everything that can be repaired or cleaned now, each on a background coloured by how well it works, with its condition and ceiling. Its tabs are:
+Using Repair opens your Character panel on its **Repair** tab, which is there once you have learned Repair. Choosing Repair or Clean on an item opens it with that item chosen. It lists everything that can be repaired or cleaned now, each on a background coloured by how well it works, with its condition and ceiling. It has tabs of its own:
 
 - **Everything:** all of the below.
 - **Wearing:** what you wear, hold or have at your belt.
 - **Carrying:** everything else you carry, in bags too.
 - **Nearby:** the tools on the bench you face, and items lying within reach, which are repaired where they lie.
 
-Click or tap an item's name to choose it. The panel shows the tools it needs (outlined red when you have none to hand), what it uses, how long it takes and how much will come back. **Repair** or **Clean** starts it.
+Click or tap an item's name to choose it. You then see the tools it needs (outlined red when you have none to hand), what it uses, how long it takes and how much will come back. **Repair** or **Clean** starts it.
 
 **At a Forge** its Grindstone and Anvil count as yours. **In a town** you can use its Forge without seeing it, as for [Smithing](smithing): it lends you a Grindstone and an Anvil, which never wear.

@@ -58,14 +58,15 @@ Anyone may use a hearth, and anyone may take from it. Click or tap one to walk u
 
 Cooking with heat at a hearth or fireplace also gives you **ash**.
 
-## The Cooking panel
+## The Cooking tab
 
-Using Cook opens the Cooking panel, with your Inventory beside it. It has two tabs, **Cook** and **Recipes**.
+Using Cook opens your Character panel on its **Cooking** tab (the cooking pot), as does choosing Cook on a fire. Use it again to close the panel. The tab is always there too, and what you lay out on it stays while you look at another.
 
 - **Along the top:** the seven tools. One you don't have to hand has a red edge; the others have the colour of the quality you would use. Drag one down onto a place in a row, or click it to add it to the end of the top row.
 - **The rows of steps:** two rows, worked left to right, for two parts of a dish made side by side. Drag a step to move it, or off the rows to take it out. Click a step to stretch it over both rows: it then joins what they have made, as when a sauce meets its noodles.
-- **Under each step:** boxes for what goes into it. Drag food, water, milk and honey from your Inventory into them, again for one more, and click one to take it out. Meat goes in 500 g at a time, and organs, fat and bones 100 g at a time, whatever the size of the piece: what is left of it stays with you. The number on it counts each 100 g. Food must be carried. Water can come from a bottle, a vessel or a cask, or straight from fresh water you are facing.
-- **On the right:** **Start**, how many times to make it (up to 99), and what one run makes, at the least quality it can be, with its chance of success, its labels and what eating it does. **Clear** empties the rows.
+- **Under each step:** boxes for what goes into it. Drag food, water, milk and honey up from the bottom of the tab into them, again for one more, and click one to take it out. Meat goes in 500 g at a time, and organs, fat and bones 100 g at a time, whatever the size of the piece: what is left of it stays with you. The number on it counts each 100 g. Food must be carried. Water can come from a bottle, a vessel or a cask, or straight from fresh water you are facing.
+- **On the right:** **Start** (the green triangle), how many times to make it (up to 99), and what one run makes, at the least quality it can be, with its chance of success, its labels and what eating it does. **Clear** (the broom) empties the rows.
+- **At the bottom:** everything you have that Cooking can use, in your bags too, then the dough, stock and other half-made food stored in the hearth you face. Drag from here into the boxes; what is in one already is faded. You can't put things here or move them about: that is what the Inventory tab is for. On a touch screen, hold a finger on something for a moment, then drag it.
 
 Bottles go in whole, 100 ml at a time, and come back to you empty. Vessels and casks give just what is asked.
 
@@ -134,11 +135,11 @@ These are real hours. The clock runs while you are playing if you carry the food
 
 Every real dish has a **recipe scroll**. Scroll shops sell them, inns and taverns keep a few, and some quests give one. To read a scroll, let go of it on your clothes, as you would to eat. The recipe goes into your recipe book and the scroll is used up. You don't need the recipe to make a dish; it only tells you how.
 
-Your book is on the **Recipes** tab. It also remembers whatever you cook, the latest 100 besides your favourites.
+Open your **Recipes** with the red book at the top right of the Cooking tab. They have a panel of their own, which stays open until you press the book again or close it. They also remember whatever you cook, the latest 100 besides your favourites.
 
-- **Read** shows the recipe step by step, with anything you don't have to hand in red.
-- **Make** lays its steps out on the Cook tab, filled from what you carry. What is missing is shown in red, and fills in as you find it.
+- **Read** (the open book) shows the recipe step by step, with anything you don't have to hand in red.
+- **Make** (the sheet with a green arrow) lays its steps out on the Cooking tab, filled from what you carry. What is missing is shown in red, and fills in as you find it.
 - **The star** keeps a recipe at the top of the list.
-- **Remove** takes one out (it asks first). One you learnt from a scroll gives you the scroll back.
+- **Remove** (the red cross) takes one out (it asks first). One you learnt from a scroll gives you the scroll back.
 
 A note tells you when a recipe has more steps than your Cooking allows, and the chance that leaves.

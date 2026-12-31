@@ -90,21 +90,22 @@ The Vat dyes with bottles of **dye**, made in [Alchemy](alchemy#dyes). Several d
 
 ## Designs
 
-To make clothes, you first need a **design**: what to make. Designs are kept on the **Designs** tab of the Tailoring panel.
+To make clothes, you first need a **design**: what to make. Open your **Designs** with the blue book at the top right of the Tailoring tab. They have a panel of their own, which stays open until you press the book again or close it.
 
-- **To write a design,** choose what to make, give it a name if you like, and press **Write**.
-- **To use one,** press **Use** beside it. The design goes onto the bench and, if no steps are there yet, the Shears and Needle are laid out for you.
-- A star keeps a design at the top of the list, and **Remove** throws one away (it asks first).
+- **To write a design,** choose what to make, give it a name if you like, and press **Write** (the quill).
+- **To use one,** press **Use** (the sheet with a green arrow) beside it. The design goes onto the bench and, if no steps are there yet, the Shears and Needle are laid out for you.
+- A star keeps a design at the top of the list, and **Remove** (the red cross) throws one away (it asks first).
 
 A design asks for the Shears and the Needle. The Shears decide padding's style and a padded jack's sleeves, the Vat the colour, and the Needle the finish. A garment has choices of its own as well: its cut, such as its length and sleeves, with the Shears, and its closures, decoration, lining and quilting with the Needle. Whatever you don't choose is left to chance. A fur lining takes fur, and gold thread a gold ingot.
 
 ## Making things
 
-Using Tailor opens the Tailoring panel, with your Inventory beside it.
+Using Tailor opens your Character panel on its **Tailoring** tab. Use it again to close the panel. The tab is always there too, and what you lay out on it stays while you look at another.
 
 - **Along the top:** the six tools. A tool whose skill you don't know yet is pale, and one you don't have to hand has a red edge. Drag one down into the row below to add a step, or click it to add it at the end.
-- **The row of steps:** left to right. Drag a step along the row to move it, or off the row to take it out. Under each step are spaces for what goes into it: drag fibre, thread, cloth and bottles from your Inventory into them, and click one to take it out. Everything must be carried.
-- **On the right:** **Start**, how many times to make it, and what one run makes, at the least quality it can be, with the chance of success under it. **Clear** empties the bench.
+- **The row of steps:** left to right. Drag a step along the row to move it, or off the row to take it out. Under each step are spaces for what goes into it: drag fibre, thread, cloth and bottles up into them from the bottom of the tab, and click one to take it out. Everything must be carried.
+- **On the right:** **Start** (the green triangle), how many times to make it, and what one run makes, at the least quality it can be, with the chance of success under it. **Clear** (the broom) empties the bench.
+- **At the bottom:** everything you have that Tailoring can use, in your bags too. Drag from here into the spaces; what is in a space already is faded. You can't put things here or move them about: that is what the Inventory tab is for. On a touch screen, hold a finger on something for a moment, then drag it.
 
 While it runs, the steps fade, then colour fills along them as each is done. Stop, moving or being hurt calls it off. A run that fails uses up everything put into it.
 

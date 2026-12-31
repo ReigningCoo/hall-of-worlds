@@ -6,7 +6,7 @@ parent: Client
 
 # Installation
 
-There is no finished release yet. The downloads are coming back soon, on the project's GitHub [Releases](https://github.com/ReigningCoo/hall-of-worlds/releases) page. The ways to play are below.
+There is no finished release yet, but there are nightly builds of everything, on the project's GitHub [Releases](https://github.com/ReigningCoo/hall-of-worlds/releases) page: the newest **Nightly** is at the top, with a file for each system named with its version. The ways to play are below.
 
 ## In a browser
 
@@ -14,7 +14,7 @@ Nothing to install: open the address of a server that serves the web client. The
 
 ## The native client
 
-The native client runs on Windows, macOS and Linux, and includes a server for single player. Its downloads are coming back soon, on the Releases page. Unpack the one for your system, then run `hall-of-worlds`, keeping the `assets` folder beside it.
+The native client runs on Windows, macOS and Linux, and includes a server for single player. Download it from the newest **Nightly** on the Releases page (the file ending in `win-x64.zip` for Windows, `macos-universal.dmg` for a Mac or `linux-x64.tar.gz` for Linux) and unpack it, then run `hall-of-worlds`, keeping the `assets` folder beside it.
 
 Single player starts straight away. To join a server instead, see [Connecting a native client](hosting/#connecting-a-native-client).
 
@@ -26,7 +26,7 @@ The Android app runs on phones and tablets with Android 12 or newer, in landscap
 
 It isn't in the Play Store yet, so it is installed by hand (sideloaded):
 
-1. Once the downloads are back, get the Android app's `.apk` from the project's GitHub [Releases](https://github.com/ReigningCoo/hall-of-worlds/releases) page.
+1. On the project's GitHub [Releases](https://github.com/ReigningCoo/hall-of-worlds/releases) page, download the newest **Nightly**'s file ending in `android-arm64.apk`.
 2. Copy the APK to the phone or tablet, or download it there, and open it.
 3. Android asks whether to allow installing apps from where you opened it (the Files app or the browser). Allow it, then go back and install.
 
@@ -42,4 +42,4 @@ There is an iOS app for iPhones and iPads, but you can't install it yet: for now
 
 The simplest way is the published Docker image, `ghcr.io/reigningcoo/hall-of-worlds:latest`, which also serves the web client. See [Hosting a server](hosting/).
 
-The native downloads will also have the server on its own, as `hall-of-worlds-server` (on a Mac, beside the app in the `.dmg`).
+The native downloads also have the server on its own, as `hall-of-worlds-server` (on a Mac, beside the app in the `.dmg`).

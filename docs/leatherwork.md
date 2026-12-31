@@ -59,7 +59,7 @@ Put in exactly what one line says, and nothing else. A bigger hide needs more, a
 - **Oil** is a bottle of any oil. **Brains** and **fat** come from butchery.
 - **Ash** comes from campfires and [cooking](cooking).
 
-Putting a hide in takes about half a minute. It then soaks by the world's own clock, so you can leave and come back. A Vat holds four hides, and in a town the four are your own. The panel lists what is soaking and how long each has left. **Take out** gives you every one that is ready, named after its animal, such as "Cow Leather". At a Tannery you can walk up to, anyone may take them out.
+Putting a hide in takes about half a minute. It then soaks by the world's own clock, so you can leave and come back. A Vat holds four hides, and in a town the four are your own. The Leatherwork tab lists what is soaking and how long each has left. **Take out** (the arrow out of a box) gives you every one that is ready, named after its animal, such as "Cow Leather". At a Tannery you can walk up to, anyone may take them out.
 
 Tanning never fails, but a better hide and more skill make better leather.
 
@@ -67,12 +67,12 @@ Tanning never fails, but a better hide and more skill make better leather.
 
 ## Templates
 
-To make something, you first need a **template**: what to make. Templates are kept on the **Templates** tab of the Leatherwork panel.
+To make something, you first need a **template**: what to make. Open your **Templates** with the tan book at the top right of the Leatherwork tab. They have a panel of their own, which stays open until you press the book again or close it.
 
-- **To write a template,** choose what to make, its size if it comes in sizes, and anything else you want to decide, give it a name if you like, and press **Write**. Anyone may write any template.
+- **To write a template,** choose what to make, its size if it comes in sizes, and anything else you want to decide, give it a name if you like, and press **Write** (the quill). Anyone may write any template.
 - **Choices** each name the tool that makes them: the Round Knife a boot's height and toe, the Awl how it is made and fastened, the Last its heel, the Stamps its decoration. Anything you leave open is left to chance.
-- **To use one,** press **Use** beside it. The template goes onto the row and, if no steps are there yet, the tools it needs are laid out for you.
-- A star keeps a template at the top of the list, and **Remove** throws one away (it asks first).
+- **To use one,** press **Use** (the sheet with a green arrow) beside it. The template goes onto the row and, if no steps are there yet, the tools it needs are laid out for you.
+- A star keeps a template at the top of the list, and **Remove** (the red cross) throws one away (it asks first).
 
 Each tool decides some of the choices:
 
@@ -87,12 +87,13 @@ Whatever you don't choose, or choose without its tool on the row, is left to cha
 
 ## Making things
 
-Using Leatherwork opens the Leatherwork panel, with your Inventory beside it.
+Using Leatherwork opens your Character panel on its **Leatherwork** tab. Use it again to close the panel. The tab is always there too, and what you lay out on it stays while you look at another.
 
 - **Along the top:** the four tools and the Vat. A tool whose skill you don't know yet is pale, as is the Vat away from a Tannery, and a tool you don't have to hand has a red edge. Drag one down into the row below to add a step, or click it to add it at the end.
-- **The row of steps:** left to right. Drag a step along the row to move it, or off the row to take it out. Under each step are boxes for what goes in: drag leather, thread, buckles, rivets and bottles from your Inventory into them, and click one to take it out. Everything must be carried.
+- **The row of steps:** left to right. Drag a step along the row to move it, or off the row to take it out. Under each step are boxes for what goes in: drag leather, thread, buckles, rivets and bottles up into them from the bottom of the tab, and click one to take it out. Everything must be carried.
 - **Under the steps:** what the template needs.
-- **On the right:** **Start**, how many times to make it, and what one run makes, at the least quality it can be, with the chance of success under it. **Clear** empties the row.
+- **On the right:** **Start** (the green triangle), how many times to make it, and what one run makes, at the least quality it can be, with the chance of success under it. **Clear** (the broom) empties the row.
+- **At the bottom:** everything you have that Leatherwork can use, in your bags too. Drag from here into the boxes; what is in a box already is faded. You can't put things here or move them about: that is what the Inventory tab is for. On a touch screen, hold a finger on something for a moment, then drag it.
 
 What goes in:
 

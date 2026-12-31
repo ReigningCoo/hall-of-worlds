@@ -79,27 +79,28 @@ Green wood is easier to split and shave, and gives a little more. Furniture, cas
 
 ## Plans
 
-To make anything, you first need a **plan**: what to make and how. Plans are kept on the **Plans** tab of the Woodwork panel.
+To make anything, you first need a **plan**: what to make and how. Open your **Plans** with the brown book at the top right of the Woodwork tab. They have a panel of their own, which stays open until you press the book again or close it.
 
-- **To write a plan,** choose what to make and any choices it has (a cask's size, a table's design, an arrow's head), give it a name if you like, and press **Write**.
-- **To use one,** press **Use** beside it. The plan goes onto the bench and, if no steps are there yet, its tools are laid out in a row for you.
-- A star keeps a plan at the top of the list, and **Remove** throws one away (it asks first).
+- **To write a plan,** choose what to make and any choices it has (a cask's size, a table's design, an arrow's head), give it a name if you like, and press **Write** (the quill).
+- **To use one,** press **Use** (the sheet with a green arrow) beside it. The plan goes onto the bench and, if no steps are there yet, its tools are laid out in a row for you.
+- A star keeps a plan at the top of the list, and **Remove** (the red cross) throws one away (it asks first).
 
 A plan's choices are made by the tool that does that part of the work: the Chisel carves an arrow's head and a table's design, the Mallet sets a cask's size, the Saw a piece of furniture's size. Anything the plan doesn't decide is left to chance.
 
 ## Making things
 
-Using Woodwork opens the Woodwork panel, with your Inventory beside it.
+Using Woodwork opens your Character panel on its **Woodwork** tab. Use it again to close the panel. The tab is always there too, and what you lay out on it stays while you look at another.
 
 - **Along the top:** the seven tools. A tool whose skill you don't know yet is pale, and so is the Lathe away from a Workbench. Drag one down into the row below to add a step, or click it to add it at the end.
-- **The row of steps:** left to right. Drag a step along the row to move it, or off the row to take it out. Under each step are spaces for what goes into it: drag logs and wood from your Inventory or the ground into them, and click one to take it out.
-- **On the right:** **Start**, how many times to make it, and what one run makes, at the least quality it can be, with the chance of success under it. **Clear** empties the bench.
+- **The row of steps:** left to right. Drag a step along the row to move it, or off the row to take it out. Under each step are spaces for what goes into it: drag logs and wood up into them from the bottom of the tab, and click one to take it out.
+- **On the right:** **Start** (the green triangle), how many times to make it, and what one run makes, at the least quality it can be, with the chance of success under it. **Clear** (the broom) empties the bench.
+- **At the bottom:** everything you have that Woodwork can use, in your bags too, then any wood lying within reach. Drag from here into the spaces; what is in a space already is faded. You can't put things here or move them about: that is what the Inventory tab is for. On a touch screen, hold a finger on something for a moment, then drag it.
 
 **Casks, furniture, boxes and oil presses** are built of many pieces. Put one piece in each space; more like it (the same wood and cut, no worse, and seasoned if it is) are used as needed, carried or lying within reach. A Pin takes about 10 kg of staves, a Tun more than 200 kg. Anything else is made from the piece you put in, and uses more like it only if that piece is too small, as for a dozen arrows or a very large bow.
 
 A plan says which pieces of wood it takes and which tools its row must have, in any order; the spaces show what each needs. Casks, standing barrels and sieves need a **fire** close by, to steam-bend their wood, and a fire hardens the points of arrows, bolts and darts: face a lit campfire, fireplace or hearth, have a lit campfire within two cells of the Workbench you face, or work in a town. A cask can also be **toasted** inside at a fire, so what ages in it ages faster.
 
-While it runs, the steps fade, then colour fills along them as each is done. Each step takes 20 or 30 seconds, less with practice in its skill. **Stop**, moving or being hurt calls it off.
+While it runs, the steps fade, then colour fills along them as each is done. Each step takes 20 or 30 seconds, less with practice in its skill. **Stop** (the red square), moving or being hurt calls it off.
 
 How good the result is depends on the wood's quality, each tool's quality and your skill in it, and whether you worked at a Workbench. The more steps a row has, the harder it is to get right, and your Woodwork skill helps every step.
 

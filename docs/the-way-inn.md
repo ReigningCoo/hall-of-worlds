@@ -75,7 +75,7 @@ While you are in the inn, the minimap and the full map show a yellow dot for who
 | Something to Eat | Talk to a cook, who gives you four eggs, five bottles of water and a recipe for Egg Drop Soup; read the recipe (drop the scroll on your clothes, as you would to eat), face the kitchen's Range, use [Cook](cooking) to put the eggs and water in the Cauldron, then eat the soup | A kitchen knife |
 | A Drink at the Bar | Talk to a barkeep, buy a drink and drink it | The vessel you bought, and a waterskin |
 | A Little Light | Garrick writes a spell of Light into your spellbook: put it on your action bar and cast it | A Mana potion |
-| A Spell of Your Own | Design a spell of your own in the Magic panel, save it and cast it (inside the inn only spells on yourself work) | A Mana potion |
+| A Spell of Your Own | Design a spell of your own on the Magic tab, save it and cast it (inside the inn only spells on yourself work) | A Mana potion |
 | Out into the Hall | Step out of the front door onto the Hall of Worlds, go through any gate onto its world, then come back in | A herb pouch |
 | Into the Wild | Pick a herb, or any plant, out on a world | A mortar and pestle |
 
