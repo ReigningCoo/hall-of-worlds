@@ -20,7 +20,7 @@ from pathlib import Path
 
 from handed import signed_hashes
 from names import NAMES, SUMS, hashes, need, output, plain, same_names, setting, signed, version
-from notes import notes
+from notes import changes, notes
 from release import (
     Release, ask, check_each, compare, download, nothing_public, remove, tag_commit, tag_is_free, whole,
 )
@@ -53,6 +53,7 @@ def copy_signed(name, digest):
 
 
 def check():
+    changes()  # Before anything is done
     release = the_release()
     tag_is_free()
     release.now()

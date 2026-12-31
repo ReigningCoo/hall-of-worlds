@@ -1,4 +1,4 @@
-A nightly build of Hall of Worlds, made on {date}. It may have faults that a finished release wouldn't.
+A nightly development build of Hall of Worlds, made on {date}.
 
 | System | File |
 | --- | --- |
@@ -11,3 +11,5 @@ A nightly build of Hall of Worlds, made on {date}. It may have faults that a fin
 
 {missing}
 How to install each is in [Installation](https://hallofworlds.wiki/installation). `SHA256SUMS.txt` has the files' checksums.
+
+{changes}

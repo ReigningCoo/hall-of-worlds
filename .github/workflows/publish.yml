@@ -33,6 +33,11 @@ on:
         required: true
         type: string
         default: "{}"
+      changes:
+        description: 'What changed since the version before, such as {"since": "v0.1.0", "changes": ["A title"]}'
+        required: false
+        type: string
+        default: "{}"
       night:
         description: A random name to find this run by
         required: false
@@ -52,6 +57,7 @@ env:
   VERSION: ${{ inputs.version }}
   MODE: ${{ inputs.mode }}
   RUNS: ${{ inputs.runs }}
+  CHANGES: ${{ inputs.changes }}
 
 jobs:
   check:
