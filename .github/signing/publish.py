@@ -109,7 +109,7 @@ def publish():
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     words = {
         "name": f"Nightly {version()} ({today})",
-        "body": notes(set(wanted), today),
+        "body": notes(set(wanted)),
         "prerelease": True,
         "draft": False,
         "make_latest": "false",

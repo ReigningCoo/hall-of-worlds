@@ -1,10 +1,10 @@
-"""The words of a release's page, from notes.md."""
+"""The words of a release's page."""
 
 import json
 import os
 import re
 
-from names import HERE, VERSION, need, plain, signed, start
+from names import VERSION, need, plain, signed
 
 SHOWN = {"windows": "Windows", "linux": "Linux", "android": "Android", "mac": "macOS"}
 
@@ -34,19 +34,11 @@ def changes():
     return "\n".join([f"## What's changed since {since}", "", *lines])
 
 
-def notes(there, today):
-    """`there`: the files being published. The others never come."""
+def notes(there):
+    """`there`: the files being published. The others never come. The files'
+    names and the title say the rest (owner), so this may be empty."""
     files = plain() | signed()
-    lines = []
-    for line in (HERE / "notes.md").read_text("utf-8").splitlines():
-        line = line.replace("{start}", start()).replace("{date}", today)
-        if not any(f"`{name}`" in line and name not in there for name in files.values()):
-            lines.append(line)
-    text = "\n".join(lines) + "\n"
-    need("{missing}" in text, "notes.md has no place for what is missing")
-    need(text.endswith("\n\n{changes}\n"), "notes.md has no place for the changes")
     missing = [f"**{name}**" for one, name in SHOWN.items() if files[one] not in there]
-    said = f"Not ready in time for this version: {', '.join(missing)}.\n\n" if missing else ""
-    text = text.replace("{missing}\n", said)
-    # Last, as whatever is in a title is only words
-    return (text.removesuffix("{changes}\n") + changes()).rstrip("\n") + "\n"
+    said = [f"Not ready in time for this version: {', '.join(missing)}."] if missing else []
+    parts = [one for one in (*said, changes()) if one]
+    return "\n\n".join(parts) + "\n" if parts else ""
