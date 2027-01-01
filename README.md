@@ -1,4 +1,4 @@
-![A hall of marble gates among the stars, each with a planet inside, under the name Hall of Worlds](docs/assets/art/banner.jpg)
+![A hall of marble gates among the stars, each with a planet inside, under the name Hall of Worlds](banner.jpg)
 
 # Hall of Worlds
 
@@ -6,9 +6,9 @@ A multiplayer roguelike with an infinite, procedurally generated world, free to 
 
 This repository holds the game's documentation, its releases and its bug reports. The game's source code is private.
 
-- **Documentation:** <https://hallofworlds.wiki>, from [`docs/`](docs/)
-- **Downloads:** the newest nightly build is on the [Releases](https://github.com/ReigningCoo/hall-of-worlds/releases) page; how to install each is in [Installation](https://hallofworlds.wiki/installation)
-- **Hosting a server:** [Hosting](https://hallofworlds.wiki/hosting/), with the Docker image `ghcr.io/reigningcoo/hall-of-worlds`
+- **Documentation:** <https://hallofworlds.com>
+- **Downloads:** the newest nightly build is on the [Releases](https://github.com/ReigningCoo/hall-of-worlds/releases) page; how to install each is in [Installation](https://hallofworlds.com/installation)
+- **Hosting a server:** [Hosting](https://hallofworlds.com/hosting/), with the Docker image `ghcr.io/reigningcoo/hall-of-worlds`
 - **Something wrong?** [Report a bug](https://github.com/ReigningCoo/hall-of-worlds/issues/new/choose)
 
 ## Licence

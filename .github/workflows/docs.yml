@@ -1,12 +1,11 @@
-# Builds the documentation and publishes it at https://hallofworlds.wiki. It is
-# read from docs/ in the branch `wiki`, or here while there is no such branch.
+# Builds the documentation and publishes it at https://hallofworlds.com, from
+# docs/ in the branch `wiki`, which each release fills.
 name: Docs
 
 on:
   push:
     branches: [main]
     paths:
-      - "docs/**"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
     inputs:
@@ -34,12 +33,11 @@ jobs:
         run: |
           found=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/wiki)
           commit=${found%%[[:space:]]*}
+          [ -n "$commit" ] || { echo "::error::There is no branch wiki"; exit 1; }
           if [ -n "$WANTED" ] && [ "$WANTED" != "$commit" ]; then
             echo "::error::The commit asked for isn't the newest of the branch wiki"
             exit 1
           fi
-          [ -z "$commit" ] || echo "wiki=yes" >>"$GITHUB_OUTPUT"
-          commit=${commit:-$GITHUB_SHA}
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || exit 1
           echo "Building $commit"
           echo "commit=$commit" >>"$GITHUB_OUTPUT"
@@ -49,7 +47,6 @@ jobs:
           persist-credentials: false
       # A link could bring a file of this machine onto the site
       - name: Only plain files in docs/ are pages
-        if: steps.pages.outputs.wiki == 'yes'
         run: |
           files=$(git ls-tree -r HEAD)
           others=$(grep -vE $'^100644 blob [0-9a-f]{40}\tdocs/' <<<"$files" || [ $? = 1 ])
