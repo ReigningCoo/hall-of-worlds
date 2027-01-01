@@ -90,6 +90,8 @@ A black ring turns under your target. Tab and Shift + Tab go through enemies fro
 | Zoom | Mouse wheel, = and -, or + and - on the number pad | Pinch |
 | Back to the starting view | Home, or 5 on the number pad | Hold the minimap (with the mouse or a finger) |
 
+The view glides back to the start, unless Reduce Motion is on; moving it on the way stops it there. When you let go after tilting, the camera goes back to its usual angle; it stays turned the way you left it. To keep it at any angle you tilt it to, turn on Free Camera in Settings, under Gameplay. The zoom is the same everywhere, but that the world map can go further out. On the world map and in the wilderness, the camera tilts up by itself when a hill or mountain hides you, and comes back down once you can be seen; with Free Camera on, it doesn't.
+
 A camera key moves the camera a little each time you press it, and keeps it moving for as long as you hold it.
 
 ## Maps and menus
