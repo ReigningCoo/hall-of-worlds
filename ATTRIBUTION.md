@@ -32,6 +32,13 @@ The font itself isn't here or in the game: only pictures of the name made with i
 - Licence: [Creative Commons Attribution 3.0](http://creativecommons.org/licenses/by/3.0/) (CC BY 3.0), or CC0 where marked.
 - Changes: the ones the game uses are drawn as 128 × 128 PNGs, white on a transparent background (the black square behind each left out), at `icons/<author>/<name>.png`.
 
+## `login_icons/`: login providers' logos
+
+- Sources: **Dashboard Icons** by Homarr Labs and its contributors, <https://dashboardicons.com> (`battledotnet`, `auth0`, `line`, `ory`, `dex-auth` and `casdoor` excepted); **Simple Icons** by its contributors, <https://simpleicons.org> (`battledotnet`, `auth0`, `line`, `ory`, each in its brand's colour); and **selfh.st icons** by selfh.st, <https://selfh.st/icons/> (`dex-auth`, `casdoor`).
+- Licences: Dashboard Icons, Apache License 2.0, in `login_icons/dashboard-icons-LICENSE.txt`; Simple Icons, CC0 1.0 (<https://creativecommons.org/publicdomain/zero/1.0/>); selfh.st icons, [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0).
+- Changes: each is drawn as a 64 × 64 PNG on a transparent background, and again in greyscale and faded in `login_icons/unlinked/`, for a login that isn't linked.
+- The logos are trademarks of their owners, shown only to name the services players can log in with. None of them endorses the game.
+
 ## Item pictures and icons (drawn by the code): in the style of AssetSmithy
 
 - Artist: **AssetSmithy**, whose medieval and fantasy icon packs, bought from <https://assetsmithy.itch.io/>, were the reference for how they are lit, coloured and outlined.
