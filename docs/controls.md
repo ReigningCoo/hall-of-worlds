@@ -127,7 +127,8 @@ A camera key moves the camera a little each time you press it, and keeps it movi
 | Talk to a player alone | Click their name in chat, or `/tell` them: a tab opens for them, marked with a dot when they say something while another is chosen | Tap their name |
 | Put chat's tabs in another order (until you close the game) | Hold the mouse button on a tab for half a second, until it lifts, then drag it | Hold a finger on a tab until it lifts, then slide |
 | Close or open the chat panel | Its x, or the speech bubble at the bottom left; Enter opens it too | Tap the x or the speech bubble |
-| Move or resize the chat panel | Drag the grip along its top to move it, or any of its corners to make it bigger or smaller; it stays where you leave it | Drag the grip or a corner with a finger |
+| Resize the chat panel | Drag its top edge to make it higher, its right edge to make it wider, or the corner between for both; it stays as big as you leave it | Drag an edge or the corner with a finger |
+| Copy from chat | Drag over the words (double-click selects a word, three clicks a line, Shift + click stretches it), then Ctrl + C or the copy button above | Hold a finger still on a word, then drag; tap the copy button above |
 | Show an item in chat | Drag it from your inventory, a bag, a shop or the ground onto the chat box: it is written in where the caret is, and stays where it was. Others see it as it was when you sent the line, and can rest the pointer on it for its details. Only items you carry can be shown | Drag it onto the chat box |
 | Use an ability on the action bar (either side of the Health and Mana circle) | 1 to 0, or click it | Tap it |
 | Line up abilities while busy, or take one out of the line | Use them in turn; use one again to take it out (moving yellow and black stripes show it is waiting) | The same |

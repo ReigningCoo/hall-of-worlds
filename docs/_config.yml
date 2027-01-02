@@ -1,6 +1,6 @@
 title: Hall of Worlds
 description: Documentation for Hall of Worlds, a multiplayer roguelike with an infinite, procedurally generated world.
-url: https://hallofworlds.wiki
+url: https://hallofworlds.com
 
 remote_theme: just-the-docs/just-the-docs@7fc56e2016fe4615331db2ae13f2f65abb03153f
 plugins:
