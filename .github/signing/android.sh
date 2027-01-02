@@ -48,5 +48,9 @@ print=$("$tools/apksigner" verify --print-certs "$signed" | sed -n 's/^.*certifi
 [ "$(wc -w <<<"$print")" = 1 ] || fail "The signed app hasn't one signer"
 wanted=$(grep -v '^#' "${KEY_FILE:-$here/android-key.txt}" | tr -d ' \r\n')
 [ "$print" = "$wanted" ] || fail "Signed by another key than android-key.txt says: $print"
+# Anybody can read the certificate in the app, so it says this and no more: no
+# person, place or country
+who=$("$tools/apksigner" verify --print-certs "$signed" | sed -n 's/^.*certificate DN: //p')
+[ "$who" = "CN=Hall of Worlds, O=Reigning Coo" ] || fail "The key's certificate says more, or else, than it should"
 python3 "$here/same_apk.py" "$unsigned" "$signed" || fail "Signing changed what is in the app"
 echo "Signed: $signed"

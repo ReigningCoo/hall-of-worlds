@@ -55,6 +55,11 @@ jobs:
         with:
           source: ./docs
           destination: ./_site
+      # The theme's own samples, which no page shows and it credits to nobody. The
+      # build ran as root, so its files are root's
+      - name: Leave out the theme's sample pictures
+        run: |
+          sudo rm -f _site/assets/images/large-image.jpg _site/assets/images/small-image.jpg
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
 
   deploy:

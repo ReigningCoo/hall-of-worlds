@@ -1,3 +1,4 @@
 # The SHA-256 of the certificate every version of the Android app is signed
 # with. It isn't secret: any copy of the app shows it.
-4c383da89d018931d7855ecfafc695a4d6fbd48f20a656e2bbc9a5c49d9a8883
+# This key was made on 2027-01-02. Versions up to v0.7.2 had another.
+f83cce9b70cc5ba8d0d279209ce880528b6cea691c2612301f5c2fcfbde0f183
